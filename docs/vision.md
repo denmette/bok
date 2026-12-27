@@ -6,11 +6,11 @@
 
 ### Problem
 
-The product is for youth organisations that run activities with a bar, such as
+The platform is for youth activities that run a bar, such as
 camps, courses, weekends, training activities, events or children's day
 programmes. An activity may last one day or several days; what matters is that
 participants receive real monetary value to spend during the activity and settle
-remaining balance afterwards. Organisations often rely on paper bar cards, loose
+remaining balance afterwards. Such activities often rely on paper bar cards, loose
 lists with participant names and tick marks for consumptions, or physical cash
 at the bar. This creates several recurring problems:
 
@@ -33,7 +33,7 @@ Bar op Kamp digitises the core bar operation of an activity. It replaces paper
 bar cards, loose consumption lists and cash handling during bar sessions with
 real-value digital wallets and a clear sales flow.
 
-The product reduces organisational work before and during an activity. It brings
+The product reduces administrative work before and during an activity. It brings
 the most important information together:
 
 - which participants and wallets are active for the activity;
@@ -44,8 +44,8 @@ the most important information together:
 - which refunds and closing tasks still need to be completed.
 
 This is not intended to be a general administration system. It is a simple and
-reliable activity tool that can be used by different organisations running
-camps, courses, weekends, training activities and events.
+reliable activity tool on one shared platform, usable for many different camps,
+courses, weekends, training activities and events.
 
 ## 2. Who is the product for?
 
@@ -69,14 +69,18 @@ The Supervisor is the final person responsible for an activity. This person:
 - decides on exceptions to purchase rules;
 - performs corrections with a mandatory explanation.
 
+In this document, **Supervisor** means the primary Supervisor or an Assistant
+Supervisor. Where only the primary Supervisor is meant, the text says so.
+
 Each activity has one primary Supervisor appointed by the Platform Host. The
 primary Supervisor remains the final responsible person. They may appoint an
 Assistant Supervisor with the same operational rights. The Assistant Supervisor
 can help run the activity, but does not replace the primary Supervisor as the
 person appointed by the Platform Host.
 
-An Assistant Supervisor has the same operational permissions as the primary
-Supervisor, including handling bar approval requests, corrections and refunds.
+An Assistant Supervisor has the same operational and financial permissions as
+the primary Supervisor, including recording and correcting top-ups, recording
+and correcting refunds, correcting sales and deciding bar approval requests.
 The primary Supervisor remains the named final responsible person. General
 activity emails go to the primary Supervisor; the Assistant Supervisor receives
 action-required notifications and in-app updates relevant to their permissions.
@@ -86,8 +90,8 @@ action-required notifications and in-app updates relevant to their permissions.
 Member is the general term for activity staff who support the daily operation,
 including registering bar sales.
 
-Participants do not receive accounts. The product is for activity organisers and
-their staff, not for participant or parent self-service.
+Participants do not receive accounts. The product is for Platform Hosts,
+Supervisors and Members, not for participant or parent self-service.
 
 The Platform Host creates the Supervisor user and assigns that person to an
 activity. The Supervisor can then add Members to the assigned activity by
@@ -229,8 +233,8 @@ The product supports two ways to register an activity:
 4. Once approved, the Supervisor manages the activity and its operational setup.
 
 An activity registration request should contain enough general information for a
-decision, such as the activity name, planned dates, location, organisation and
-proposed Supervisor. It must not require participant data at this stage. A
+decision, such as the activity name, planned dates, location and proposed
+Supervisor. It must not require participant data at this stage. A
 public request must include a contact method so the Platform Host can respond;
 this contact information belongs to the request and is not participant data.
 
@@ -246,8 +250,10 @@ An activity has a clear lifecycle:
 - **Active:** the activity is running and daily operations are allowed;
 - **Completed:** the planned activity has ended and the retention period is
   running;
-- **Cancelled:** the activity will not take place; any participant data follows
-  the same privacy cleanup rules using the cancellation date;
+- **Cancelled:** the activity will not take place; the Platform Host or the
+  primary Supervisor cancels it, and the product records who did so and when;
+  any participant data follows the same privacy cleanup rules using the
+  cancellation date;
 - **Anonymised:** personal data has been removed or anonymised and the activity
   can only show permitted aggregated results.
 
@@ -381,7 +387,8 @@ The Supervisor manages the catalogue for an activity:
 
 - categories group related products;
 - each product has a name, price and active/inactive status;
-- a category can define a purchase limit that applies to its products;
+- a category can define a purchase limit that applies to its products during
+  one bar session;
 - an individual product can define a stricter limit than its category;
 - a product can have an age restriction and minimum age;
 - changing a product price does not change completed sales.
@@ -397,13 +404,13 @@ fast and simple.
 
 An activity can have multiple **bar sessions**. A bar session starts
 automatically when a Member makes the first sale for that session. From that
-first sale, a configurable duration starts; in practice, a session usually lasts
-about one to one and a half hours. The active bar session applies to all Members
+first sale, a configurable duration starts; the default is 90 minutes. The
+product sets no business minimum or maximum for the duration. The active bar session applies to all Members
 working on the same activity.
 
 When the duration expires, the bar session closes automatically. The next new
-sale starts a new bar session. The duration is configurable per activity so the
-organisation can choose what works in practice.
+sale starts a new bar session. The Supervisor configures the duration per
+activity to match what works in practice.
 
 When a bar session closes, open approval requests are automatically rejected and
 reserved amounts are released. A Member can also cancel a request earlier when
@@ -448,7 +455,7 @@ The product distinguishes the following states and transitions:
 - **Sale completed:** the sale is accepted and the wallet balance is reduced;
 - **Sale rejected or cancelled:** the sale is not completed and any reservation
   is released;
-- **Refund recorded:** the organisation has recorded money being returned to a
+- **Refund recorded:** a Supervisor has recorded money being returned to a
   participant or family;
 - **Correction recorded:** an original top-up, sale or refund remains visible
   and a correcting entry explains what changed.
@@ -459,7 +466,9 @@ explanation and preserve the original event.
 ## 9. Restricted purchases and exceptions
 
 Some products can be age-restricted, and categories or products can have
-purchase limits. The minimum age and purchase limits are configured per product
+purchase limits. A purchase limit applies per bar session; a new bar session
+starts a new limit period. It is separate from the maximum number of units of
+a product in one sale. The minimum age and purchase limits are configured per product
 and per activity.
 
 Age is calculated from the date of birth and the date on which the purchase
@@ -467,15 +476,16 @@ takes place.
 
 The normal rule is to block a sale when the participant is too young or when a
 purchase limit would be exceeded. For example, a participant may normally buy
-no more than two bags of crisps, while a Supervisor may approve an exception
+no more than two bags of crisps during one bar session, while a Supervisor may
+approve an exception
 for five bags when there is a valid reason.
 
 Only the Supervisor or Assistant Supervisor can approve an exception. Every
 exception must record the reason, participant, product, applicable rule,
 decision-maker and time of the decision.
 
-The product does not interpret legislation on its own. The organisation is
-responsible for setting and checking the correct rules and ages.
+The product does not interpret legislation on its own. The Supervisor of the
+activity is responsible for setting and checking the correct rules and ages.
 
 ### Asynchronous approval
 
@@ -569,7 +579,7 @@ A name badge contains:
   names;
 - a visual marker for the participant's group when the Groups module is enabled.
 
-The organisation can configure the group marker using a colour, icon, image or
+The Supervisor can configure the group marker using a colour, icon, image or
 combination.
 
 Badges can be generated for all participants, one group when the Groups module
@@ -608,7 +618,7 @@ wallet does not need to be used for new sales.
 The product must retain personal data for as little time as possible. We, as the
 makers of this application, are responsible for designing, enforcing and clearly
 documenting this privacy behaviour. Privacy documentation is part of the
-product, not an instruction that is left to the organisation to create later.
+product, not an instruction that is left to Supervisors to create later.
 
 The product must include clear, human-readable privacy information that
 explains:
@@ -622,9 +632,11 @@ explains:
 - what is anonymised and what aggregated information may remain.
 
 The privacy rules must be visible to the people operating the product and must
-be reflected in the product behaviour. The organisation can review and approve
-the wording, but the application must not rely on the organisation to discover
-or define its privacy safeguards.
+be reflected in the product behaviour. The application must not rely on
+Platform Hosts or Supervisors to discover or define its privacy safeguards.
+
+The privacy behaviour is described here in plain language. Legal references are
+not part of this vision; they follow from a later legal review.
 
 ### Retention rules
 
@@ -638,12 +650,20 @@ or define its privacy safeguards.
 - After that, personal data is anonymised automatically and irreversibly.
 
 This process is automatic and must not depend on someone manually closing the
-activity. The Supervisor receives timely warnings and can use the two 7-day
-extensions before the deadline.
+activity. Anonymisation completes as soon as reasonably possible; because an
+activity holds a limited amount of data, completion within 24 hours is expected
+under normal circumstances. A failed or delayed anonymisation notifies the
+Platform Host. The primary Supervisor receives warnings 7 days and 2 days before the
+anonymisation deadline, and a Supervisor can use the two 7-day extensions before
+the deadline. The Assistant Supervisor does not receive these general retention
+warnings.
 
 When the relevant future modules are enabled, the same privacy rules apply to
 temporary name badges, room sheets, room lists and other documents containing
 participant information. These documents are not stored as permanent files.
+
+Participant-related print files and exports are temporary: they are deleted
+automatically at most one hour after they are generated.
 
 ### Staff account retention
 
@@ -669,17 +689,38 @@ individuals, such as:
 
 - general totals;
 - product statistics;
-- optional product trends by broad age band, when the number of people in the
-  group is large enough to prevent re-identification.
+- optional product trends by broad age band, when the age band contains at
+  least 10 distinct participants.
+
+The age bands are non-overlapping: 0 to under 3, 3 to under 6, 6 to under 9,
+9 to under 12, 12 to under 16 (ages 12 through 15), and 16 and older.
 
 Raw sales lines and participant-level sales history are not retained after
 anonymisation. Small groups must not produce a statistic that effectively
-identifies one participant. The product should use a minimum group-size
-threshold for any retained age-band trend.
+identifies one participant, so an age band with fewer than 10 distinct
+participants keeps no trend. No group statistics are retained.
 
 Room assignments are deleted because they have no lasting value after the
 activity. The product must not retain a history showing that a specific
 participant attended an earlier activity.
+
+### Backups, erasure and data location
+
+Backups follow the same privacy objectives as the live system and are retained
+for as little time as reasonably possible.
+
+The product supports a documented process for valid erasure requests that
+covers the live database, generated exports, archives and, where technically
+possible, backups. When backup data cannot be changed immediately, the
+documentation describes how it is isolated, how it expires and how a restore is
+prevented from reintroducing erased personal data.
+
+Security audit logs are retained only as long as reasonably necessary for
+security, incident investigation and applicable legal obligations.
+
+All personal data is stored and processed within the European Economic Area.
+This applies to the application, databases, backups and relevant external
+services where technically and contractually applicable.
 
 ## 14. MVP goals
 
@@ -739,7 +780,7 @@ These are possible extensions, but are not part of the first cash-only version:
 - the optional Rooms module;
 - the optional Name Badges module;
 - technical notifications through Slack, Telegram or another channel;
-- stock management if the organisation later proves it is needed.
+- stock management if it later proves to be needed.
 
 Optional modules can later be activated independently per activity. The product
 may eventually support different service levels or paid modules as a SaaS
@@ -760,9 +801,10 @@ deliberately not part of this vision or the MVP.
   mattered at the time.
 - **Keep print useful:** when a future print module is enabled, room and group
   information must also work away from a screen.
-- **Keep the organisation in control:** each organisation defines its rules and,
-  when optional modules are enabled, its group markers, retention periods and
-  closing policies.
+- **Keep the Supervisor in control:** the Supervisor of each activity defines
+  its purchase rules and end-of-activity policy and, when optional modules are
+  enabled, its group markers; the retention rules themselves are fixed by the
+  platform.
 - **Inform people in time:** users receive notifications when their account,
   activity or privacy deadline requires attention.
 - **Do not track people unnecessarily:** the product must never turn activity
