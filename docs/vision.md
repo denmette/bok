@@ -235,8 +235,11 @@ The product supports two ways to register an activity:
 An activity registration request should contain enough general information for a
 decision, such as the activity name, planned dates, location and proposed
 Supervisor. It must not require participant data at this stage. A
-public request must include a contact method so the Platform Host can respond;
-this contact information belongs to the request and is not participant data.
+public request must include a contact email address so the Platform Host can
+respond. The requester confirms it through a single-use confirmation link before
+the request enters the Platform Host's review queue. The link is valid for 7 days;
+an unconfirmed request is removed when it expires. This contact information
+belongs to the request and is not participant data.
 
 After approval, the Platform Host can link the request to an existing Supervisor
 account or send an invitation so the proposed Supervisor can complete an
@@ -250,10 +253,15 @@ An activity has a clear lifecycle:
 - **Active:** the activity is running and daily operations are allowed;
 - **Completed:** the planned activity has ended and the retention period is
   running;
-- **Cancelled:** the activity will not take place; the Platform Host or the
-  primary Supervisor cancels it, and the product records who did so and when;
-  any participant data follows the same privacy cleanup rules using the
-  cancellation date;
+- **Cancelled:** the activity will not take place; only an activity in
+  Preparation can be cancelled, by the Platform Host or the primary Supervisor,
+  and the product records who did so and when; any participant data follows the
+  same privacy cleanup rules using the cancellation date;
+- **Interrupted:** an active activity stopped before its planned end; the
+  Platform Host or the primary Supervisor interrupts it, and the product records
+  who did so and when. No new sales, top-ups or approval requests are allowed;
+  refunds and corrections remain possible until anonymisation, which is counted
+  from the interruption date;
 - **Anonymised:** personal data has been removed or anonymised and the activity
   can only show permitted aggregated results.
 
@@ -264,11 +272,10 @@ Platform Host assigns a Supervisor to an activity. The Supervisor assigns
 Members to the activity by entering their details. The Supervisor cannot search
 or browse a directory of existing Members.
 
-When the entered details match an existing user account, that user receives a
-notification that they were added to the activity. When there is no match, the
-product sends an invitation to create an account and complete the required
-details. The product must avoid exposing other users' account information while
-checking for a possible match.
+The entered email address receives a pending assignment for the activity and a
+message that names it. The assignment is claimed when the person signs in, or
+completes an invitation, with that email address. The product never reveals or
+confirms to the Supervisor whether a user account exists for the address.
 
 A Member may be assigned to more than one activity, including activities whose
 calendar dates overlap. An overlap on only one calendar day is allowed without
@@ -307,7 +314,10 @@ Participant data normally arrives through an Excel or CSV file, but the
 Supervisor must also be able to add or edit participants manually.
 
 An import is first shown as a preview and validation list. Invalid or incomplete
-rows are clearly marked and must not silently become valid participants. The
+rows are clearly marked and must not silently become valid participants. An
+exact duplicate (same first name, surname and date of birth) is refused, in an
+import and in manual entry alike. A possible duplicate (same first name and surname with a
+different or missing date of birth) is shown for the Supervisor's review in both cases. The product never merges participants. The
 Supervisor confirms which data is finally imported.
 
 Minimum participant data is:
@@ -326,7 +336,7 @@ profile.
 
 ## 6. Family members and shared wallets
 
-Participants can be linked as family members or members of one household. This
+Participants can be linked as Family members. This
 is useful when parents give money for several children but the money is not
 divided per child.
 
@@ -335,8 +345,16 @@ There are two options:
 - each participant has an individual wallet;
 - several participants use one shared family wallet.
 
+Family relationships and family wallets are separate in purpose. Participants
+can be linked as Family members without sharing a wallet; a shared family
+wallet exists only when money was brought for several family members together,
+and only for Participants already linked as Family members.
+
 Only the Supervisor decides which participants may be linked to a shared family
-wallet.
+wallet. A participant can be removed from a family wallet while at least one
+other participant stays linked; the wallet and its balance stay with them.
+Removing the last participant is blocked while the wallet has a balance or
+financial transactions.
 
 A shared family wallet is never used silently. When one participant does not
 have enough individual balance, the product explicitly asks for confirmation
@@ -375,7 +393,9 @@ remains a product decision outside the first cash-only version.
 
 The available balance must always be understandable to staff. A purchase may not
 exceed the available balance, except when an explicitly permitted shared family
-wallet is used.
+wallet is used. A correction that reverses an earlier financial event may leave
+a wallet with a negative balance; new sales from that wallet stay blocked until
+the balance covers them.
 
 ## Product catalogue and purchase rules
 
@@ -467,8 +487,9 @@ explanation and preserve the original event.
 
 Some products can be age-restricted, and categories or products can have
 purchase limits. A purchase limit applies per bar session; a new bar session
-starts a new limit period. It is separate from the maximum number of units of
-a product in one sale. The minimum age and purchase limits are configured per product
+starts a new limit period, and units sold through an approved exception do not
+count toward it. It is separate from the maximum number of units of a product
+in one sale. The minimum age and purchase limits are configured per product
 and per activity.
 
 Age is calculated from the date of birth and the date on which the purchase
@@ -610,8 +631,11 @@ refund records:
 - Supervisor;
 - optional note.
 
-A refund is an administrative confirmation. After the activity is completed, the
-wallet does not need to be used for new sales.
+A refund is an administrative confirmation. After the activity is completed, the wallet does not need to be used for new sales.
+
+A wallet with a negative balance after a correction is shown in a separate list
+of the closing overview with its negative amount, for the Supervisor to review;
+it is never a refund task.
 
 ## 13. Privacy as a product goal
 
@@ -655,7 +679,8 @@ activity holds a limited amount of data, completion within 24 hours is expected
 under normal circumstances. A failed or delayed anonymisation notifies the
 Platform Host. The primary Supervisor receives warnings 7 days and 2 days before the
 anonymisation deadline, and a Supervisor can use the two 7-day extensions before
-the deadline. The Assistant Supervisor does not receive these general retention
+the deadline. After an extension, only the warning 2 days before the new
+deadline is sent. The Assistant Supervisor does not receive these general retention
 warnings.
 
 When the relevant future modules are enabled, the same privacy rules apply to
@@ -676,8 +701,8 @@ Staff accounts follow a separate retention rule from participant data:
   one-year inactivity period;
 - if there is no response within 30 days, the account is disabled and
   unnecessary personal profile data is removed;
-- only the minimum information required for security, audit or legal obligations
-  may remain.
+- only the email address, the name and the security audit references required
+  for security, audit or legal obligations may remain.
 
 The Platform Host can restore or recreate access when a former staff member
 needs to return.
@@ -689,8 +714,9 @@ individuals, such as:
 
 - general totals;
 - product statistics;
-- optional product trends by broad age band, when the age band contains at
-  least 10 distinct participants.
+- optional product trends by broad age band, based on each participant's age
+  on the date of each sale, when the age band contains at least 10 distinct
+  participants.
 
 The age bands are non-overlapping: 0 to under 3, 3 to under 6, 6 to under 9,
 9 to under 12, 12 to under 16 (ages 12 through 15), and 16 and older.

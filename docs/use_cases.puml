@@ -29,7 +29,7 @@ rectangle "Bar op Kamp" {
     usecase "UC-004\nAppoint Primary Supervisor" as UC004
     usecase "UC-005\nConfigure Activity Settings" as UC005
     usecase "UC-006\nAdvance Activity Status" as UC006
-    usecase "UC-007\nCancel Activity" as UC007
+    usecase "UC-007\nManage Activity Termination" as UC007
     usecase "UC-008\nAdd Member To Activity" as UC008
     usecase "UC-009\nCreate User Account" as UC009
     usecase "UC-010\nComplete User Account" as UC010
@@ -110,6 +110,7 @@ member --> UC030
 supervisor --> UC031
 member --> UC032
 member --> UC033
+supervisor --> UC033
 UC030 .> UC028 : <<extend>>
 
 ' ---------- Closing, privacy and notifications ----------
@@ -126,6 +127,7 @@ host --> UC041
 ' ---------- Secondary actors ----------
 UC011 --> idp
 UC010 --> idp
+UC001 --> email
 UC002 --> email
 UC004 --> email
 UC008 --> email

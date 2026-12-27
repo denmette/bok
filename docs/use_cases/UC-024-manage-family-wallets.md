@@ -1,0 +1,106 @@
+# Use Case: Manage Family Wallets
+
+## Overview
+
+**Use Case ID:** UC-024  
+**Use Case Name:** Manage Family Wallets  
+**Primary Actor:** Supervisor  
+**Goal:** Decide which Participants share one Family Wallet, so that money brought for several family members need not be divided per child.  
+**Trigger:** Supervisor learns that money is brought for several Participants together.  
+**Status:** Draft  
+
+**Requirements:** [FR-054, FR-055](../requirements.md)
+
+## Preconditions
+
+- Supervisor is signed in and the Selected Activity is in status Preparation or Active.
+- The Participants who share the money exist in the Activity and are linked as Family members (UC-023).
+
+## Main Success Scenario
+
+1. Supervisor opens the Family Wallets of the Selected Activity.
+2. System lists the Family Wallets with their linked Participants and balances.
+3. Supervisor creates a Family Wallet with a name and selects the Participants who share it.
+4. System checks that all selected Participants are linked as members of one Family and that none is linked to another Family Wallet.
+5. System creates the Family Wallet with balance 0.00, links the Participants and shows the Family Wallet with them at the bar.
+
+## Alternative Flows
+
+### A1: Participant Already Linked
+
+**Trigger:** A selected Participant is linked to another Family Wallet (step 4)  
+**Flow:**
+
+1. System marks the Participant and names the other Family Wallet.
+2. Use case continues at step 3.
+
+### A2: Not Linked As One Family
+
+**Trigger:** A selected Participant is not linked as a member of the same Family as the others (step 4)  
+**Flow:**
+
+1. System marks the Participant and states that the Family relationship is recorded first (UC-023).
+2. Use case continues at step 3.
+
+### A3: Link Another Participant
+
+**Trigger:** Supervisor selects an existing Family Wallet and links another Participant (step 3)  
+**Flow:**
+
+1. System checks that the Participant is a member of the same Family and not linked to another Family Wallet, and stores the link.
+2. Use case ends.
+
+### A4: Remove A Participant From The Family Wallet
+
+**Trigger:** Supervisor removes a Participant from a Family Wallet to which at least one other Participant stays linked (step 3)  
+**Flow:**
+
+1. System removes the link of that Participant; the Family Wallet and its balance stay with the remaining linked Participants.
+2. Use case ends.
+
+### A5: Remove The Last Participant Or The Family Wallet
+
+**Trigger:** Supervisor removes the last linked Participant from a Family Wallet, or removes the Family Wallet (step 3)  
+**Flow:**
+
+1. System checks that the Family Wallet has balance 0.00, no open Reservation and no financial entries.
+2. System removes the Family Wallet and the links of its Participants.
+3. Use case ends.
+
+### A6: Family Wallet In Use
+
+**Trigger:** The Family Wallet whose last Participant is removed, or which is removed, has a balance, an open Reservation or financial entries (step 3)  
+**Flow:**
+
+1. System refuses the removal and names the reason.
+2. Use case ends.
+
+## Postconditions
+
+### Success Postconditions
+
+- The Family Wallet exists with exactly the linked Participants the Supervisor chose, or is removed without balance and financial entries.
+
+### Failure Postconditions
+
+- No Participant is linked to more than one Family Wallet.
+- No Family Wallet links Participants who are not members of one Family.
+- No Family Wallet with a balance, an open Reservation or financial entries is left without a linked Participant or removed.
+
+## Business Rules
+
+### BR-001: One Family Wallet Per Participant
+
+A Participant is linked to at most one Family Wallet and always keeps an Individual Wallet.
+
+### BR-002: Last Participant
+
+A Participant can be removed from a Family Wallet while at least one other Participant stays linked; the Family Wallet and its balance stay with the remaining Participants. Removing the last Participant, or the Family Wallet itself, is refused while the Family Wallet has a balance, an open Reservation or financial entries.
+
+### BR-003: Separate From Family Relationship
+
+A Family Wallet exists only when Participants share money brought for several family members, and only for Participants linked as members of one Family (UC-023 BR-005). Not every Family uses a Family Wallet; linking Participants as a Family creates no Family Wallet.
+
+### BR-004: Only Supervisors Link
+
+Only a Supervisor links Participants to a Family Wallet or removes them; a Member cannot.

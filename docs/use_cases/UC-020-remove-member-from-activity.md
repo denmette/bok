@@ -1,0 +1,50 @@
+# Use Case: Remove Member From Activity
+
+## Overview
+
+**Use Case ID:** UC-020  
+**Use Case Name:** Remove Member From Activity  
+**Primary Actor:** Supervisor  
+**Goal:** End a team member's access to the Selected Activity when they no longer help, for example after leaving early.  
+**Trigger:** Supervisor decides that a team member no longer needs access.  
+**Status:** Draft  
+
+**Requirements:** [FR-037](../requirements.md)
+
+## Preconditions
+
+- Supervisor is signed in and the Selected Activity is not Anonymised.
+
+## Main Success Scenario
+
+1. Supervisor opens the team of the Selected Activity.
+2. System lists the Members and Assistant Supervisors of the Activity.
+3. Supervisor selects a Member or Assistant Supervisor, chooses to remove them and confirms.
+4. System removes their role in the Activity at once and adds a notification to their Notification Centre.
+
+## Alternative Flows
+
+### A1: Primary Supervisor Selected
+
+**Trigger:** The selected person is the Primary Supervisor (step 3)  
+**Flow:**
+
+1. System refuses the removal and states that only the Platform Host can replace the Primary Supervisor (UC-004).
+2. Use case ends.
+
+## Postconditions
+
+### Success Postconditions
+
+- The person has no access to the Activity.
+- Sales and other records they made remain attributed to them.
+
+### Failure Postconditions
+
+- The team of the Activity remains unchanged.
+
+## Business Rules
+
+### BR-001: Access Only
+
+Removing a team member changes access only; it records nothing about attendance or presence.

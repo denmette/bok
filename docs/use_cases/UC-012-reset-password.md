@@ -1,0 +1,69 @@
+# Use Case: Reset Password
+
+## Overview
+
+**Use Case ID:** UC-012  
+**Use Case Name:** Reset Password  
+**Primary Actor:** Staff User  
+**Secondary Actors:** Email Service  
+**Goal:** Regain password sign-in after forgetting the password.  
+**Trigger:** Staff User reports that they forgot their password.  
+**Status:** Draft  
+
+**Requirements:** [FR-023, NFR-012, NFR-021](../requirements.md)
+
+## Preconditions
+
+_None — the function is available before sign-in._
+
+## Main Success Scenario
+
+1. Staff User chooses "forgot password" on the sign-in page.
+2. System asks for the email address of the User Account.
+3. Staff User enters the email address.
+4. System states that a reset link has been sent if an active User Account with password sign-in uses that address, and Email Service delivers a single-use reset link to it.
+5. Staff User opens the reset link.
+6. System checks that the link is valid and unused.
+7. Staff User enters a new password.
+8. System stores the new password securely, marks the link as used, records the change in the Security Audit Log and confirms it.
+
+## Alternative Flows
+
+### A1: No Matching User Account
+
+**Trigger:** No active User Account with password sign-in uses the email address (step 4)  
+**Flow:**
+
+1. System shows the same statement as in step 4 and sends no email.
+2. Use case ends.
+
+### A2: Link Expired Or Used
+
+**Trigger:** The reset link is older than 60 minutes or already used (step 6)  
+**Flow:**
+
+1. System states that the link is no longer valid and offers to request a new one.
+2. Use case ends.
+
+## Postconditions
+
+### Success Postconditions
+
+- The User Account has the new password; the old password no longer grants access.
+- The second factor of the User Account is unchanged and still required.
+- The reset link cannot be used again.
+
+### Failure Postconditions
+
+- The old password remains the valid password.
+- The Staff User learns nothing about whether a User Account uses the entered email address.
+
+## Business Rules
+
+### BR-001: Reset Link Validity
+
+A reset link can be used once, within 60 minutes of being sent.
+
+### BR-002: Same Statement
+
+The statement of step 4 is identical whether or not a matching User Account exists.
