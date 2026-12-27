@@ -39,8 +39,8 @@ rectangle "Bar op Kamp" {
     usecase "UC-014\nRestore User Account" as UC014
     usecase "UC-015\nRemove Activity Access" as UC015
     usecase "UC-016\nSwitch Selected Activity" as UC016
-    usecase "UC-017\nKeep User Account" as UC017
-    usecase "UC-018\nCheck Account Inactivity" as UC018
+    usecase "UC-017\nKeep User Account" as UC017 #LightGray
+    usecase "UC-018\nCheck Account Inactivity" as UC018 #LightGray
     usecase "UC-019\nAppoint Assistant Supervisor" as UC019
     usecase "UC-020\nRemove Member From Activity" as UC020
     usecase "UC-021\nManage Product Catalogue" as UC021
@@ -64,6 +64,9 @@ rectangle "Bar op Kamp" {
     usecase "UC-039\nWarn Before Anonymisation" as UC039
     usecase "UC-040\nHandle Notifications" as UC040
     usecase "UC-041\nProcess Erasure Request" as UC041
+    usecase "UC-042\nDelete User Account" as UC042
+    usecase "UC-043\nResend Invitation" as UC043
+    usecase "UC-044\nRemove Expired Registration Requests" as UC044
 }
 
 ' ---------- Activity registration and setup ----------
@@ -74,6 +77,7 @@ host --> UC003
 host --> UC004
 supervisor --> UC005
 scheduler --> UC006
+scheduler --> UC044
 host --> UC007
 primary --> UC007
 
@@ -87,8 +91,9 @@ host --> UC013
 host --> UC014
 host --> UC015
 staff --> UC016
-staff --> UC017
-scheduler --> UC018
+staff --> UC042
+supervisor --> UC043
+host --> UC043
 
 ' ---------- Activity team ----------
 primary --> UC019
@@ -135,17 +140,32 @@ UC009 --> email
 UC011 --> email
 UC012 --> email
 UC013 --> email
-UC018 --> email
+UC014 --> email
+UC043 --> email
 UC030 --> email
 UC037 --> email
 UC038 --> email
 UC039 --> email
 UC008 --> host
 UC038 --> host
+UC006 --> host
+UC011 --> host
+UC037 --> host
+UC039 --> host
+
+note right of UC017
+  Obsolete: automatic inactivity
+  disabling was removed; Staff Users
+  delete their own account (UC-042).
+end note
 
 note right of UC030
   Extends Register Sale when a
   Purchase Rule blocks the Sale.
 end note
+
+legend right
+  |<#LightGray>| Status: Obsolete |
+endlegend
 
 @enduml

@@ -5,7 +5,7 @@
 **Use Case ID:** UC-011  
 **Use Case Name:** Sign In  
 **Primary Actor:** Staff User  
-**Secondary Actors:** Identity Provider, Email Service  
+**Secondary Actors:** Identity Provider, Email Service, Platform Host  
 **Goal:** Get access to the operational application with one's own User Account.  
 **Trigger:** Staff User asks to sign in to the operational application.  
 **Status:** Draft  
@@ -23,7 +23,7 @@
 3. Staff User chooses to sign in through an Identity Provider.
 4. Identity Provider confirms the identity of the Staff User.
 5. System checks that the User Account linked to the identity is active.
-6. System records the sign-in in the Security Audit Log, restarts the one-year inactivity period of the User Account, and activates every Pending Assignment linked to the email address of the User Account.
+6. System activates every Pending Assignment linked to the email address of the User Account and records the sign-in and any activated role in the Security Audit Log.
 7. System signs the Staff User in and shows the dashboard of the Selected Activity.
 
 ## Alternative Flows
@@ -47,7 +47,7 @@
 
 ### A3: Wrong Password Or Second Factor
 
-**Trigger:** The password or the second factor is wrong (step 3)  
+**Trigger:** The password or the second factor entered for password sign-in is wrong (step 3)  
 **Flow:**
 
 1. System refuses the sign-in without saying which part was wrong and records the failed attempt in the Security Audit Log.
@@ -83,9 +83,8 @@
 ### Success Postconditions
 
 - The Staff User is signed in with the permissions of their role in the Selected Activity.
-- The sign-in is recorded in the Security Audit Log.
-- The one-year inactivity period of the User Account starts again.
 - Every Pending Assignment for the email address of the User Account is an active role.
+- The sign-in is recorded in the Security Audit Log.
 
 ### Failure Postconditions
 
@@ -100,16 +99,12 @@ Password sign-in always requires the second factor (UC-010 BR-002).
 
 ### BR-002: Brute-Force Protection
 
-Repeated failed password sign-ins for one User Account lead to rate limiting and a temporary block, and are reported to the Platform Host.
+Repeated failed password sign-ins for one User Account lead to rate limiting and a temporary block, and are monitored and reported to the Platform Host. Repeated failed or suspicious sign-ins never disable the User Account; only a Platform Host can disable it, with a reason (UC-013 BR-004).
 
-### BR-003: Sign-in Restarts Inactivity
+### BR-003: Claiming Pending Assignments
 
-Every successful sign-in restarts the one-year inactivity period of the User Account (UC-018).
+At every successful sign-in, each Pending Assignment linked to the email address of the User Account (UC-008 BR-003) becomes an active role.
 
-### BR-004: Claiming Pending Assignments
+### BR-004: Selected Activity After Sign-in
 
-A Pending Assignment (UC-008 BR-003) becomes an active role at the first sign-in of a User Account with the same email address.
-
-### BR-005: Selected Activity After Sign-in
-
-After sign-in, the Selected Activity is the Activity the Staff User selected last, or the only Activity they have a role in.
+After sign-in, the Selected Activity is the Activity the Staff User selected last, when the Staff User still has a role in it and it is not Anonymised. Otherwise it is the only such Activity; when there are several, System asks the Staff User to choose one (UC-016).

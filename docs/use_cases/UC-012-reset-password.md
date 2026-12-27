@@ -18,7 +18,7 @@ _None — the function is available before sign-in._
 
 ## Main Success Scenario
 
-1. Staff User chooses "forgot password" on the sign-in page.
+1. Staff User asks to reset the password while signing in.
 2. System asks for the email address of the User Account.
 3. Staff User enters the email address.
 4. System states that a reset link has been sent if an active User Account with password sign-in uses that address, and Email Service delivers a single-use reset link to it.

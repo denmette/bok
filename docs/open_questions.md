@@ -405,7 +405,7 @@ Disabling every Platform Host would leave the platform without administration of
 
 **Answer:** The last active Platform Host cannot be disabled or lose the role while no replacement exists.  
 **Answered by:** Maarten Casteels, 2026-12-27  
-**Resolved in:** UC-013 BR-002, UC-015 A2  
+**Resolved in:** UC-013 BR-002, UC-015 A3  
 
 ## OQ-032: Are activity roles restored with a User Account?
 
@@ -431,7 +431,7 @@ C-018 keeps only data needed for security, audit or legal obligations without na
 
 **Answer:** After inactivity disabling, the email address and name may remain, together with necessary Security Audit Log references. Unnecessary profile data is removed.  
 **Answered by:** Maarten Casteels, 2026-12-27  
-**Resolved in:** UC-018 BR-003, FR-032, Glossary: User Account  
+**Resolved in:** UC-018 BR-003, FR-032, Glossary: User Account; superseded by OQ-059, which removed inactivity disabling  
 
 ## OQ-034: May an Activity have more than one Assistant Supervisor?
 
@@ -749,3 +749,275 @@ The vision used 'household', which the glossary avoided.
 **Answered by:** Maarten Casteels, 2026-12-27  
 **Resolved in:** Glossary: Family  
 
+## OQ-058: May an Activity be without a Primary Supervisor?
+
+**Element:** Glossary: Primary Supervisor  
+**Raised by:** /spec-review, 2026-12-27  
+**Blocking:** No  
+**Status:** Resolved  
+
+Disabling or removing the Primary Supervisor could leave an Activity without one.
+
+**Answer:** An Active Activity may never exist without a Primary Supervisor; a Preparation Activity may temporarily have none. The Platform Host appoints a replacement before disabling, removing or replacing the Primary Supervisor of an Active Activity.  
+**Answered by:** Maarten Casteels, 2026-12-27  
+**Resolved in:** Glossary: Primary Supervisor, UC-004 BR-001, UC-013 BR-003, UC-015 A1, UC-042 A1, UC-039 A1; extended to Completed and Interrupted activities by OQ-068  
+
+## OQ-059: Are inactive User Accounts disabled automatically?
+
+**Element:** FR-031  
+**Raised by:** /spec-review, 2026-12-27  
+**Blocking:** No  
+**Status:** Resolved  
+
+Automatic inactivity disabling conflicted with keeping the last Platform Host and with account emails.
+
+**Answer:** Automatic inactivity disabling and the inactivity retention flows are removed. A Staff User may delete their own User Account; personal data and Activity access are removed while necessary anonymised audit records may remain.  
+**Answered by:** Maarten Casteels, 2026-12-27  
+**Resolved in:** FR-031 (Rejected), FR-032 (Rejected), FR-111, C-018, UC-017 (Obsolete), UC-018 (Obsolete), UC-042  
+
+## OQ-060: What happens when a role is assigned to a disabled User Account?
+
+**Element:** UC-008 A3  
+**Raised by:** /spec-review, 2026-12-27  
+**Blocking:** No  
+**Status:** Resolved  
+
+Assigning a role to a disabled or invited account could create a second User Account.
+
+**Answer:** No second User Account is created for an email address. A disabled User Account gets a Pending Assignment, every Platform Host is notified and no email is sent while it is disabled; restoring it sends the held Invitation or access notification. Sign-in methods stay stored but disabled. Invitations can be resent by the Supervisor or the Platform Host.  
+**Answered by:** Maarten Casteels, 2026-12-27  
+**Resolved in:** FR-112, FR-113, FR-114, UC-004 A2, UC-004 A3, UC-008 BR-004, UC-013 BR-001, UC-014 BR-002, UC-043  
+
+## OQ-061: May financial entries change when a Participant is removed or erased?
+
+**Element:** NFR-017  
+**Raised by:** /spec-review, 2026-12-27  
+**Blocking:** No  
+**Status:** Resolved  
+
+Removing a Participant and processing an erasure changed financial records before Anonymisation.
+
+**Answer:** Financial records remain available for totals and audit; only the Participant link may be anonymised or removed for erasure.  
+**Answered by:** Maarten Casteels, 2026-12-27  
+**Resolved in:** NFR-017, UC-023 BR-003, UC-041  
+
+## OQ-062: How are Refunds and split Sales corrected?
+
+**Element:** UC-026 BR-002  
+**Raised by:** /spec-review, 2026-12-27  
+**Blocking:** No  
+**Status:** Resolved  
+
+A Refund correction by amount and a correction of a Sale paid from two Wallets were ambiguous.
+
+**Answer:** Refunds cannot be edited to change their amount; they can only be fully reversed through a separate reversing entry. Split Sales are corrected by reversing the original wallet allocations exactly. Purchase Limits use corrected quantities.  
+**Answered by:** Maarten Casteels, 2026-12-27  
+**Resolved in:** FR-086, UC-026 BR-002, UC-026 BR-005, UC-028 BR-003, UC-034 BR-004  
+
+## OQ-063: When does a Bar Session start, and what blocks a negative Wallet?
+
+**Element:** UC-028 BR-005  
+**Raised by:** /spec-review, 2026-12-27  
+**Blocking:** No  
+**Status:** Resolved  
+
+An Approval Request could start a Bar Session without a Sale, and a negative Individual Wallet could still pay through a Family Wallet.
+
+**Answer:** A Bar Session starts with the first Sale or the first Approval Request. A negative Individual Wallet blocks new Sales and Approval Requests, including Family Wallet use.  
+**Answered by:** Maarten Casteels, 2026-12-27  
+**Resolved in:** FR-067, FR-068, Glossary: Bar Session, Glossary: Available Balance, UC-028 BR-005, UC-029 BR-001, UC-030 BR-007  
+
+## OQ-064: Who is the recorder of a Sale from an approved Approval Request?
+
+**Element:** UC-031 BR-005  
+**Raised by:** /spec-review, 2026-12-27  
+**Blocking:** No  
+**Status:** Resolved  
+
+FR-069 requires the Staff User who recorded a Sale.
+
+**Answer:** The Member who created the Approval Request is stored as recorder of the Sale; the approving Supervisor is stored separately as decision-maker.  
+**Answered by:** Maarten Casteels, 2026-12-27  
+**Resolved in:** FR-069, UC-031 BR-005  
+
+## OQ-065: What does Anonymisation remove, and how is a failed run retried?
+
+**Element:** UC-037 BR-006  
+**Raised by:** /spec-review, 2026-12-27  
+**Blocking:** No  
+**Status:** Resolved  
+
+Top-ups and Refunds were missing from the removal, and a retry after a partial removal could recalculate the totals from incomplete data.
+
+**Answer:** All Participant-level financial history is removed: Top-ups, Sales, Refunds, Reservations, Approval Requests, Exceptions, Corrections and Wallet links. Anonymisation is atomic or safely resumable and idempotent, with aggregates stored before personal data is removed. A failed Anonymisation cannot be extended after the deadline.  
+**Answered by:** Maarten Casteels, 2026-12-27  
+**Resolved in:** FR-097, NFR-019, UC-037 BR-006, UC-037 BR-007, UC-038 BR-002  
+
+## OQ-066: Which Wallet gets the money back when one line of a split Sale is reduced?
+
+**Element:** UC-026 BR-005  
+**Raised by:** /spec-review, 2026-12-27  
+**Blocking:** No  
+**Status:** Resolved  
+
+Cancelling a split Sale returns each Wallet its own amount. For a reduction of part of a split Sale, the documents did not say whether the money goes back first to the Individual Wallet, first to the Family Wallet or in proportion to the amounts paid.
+
+**Answer:** A partial reduction returns the money to the Family Wallet first, because the original payment used the Individual Wallet first and the Family Wallet second. A full cancellation reverses both original wallet allocations exactly.  
+**Answered by:** Maarten Casteels, 2026-12-27  
+**Resolved in:** UC-026 BR-005, FR-070, Glossary: Correction  
+
+## OQ-067: Who receives the retention warning of a Cancelled Activity without a Primary Supervisor?
+
+**Element:** UC-039 A1  
+**Raised by:** /spec-review, 2026-12-27  
+**Blocking:** No  
+**Status:** Resolved  
+
+Retention warnings go to the Primary Supervisor only, but an Activity Cancelled from Preparation may have none.
+
+**Answer:** A Cancelled Activity from Preparation may have no Primary Supervisor; all Platform Hosts then receive the retention warnings before automatic Anonymisation.  
+**Answered by:** Maarten Casteels, 2026-12-27  
+**Resolved in:** UC-039 A1, UC-039 BR-001, FR-092, FR-101  
+
+## OQ-068: Must an Activity keep its Primary Supervisor after it was Active?
+
+**Element:** UC-004 BR-001  
+**Raised by:** /spec-review, 2026-12-27  
+**Blocking:** No  
+**Status:** Resolved  
+
+OQ-058 protected only Active activities; a Completed or Interrupted Activity could lose its Primary Supervisor before Anonymisation.
+
+**Answer:** Active, Completed and Interrupted activities retain a Primary Supervisor until Anonymisation. The Platform Host appoints a replacement before the current Primary Supervisor can lose the role or access. A Cancelled Activity from Preparation may remain without a Primary Supervisor; its retention warnings go to all Platform Hosts.  
+**Answered by:** Maarten Casteels, 2026-12-27  
+**Resolved in:** FR-115, Glossary: Primary Supervisor, UC-004 BR-001, UC-006 BR-004, UC-007 BR-005, UC-013 BR-003, UC-015 A1, UC-042 A1, UC-039 BR-001  
+
+## OQ-069: What does delivering an Invitation again mean?
+
+**Element:** UC-004 A2  
+**Raised by:** /spec-review, 2026-12-27  
+**Blocking:** No  
+**Status:** Resolved  
+
+'Delivers the Invitation again' could mean the original, possibly expired link.
+
+**Answer:** A new single-use Invitation link valid for 14 days is created, the previous link becomes invalid immediately, and an expired or used link is never reused.  
+**Answered by:** Maarten Casteels, 2026-12-27  
+**Resolved in:** UC-004 A2, UC-008 A2, UC-043 BR-002, FR-112, Glossary: Invitation  
+
+## OQ-070: Does disabling a User Account remove its roles, and is a reason recorded?
+
+**Element:** UC-013 BR-004  
+**Raised by:** /spec-review, 2026-12-27  
+**Blocking:** No  
+**Status:** Resolved  
+
+UC-014 assumed removed roles and showed a reason that UC-013 never recorded.
+
+**Answer:** Disabling removes all Activity roles and access, recorded in the Security Audit Log. A manual disabling needs a mandatory reason from the Platform Host; automatic security disabling was later excluded by OQ-076. The reason is available to the user where appropriate and stays in the Security Audit Log under its rules. Restoring restores sign-in methods only.  
+**Answered by:** Maarten Casteels, 2026-12-27  
+**Resolved in:** UC-013 BR-004, UC-013 BR-005, UC-014 step 2, FR-025, NFR-021  
+
+## OQ-071: Which corrected values does a Correction refuse?
+
+**Element:** UC-026 BR-006  
+**Raised by:** /spec-review, 2026-12-27  
+**Blocking:** No  
+**Status:** Resolved  
+
+Step 4 checked only the explanation.
+
+**Answer:** A Correction that increases a Sale line, an invalid monetary amount or an amount with more than 2 decimals is refused; a negative balance is allowed only when an earlier financial entry is reversed.  
+**Answered by:** Maarten Casteels, 2026-12-27  
+**Resolved in:** UC-026 A4, UC-026 A5, UC-026 BR-006  
+
+## OQ-072: Does one failed Activity stop the warning run?
+
+**Element:** UC-039 A2  
+**Raised by:** /spec-review, 2026-12-27  
+**Blocking:** No  
+**Status:** Resolved  
+
+A1 ended the use case for one Activity.
+
+**Answer:** Every selected Activity is processed; a failed Activity creates a technical notification and stays eligible for a later run.  
+**Answered by:** Maarten Casteels, 2026-12-27  
+**Resolved in:** UC-039 A1, UC-039 A2, FR-100  
+
+## OQ-073: Which rules apply when a person's data is erased?
+
+**Element:** UC-041 BR-003  
+**Raised by:** /spec-review, 2026-12-27  
+**Blocking:** No  
+**Status:** Resolved  
+
+Erasing a Participant or a User Account bypassed the removal and deletion protections.
+
+**Answer:** Erasing a Participant reuses the Participant-removal rules: no non-zero balance, Reservation, open Approval Request or other unresolved financial operation; a positive balance is refunded or resolved, a negative one corrected first. Erasing a User Account respects the deletion protections for the Primary Supervisor and the last Platform Host.  
+**Answered by:** Maarten Casteels, 2026-12-27  
+**Resolved in:** UC-041 A3, UC-041 A4, UC-041 BR-003  
+
+## OQ-074: Which use case removes expired unconfirmed requests?
+
+**Element:** UC-001 BR-003  
+**Raised by:** /spec-review, 2026-12-27  
+**Blocking:** No  
+**Status:** Resolved  
+
+No step removed a request whose confirmation link was never opened.
+
+**Answer:** A separate Scheduler use case removes unconfirmed public requests once their 7-day link has expired; confirmed and reviewed requests are never removed, and no Participant data is recorded.  
+**Answered by:** Maarten Casteels, 2026-12-27  
+**Resolved in:** UC-044, FR-116, UC-001 BR-003  
+
+## OQ-075: What happens to an Activity that never became Active?
+
+**Element:** UC-006 A2  
+**Raised by:** /spec-review, 2026-12-27  
+**Blocking:** No  
+**Status:** Resolved  
+
+An Activity without a Primary Supervisor stayed in Preparation indefinitely and was never anonymised.
+
+**Answer:** An Activity that never becomes Active and reaches its planned end date is set to Cancelled automatically; its Retention Period starts at the planned end date. No separate status is introduced.  
+**Answered by:** Maarten Casteels, 2026-12-27  
+**Resolved in:** UC-006 A2, UC-006 BR-005, UC-037 BR-001, FR-117, C-017, Glossary: Cancelled  
+
+## OQ-076: May the platform disable a User Account automatically for security reasons?
+
+**Element:** UC-013 BR-004  
+**Raised by:** /spec-review, 2026-12-27  
+**Blocking:** No  
+**Status:** Resolved  
+
+OQ-070 mentioned a technical reason code for automatic disabling, but no flow disabled automatically.
+
+**Answer:** Never. Repeated failed or suspicious sign-ins lead only to rate limiting, temporary blocking and monitoring. Only a Platform Host disables a User Account, always with a reason.  
+**Answered by:** Maarten Casteels, 2026-12-27  
+**Resolved in:** UC-013 BR-004, UC-011 BR-002, NFR-014  
+
+## OQ-077: What does an inactive Category mean at the bar?
+
+**Element:** UC-021 BR-006  
+**Raised by:** /spec-review, 2026-12-27  
+**Blocking:** No  
+**Status:** Resolved  
+
+A Category had an inactive status without a defined effect on its Products.
+
+**Answer:** No Product of an inactive Category can be sold, even when the Product itself is active.  
+**Answered by:** Maarten Casteels, 2026-12-27  
+**Resolved in:** FR-118, Glossary: Category, UC-021 BR-006, UC-028 BR-010, UC-031 A4  
+
+## OQ-078: Who receives the Extension confirmation?
+
+**Element:** UC-038 BR-004  
+**Raised by:** /spec-review, 2026-12-27  
+**Blocking:** No  
+**Status:** Resolved  
+
+FR-101 sends general Activity emails to the Primary Supervisor only.
+
+**Answer:** The Supervisor who used the Extension, the Primary Supervisor when an Assistant Supervisor used it, and every Platform Host. This is an explicit exception to FR-101.  
+**Answered by:** Maarten Casteels, 2026-12-27  
+**Resolved in:** UC-038 BR-004, FR-093, FR-094, FR-101  

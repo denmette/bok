@@ -7,7 +7,7 @@
 **Primary Actor:** Platform Host  
 **Secondary Actors:** Email Service  
 **Goal:** Approve or reject a pending Activity Registration Request with an explanation the Requester receives.  
-**Trigger:** Platform Host opens the pending Activity Registration Requests.  
+**Trigger:** A confirmed Activity Registration Request waits in the review queue.  
 **Status:** Draft  
 
 **Requirements:** [FR-004, FR-005, FR-006, FR-007](../requirements.md)
@@ -75,7 +75,7 @@ Every approval and every rejection carries an explanation that the Requester rec
 
 ### BR-002: Available Only After Assignment
 
-An Activity created from an approved request becomes available to a Supervisor only once its Primary Supervisor assignment is complete (UC-004).
+UC-004 BR-002 applies to an Activity created from an approved request.
 
 ### BR-003: One Decision Per Request
 

@@ -38,7 +38,7 @@
 **Trigger:** The Activity is in status Preparation (step 4)  
 **Flow:**
 
-1. System refuses the Refund and states that Refunds are possible from the start of the Activity until Anonymisation.
+1. System refuses the Refund and states that Refunds are possible in status Active, Completed, Cancelled and Interrupted until Anonymisation.
 2. Use case ends.
 
 ## Postconditions
@@ -65,3 +65,7 @@ Refunds can be recorded in status Active, Completed, Cancelled and Interrupted.
 ### BR-003: Administrative Record
 
 A Refund records that money was returned; the product pays out nothing itself.
+
+### BR-004: Never Edited
+
+A recorded Refund is never changed; a mistake is fixed only by reversing it in full through a separate reversing entry (UC-026 BR-002).

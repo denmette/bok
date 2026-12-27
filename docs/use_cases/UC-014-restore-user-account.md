@@ -5,11 +5,12 @@
 **Use Case ID:** UC-014  
 **Use Case Name:** Restore User Account  
 **Primary Actor:** Platform Host  
+**Secondary Actors:** Email Service  
 **Goal:** Let a former Staff User return with their disabled User Account.  
 **Trigger:** A former Staff User needs access again.  
 **Status:** Draft  
 
-**Requirements:** [FR-026, NFR-021](../requirements.md)
+**Requirements:** [FR-026, FR-114, NFR-021](../requirements.md)
 
 ## Preconditions
 
@@ -18,10 +19,11 @@
 ## Main Success Scenario
 
 1. Platform Host searches for the disabled User Account by email address.
-2. System shows the disabled User Account and why it was disabled.
+2. System shows the disabled User Account, the reason recorded when it was disabled (UC-013 BR-004) and its Pending Assignments.
 3. Platform Host chooses to restore it.
-4. System sets the User Account to active, restarts its one-year inactivity period and records the change in the Security Audit Log.
-5. System states that the User Account has no activity roles and that roles are granted again through UC-004 or UC-008.
+4. System sets the User Account to active, enables its stored sign-in methods and records the change in the Security Audit Log.
+5. Email Service delivers an access notification that names every Activity with a Pending Assignment, or an Invitation when the User Account was never completed.
+6. System states that former activity roles are not restored and are granted again through UC-004 or UC-008.
 
 ## Alternative Flows
 
@@ -37,7 +39,8 @@
 
 ### Success Postconditions
 
-- The User Account is active and has no activity roles.
+- The User Account is active, its stored sign-in methods work again and its former activity roles are not restored.
+- The person received the access notification or the Invitation for every Pending Assignment.
 
 ### Failure Postconditions
 
@@ -47,4 +50,8 @@
 
 ### BR-001: Roles Are Not Restored
 
-Restoring a User Account restores sign-in only; roles and access in activities must be granted again explicitly by the Platform Host (UC-004) or a Supervisor (UC-008).
+Restoring a User Account restores sign-in only; roles and access in activities are granted again explicitly by the Platform Host (UC-004) or a Supervisor (UC-008). Pending Assignments recorded while the User Account was disabled are claimed at the next sign-in (UC-011 BR-003).
+
+### BR-002: Message On Restore
+
+Restoring sends the message that was held back while the User Account was disabled: an access notification, or an Invitation when the User Account was never completed.

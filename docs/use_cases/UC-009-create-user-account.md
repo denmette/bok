@@ -10,7 +10,7 @@
 **Trigger:** Platform Host decides that a new person needs access to the platform.  
 **Status:** Draft  
 
-**Requirements:** [FR-018, FR-099](../requirements.md)
+**Requirements:** [FR-018, FR-099, NFR-021](../requirements.md)
 
 ## Preconditions
 
@@ -22,7 +22,7 @@
 2. System asks for the name and email address of the person.
 3. Platform Host enters the name and email address and confirms.
 4. System checks that no User Account has that email address.
-5. System creates the User Account in status invited.
+5. System creates the User Account in status invited and records the creation in the Security Audit Log.
 6. Email Service delivers an Invitation to the email address.
 
 ## Alternative Flows
@@ -32,7 +32,7 @@
 **Trigger:** A User Account with that email address exists (step 4)  
 **Flow:**
 
-1. System shows the existing User Account and its status.
+1. System shows the existing User Account and its status, and offers to resend the Invitation of an invited User Account (UC-043) or to restore a disabled one (UC-014).
 2. Use case ends.
 
 ### A2: Invalid Email Address
@@ -58,4 +58,4 @@
 
 ### BR-001: Unique Email Address
 
-Each email address belongs to at most one User Account, ignoring upper and lower case.
+Each email address belongs to at most one User Account, ignoring upper and lower case. No use case creates a second User Account for an address in use.

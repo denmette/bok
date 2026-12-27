@@ -5,11 +5,11 @@
 **Use Case ID:** UC-020  
 **Use Case Name:** Remove Member From Activity  
 **Primary Actor:** Supervisor  
-**Goal:** End a team member's access to the Selected Activity when they no longer help, for example after leaving early.  
+**Goal:** End a team member's access to the Selected Activity, or withdraw a Pending Assignment, when the person no longer helps, for example after leaving early.  
 **Trigger:** Supervisor decides that a team member no longer needs access.  
 **Status:** Draft  
 
-**Requirements:** [FR-037](../requirements.md)
+**Requirements:** [FR-037, NFR-021](../requirements.md)
 
 ## Preconditions
 
@@ -18,9 +18,9 @@
 ## Main Success Scenario
 
 1. Supervisor opens the team of the Selected Activity.
-2. System lists the Members and Assistant Supervisors of the Activity.
+2. System lists the Members and Assistant Supervisors of the Activity and the Pending Assignments not yet claimed.
 3. Supervisor selects a Member or Assistant Supervisor, chooses to remove them and confirms.
-4. System removes their role in the Activity at once and adds a notification to their Notification Centre.
+4. System removes their role in the Activity at once, records the access removal in the Security Audit Log and adds a notification to their Notification Centre.
 
 ## Alternative Flows
 
@@ -32,12 +32,21 @@
 1. System refuses the removal and states that only the Platform Host can replace the Primary Supervisor (UC-004).
 2. Use case ends.
 
+### A2: Withdraw A Pending Assignment
+
+**Trigger:** Supervisor selects a Pending Assignment and withdraws it (step 3)  
+**Flow:**
+
+1. System removes the Pending Assignment and records the withdrawal in the Security Audit Log; a later sign-in or Invitation with that email address grants no role in the Activity.
+2. Use case ends.
+
 ## Postconditions
 
 ### Success Postconditions
 
-- The person has no access to the Activity.
+- The person has no access to the Activity, or the withdrawn Pending Assignment no longer exists.
 - Sales and other records they made remain attributed to them.
+- The access removal is recorded in the Security Audit Log.
 
 ### Failure Postconditions
 

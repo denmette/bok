@@ -9,7 +9,7 @@
 **Trigger:** Supervisor chooses to configure the settings of the Selected Activity.  
 **Status:** Draft  
 
-**Requirements:** [FR-011, FR-012, FR-013, FR-014](../requirements.md)
+**Requirements:** [FR-011, FR-012, FR-013, FR-014, C-022](../requirements.md)
 
 ## Preconditions
 
@@ -18,14 +18,22 @@
 ## Main Success Scenario
 
 1. Supervisor opens the settings of the Selected Activity.
-2. System displays the Bar Session duration in minutes, the multiple-units setting and the End-of-Activity Policy.
+2. System displays the Bar Session duration in minutes, the multiple-units setting, the End-of-Activity Policy and the time zone of the Activity.
 3. Supervisor changes one or more settings and saves them.
 4. System checks that the Bar Session duration is a whole number of minutes greater than zero.
 5. System stores the settings and confirms them.
 
 ## Alternative Flows
 
-### A1: Invalid Duration
+### A1: Time Zone Changed After Preparation
+
+**Trigger:** The Supervisor changes the time zone while the Activity is not in status Preparation (step 3)  
+**Flow:**
+
+1. System refuses the change and keeps the stored time zone.
+2. Use case continues at step 3.
+
+### A2: Invalid Duration
 
 **Trigger:** The Bar Session duration is not a whole number of minutes greater than zero (step 4)  
 **Flow:**
@@ -37,7 +45,7 @@
 
 ### Success Postconditions
 
-- The Activity carries the stored Bar Session duration, multiple-units setting and End-of-Activity Policy.
+- The Activity carries the stored Bar Session duration, multiple-units setting, End-of-Activity Policy and time zone.
 
 ### Failure Postconditions
 
@@ -60,3 +68,7 @@ The End-of-Activity Policy is either "refund remaining balance" or "encourage sp
 ### BR-004: Multiple Units
 
 When the multiple-units setting is off, a Sale contains at most one unit of each Product unless the Product sets its own Sale Quantity Maximum (UC-021 BR-004).
+
+### BR-005: Time Zone
+
+The time zone of an Activity is Europe/Brussels unless a Supervisor sets another one while the Activity is in status Preparation; UC-006 BR-001 evaluates its dates in that time zone.

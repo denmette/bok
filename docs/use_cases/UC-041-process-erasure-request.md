@@ -9,7 +9,7 @@
 **Trigger:** Platform Host receives an Erasure Request and has found it valid.  
 **Status:** Draft  
 
-**Requirements:** [FR-103, NFR-020, NFR-024, NFR-021](../requirements.md)
+**Requirements:** [FR-103, FR-108, FR-111, FR-115, NFR-017, NFR-020, NFR-021, NFR-024](../requirements.md)
 
 ## Preconditions
 
@@ -20,9 +20,10 @@
 1. Platform Host chooses to process an Erasure Request and enters the identifying details: the email address of a User Account, or the name and Activity of a Participant.
 2. System shows the matching User Account or Participants with the activities they belong to.
 3. Platform Host selects the records to erase, enters a reference of the request and confirms.
-4. System erases the personal data of the selected records from the live data, the generated exports and the archives, keeping amounts of financial entries without a link to the person.
-5. System marks the erased records for exclusion when a backup is restored and records the erasure with the reference, the Platform Host and the time in the Security Audit Log, without the erased data.
-6. System shows a summary of what was erased and how the backups are handled.
+4. System checks that each selected Participant can be removed (UC-023 BR-003, UC-023 BR-006) and that each selected User Account can be deleted (UC-042 BR-002).
+5. System erases the personal data of the selected records from the live data, the generated exports and the archives: a Participant is removed with the Individual Wallet, the Family relationship and the Family Wallet link as in UC-023 A3, and a User Account is deleted with its roles and access as in UC-042; the link to the person in financial entries is removed or anonymised, and their amounts, dates and Products stay unchanged (NFR-017).
+6. System marks the erased records for exclusion when a backup is restored and records the erasure with the reference, the Platform Host and the time in the Security Audit Log, without the erased data.
+7. System shows a summary of what was erased and how the backups are handled.
 
 ## Alternative Flows
 
@@ -42,6 +43,22 @@
 1. System erases nothing.
 2. Use case ends.
 
+### A3: Participant Financially Not Resolved
+
+**Trigger:** A selected Participant has an Individual Wallet with a balance other than 0.00, an open Reservation or an open Approval Request, or is the last Participant linked to a Family Wallet that has a balance, an open Reservation or financial entries (step 4)  
+**Flow:**
+
+1. System erases nothing and shows what is resolved first: a positive balance refunded (UC-034) or otherwise resolved, a negative balance corrected (UC-026), every open Approval Request decided or cancelled, and the Family Wallet emptied (UC-023 A5, UC-023 A6).
+2. Use case ends.
+
+### A4: Protected User Account
+
+**Trigger:** A selected User Account is Primary Supervisor of an Activity in status Active, Completed or Interrupted, or is the last active Platform Host (step 4)  
+**Flow:**
+
+1. System erases nothing and names the activities or the Platform Host role; a replacement is appointed first (UC-004, UC-013 BR-002).
+2. Use case ends.
+
 ## Postconditions
 
 ### Success Postconditions
@@ -53,7 +70,9 @@
 ### Failure Postconditions
 
 - No personal data is erased without the Platform Host's confirmation.
-- Totals of the Activity stay consistent: financial amounts are kept without a link to the person.
+- No Participant is erased while money or an open financial operation of the Participant is unresolved, and no money is moved into the totals.
+- No Activity in status Active, Completed or Interrupted loses its Primary Supervisor, and the platform keeps an active Platform Host.
+- Totals and audit of the Activity stay consistent: no amount, date or Product of a financial entry changes.
 
 ## Business Rules
 
@@ -64,3 +83,7 @@ The Platform Host checks the validity of the Erasure Request before starting the
 ### BR-002: Backups
 
 Backups that cannot be changed at once are handled by the documented erasure procedure (NFR-024): they are isolated, expire, and are never restored in a way that brings erased personal data back.
+
+### BR-003: Same Rules As Removal And Deletion
+
+Erasing a Participant follows the removal rules of UC-023 BR-003 and UC-023 BR-006; erasing a User Account follows the deletion rules of UC-042 BR-001 and UC-042 BR-002.

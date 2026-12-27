@@ -9,7 +9,7 @@
 **Trigger:** Platform Host or Primary Supervisor learns that the Activity will not take place or will not continue.  
 **Status:** Draft  
 
-**Requirements:** [FR-016, FR-102, FR-106, FR-107, C-017](../requirements.md)
+**Requirements:** [FR-016, FR-102, FR-106, FR-107, FR-115, C-017](../requirements.md)
 
 ## Preconditions
 
@@ -19,9 +19,9 @@
 
 1. Platform Host selects the Activity and chooses to stop it.
 2. System checks that the Activity is in status Preparation, asks for confirmation and shows the Anonymisation date that will follow from today's cancellation.
-3. Platform Host confirms the cancellation.
+3. Platform Host confirms the cancellation, or the Primary Supervisor does in A3.
 4. System sets the Activity to status Cancelled and records who cancelled it and when.
-5. System sets the Anonymisation date to 14 days after the cancellation date and adds a notification to the Notification Centre of the Primary Supervisor and of every Platform Host.
+5. System sets the Anonymisation date to 14 days after the cancellation date and adds a notification to the Notification Centre of the Primary Supervisor, when the Activity has one, and of every Platform Host.
 
 ## Alternative Flows
 
@@ -31,18 +31,26 @@
 **Flow:**
 
 1. System states that a running Activity is interrupted rather than cancelled, asks for confirmation and shows the Anonymisation date that will follow from today's interruption.
-2. Platform Host confirms the interruption.
-3. System sets the Activity to status Interrupted, records who interrupted it and when, rejects every Approval Request waiting for decision and releases its Reservation.
+2. The Staff User who stops the Activity confirms the interruption.
+3. System sets the Activity to status Interrupted, records who interrupted it and when, rejects every Approval Request waiting for decision and releases its Reservation, adds a notification with the reason "Activity interrupted" to the Notification Centre of the Member who created each rejected request, and marks the related Supervisor notifications as handled.
 4. System sets the Anonymisation date to 14 days after the interruption date and adds a notification to the Notification Centre of the Primary Supervisor and of every Platform Host.
 5. Use case ends.
 
 ### A2: Not Confirmed
 
-**Trigger:** Platform Host does not confirm (step 3)  
+**Trigger:** The Staff User who stops the Activity does not confirm (step 3)  
 **Flow:**
 
 1. System keeps the Activity unchanged.
 2. Use case ends.
+
+### A3: Stopped By The Primary Supervisor
+
+**Trigger:** The Primary Supervisor, not the Platform Host, chooses to stop the Selected Activity (step 1)  
+**Flow:**
+
+1. Primary Supervisor opens the Selected Activity and chooses to stop it.
+2. Use case continues at step 2, where the Primary Supervisor confirms instead of the Platform Host.
 
 ## Postconditions
 
@@ -51,6 +59,7 @@
 - The Activity is Cancelled, or Interrupted when it was Active, with the Staff User who stopped it and the date recorded.
 - The Anonymisation date is 14 days after the cancellation or interruption date.
 - No Approval Request of the Activity is waiting for decision.
+- An Interrupted Activity keeps its Primary Supervisor.
 
 ### Failure Postconditions
 
@@ -69,8 +78,12 @@ An Activity can be Cancelled only while it is in status Preparation. An Activity
 
 ### BR-003: Retention From The Stop Date
 
-For a Cancelled or Interrupted Activity, the Retention Period starts at the cancellation or interruption date; UC-037 BR-001 applies.
+For a Cancelled or Interrupted Activity, the Retention Period starts at the cancellation or interruption date; UC-037 BR-001 applies. An Activity that never became Active is cancelled automatically by UC-006 A2, with its Retention Period starting at the planned end date.
 
 ### BR-004: No Operations After Interruption
 
 An Interrupted Activity accepts no Sales, Top-ups or Approval Requests; Refunds and Corrections remain possible until Anonymisation.
+
+### BR-005: Primary Supervisor After Stopping
+
+An Interrupted Activity keeps its Primary Supervisor until Anonymisation (UC-004 BR-001). An Activity Cancelled from Preparation may remain without one; its retention warnings then go to every Platform Host (UC-039 BR-001).

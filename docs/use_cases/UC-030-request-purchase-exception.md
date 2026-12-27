@@ -10,11 +10,11 @@
 **Trigger:** A Purchase Rule blocks a Product in a Sale and the Participant asks for an Exception (UC-028 A4).  
 **Status:** Draft  
 
-**Requirements:** [FR-072, FR-073, FR-074, FR-075, FR-081, FR-101](../requirements.md)
+**Requirements:** [FR-072, FR-073, FR-074, FR-075, FR-081, FR-101, NFR-018](../requirements.md)
 
 ## Preconditions
 
-- Member is signed in and the Selected Activity is in status Active.
+- Member is signed in and registers a Sale in which a Purchase Rule blocks a Product (UC-028).
 
 ## Main Success Scenario
 
@@ -22,8 +22,8 @@
 2. System shows the Participant, the Product, the quantity, the applicable rule and the amount.
 3. Member enters an optional explanation and submits the Approval Request.
 4. System checks that no Approval Request for the same Participant and Product is waiting for decision.
-5. System checks that the Available Balance of the Individual Wallet covers the amount.
-6. System creates the Approval Request with status waiting for decision, reserves the amount on the Individual Wallet, and starts a new Bar Session when none is open.
+5. System checks that the Activity is in status Active, that the Individual Wallet is not negative and that its Available Balance covers the amount, counting every Sale and Reservation recorded on the Wallet up to this moment.
+6. System creates the Approval Request with status waiting for decision, reserves the amount on the Individual Wallet unless A2 already reserved it on both Wallets, and starts a new Bar Session when none is open.
 7. System adds an actionable notification to the Notification Centre of every Supervisor of the Activity, and Email Service delivers an email about the Approval Request to each of them.
 8. System shows the Approval Request in the queue (UC-032), and the Member continues with the next Participant.
 
@@ -45,7 +45,7 @@
 1. System asks for explicit confirmation to reserve the remainder on the Family Wallet.
 2. Member confirms.
 3. System reserves the whole Available Balance of the Individual Wallet and the remainder on the Family Wallet (UC-028 BR-006).
-4. Use case continues at step 6.
+4. Use case continues at step 6, which creates the Approval Request without a second Reservation.
 
 ### A3: Available Balance Too Low
 
@@ -53,6 +53,22 @@
 **Flow:**
 
 1. System refuses the Approval Request and shows the shortfall.
+2. Use case ends.
+
+### A4: Individual Wallet Negative
+
+**Trigger:** The balance of the Individual Wallet is less than 0.00 (step 5)  
+**Flow:**
+
+1. System refuses the Approval Request, also with a Family Wallet, and states that a Supervisor resolves the negative balance first (UC-028 BR-005).
+2. Use case ends.
+
+### A5: Activity Not Active
+
+**Trigger:** The Activity is no longer in status Active (step 5)  
+**Flow:**
+
+1. System refuses the Approval Request and states that Approval Requests are possible only while the Activity is Active (UC-007 BR-004).
 2. Use case ends.
 
 ## Postconditions
@@ -89,3 +105,11 @@ Creating an Approval Request never blocks Sales to other Participants.
 ### BR-005: Recipients
 
 Every Supervisor of the Activity, the Primary Supervisor and each Assistant Supervisor, receives the actionable notification and the email.
+
+### BR-006: No Double Spending
+
+Concurrent Sales and Approval Requests on the same Wallet never reserve or spend more than its Available Balance (NFR-018); the check of step 5 and the Reservation of step 6 happen as one operation.
+
+### BR-007: Bar Session Start
+
+When no Bar Session of the Activity is open, the Approval Request starts one for all Members of the Activity (UC-028 BR-007).

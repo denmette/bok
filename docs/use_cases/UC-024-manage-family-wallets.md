@@ -14,7 +14,7 @@
 ## Preconditions
 
 - Supervisor is signed in and the Selected Activity is in status Preparation or Active.
-- The Participants who share the money exist in the Activity and are linked as Family members (UC-023).
+- The Selected Activity has Participants.
 
 ## Main Success Scenario
 
@@ -49,6 +49,14 @@
 
 1. System checks that the Participant is a member of the same Family and not linked to another Family Wallet, and stores the link.
 2. Use case ends.
+
+### A7: Participant Cannot Be Linked
+
+**Trigger:** The Participant to link to an existing Family Wallet is not a member of the same Family, or is linked to another Family Wallet (step 3)  
+**Flow:**
+
+1. System refuses the link and states the reason: record the Family relationship first (UC-023), or remove the Participant from the other Family Wallet first.
+2. Use case continues at step 3.
 
 ### A4: Remove A Participant From The Family Wallet
 
@@ -85,13 +93,13 @@
 
 - No Participant is linked to more than one Family Wallet.
 - No Family Wallet links Participants who are not members of one Family.
-- No Family Wallet with a balance, an open Reservation or financial entries is left without a linked Participant or removed.
+- No Family Wallet with a balance, an open Reservation or financial entries is left without a linked Participant or removed, and no Family Wallet stays without a linked Participant.
 
 ## Business Rules
 
 ### BR-001: One Family Wallet Per Participant
 
-A Participant is linked to at most one Family Wallet and always keeps an Individual Wallet.
+A Participant belongs to at most one Family, is linked to at most one Family Wallet and always keeps an Individual Wallet.
 
 ### BR-002: Last Participant
 

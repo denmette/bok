@@ -5,7 +5,7 @@
 **Use Case ID:** UC-035  
 **Use Case Name:** Review Closing Overview  
 **Primary Actor:** Supervisor  
-**Goal:** Know which Wallets still contain money without a Refund, and which have a negative balance, so that the closing tasks can be finished before Anonymisation.  
+**Goal:** Know which Wallets still have a positive Available Balance to refund, and which have a negative balance, so that the closing tasks can be finished before Anonymisation.  
 **Trigger:** Supervisor prepares the closing of the Activity.  
 **Status:** Draft  
 
@@ -18,7 +18,7 @@
 ## Main Success Scenario
 
 1. Supervisor opens the closing overview of the Selected Activity.
-2. System shows the End-of-Activity Policy, the Anonymisation date, the total remaining balance, and the refund tasks: every Wallet with a balance greater than 0.00 and no Refund recorded.
+2. System shows the End-of-Activity Policy, the Anonymisation date, the total remaining balance, and the refund tasks: every Wallet whose Available Balance is greater than 0.00.
 3. System shows, in a separate list, every Wallet with a negative balance and its negative amount.
 4. Supervisor selects a Wallet of the refund tasks.
 5. System opens the Refund of that Wallet (UC-034).
@@ -35,7 +35,7 @@
 
 ### A2: Nothing Left To Close
 
-**Trigger:** No Wallet has a balance greater than 0.00 without a Refund and no Wallet has a negative balance (step 2)  
+**Trigger:** No Wallet has an Available Balance greater than 0.00 and no Wallet has a negative balance (step 2)  
 **Flow:**
 
 1. System states that no closing task remains.
@@ -55,7 +55,7 @@ _None — the use case changes no data._
 
 ### BR-001: Refund Task
 
-A Wallet is a refund task while its balance is greater than 0.00 and no Refund is recorded on it.
+A Wallet is a refund task while its Available Balance is greater than 0.00, whatever Refunds were recorded on it before; it leaves the list only once its positive Available Balance has been fully refunded. A reversed Refund (UC-026 BR-002) counts as not recorded.
 
 ### BR-002: Negative Balances Apart
 

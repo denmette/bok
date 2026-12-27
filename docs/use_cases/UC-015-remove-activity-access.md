@@ -9,7 +9,7 @@
 **Trigger:** Platform Host decides that a Staff User no longer needs a role.  
 **Status:** Draft  
 
-**Requirements:** [FR-027, NFR-021](../requirements.md)
+**Requirements:** [FR-027, FR-115, NFR-021](../requirements.md)
 
 ## Preconditions
 
@@ -25,15 +25,23 @@
 
 ## Alternative Flows
 
-### A1: Primary Supervisor Role
+### A1: Primary Supervisor Of An Active, Completed Or Interrupted Activity
 
-**Trigger:** The selected role is the Primary Supervisor of an Activity (step 3)  
+**Trigger:** The selected role is the Primary Supervisor of an Activity in status Active, Completed or Interrupted (step 3)  
 **Flow:**
 
-1. System warns that the Activity will have no Primary Supervisor until a new one is appointed (UC-004).
+1. System refuses the removal; the Platform Host replaces the Primary Supervisor instead (UC-004).
+2. Use case ends.
+
+### A2: Primary Supervisor Of A Preparation Or Cancelled Activity
+
+**Trigger:** The selected role is the Primary Supervisor of an Activity in status Preparation or Cancelled (step 3)  
+**Flow:**
+
+1. System warns that the Activity will have no Primary Supervisor until a new one is appointed (UC-004); a Cancelled Activity may stay without one.
 2. Use case continues at step 4.
 
-### A2: Last Platform Host
+### A3: Last Platform Host
 
 **Trigger:** The selected role is the Platform Host role of the last active Platform Host (step 3)  
 **Flow:**
@@ -51,9 +59,14 @@
 ### Failure Postconditions
 
 - The roles of the User Account remain unchanged.
+- No Activity in status Active, Completed or Interrupted is left without a Primary Supervisor.
 
 ## Business Rules
 
 ### BR-001: Immediate Effect
 
 A removed role grants no access from the moment of removal.
+
+### BR-002: Primary Supervisor Kept Until Anonymisation
+
+UC-013 BR-003 applies to removing the Primary Supervisor role.

@@ -9,7 +9,7 @@
 **Trigger:** Supervisor chooses to work on the catalogue of the Selected Activity.  
 **Status:** Draft  
 
-**Requirements:** [FR-038, FR-039, FR-040, FR-041, FR-042, FR-043, FR-044, FR-045, C-011, NFR-022](../requirements.md)
+**Requirements:** [FR-038, FR-039, FR-040, FR-041, FR-042, FR-043, FR-044, FR-045, C-011, NFR-022, FR-118](../requirements.md)
 
 ## Preconditions
 
@@ -50,7 +50,7 @@
 **Trigger:** A Sale contains the Product, or a Product of the Category (step 3)  
 **Flow:**
 
-1. System refuses the removal and offers to set the Product, or every Product of the Category, to inactive instead.
+1. System refuses the removal and offers to set the Product or the Category to inactive instead.
 2. Use case ends.
 
 ### A4: Invalid Details
@@ -97,4 +97,4 @@ A changed price applies only to Sales recorded after the change.
 
 ### BR-006: Removal
 
-A Category or Product that a historical Sale refers to, directly or through one of its Products, is never removed; it can only be set to inactive. A Category or Product that no Sale refers to can be removed.
+A Category or Product that a historical Sale refers to, directly or through one of its Products, is never removed; it can only be set to inactive. No Product of an inactive Category can be sold at the bar, even when the Product itself is active (FR-118). A Category or Product that no Sale refers to can be removed. A Category or Product that no Sale refers to can be removed.

@@ -17,7 +17,7 @@ _None — the Privacy Information is public._
 
 ## Main Success Scenario
 
-1. Staff User opens the Privacy Information from the public website or the operational application.
+1. Staff User or Requester opens the Privacy Information from the public website or the operational application.
 2. System shows the Privacy Information in the chosen language.
 
 ## Alternative Flows

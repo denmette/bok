@@ -6,7 +6,7 @@
 **Use Case Name:** Close Bar Session  
 **Primary Actor:** Scheduler  
 **Goal:** End a Bar Session after its duration, so that open Approval Requests do not linger and Purchase Limits start anew with the next Bar Session.  
-**Trigger:** The duration of an open Bar Session has passed since its first Sale.  
+**Trigger:** The duration of an open Bar Session has passed since it started.  
 **Status:** Draft  
 
 **Requirements:** [FR-068, FR-082](../requirements.md)  
@@ -14,7 +14,7 @@
 
 ## Preconditions
 
-- A Bar Session of an Activity is open (UC-028).
+- A Bar Session of an Activity is open (UC-028 or UC-030).
 
 ## Main Success Scenario
 
@@ -31,7 +31,7 @@ _None — closing depends only on the elapsed duration; no step can fail or bran
 
 ### Success Postconditions
 
-- The Bar Session is closed; the next Sale starts a new Bar Session with a new Purchase Limit period.
+- The Bar Session is closed; the next Sale or Approval Request starts a new Bar Session with a new Purchase Limit period.
 - No Approval Request of the closed Bar Session is waiting for decision, and none of its Reservations remain.
 
 ### Failure Postconditions
@@ -42,7 +42,7 @@ _None — closing depends only on the elapsed duration; no step can fail or bran
 
 ### BR-001: Duration
 
-A Bar Session closes when the duration it started with (UC-005 BR-002) has passed since its first Sale.
+A Bar Session closes when the duration it started with (UC-005 BR-002) has passed since it started, with its first Sale or its first Approval Request, whichever came first.
 
 ### BR-002: Close Rejects Open Requests
 

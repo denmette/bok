@@ -7,23 +7,23 @@
 **Primary Actor:** Staff User  
 **Secondary Actors:** Identity Provider  
 **Goal:** Turn an Invitation into an active User Account with a sign-in method, and get the access the Invitation grants.  
-**Trigger:** Staff User opens the link of an Invitation.  
+**Trigger:** Staff User receives an Invitation and decides to accept it.  
 **Status:** Draft  
 
-**Requirements:** [FR-019, FR-020, FR-021, FR-022, NFR-012, NFR-013](../requirements.md)
+**Requirements:** [FR-019, FR-020, FR-021, FR-022, FR-035, NFR-012, NFR-013, NFR-021](../requirements.md)
 
 ## Preconditions
 
-- An Invitation was sent to the Staff User (UC-004, UC-008 or UC-009).
+- An Invitation was sent to the Staff User (UC-004, UC-008, UC-009 or UC-043).
 
 ## Main Success Scenario
 
-1. Staff User opens the Invitation link.
+1. Staff User opens the link of the Invitation.
 2. System checks that the Invitation is valid and unused, shows the name and email address of the User Account, and offers the sign-in methods: Identity Provider, Passkey, or password with a second factor.
 3. Staff User chooses to sign in through an Identity Provider.
 4. Identity Provider confirms the identity of the Staff User.
 5. System links the identity to the User Account, sets the User Account to active and marks the Invitation as used.
-6. System activates every pending Primary Supervisor assignment of the User Account and every Pending Assignment linked to its email address, and signs the Staff User in.
+6. System activates every Pending Assignment of the User Account, records the sign-in and the role changes in the Security Audit Log, and signs the Staff User in.
 
 ## Alternative Flows
 
@@ -49,7 +49,7 @@
 **Trigger:** The Invitation is older than 14 days or already used (step 2)  
 **Flow:**
 
-1. System states that the Invitation is no longer valid and that the person who invited the Staff User can send a new one.
+1. System states that the Invitation is no longer valid and that the Supervisor or Platform Host who invited the Staff User can resend it (UC-043).
 2. Use case ends.
 
 ### A4: Identity Not Confirmed
@@ -65,7 +65,7 @@
 ### Success Postconditions
 
 - The User Account is active and has at least one sign-in method.
-- Every pending Primary Supervisor assignment and every Pending Assignment for the email address of the User Account is an active role.
+- Every Pending Assignment of the User Account is an active role.
 - The Invitation is used and cannot be used again.
 
 ### Failure Postconditions
@@ -77,7 +77,7 @@
 
 ### BR-001: Invitation Validity
 
-An Invitation can be used once, within 14 days of being sent.
+An Invitation can be used once, within 14 days of being sent. Resending it (UC-043) makes the earlier link invalid.
 
 ### BR-002: Second Factor For Passwords
 

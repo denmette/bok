@@ -5,11 +5,12 @@
 **Use Case ID:** UC-006  
 **Use Case Name:** Advance Activity Status  
 **Primary Actor:** Scheduler  
+**Secondary Actors:** Platform Host  
 **Goal:** Keep the status of every Activity in line with its planned dates, without a manual step.  
 **Trigger:** A new calendar day starts in the time zone of an Activity.  
 **Status:** Draft  
 
-**Requirements:** [FR-015, FR-083, C-022](../requirements.md)  
+**Requirements:** [FR-015, FR-083, FR-115, FR-117, C-017, C-022](../requirements.md)  
 **Layers:** Service
 
 ## Preconditions
@@ -22,7 +23,7 @@
 2. System sets every Activity in status Preparation whose planned start date is today or earlier and whose Primary Supervisor assignment is complete to status Active.
 3. System sets every Activity in status Active whose planned end date lies before today to status Completed.
 4. System rejects every Approval Request still waiting for decision in an Activity that became Completed and releases its Reservation.
-5. System adds a notification with the reason "Activity ended" to the Notification Centre of the Member who created each rejected Approval Request.
+5. System adds a notification with the reason "Activity ended" to the Notification Centre of the Member who created each rejected Approval Request, and marks the related Supervisor notifications as handled.
 
 ## Alternative Flows
 
@@ -31,20 +32,30 @@
 **Trigger:** An Activity reaches its planned start date without a complete Primary Supervisor assignment (step 2)  
 **Flow:**
 
-1. System keeps the Activity in status Preparation and adds an action-required notification to the Notification Centre of every Platform Host.
+1. System keeps the Activity in status Preparation until its planned end date and, on the first run that finds the Activity without a Primary Supervisor, adds an action-required notification to the Notification Centre of every Platform Host; later runs add no new notification while the condition lasts.
 2. Use case continues at step 3.
+
+### A2: Planned End Date Passed Without Becoming Active
+
+**Trigger:** An Activity still in status Preparation has a planned end date that lies before today (step 2)  
+**Flow:**
+
+1. System sets the Activity to status Cancelled, records that it was cancelled automatically because it never became Active, and sets its Anonymisation date to 14 days after the planned end date.
+2. System adds a notification to the Notification Centre of every Platform Host and of the Primary Supervisor, when there is one.
+3. Use case continues at step 3.
 
 ## Postconditions
 
 ### Success Postconditions
 
 - Every Activity with a Primary Supervisor whose planned start date has come is Active.
-- Every Activity whose planned end date has passed is Completed.
+- Every Active Activity whose planned end date has passed is Completed and keeps its Primary Supervisor; every Activity still in Preparation then is Cancelled.
 - No Approval Request of a Completed Activity is waiting for decision, and none of its Reservations remain.
 
 ### Failure Postconditions
 
 - No Activity in status Cancelled, Interrupted or Anonymised changes status.
+- No Activity stays in status Preparation after its planned end date.
 - No Activity moves back to an earlier status.
 
 ## Business Rules
@@ -60,3 +71,11 @@ An Activity is Completed from the first day after its planned end date.
 ### BR-003: Activity End Rejects Open Requests
 
 When an Activity becomes Completed, every Approval Request still waiting for decision is rejected and its Reservation released.
+
+### BR-004: Primary Supervisor Required
+
+An Activity becomes Active only with a Primary Supervisor, and keeps one while Active, Completed or Interrupted until Anonymisation (UC-004 BR-001).
+
+### BR-005: Never Started
+
+An Activity that never became Active is set to Cancelled automatically from the first day after its planned end date; its Retention Period starts at the planned end date (UC-037 BR-001). No separate status exists for it.

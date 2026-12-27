@@ -8,7 +8,7 @@
 **Secondary Actors:** Email Service  
 **Goal:** Ask inactive Staff Users whether to keep their User Account and disable it when they do not answer, so that staff personal data is not kept indefinitely.  
 **Trigger:** A new calendar day starts in Europe/Brussels.  
-**Status:** Draft  
+**Status:** Obsolete  
 
 **Requirements:** [FR-031, FR-032, C-018, NFR-021](../requirements.md)  
 **Layers:** Service

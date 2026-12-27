@@ -35,11 +35,19 @@
 
 ### A2: Not Confirmed
 
-**Trigger:** Member does not confirm (step 3)  
+**Trigger:** The Staff User who cancels does not confirm (step 3)  
 **Flow:**
 
 1. System keeps the Approval Request waiting.
 2. Use case ends.
+
+### A3: Cancelled By A Supervisor
+
+**Trigger:** A Supervisor, not the Member, chooses to cancel the waiting Approval Request from its notification (step 1)  
+**Flow:**
+
+1. Supervisor opens the notification of the Approval Request (UC-040) and chooses to cancel it.
+2. Use case continues at step 2, where the Supervisor confirms instead of the Member.
 
 ## Postconditions
 

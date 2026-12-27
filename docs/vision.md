@@ -78,6 +78,12 @@ Assistant Supervisor with the same operational rights. The Assistant Supervisor
 can help run the activity, but does not replace the primary Supervisor as the
 person appointed by the Platform Host.
 
+Once an activity is Active, it keeps a primary Supervisor while it is Active,
+Completed or Interrupted, until anonymisation. The Platform Host appoints a
+replacement before the current primary Supervisor can lose the role or access.
+Only an activity in Preparation, or one cancelled from Preparation, may be
+without a primary Supervisor.
+
 An Assistant Supervisor has the same operational and financial permissions as
 the primary Supervisor, including recording and correcting top-ups, recording
 and correcting refunds, correcting sales and deciding bar approval requests.
@@ -134,7 +140,10 @@ when external sign-in is not available.
 
 If password-based sign-in is unavoidable, the product must store only a secure
 password hash and must support multi-factor authentication. Account recovery,
-sign-in notifications and access removal must be handled securely. A user can
+sign-in notifications and access removal must be handled securely. Repeated
+failed or suspicious sign-ins lead to rate limiting, temporary blocking and
+monitoring, never to automatic disabling of the account; only the Platform Host
+disables an account, always with a reason. A user can
 use the same account across all activities and contexts for which they have
 been granted access.
 
@@ -156,7 +165,9 @@ At minimum, the product sends:
 - a notification when a Member is added to an activity or receives an
   invitation to create an account;
 - an advance warning before automatic anonymisation of an activity;
-- confirmation when a Supervisor uses an anonymisation extension;
+- confirmation when a Supervisor uses an anonymisation extension, sent to that
+  Supervisor and, when an Assistant Supervisor used it, also to the primary
+  Supervisor;
 - a notification to the Platform Host when an activity receives an extension;
 - an email to the Platform Host when a technical error or action-required
   problem occurs.
@@ -238,7 +249,7 @@ Supervisor. It must not require participant data at this stage. A
 public request must include a contact email address so the Platform Host can
 respond. The requester confirms it through a single-use confirmation link before
 the request enters the Platform Host's review queue. The link is valid for 7 days;
-an unconfirmed request is removed when it expires. This contact information
+an unconfirmed request is removed automatically when it expires. This contact information
 belongs to the request and is not participant data.
 
 After approval, the Platform Host can link the request to an existing Supervisor
@@ -256,7 +267,10 @@ An activity has a clear lifecycle:
 - **Cancelled:** the activity will not take place; only an activity in
   Preparation can be cancelled, by the Platform Host or the primary Supervisor,
   and the product records who did so and when; any participant data follows the
-  same privacy cleanup rules using the cancellation date;
+  same privacy cleanup rules using the cancellation date. An activity that never
+  became Active, for example because it never received a primary Supervisor, is
+  cancelled automatically once its planned end date has passed, and its retention
+  period counts from the planned end date;
 - **Interrupted:** an active activity stopped before its planned end; the
   Platform Host or the primary Supervisor interrupts it, and the product records
   who did so and when. No new sales, top-ups or approval requests are allowed;
@@ -407,6 +421,8 @@ The Supervisor manages the catalogue for an activity:
 
 - categories group related products;
 - each product has a name, price and active/inactive status;
+- a category can be set inactive; then none of its products can be sold, even
+  when a product itself is still active;
 - a category can define a purchase limit that applies to its products during
   one bar session;
 - an individual product can define a stricter limit than its category;
@@ -423,13 +439,13 @@ The bar is the most frequently used daily function, so the sales flow must be
 fast and simple.
 
 An activity can have multiple **bar sessions**. A bar session starts
-automatically when a Member makes the first sale for that session. From that
-first sale, a configurable duration starts; the default is 90 minutes. The
+automatically when a Member makes the first sale or the first approval request
+for that session. From that start, a configurable duration starts; the default is 90 minutes. The
 product sets no business minimum or maximum for the duration. The active bar session applies to all Members
 working on the same activity.
 
 When the duration expires, the bar session closes automatically. The next new
-sale starts a new bar session. The Supervisor configures the duration per
+sale or approval request starts a new bar session. The Supervisor configures the duration per
 activity to match what works in practice.
 
 When a bar session closes, open approval requests are automatically rejected and
@@ -478,7 +494,8 @@ The product distinguishes the following states and transitions:
 - **Refund recorded:** a Supervisor has recorded money being returned to a
   participant or family;
 - **Correction recorded:** an original top-up, sale or refund remains visible
-  and a correcting entry explains what changed.
+  and a correcting entry explains what changed; a refund is never edited, only
+  reversed in full by a separate entry.
 
 The product must never silently overwrite a financial record. Corrections add an
 explanation and preserve the original event.
@@ -681,7 +698,8 @@ Platform Host. The primary Supervisor receives warnings 7 days and 2 days before
 anonymisation deadline, and a Supervisor can use the two 7-day extensions before
 the deadline. After an extension, only the warning 2 days before the new
 deadline is sent. The Assistant Supervisor does not receive these general retention
-warnings.
+warnings. When a cancelled activity has no primary Supervisor, every Platform
+Host receives the warnings instead.
 
 When the relevant future modules are enabled, the same privacy rules apply to
 temporary name badges, room sheets, room lists and other documents containing
@@ -694,18 +712,19 @@ automatically at most one hour after they are generated.
 
 Staff accounts follow a separate retention rule from participant data:
 
-- an account remains available while it is actively used or explicitly retained;
-- after one year without a login, the product sends the account holder an email
-  asking whether the account should be kept;
-- logging in or explicitly confirming that the account should be kept resets the
-  one-year inactivity period;
-- if there is no response within 30 days, the account is disabled and
-  unnecessary personal profile data is removed;
-- only the email address, the name and the security audit references required
-  for security, audit or legal obligations may remain.
+- an account remains available until its holder deletes it or the Platform Host
+  disables it; there is no automatic disabling after inactivity;
+- a Staff User can delete their own account; their personal data and all
+  activity access are removed, while necessary records, such as sales they
+  recorded and security audit entries, remain with an anonymous reference;
+- a disabled account keeps its sign-in methods stored but unusable; a role
+  assigned to it waits as a pending assignment, the Platform Host is notified
+  and no email is sent to the person;
+- every email address belongs to at most one account.
 
-The Platform Host can restore or recreate access when a former staff member
-needs to return.
+The Platform Host can restore a disabled account when a former staff member
+needs to return. Restoring it sends the invitation or access notification that
+was held back while it was disabled.
 
 ### What may remain after anonymisation
 

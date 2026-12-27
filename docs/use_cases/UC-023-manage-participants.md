@@ -9,7 +9,7 @@
 **Trigger:** Supervisor needs to add, correct, complete, link or remove a Participant.  
 **Status:** Draft  
 
-**Requirements:** [FR-046, FR-050, FR-051, FR-052, FR-053, FR-108, FR-109, C-016, C-019](../requirements.md)
+**Requirements:** [FR-046, FR-050, FR-051, FR-052, FR-053, FR-108, FR-109, NFR-017, C-016, C-019](../requirements.md)
 
 ## Preconditions
 
@@ -50,11 +50,11 @@
 **Trigger:** Supervisor chooses to remove a Participant (step 3)  
 **Flow:**
 
-1. System checks that the Individual Wallet has balance 0.00 and no open Reservation or waiting Approval Request, and that the Participant is not the last Participant linked to a Family Wallet that has a balance or financial entries.
+1. System checks that the Individual Wallet has balance 0.00 and no open Reservation or waiting Approval Request, and that the Participant is not the last Participant linked to a Family Wallet that has a balance, an open Reservation or financial entries.
 2. System asks for confirmation and states that the personal and financial references of the Participant are anonymised first.
 3. Supervisor confirms.
-4. System anonymises every reference to the Participant in Sales, Top-ups, Refunds, Corrections, Approval Requests and Exceptions, so that the entries remain without any link to the person.
-5. System removes the Participant, the Individual Wallet, the Family relationship and the link to a Family Wallet; a Family Wallet and its balance stay with the remaining linked Participants.
+4. System removes or anonymises the link to the Participant in Sales, Top-ups, Refunds, Corrections, Approval Requests and Exceptions; their amounts, dates and Products stay unchanged and count in the totals and audit as before (NFR-017).
+5. System removes the Participant, the Individual Wallet, the Family relationship and the link to a Family Wallet; a Family Wallet and its balance stay with the remaining linked Participants, and an unused Family Wallet left without a linked Participant is removed (UC-024 A5).
 6. Use case ends.
 
 ### A4: Participant Still In A Family Wallet
@@ -67,7 +67,7 @@
 
 ### A5: Last Participant Of A Used Family Wallet
 
-**Trigger:** The Participant to remove is the last Participant linked to a Family Wallet that has a balance or financial entries (step 3)  
+**Trigger:** The Participant to remove is the last Participant linked to a Family Wallet that has a balance, an open Reservation or financial entries (step 3)  
 **Flow:**
 
 1. System refuses the removal and names the Family Wallet.
@@ -95,10 +95,18 @@
 **Flow:**
 
 1. System marks the entry as a possible duplicate, shows the existing Participant and asks the Supervisor to review it.
-2. Supervisor confirms that it is a different person, or cancels the entry.
+2. Supervisor confirms that it is a different person.
 3. Use case continues at step 5.
 
-### A9: Before The Entry Window
+### A9: Possible Duplicate Cancelled
+
+**Trigger:** Supervisor decides, after the possible duplicate is shown, that the entry is the existing Participant (step 4)  
+**Flow:**
+
+1. System discards the entry and stores no Participant.
+2. Use case ends.
+
+### A10: Before The Entry Window
 
 **Trigger:** Today is earlier than 14 days before the start date (step 4)  
 **Flow:**
@@ -106,9 +114,9 @@
 1. System refuses the Participant and shows the first date on which Participants can be added.
 2. Use case ends.
 
-### A10: Invalid Details
+### A11: Invalid Details
 
-**Trigger:** First name or surname is missing or the date of birth is after today (step 4)  
+**Trigger:** First name, surname or date of birth is missing, or the date of birth is after today (step 4)  
 **Flow:**
 
 1. System marks each invalid detail with the reason.
@@ -124,8 +132,8 @@
 
 - No Participant is stored before the entry window opens.
 - Participants are never merged, and no exact duplicate is stored.
-- No identifiable financial history stays linked to a removed Participant.
-- No used Family Wallet is left without a linked Participant.
+- No identifiable financial history stays linked to a removed Participant, and no amount, date or Product of a financial entry changes.
+- No Family Wallet is left without a linked Participant.
 - No Participant is removed while the Individual Wallet has a balance other than 0.00 or a pending financial operation.
 - No money is moved into the totals of the Activity by a removal.
 
@@ -133,7 +141,7 @@
 
 ### BR-001: Entry Window And Validity
 
-The entry window of UC-022 BR-001 and the validity of UC-022 BR-002 apply.
+The entry window of UC-022 BR-001 applies. A Participant added by hand always has a first name, a surname and a date of birth; only an import (UC-022 BR-002) can create a Participant without a date of birth.
 
 ### BR-002: Date Of Birth Before Sales
 
@@ -141,7 +149,7 @@ A Participant without a date of birth cannot buy anything until a Supervisor com
 
 ### BR-003: Removal Anonymises First
 
-A Participant can be removed only while the Individual Wallet has balance 0.00 and no open Reservation or waiting Approval Request; a positive balance is refunded or otherwise resolved and a negative balance corrected or otherwise resolved first. After confirmation, all personal and financial references to the Participant are anonymised, so that no identifiable financial history stays linked to the person. No money is moved into the totals of the Activity.
+A Participant can be removed only while the Individual Wallet has balance 0.00 and no open Reservation or waiting Approval Request; a positive balance is refunded or otherwise resolved and a negative balance corrected or otherwise resolved first. After confirmation, the link to the Participant is removed or anonymised in every financial entry, so that no identifiable financial history stays linked to the person; amounts, dates and Products stay unchanged (NFR-017). No money is moved into the totals of the Activity.
 
 ### BR-004: Duplicates
 
@@ -153,7 +161,7 @@ Participants can be linked as Family members without sharing a Family Wallet; a 
 
 ### BR-006: Last Participant Of A Family Wallet
 
-A Participant cannot be removed while they are the last Participant linked to a Family Wallet that has a balance or financial entries (UC-024 BR-002).
+UC-024 BR-002 applies: a Participant cannot be removed while they are the last Participant linked to a Family Wallet that has a balance, an open Reservation or financial entries.
 
 ### BR-007: One Activity
 

@@ -6,7 +6,7 @@
 **Use Case Name:** Handle Notifications  
 **Primary Actor:** Staff User  
 **Goal:** See what happened and act on every notification that needs action, so that no decision depends on email alone.  
-**Trigger:** Staff User opens the Notification Centre.  
+**Trigger:** Staff User sees that new notifications are waiting.  
 **Status:** Draft  
 
 **Requirements:** [FR-098, NFR-009](../requirements.md)

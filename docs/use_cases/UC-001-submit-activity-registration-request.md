@@ -35,8 +35,9 @@ _None — the public website is open to everyone._
 
 1. System prefills the proposed Supervisor and the contact email address from the Supervisor's User Account.
 2. Supervisor completes the details and submits the Activity Registration Request.
-3. System checks the details as in step 4 and stores the request as pending without a confirmation link, because the email address of the User Account is already confirmed.
-4. Use case ends.
+3. System checks the details as in step 4; when one is missing or invalid, it marks the detail and the Supervisor corrects it and submits again.
+4. System stores the request as pending without a confirmation link, because the email address of the User Account is already confirmed.
+5. Use case ends.
 
 ### A2: Missing Or Invalid Details
 
@@ -51,7 +52,7 @@ _None — the public website is open to everyone._
 **Trigger:** The confirmation link is expired or already used (step 7)  
 **Flow:**
 
-1. System states that the link is no longer valid; an unconfirmed request never enters the review queue and is removed when its link expires.
+1. System states that the link is no longer valid; an unconfirmed request never enters the review queue and is removed when its link expires (UC-044).
 2. Use case ends.
 
 ## Postconditions
@@ -78,4 +79,4 @@ The planned start date is today or later, and the planned end date is on or afte
 
 ### BR-003: Confirmed Contact Email Address
 
-Every Activity Registration Request contains a contact email address, to which the Platform Host's decision is sent. A public request enters the review queue only after the Requester confirmed the address through a single-use confirmation link, valid for 7 days. An unconfirmed request is removed when its link expires. The address belongs to the request and is not Participant data.
+Every Activity Registration Request contains a contact email address, to which the Platform Host's decision is sent. A public request enters the review queue only after the Requester confirmed the address through a single-use confirmation link, valid for 7 days. An unconfirmed request is removed automatically when its link expires (UC-044). The address belongs to the request and is not Participant data.

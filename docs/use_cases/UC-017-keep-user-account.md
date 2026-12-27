@@ -7,7 +7,7 @@
 **Primary Actor:** Staff User  
 **Goal:** Keep one's User Account after a year without sign-in, so that it is not disabled.  
 **Trigger:** Staff User opens the confirmation link of an inactivity email.  
-**Status:** Draft  
+**Status:** Obsolete  
 
 **Requirements:** [FR-031, C-018](../requirements.md)
 
