@@ -1,0 +1,149 @@
+@startuml Use Cases Overview
+left to right direction
+skinparam packageStyle rectangle
+
+' ---------- Primary actors ----------
+actor "Requester" as requester
+actor "Staff User" as staff
+actor "Platform Host" as host
+actor "Supervisor" as supervisor
+actor "Primary Supervisor" as primary
+actor "Assistant Supervisor" as assistant
+actor "Member" as member
+actor "Scheduler" as scheduler
+
+host --|> staff
+supervisor --|> staff
+member --|> staff
+primary --|> supervisor
+assistant --|> supervisor
+
+' ---------- Secondary actors ----------
+actor "Identity Provider" as idp
+actor "Email Service" as email
+
+rectangle "Bar op Kamp" {
+    usecase "UC-001\nSubmit Activity Registration Request" as UC001
+    usecase "UC-002\nDecide Activity Registration Request" as UC002
+    usecase "UC-003\nCreate Activity" as UC003
+    usecase "UC-004\nAppoint Primary Supervisor" as UC004
+    usecase "UC-005\nConfigure Activity Settings" as UC005
+    usecase "UC-006\nAdvance Activity Status" as UC006
+    usecase "UC-007\nCancel Activity" as UC007
+    usecase "UC-008\nAdd Member To Activity" as UC008
+    usecase "UC-009\nCreate User Account" as UC009
+    usecase "UC-010\nComplete User Account" as UC010
+    usecase "UC-011\nSign In" as UC011
+    usecase "UC-012\nReset Password" as UC012
+    usecase "UC-013\nDisable User Account" as UC013
+    usecase "UC-014\nRestore User Account" as UC014
+    usecase "UC-015\nRemove Activity Access" as UC015
+    usecase "UC-016\nSwitch Selected Activity" as UC016
+    usecase "UC-017\nKeep User Account" as UC017
+    usecase "UC-018\nCheck Account Inactivity" as UC018
+    usecase "UC-019\nAppoint Assistant Supervisor" as UC019
+    usecase "UC-020\nRemove Member From Activity" as UC020
+    usecase "UC-021\nManage Product Catalogue" as UC021
+    usecase "UC-022\nImport Participants" as UC022
+    usecase "UC-023\nManage Participants" as UC023
+    usecase "UC-024\nManage Family Wallets" as UC024
+    usecase "UC-025\nRecord Top-up" as UC025
+    usecase "UC-026\nCorrect Financial Entry" as UC026
+    usecase "UC-027\nView Wallet History" as UC027
+    usecase "UC-028\nRegister Sale" as UC028
+    usecase "UC-029\nClose Bar Session" as UC029
+    usecase "UC-030\nRequest Purchase Exception" as UC030
+    usecase "UC-031\nDecide Approval Request" as UC031
+    usecase "UC-032\nReview Approval Request Queue" as UC032
+    usecase "UC-033\nCancel Approval Request" as UC033
+    usecase "UC-034\nRecord Refund" as UC034
+    usecase "UC-035\nReview Closing Overview" as UC035
+    usecase "UC-036\nRead Privacy Information" as UC036
+    usecase "UC-037\nAnonymise Activity" as UC037
+    usecase "UC-038\nExtend Retention Period" as UC038
+    usecase "UC-039\nWarn Before Anonymisation" as UC039
+    usecase "UC-040\nHandle Notifications" as UC040
+    usecase "UC-041\nProcess Erasure Request" as UC041
+}
+
+' ---------- Activity registration and setup ----------
+requester --> UC001
+supervisor --> UC001
+host --> UC002
+host --> UC003
+host --> UC004
+supervisor --> UC005
+scheduler --> UC006
+host --> UC007
+primary --> UC007
+
+' ---------- Accounts and access ----------
+supervisor --> UC008
+host --> UC009
+staff --> UC010
+staff --> UC011
+staff --> UC012
+host --> UC013
+host --> UC014
+host --> UC015
+staff --> UC016
+staff --> UC017
+scheduler --> UC018
+
+' ---------- Activity team ----------
+primary --> UC019
+supervisor --> UC020
+
+' ---------- Catalogue, participants and wallets ----------
+supervisor --> UC021
+supervisor --> UC022
+supervisor --> UC023
+supervisor --> UC024
+supervisor --> UC025
+supervisor --> UC026
+supervisor --> UC027
+
+' ---------- Bar sales and approval requests ----------
+member --> UC028
+scheduler --> UC029
+member --> UC030
+supervisor --> UC031
+member --> UC032
+member --> UC033
+UC030 .> UC028 : <<extend>>
+
+' ---------- Closing, privacy and notifications ----------
+supervisor --> UC034
+supervisor --> UC035
+staff --> UC036
+requester --> UC036
+scheduler --> UC037
+supervisor --> UC038
+scheduler --> UC039
+staff --> UC040
+host --> UC041
+
+' ---------- Secondary actors ----------
+UC011 --> idp
+UC010 --> idp
+UC002 --> email
+UC004 --> email
+UC008 --> email
+UC009 --> email
+UC011 --> email
+UC012 --> email
+UC013 --> email
+UC018 --> email
+UC030 --> email
+UC037 --> email
+UC038 --> email
+UC039 --> email
+UC008 --> host
+UC038 --> host
+
+note right of UC030
+  Extends Register Sale when a
+  Purchase Rule blocks the Sale.
+end note
+
+@enduml
