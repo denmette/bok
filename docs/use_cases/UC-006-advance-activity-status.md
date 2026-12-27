@@ -20,7 +20,7 @@
 ## Main Success Scenario
 
 1. Scheduler starts the daily status run.
-2. System sets every Activity in status Preparation whose planned start date is today or earlier and whose Primary Supervisor assignment is complete to status Active.
+2. System sets every Activity in status Preparation whose planned start date is today or earlier, whose planned end date is today or later and whose Primary Supervisor assignment is complete to status Active.
 3. System sets every Activity in status Active whose planned end date lies before today to status Completed.
 4. System rejects every Approval Request still waiting for decision in an Activity that became Completed and releases its Reservation.
 5. System adds a notification with the reason "Activity ended" to the Notification Centre of the Member who created each rejected Approval Request, and marks the related Supervisor notifications as handled.
@@ -49,13 +49,13 @@
 ### Success Postconditions
 
 - Every Activity with a Primary Supervisor whose planned start date has come is Active.
-- Every Active Activity whose planned end date has passed is Completed and keeps its Primary Supervisor; every Activity still in Preparation then is Cancelled.
+- Every Active Activity whose planned end date has passed is Completed and keeps its Primary Supervisor.
+- Every Activity in Preparation whose planned end date has passed is Cancelled, also when it has a Primary Supervisor.
 - No Approval Request of a Completed Activity is waiting for decision, and none of its Reservations remain.
 
 ### Failure Postconditions
 
 - No Activity in status Cancelled, Interrupted or Anonymised changes status.
-- No Activity stays in status Preparation after its planned end date.
 - No Activity moves back to an earlier status.
 
 ## Business Rules
@@ -78,4 +78,4 @@ An Activity becomes Active only with a Primary Supervisor, and keeps one while A
 
 ### BR-005: Never Started
 
-An Activity that never became Active is set to Cancelled automatically from the first day after its planned end date; its Retention Period starts at the planned end date (UC-037 BR-001). No separate status exists for it.
+An Activity that never became Active is set to Cancelled automatically from the first day after its planned end date, also when a Primary Supervisor was appointed after the start date; it never becomes Active once its planned end date has passed (step 2). Its Retention Period starts at the planned end date (UC-037 BR-001). No separate status exists for it.

@@ -46,7 +46,7 @@
 
 ### Success Postconditions
 
-- The Primary Supervisor of every selected Activity has a warning in the Notification Centre and by email.
+- The Primary Supervisor of every selected Activity, or every Platform Host for a Cancelled Activity without one (A1), has a warning in the Notification Centre and by email.
 
 ### Failure Postconditions
 

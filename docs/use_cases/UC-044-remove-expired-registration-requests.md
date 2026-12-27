@@ -6,10 +6,10 @@
 **Use Case Name:** Remove Expired Registration Requests  
 **Primary Actor:** Scheduler  
 **Goal:** Remove every public Activity Registration Request whose confirmation link expired unconfirmed, so that no unconfirmed contact data is kept.  
-**Trigger:** A new calendar day starts.  
+**Trigger:** A new calendar day starts in the Europe/Brussels time zone, the platform default (C-022).  
 **Status:** Draft  
 
-**Requirements:** [FR-104, FR-116](../requirements.md)  
+**Requirements:** [FR-104, FR-116, C-022](../requirements.md)  
 **Layers:** Service
 
 ## Preconditions

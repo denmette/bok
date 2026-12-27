@@ -998,7 +998,7 @@ OQ-070 mentioned a technical reason code for automatic disabling, but no flow di
 
 ## OQ-077: What does an inactive Category mean at the bar?
 
-**Element:** UC-021 BR-006  
+**Element:** UC-021 BR-007  
 **Raised by:** /spec-review, 2026-12-27  
 **Blocking:** No  
 **Status:** Resolved  
@@ -1007,7 +1007,7 @@ A Category had an inactive status without a defined effect on its Products.
 
 **Answer:** No Product of an inactive Category can be sold, even when the Product itself is active.  
 **Answered by:** Maarten Casteels, 2026-12-27  
-**Resolved in:** FR-118, Glossary: Category, UC-021 BR-006, UC-028 BR-010, UC-031 A4  
+**Resolved in:** FR-118, Glossary: Category, UC-021 BR-007, UC-028 BR-010, UC-031 A4  
 
 ## OQ-078: Who receives the Extension confirmation?
 

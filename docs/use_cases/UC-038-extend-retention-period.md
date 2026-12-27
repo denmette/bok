@@ -23,8 +23,8 @@
 3. Supervisor confirms the Extension.
 4. System checks that fewer than 2 Extensions were used and that the Anonymisation date has not passed.
 5. System moves the Anonymisation date 7 days later and records the Supervisor and the time.
-6. System adds a confirmation with the new Anonymisation date to the Notification Centre of the Supervisor who used the Extension and, when that is an Assistant Supervisor, of the Primary Supervisor, and Email Service delivers it by email.
-7. System adds a notification with the new Anonymisation date to the Notification Centre of every Platform Host.
+6. System adds a confirmation with the new Anonymisation date to the Notification Centre of the Supervisor who used the Extension and, when that is an Assistant Supervisor, of the Primary Supervisor when the Activity has one, and Email Service delivers it by email.
+7. System adds the same confirmation to the Notification Centre of every Platform Host, and Email Service delivers it by email.
 
 ## Alternative Flows
 
@@ -57,7 +57,7 @@
 ### Success Postconditions
 
 - The Anonymisation date is 7 days later and the Extension is recorded with Supervisor and time.
-- The Supervisor and every Platform Host are informed.
+- The Supervisor who used the Extension, the Primary Supervisor when an Assistant Supervisor used it and the Activity has one, and every Platform Host have the confirmation in the Notification Centre and by email.
 
 ### Failure Postconditions
 

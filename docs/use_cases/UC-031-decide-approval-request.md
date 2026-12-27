@@ -20,7 +20,7 @@
 1. Supervisor opens the notification of the Approval Request.
 2. System shows the Participant, the Product, the quantity, the applicable rule, the amount, the explanation of the Member and the time left in the Bar Session.
 3. Supervisor approves the Approval Request and enters a reason.
-4. System checks that the Approval Request is still waiting for decision, that its Bar Session is open, and that the Product is active in an active Category.
+4. System checks that the Approval Request is still waiting for decision and that its Bar Session is open, and for an approval also that the Product is active in an active Category.
 5. System completes the Sale of the Product from the Reservation, recorded with the Member who created the Approval Request as the Staff User who recorded it and the deciding Supervisor as decision-maker, and records the Exception with reason, Participant, Product, applicable rule, deciding Supervisor and time of the decision.
 6. System marks the notification as handled for every Supervisor and adds a notification with the decision and the reason to the Notification Centre of the Member who created the Approval Request.
 
@@ -56,7 +56,7 @@
 **Trigger:** Supervisor approves, but the Product or its Category was set inactive after the request was created (step 4)  
 **Flow:**
 
-1. System refuses the approval, rejects the Approval Request with the reason that the Product is no longer sold, releases the Reservation and records the decision.
+1. System refuses the approval, rejects the Approval Request with the reason that the Product is no longer sold, releases the Reservation and records the rejection with the Supervisor who tried to approve as decision-maker, that reason and the time.
 2. Use case continues at step 6.
 
 ## Postconditions

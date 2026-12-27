@@ -19,7 +19,7 @@
 
 1. Supervisor opens the catalogue.
 2. System shows the Categories with their Products, prices, active or inactive status, Purchase Limits, Sale Quantity Maximums and Age Restrictions.
-3. Supervisor adds a Category with a name and an optional Purchase Limit.
+3. Supervisor adds a Category with a name, active status and an optional Purchase Limit.
 4. Supervisor adds a Product to the Category with a name, a price, active status and an optional Purchase Limit, Sale Quantity Maximum and minimum age.
 5. System checks the Category and Product details.
 6. System stores the Category and the Product and shows the active Product at the bar.
@@ -66,7 +66,7 @@
 ### Success Postconditions
 
 - The catalogue contains the Categories and Products with the stored prices and Purchase Rules.
-- Members see only active Products at the bar, with price and Purchase Rules.
+- Members see only active Products of active Categories at the bar, with price and Purchase Rules.
 
 ### Failure Postconditions
 
@@ -97,4 +97,8 @@ A changed price applies only to Sales recorded after the change.
 
 ### BR-006: Removal
 
-A Category or Product that a historical Sale refers to, directly or through one of its Products, is never removed; it can only be set to inactive. No Product of an inactive Category can be sold at the bar, even when the Product itself is active (FR-118). A Category or Product that no Sale refers to can be removed. A Category or Product that no Sale refers to can be removed.
+A Category or Product that a historical Sale refers to, directly or through one of its Products, is never removed; it can only be set to inactive. A Category or Product that no Sale refers to can be removed.
+
+### BR-007: Inactive Category
+
+No Product of an inactive Category is shown or sold at the bar, even when the Product itself is active (FR-118).

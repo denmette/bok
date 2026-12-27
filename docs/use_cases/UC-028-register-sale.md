@@ -170,4 +170,4 @@ A Sale keeps the unit prices that applied when it was recorded.
 
 ### BR-010: Only Active Products Of Active Categories
 
-Only an active Product of an active Category can be sold; a Product of an inactive Category is neither shown nor sold, even when the Product itself is active (UC-021 BR-006).
+UC-021 BR-007 applies: only an active Product of an active Category is shown and sold.
