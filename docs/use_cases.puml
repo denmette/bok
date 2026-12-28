@@ -69,7 +69,7 @@ rectangle "Bar op Kamp" {
     usecase "UC-042\nDelete User Account" as UC042
     usecase "UC-043\nResend Invitation" as UC043
     usecase "UC-044\nRemove Expired Registration Requests" as UC044
-    usecase "UC-045\nSign Out" as UC045
+    usecase "UC-045\nSign Out" as UC045 #LightBlue
     usecase "UC-046\nSet Up Second Factor" as UC046
 }
 
