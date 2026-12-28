@@ -22,8 +22,8 @@
 2. System offers the sign-in methods: Identity Provider, Passkey, or password with a second factor.
 3. Staff User chooses to sign in through an Identity Provider.
 4. Identity Provider confirms the identity of the Staff User.
-5. System checks that a User Account is linked to the identity or the Passkey and that it is active.
-6. System activates every Pending Assignment linked to the email address of the User Account, where a Pending Assignment as Primary Supervisor replaces the current Primary Supervisor of that Activity with the remaining access chosen at the appointment (UC-004 BR-003) and closes the open notification group that the Activity has no Primary Supervisor as Completed Elsewhere (UC-040 BR-008), and records the sign-in and any activated role in the Security Audit Log, and sets the count of failed password sign-ins for the email address of the User Account back to zero (BR-002).
+5. System checks that a User Account is linked to the identity, the Passkey or the verified password and that it is active.
+6. System activates every Pending Assignment linked to the email address of the User Account, where a Pending Assignment as Primary Supervisor replaces the current Primary Supervisor of that Activity with the remaining access chosen at the appointment (UC-004 BR-003) and closes the open notification group that the Activity has no Primary Supervisor as Completed Elsewhere (UC-040 BR-008), and records the sign-in and any activated role in the Security Audit Log, sets the moment of the last sign-in of the User Account, and sets the count of failed password sign-ins for the email address of the User Account back to zero (BR-002).
 7. System signs the Staff User in and shows the dashboard of the Selected Activity.
 
 ## Alternative Flows
@@ -42,7 +42,7 @@
 **Flow:**
 
 1. Staff User enters email address and password, then the second factor.
-2. System verifies the password and the second factor against the enabled password sign-in method of the User Account with that email address; for an address without a User Account, or of a User Account that is not active, the check fails (BR-002).
+2. System verifies the password and the second factor against the enabled password sign-in method of the User Account with that email address; for an address without a User Account, of a User Account that is not active, or of a User Account without a password sign-in method, the check fails (BR-002).
 3. Use case continues at step 5.
 
 ### A3: Wrong Password Or Second Factor
@@ -105,6 +105,14 @@
 1. System keeps the device or browser unknown, so that the next sign-in from it sends the sign-in notification again (BR-006).
 2. Use case continues at step 7.
 
+### A11: Invalid Email Address For Password Sign-in
+
+**Trigger:** The email address entered for password sign-in is not a valid email address, by the email format of the entity model (USER_ACCOUNT.email, Format: Email) (step 3)  
+**Flow:**
+
+1. System marks the email address with the message "Enter a valid email address" ("Geef een geldig e-mailadres in"), checks no password, records nothing, and does not count the attempt toward a block (BR-002).
+2. Use case continues at step 3.
+
 ### A8: Identity Not Confirmed
 
 **Trigger:** The Identity Provider does not confirm the identity (step 4), or the Staff User does not confirm the Passkey (A1)  
@@ -148,7 +156,7 @@ After sign-in, the Selected Activity is the Activity the Staff User selected las
 
 ### BR-005: No Hint Whether A User Account Exists
 
-A wrong password or second factor, a User Account that is not active, an email address without a User Account, and an identity without a linked User Account are refused with the same message and blocked in the same way (BR-002), so the screen never reveals whether a User Account exists for an email address or identity, or which part was wrong.
+A wrong password or second factor, a User Account that is not active, an email address without a User Account, and an identity without a linked User Account are refused with the same message and an email address without a User Account or with one that is not active is blocked in the same way as the address of an active User Account (BR-002), so the screen never reveals whether a User Account exists for an email address or identity, or which part was wrong.
 
 ### BR-006: Known Device
 

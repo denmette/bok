@@ -1638,3 +1638,16 @@ The email named "the device or browser" while KNOWN_DEVICE held only an identifi
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** UC-011 A5, Entity: KNOWN_DEVICE  
 
+## OQ-129: What does UC-011 do with an email address that is not valid at password sign-in?
+
+**Element:** UC-011 A2  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+The email address entered for password sign-in was never checked for format, while BR-002 counts every address entered and PASSWORD_SIGN_IN_FAILURE.email_address must be a valid email address.
+
+**Answer:** System marks the email address with "Enter a valid email address" ("Geef een geldig e-mailadres in"), as UC-009 A2 does, checks no password, records nothing, and does not count the attempt toward a block.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-011 A11  
+
