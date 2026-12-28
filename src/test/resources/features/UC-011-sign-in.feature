@@ -103,11 +103,13 @@ Feature: UC-011 Sign In
     And the Security Audit Log records a Failed Sign-in for "niemand@example.test"
     And 1 failed password sign-in counts for "niemand@example.test"
 
-  @A3 @BR-005
-  Scenario: A User Account that is not active is refused with the same message and keeps its status
+  @A3 @BR-002 @BR-005
+  Scenario: A User Account that is not active is refused with the same message, counted, and keeps its status
     When the Staff User signs in as "dora.disabled@example.test" with the right password and second factor
     Then the sign-in is refused with the message "Aanmelden mislukt. Controleer je gegevens en probeer opnieuw."
     And no dashboard is shown
+    And the Security Audit Log records a Failed Sign-in for "dora.disabled@example.test"
+    And 1 failed password sign-in counts for "dora.disabled@example.test"
     And the User Account of "dora.disabled@example.test" is still in status "Disabled"
 
   @A11 @BR-002
@@ -159,6 +161,15 @@ Feature: UC-011 Sign In
     And the fifth failure for "sam.staff@example.test" was 14 minutes and 59 seconds ago
     When the Staff User signs in as "sam.staff@example.test" with the right password and second factor
     Then the sign-in is refused with the message "Te veel mislukte pogingen. Probeer opnieuw over 15 minuten."
+
+  @A2 @A7 @BR-002
+  Scenario: A block that starts while the code is asked for refuses the right code
+    When the Staff User enters the email address "sam.staff@example.test" and the right password
+    Then the Staff User is asked for the verification code
+    When password sign-in for "sam.staff@example.test" becomes blocked from another browser
+    And the Staff User enters the right verification code
+    Then the sign-in is refused with the message "Te veel mislukte pogingen. Probeer opnieuw over 15 minuten."
+    And no dashboard is shown
 
   @BR-002
   Scenario: An attempt 15 minutes after the fifth failure is not blocked
@@ -260,6 +271,7 @@ Feature: UC-011 Sign In
     And the last sign-in of "sam.staff@example.test" from this browser was 364 days ago
     When the Staff User signs in as "sam.staff@example.test" with the right password and second factor
     Then no sign-in notification is sent
+    And this browser stays known to "sam.staff@example.test" for another year
 
   @A10 @BR-006
   Scenario: When the Email Service does not accept the sign-in notification, the next sign-in sends it again
@@ -314,6 +326,13 @@ Feature: UC-011 Sign In
   Scenario: The Activity selected last is selected again
     When the Staff User signs in as "lars.laatst@example.test" with the right password and second factor
     Then the dashboard of "Winterkamp 2027" is shown
+
+  @BR-004
+  Scenario: The Activity selected last is not selected again when the Staff User no longer has a role in it
+    Given "lars.laatst@example.test" no longer holds a role in "Winterkamp 2027"
+    When the Staff User signs in as "lars.laatst@example.test" with the right password and second factor
+    Then the dashboard of "Zomerkamp 2027" is shown
+    And "Zomerkamp 2027" is remembered as the Activity selected last of "lars.laatst@example.test"
 
   @BR-003
   Scenario: A Pending Assignment for the email address becomes an active role at sign-in

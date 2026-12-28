@@ -38,6 +38,7 @@ import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import javax.crypto.Mac;
@@ -74,6 +75,7 @@ public class SignInSteps {
     private final Set<String> enteredAddresses = new LinkedHashSet<>();
     private BrowserlessUIContext window;
     private OffsetDateTime scenarioStart;
+    private final List<Map<String, Object>> removedRoles = new ArrayList<>();
     private String lastFailedAddress;
     private OffsetDateTime blockEnd;
     private int expectedBlockReports;
@@ -118,6 +120,11 @@ public class SignInSteps {
         jdbcClient.sql("delete from notification where message like :start and created_at >= :since")
                 .param("start", BLOCK_REPORT_START + "%").param("since", scenarioStart).update();
         restoreAssignments();
+        removedRoles.forEach(role -> jdbcClient.sql("""
+                insert into activity_role (id, activity_id, user_account_id, role, granted_at)
+                values (:id, :activity_id, :user_account_id, :role, :granted_at) on conflict do nothing""")
+                .params(role).update());
+        removedRoles.clear();
         // UC-046: the test User Accounts without Second Factor stay without one
         jdbcClient.sql("update sign_in_method set second_factor_credential = null where id in (900120, 900121, 900122)")
                 .update();
@@ -175,6 +182,27 @@ public class SignInSteps {
                 update known_device set first_seen_at = :then, last_seen_at = :then
                 where user_account_id = (select id from user_account where email = :email)""")
                 .param("then", then).param("email", email).update();
+    }
+
+    @Given("{string} no longer holds a role in {string}")
+    public void noLongerHoldsRole(String email, String activity) {
+        removedRoles.addAll(jdbcClient.sql("""
+                select r.id, r.activity_id, r.user_account_id, r.role, r.granted_at
+                from activity_role r join user_account u on u.id = r.user_account_id
+                join activity a on a.id = r.activity_id where u.email = :email and a.name = :activity""")
+                .param("email", email).param("activity", activity).query().listOfRows());
+        jdbcClient.sql("""
+                delete from activity_role r using user_account u, activity a
+                where u.id = r.user_account_id and a.id = r.activity_id and u.email = :email and a.name = :activity""")
+                .param("email", email).param("activity", activity).update();
+    }
+
+    @When("password sign-in for {string} becomes blocked from another browser")
+    public void becomesBlockedElsewhere(String email) {
+        BrowserlessUIContext codeStep = window;
+        isBlocked(email);
+        window = codeStep;
+        window.activate();
     }
 
     @When("the Email Service accepts emails again")
@@ -444,6 +472,16 @@ public class SignInSteps {
     public void lastSignInIsSet(String email) {
         OffsetDateTime at = lastSignIn(email);
         assertThat(at).isNotNull().isAfterOrEqualTo(scenarioStart);
+    }
+
+    @Then("this browser stays known to {string} for another year")
+    public void staysKnownForAnotherYear(String email) {
+        // UC-011 BR-006: the sign-in stores the identifier again, for another year, and renews the device
+        assertThat(browser.timesStored()).isGreaterThanOrEqualTo(2);
+        assertThat(jdbcClient.sql("""
+                select max(d.last_seen_at) from known_device d join user_account u on u.id = d.user_account_id
+                where u.email = :email""").param("email", email).query(OffsetDateTime.class).single())
+                .isAfterOrEqualTo(scenarioStart);
     }
 
     @Then("{string} is remembered as the Activity selected last of {string}")

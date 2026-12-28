@@ -15,6 +15,7 @@ public class TestBrowser implements Browser {
     private String userAgent = FIREFOX_ON_MACOS;
     private String deviceIdentifier;
     private boolean signedIn;
+    private int timesStored;
 
     @Override
     public Optional<String> deviceIdentifier() {
@@ -29,6 +30,7 @@ public class TestBrowser implements Browser {
     @Override
     public void storeDeviceIdentifier(String identifier) {
         deviceIdentifier = identifier;
+        timesStored++;
     }
 
     @Override
@@ -51,6 +53,11 @@ public class TestBrowser implements Browser {
         deviceIdentifier = null;
     }
 
+    /** How often the identifier was stored, each time for a year (UC-011 BR-006). */
+    public int timesStored() {
+        return timesStored;
+    }
+
     public void reportAs(String userAgent) {
         this.userAgent = userAgent;
     }
@@ -59,5 +66,6 @@ public class TestBrowser implements Browser {
         userAgent = FIREFOX_ON_MACOS;
         deviceIdentifier = null;
         signedIn = false;
+        timesStored = 0;
     }
 }
