@@ -20,8 +20,8 @@
 1. Platform Host selects the Activity and chooses to stop it.
 2. System checks that the Activity is in status Preparation, asks for confirmation and shows the Anonymisation date that will follow from today's cancellation.
 3. Platform Host confirms the cancellation, or the Primary Supervisor does in A3.
-4. System sets the Activity to status Cancelled and records who cancelled it and when.
-5. System sets the Anonymisation date to 14 days after the cancellation date and adds a notification to the Notification Centre of the Primary Supervisor, when the Activity has one, and of every Platform Host.
+4. System sets the Activity to status Cancelled, records who cancelled it and when, and closes an open notification group that the Activity has no Primary Supervisor as Not Applicable (UC-040 BR-008).
+5. System sets the Anonymisation date to 14 days after the cancellation date and adds a notification to the Notification Centre of the Primary Supervisor, when the Activity has one, and, as a Platform-Level Notification, of every Platform Host.
 
 ## Alternative Flows
 
@@ -33,7 +33,7 @@
 1. System states that a running Activity is interrupted rather than cancelled, asks for confirmation and shows the Anonymisation date that will follow from today's interruption.
 2. The Staff User who stops the Activity confirms the interruption.
 3. System sets the Activity to status Interrupted, records who interrupted it and when, rejects every Approval Request waiting for decision and releases its Reservation, adds a notification with the reason "Activity interrupted" to the Notification Centre of the Member who created each rejected request, and marks the related Supervisor notifications as handled.
-4. System sets the Anonymisation date to 14 days after the interruption date, plus 7 days for each Extension already used (UC-037 BR-001), and adds a notification to the Notification Centre of the Primary Supervisor and of every Platform Host.
+4. System sets the Anonymisation date to 14 days after the interruption date, plus 7 days for each Extension already used (UC-037 BR-001), and adds a notification to the Notification Centre of the Primary Supervisor and, as a Platform-Level Notification, of every Platform Host.
 5. Use case ends.
 
 ### A2: Not Confirmed

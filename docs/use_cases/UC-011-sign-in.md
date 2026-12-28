@@ -23,7 +23,7 @@
 3. Staff User chooses to sign in through an Identity Provider.
 4. Identity Provider confirms the identity of the Staff User.
 5. System checks that the User Account linked to the identity is active.
-6. System activates every Pending Assignment linked to the email address of the User Account, where a Pending Assignment as Primary Supervisor replaces the current Primary Supervisor of that Activity with the remaining access chosen at the appointment (UC-004 BR-003), and records the sign-in and any activated role in the Security Audit Log.
+6. System activates every Pending Assignment linked to the email address of the User Account, where a Pending Assignment as Primary Supervisor replaces the current Primary Supervisor of that Activity with the remaining access chosen at the appointment (UC-004 BR-003) and closes the open notification group that the Activity has no Primary Supervisor as Completed Elsewhere (UC-040 BR-008), and records the sign-in and any activated role in the Security Audit Log.
 7. System signs the Staff User in and shows the dashboard of the Selected Activity.
 
 ## Alternative Flows
@@ -103,7 +103,7 @@ Repeated failed password sign-ins for one User Account lead to rate limiting and
 
 ### BR-003: Claiming Pending Assignments
 
-At every successful sign-in, each Pending Assignment linked to the email address of the User Account (UC-008 BR-003) becomes an active role. A Primary Supervisor appointment of an active User Account does not wait for the sign-in: it replaces the Pending Assignment at once (UC-004 A8).
+At every successful sign-in, each Pending Assignment linked to the email address of the User Account (UC-008 BR-003) becomes an active role; a Pending Assignment withdrawn when the User Account was disabled no longer exists and grants nothing (UC-013 BR-005). A Primary Supervisor appointment of an active User Account does not wait for the sign-in: it replaces the Pending Assignment at once (UC-004 A8).
 
 ### BR-004: Selected Activity After Sign-in
 

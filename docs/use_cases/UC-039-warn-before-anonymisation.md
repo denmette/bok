@@ -38,7 +38,7 @@
 **Trigger:** The warning for one selected Activity cannot be added or delivered (step 3)  
 **Flow:**
 
-1. System adds an acknowledgement-only technical notification to the Notification Centre of every Platform Host, stating that the warning is sent again at the next daily run (UC-040 BR-006), and Email Service delivers an email about the problem (FR-100).
+1. System adds an acknowledgement-only technical notification to the Notification Centre of every Platform Host as a Platform-Level Notification, stating that the warning is sent again at the next daily run (UC-040 BR-006), and Email Service delivers an email about the problem (FR-100).
 2. System keeps the warning of that Activity due; the next daily run adds the in-app warning only when it was not added, and sends the email again only when it was not delivered, so that no duplicate warning is added.
 3. Use case continues at step 3 with the next selected Activity.
 

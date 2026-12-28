@@ -38,7 +38,7 @@
 **Trigger:** The User Account for the email address is disabled (step 2)  
 **Flow:**
 
-1. System sends no email; it confirms to the Supervisor as in step 4 and adds a notification to the Notification Centre of every Platform Host (UC-008 BR-004).
+1. System sends no email; it confirms to the Supervisor as in step 4 and adds a notification to the Notification Centre of every Platform Host as a Platform-Level Notification (UC-008 BR-004).
 2. Use case ends.
 
 ## Postconditions

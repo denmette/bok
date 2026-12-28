@@ -49,7 +49,7 @@
 **Trigger:** A disabled User Account has the entered email address (step 5)  
 **Flow:**
 
-1. System sends no email and adds a notification to the Notification Centre of every Platform Host that names the Activity, the email address and the Pending Assignment (UC-040 BR-004).
+1. System sends no email and adds a notification to the Notification Centre of every Platform Host as a Platform-Level Notification that names the Activity, the email address and the Pending Assignment (UC-040 BR-004).
 2. Use case continues at step 6.
 
 ### A4: Overlapping Activities
@@ -57,7 +57,7 @@
 **Trigger:** An active User Account uses the email address and its other activities share more than one calendar day with this Activity (step 5)  
 **Flow:**
 
-1. System adds an informational, non-blocking warning to the Notification Centre of every Platform Host, naming the person and the overlapping activities (UC-040 BR-004).
+1. System adds an informational, non-blocking warning to the Notification Centre of every Platform Host as a Platform-Level Notification, naming the person and the overlapping activities (UC-040 BR-004).
 2. Use case continues at step 6.
 
 ### A5: Already Part Of The Team

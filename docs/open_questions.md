@@ -1284,3 +1284,29 @@ Disabling removes every role, so a restored User Account often has no Pending As
 **Answer:** Restoring always sends a plain account-restored email. With Pending Assignments it includes the normal access notification; without them it states: “Your account has been restored. Your previous roles and Activity access have not been restored automatically. Contact the Platform Host if you need access again.” No message claims that Activity or Platform Host access was restored unless a new role was explicitly granted.  
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** UC-014 step 5, UC-014 BR-002, FR-026  
+
+## OQ-102: What happens to Pending Assignments that existed before a User Account is disabled?
+
+**Element:** UC-013 step 4  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+Disabling removed every Activity role, but Pending Assignments recorded before the disabling stayed and would become roles at the first sign-in after a restore.
+
+**Answer:** Disabling removes all Activity roles and access and withdraws every Pending Assignment that existed before the disabling, each recorded as Assignment Withdrawn in the Security Audit Log; none is restored automatically, and the account-restored email stays as decided. Pending Assignments created after the disabling stay pending and can be claimed after the restore.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-013 step 2, UC-013 step 4, UC-013 BR-005, UC-014 BR-001, UC-011 BR-003, FR-025, Glossary: Pending Assignment, Entity: PENDING_ASSIGNMENT  
+
+## OQ-103: When are Platform-Level Notifications closed, and which Invitation does a restore send?
+
+**Element:** UC-040 BR-008  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+Copies of a Platform-Level Notification could stay actionable after their action was completed elsewhere or became impossible, the moment of closing a "no Primary Supervisor" notification was unclear, and a restore could send an expired Invitation.
+
+**Answer:** Restoring an invited User Account always creates a new single-use Invitation valid for 14 days, invalidates all earlier links and includes it in the account-restored email. A Platform-Level Notification whose action is completed elsewhere or becomes impossible is not left open: every copy becomes non-actionable and handled with an outcome such as Completed Elsewhere or Not Applicable, and stays only as history. The notification that an Activity has no Primary Supervisor closes only when the role is actually assigned: assigning an active User Account or claiming the Pending Assignment closes it; recording a Pending Assignment or sending an Invitation does not.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-014 step 4, UC-014 step 5, UC-014 BR-002, UC-040 A3, UC-040 A6, UC-040 BR-008, UC-004 step 5, UC-004 A6, UC-004 A8, UC-006 A1, UC-006 A2, UC-007 step 4, UC-010 step 6, UC-011 step 6, UC-042 step 4, Entity: NOTIFICATION, Entity: INVITATION  

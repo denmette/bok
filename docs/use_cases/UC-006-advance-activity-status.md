@@ -32,7 +32,7 @@
 **Trigger:** An Activity reaches its planned start date without a complete Primary Supervisor assignment (step 2)  
 **Flow:**
 
-1. System keeps the Activity in status Preparation until its planned end date and, on the first run that finds the Activity without a Primary Supervisor, adds an action-required notification to the Notification Centre of every Platform Host; later runs add no new notification while the condition lasts.
+1. System keeps the Activity in status Preparation until its planned end date and, on the first run that finds the Activity without a Primary Supervisor, adds an action-required notification to the Notification Centre of every Platform Host as a Platform-Level Notification; later runs add no new notification while the condition lasts; the notification group is closed only when the Primary Supervisor role is actually assigned (UC-040 BR-008).
 2. Use case continues at step 3.
 
 ### A2: Planned End Date Passed Without Becoming Active
@@ -41,7 +41,7 @@
 **Flow:**
 
 1. System sets the Activity to status Cancelled, records that it was cancelled automatically because it never became Active, and sets its Anonymisation date to 14 days after the planned end date.
-2. System adds a notification to the Notification Centre of every Platform Host and of the Primary Supervisor, when there is one.
+2. System closes the open notification group that the Activity has no Primary Supervisor as Not Applicable (UC-040 BR-008), and adds a notification to the Notification Centre of every Platform Host, as a Platform-Level Notification, and of the Primary Supervisor, when there is one.
 3. Use case continues at step 3.
 
 ## Postconditions

@@ -23,7 +23,7 @@
 3. Staff User chooses to sign in through an Identity Provider.
 4. Identity Provider confirms the identity of the Staff User.
 5. System links the identity to the User Account, sets the User Account to active and marks the Invitation as used.
-6. System activates every Pending Assignment of the User Account, where a Pending Assignment as Primary Supervisor replaces the current Primary Supervisor of that Activity with the remaining access chosen at the appointment (UC-004 BR-003), records the sign-in and the role changes in the Security Audit Log, and signs the Staff User in.
+6. System activates every Pending Assignment of the User Account, where a Pending Assignment as Primary Supervisor replaces the current Primary Supervisor of that Activity with the remaining access chosen at the appointment (UC-004 BR-003) and closes the open notification group that the Activity has no Primary Supervisor as Completed Elsewhere (UC-040 BR-008), records the sign-in and the role changes in the Security Audit Log, and signs the Staff User in.
 
 ## Alternative Flows
 

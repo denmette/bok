@@ -19,7 +19,7 @@
 
 1. Staff User opens the Notification Centre.
 2. System lists every open notification of the Staff User's account that is not hidden (BR-007), as actionable only while the Staff User's current role allows its task, whatever the Selected Activity and also without one (BR-003), actionable ones first, each stating what happened, the Activity when relevant, whether action is required and the deadline when there is one.
-3. Staff User opens a notification that step 2 listed as actionable.
+3. Staff User opens a notification that step 2 listed as actionable and that is not a Platform-Level Notification, which A3 handles.
 4. System marks it read and, when the notification concerns an Activity other than the Selected Activity, makes that Activity the Selected Activity and the Activity selected last, with the permissions of the Staff User's role in it (UC-016 BR-003), before showing any of its data (BR-005), and opens the task it concerns directly.
 5. Staff User completes the task.
 6. System marks the notification handled and removes it from the open notifications.
@@ -49,8 +49,16 @@
 
 1. System marks it read, shows the platform metadata of BR-004 without switching the Selected Activity, and offers the platform-level action when it is actionable, or states that it is acknowledgement-only.
 2. Platform Host completes the platform-level action, declines it as in A5, or acknowledges an acknowledgement-only notification.
-3. System marks the notification handled and removes it from the open notifications.
+3. System marks the notification handled and removes it from the open notifications; when the Platform Host completed the platform-level action, System also closes every other open copy of the same notification group as Completed Elsewhere in the same operation, so that no copy still offers the action (BR-008).
 4. Use case ends.
+### A6: Closed After Listing
+
+**Trigger:** Platform Host opens a Platform-Level Notification that step 2 listed, but that BR-008 closed in the meantime as Completed Elsewhere or Not Applicable (step 3)  
+**Flow:**
+
+1. System shows the recorded outcome without switching the Selected Activity and without operational data, and offers no action; the notification is already handled.
+2. Use case ends.
+
 ### A4: No Role For The Task
 
 **Trigger:** When the notification is opened, the Staff User's current role in its Activity no longer allows its task, for example because the role was changed after step 2 listed it, and it is not a Platform-Level Notification (step 4)  
@@ -108,4 +116,12 @@ A notification is actionable when its recipient, with the current role, can perf
 
 ### BR-007: Notifications When Roles Or Accounts Change
 
-When a User Account loses the Platform Host role, its Platform-Level Notifications are hidden at once and can no longer be opened or acted on, and no platform metadata is shown to it; the notifications are not deleted. Every Platform-Level Notification goes to every active Platform Host, so the remaining active Platform Hosts keep theirs; one that only the former Platform Host received is added for every remaining active Platform Host. A disabled User Account cannot reach the Notification Centre and receives no new Platform-Level Notifications, while its pending ones stay available to the active Platform Hosts. When a User Account is disabled or deleted (UC-013, UC-042, UC-041), every open Platform-Level Notification it has that no other active Platform Host has is first added for every remaining active Platform Host. A deleted User Account's notifications are then removed with its recipient link; the Security Audit Log keeps only the entries needed for security and legal obligations (NFR-021), without the content of Platform-Level Notifications.
+When a User Account loses the Platform Host role, its Platform-Level Notifications are hidden at once and can no longer be opened or acted on, and no platform metadata is shown to it; the notifications are not deleted. Every Platform-Level Notification goes to every active Platform Host, so the remaining active Platform Hosts keep theirs; an open one that only the former Platform Host received is added for every remaining active Platform Host; handled ones are not copied. A disabled User Account cannot reach the Notification Centre and receives no new Platform-Level Notifications, while its pending ones stay available to the active Platform Hosts. When a User Account is disabled or deleted (UC-013, UC-042, UC-041), every open Platform-Level Notification it has that no other active Platform Host has is first added for every remaining active Platform Host. A deleted User Account's notifications are then removed with its recipient link; the Security Audit Log keeps only the entries needed for security and legal obligations (NFR-021), without the content of Platform-Level Notifications.
+
+### BR-008: Closing Platform-Level Notifications
+
+The copies of one Platform-Level Notification sent to several Platform Hosts form one notification group. The moment its platform-level action is completed, through the notification (A3) or outside it, or becomes impossible or no longer needed, System closes every open copy of the group in that same operation: each becomes non-actionable and handled with the outcome Completed Elsewhere or Not Applicable, and stays in the notification history but never remains an open task. The use case that completes the action or makes it impossible closes the group:
+
+- restoring the User Account (UC-014) closes the notifications about the disabled User Account and its Pending Assignments as Completed Elsewhere; deleting or erasing it (UC-042, UC-041) closes them as Not Applicable;
+- the notification that an Activity has no Primary Supervisor (UC-006 A1) is closed as Completed Elsewhere only when the Primary Supervisor role is actually assigned: by UC-004 step 5, A6 or A8, or when a Pending Assignment as Primary Supervisor is claimed (UC-010, UC-011); recording a Pending Assignment or sending an Invitation does not close it, and cancelling the Activity (UC-006 A2, UC-007) closes it as Not Applicable.
+

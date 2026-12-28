@@ -32,8 +32,8 @@
 **Flow:**
 
 1. System keeps the Activity in its status and the stored aggregated results, so that the next attempt resumes the removal without calculating the results again.
-2. System adds an acknowledgement-only notification to the Notification Centre of every Platform Host, stating that the Anonymisation failed or is delayed and that the Scheduler retries it at the next daily run (UC-040 BR-006), and Email Service delivers an email about the problem to each Platform Host.
-3. Scheduler starts the Anonymisation again at its next daily run.
+2. System adds an acknowledgement-only notification to the Notification Centre of every Platform Host as a Platform-Level Notification, stating that the Anonymisation failed or is delayed and that the Scheduler retries it at the next daily run (UC-040 BR-006), and Email Service delivers an email about the problem to each Platform Host.
+3. Scheduler retries the Anonymisation safely at the next eligible daily run (BR-006): a daily run that finds the previous attempt still running starts no second attempt and only adds the delay notification and email of step 2, once for that run; the first daily run after the attempt has stopped resumes the removal.
 4. Use case ends.
 
 ## Postconditions
