@@ -20,6 +20,7 @@ built, with the AI Unified Process: the documents under `docs/` are the source o
 | `docs/entity_model.md`                | Entities, attributes, constraints                                    |
 | `docs/open_questions.md`              | Product decisions (`OQ-XXX`) and open questions                      |
 | `docs/architecture/stack.md`          | Layers, layer skills, module layout, commands, markers               |
+| `docs/architecture/decisions/`        | Architecture decision records (`ADR-XXX`)                            |
 | `src/main/java/dev/casteels/baropkamp/` | Code, one package per business area, Vaadin views in `<area>.ui`   |
 | `src/main/resources/db/migration/`    | Flyway migrations                                                    |
 | `src/test/resources/features/`        | Use case scenarios in Gherkin, one `UC-XXX-*.feature` per use case   |
