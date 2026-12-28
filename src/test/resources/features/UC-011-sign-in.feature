@@ -140,8 +140,8 @@ Feature: UC-011 Sign In
     Then the sign-in is refused with the message "Te veel mislukte pogingen. Probeer opnieuw over 15 minuten."
     And the Security Audit Log records a Failed Sign-in for "sam.staff@example.test"
     And password sign-in for "sam.staff@example.test" is blocked for 15 minutes
-    And every Platform Host receives the acknowledgement-only notification "Aanmelden met wachtwoord voor het gebruikersaccount van Sam Staff is geblokkeerd op <moment> na 5 mislukte pogingen. De blokkering duurt 15 minuten en stopt vanzelf; het gebruikersaccount uitschakelen is een aparte beslissing."
-    And every Platform Host is sent an email with the subject "Aanmelden geblokkeerd" and the text "Aanmelden met wachtwoord voor het gebruikersaccount van Sam Staff is geblokkeerd op <moment> na 5 mislukte pogingen. De blokkering duurt 15 minuten en stopt vanzelf; het gebruikersaccount uitschakelen is een aparte beslissing."
+    And every Platform Host receives the acknowledgement-only notification "Aanmelden met wachtwoord voor het account van Sam Staff is geblokkeerd op <moment> na 5 mislukte pogingen. De blokkering duurt 15 minuten en stopt vanzelf; het account uitschakelen is een aparte beslissing."
+    And every Platform Host is sent an email with the subject "Aanmelden geblokkeerd" and the text "Aanmelden met wachtwoord voor het account van Sam Staff is geblokkeerd op <moment> na 5 mislukte pogingen. De blokkering duurt 15 minuten en stopt vanzelf; het account uitschakelen is een aparte beslissing."
     And the User Account of "sam.staff@example.test" is still in status "Active"
 
   @A7 @BR-002
@@ -208,7 +208,7 @@ Feature: UC-011 Sign In
     And the Email Service does not accept emails
     When the Staff User signs in as "sam.staff@example.test" with a wrong password
     Then the sign-in is refused with the message "Te veel mislukte pogingen. Probeer opnieuw over 15 minuten."
-    And every Platform Host receives the acknowledgement-only notification "Aanmelden met wachtwoord voor het gebruikersaccount van Sam Staff is geblokkeerd op <moment> na 5 mislukte pogingen. De blokkering duurt 15 minuten en stopt vanzelf; het gebruikersaccount uitschakelen is een aparte beslissing."
+    And every Platform Host receives the acknowledgement-only notification "Aanmelden met wachtwoord voor het account van Sam Staff is geblokkeerd op <moment> na 5 mislukte pogingen. De blokkering duurt 15 minuten en stopt vanzelf; het account uitschakelen is een aparte beslissing."
 
   @BR-005
   Scenario: A password sign-in takes the same time whether or not the email address belongs to an active User Account
@@ -225,7 +225,7 @@ Feature: UC-011 Sign In
     Given the Staff User uses a browser that reports "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5; rv:128.0) Gecko/20100101 Firefox/128.0"
     When the Staff User signs in as "sam.staff@example.test" with the right password and second factor
     Then the dashboard of "Zomerkamp 2027" is shown
-    And the sign-in notification is sent to "sam.staff@example.test" with the subject "Nieuwe aanmelding bij Bar op Kamp" and the text "Dag Sam Staff, je gebruikersaccount is aangemeld op <moment> vanaf Firefox op macOS. Was jij dit niet? Neem dan contact op met een Platform Host."
+    And the sign-in notification is sent to "sam.staff@example.test" with the subject "Nieuwe aanmelding bij Bar op Kamp" and the text "Dag Sam Staff, je account is aangemeld op <moment> vanaf Firefox op macOS. Was jij dit niet? Neem dan contact op met een Platform Host."
 
   @BR-006
   Scenario: A second sign-in from the same browser sends no sign-in notification

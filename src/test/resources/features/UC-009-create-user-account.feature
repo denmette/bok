@@ -11,7 +11,7 @@ Feature: UC-009 Create User Account
 
   Scenario: The Platform Host creates a User Account and the Invitation is sent
     When the Platform Host creates a User Account for "Nora New" with email address "nora.new@example.test"
-    Then the confirmation "Gebruikersaccount aangemaakt en uitnodiging verstuurd naar nora.new@example.test" is shown
+    Then the confirmation "Account aangemaakt en uitnodiging verstuurd naar nora.new@example.test" is shown
     And a User Account for "nora.new@example.test" exists in status invited without the Platform Host role
     And the User Account of "nora.new@example.test" has one Invitation that is not used
     And the Security Audit Log records that "paula.host@example.test" created the User Account of "nora.new@example.test"
@@ -23,13 +23,13 @@ Feature: UC-009 Create User Account
     And the Invitation expires exactly 14 days after it was handed to the Email Service
     And the Invitation email states that moment as "<dag> <maand> <jaar> om <uu:mm:ss> (Europe/Brussels)"
     And the Invitation email has the subject "Uitnodiging voor Bar op Kamp"
-    And the Invitation email reads "Dag Nora New, er is een gebruikersaccount voor je aangemaakt op Bar op Kamp. Vervolledig je gebruikersaccount via deze link. De link kan één keer gebruikt worden en is geldig tot <moment>: <link>"
+    And the Invitation email reads "Dag Nora New, er is een account voor je aangemaakt op Bar op Kamp. Vervolledig je account via deze link. De link kan één keer gebruikt worden en is geldig tot <moment>: <link>"
 
   @C-012
   Scenario: The screens are in Dutch also when the browser prefers English
     Given the browser prefers English
     When the Platform Host creates a User Account for "Nora New" with email address "nora.new@example.test"
-    Then the confirmation "Gebruikersaccount aangemaakt en uitnodiging verstuurd naar nora.new@example.test" is shown
+    Then the confirmation "Account aangemaakt en uitnodiging verstuurd naar nora.new@example.test" is shown
 
   Scenario: A Platform Host reaches Create User Account
     When the Platform Host opens Create User Account
@@ -44,7 +44,7 @@ Feature: UC-009 Create User Account
   Scenario Outline: An email address that is already used shows the existing User Account
     Given a User Account of "Ilse Invited" with email address "ilse.invited@example.test" exists in status invited
     When the Platform Host creates a User Account for "Ilse Again" with email address "<entered email address>"
-    Then the message "Er bestaat al een gebruikersaccount voor dit e-mailadres: Ilse Invited (ilse.invited@example.test), status Uitgenodigd." is shown
+    Then the message "Er bestaat al een account voor dit e-mailadres: Ilse Invited (ilse.invited@example.test), status Uitgenodigd." is shown
     And the email address is refused with the message "Dit e-mailadres wordt al gebruikt"
     And there is exactly one User Account for "ilse.invited@example.test"
     And no Invitation email is sent
@@ -80,7 +80,7 @@ Feature: UC-009 Create User Account
   Scenario: The User Account stays invited without an Invitation when the Email Service does not accept it
     Given the Email Service does not accept emails
     When the Platform Host creates a User Account for "Nora New" with email address "nora.new@example.test"
-    Then the message "Het gebruikersaccount van nora.new@example.test is aangemaakt, maar de uitnodigingsmail kon niet verstuurd worden. Verstuur ze later opnieuw." is shown
+    Then the message "Het account van nora.new@example.test is aangemaakt, maar de uitnodigingsmail kon niet verstuurd worden. Verstuur ze later opnieuw." is shown
     And a User Account for "nora.new@example.test" exists in status invited without the Platform Host role
     And no Invitation is recorded for "nora.new@example.test"
 

@@ -63,7 +63,7 @@ public class SignInSteps {
     private static final ZoneId BRUSSELS = ZoneId.of("Europe/Brussels");
     private static final String SIGN_IN_NOTIFICATION_SUBJECT = "Nieuwe aanmelding bij Bar op Kamp";
     private static final String BLOCK_REPORT_SUBJECT = "Aanmelden geblokkeerd";
-    private static final String BLOCK_REPORT_START = "Aanmelden met wachtwoord voor het gebruikersaccount van ";
+    private static final String BLOCK_REPORT_START = "Aanmelden met wachtwoord voor het account van ";
 
     private final SecuredBrowserlessApplicationContext<Authentication> app;
     private final ActorSteps actor;
@@ -400,12 +400,12 @@ public class SignInSteps {
 
     @Then("the platform functions are offered")
     public void platformFunctionsOffered() {
-        assertThat(window.find(RouterLink.class).withText("Gebruikersaccount aanmaken").exists()).isTrue();
+        assertThat(window.find(RouterLink.class).withText("Account aanmaken").exists()).isTrue();
     }
 
     @Then("the platform functions are not offered")
     public void platformFunctionsNotOffered() {
-        assertThat(window.find(RouterLink.class).withText("Gebruikersaccount aanmaken").exists()).isFalse();
+        assertThat(window.find(RouterLink.class).withText("Account aanmaken").exists()).isFalse();
     }
 
     @Then("the Staff User is asked to choose one of {string} and {string}")
@@ -537,7 +537,7 @@ public class SignInSteps {
     @Then("the sign-in notification names the device {string}")
     public void signInNotificationNamesDevice(String device) {
         signInNotificationIsSent("sam.staff@example.test", SIGN_IN_NOTIFICATION_SUBJECT,
-                "Dag Sam Staff, je gebruikersaccount is aangemeld op <moment> vanaf " + device
+                "Dag Sam Staff, je account is aangemeld op <moment> vanaf " + device
                         + ". Was jij dit niet? Neem dan contact op met een Platform Host.");
     }
 
