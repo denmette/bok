@@ -217,7 +217,7 @@ public class SignInService {
         String deviceIdentifier = browserIdentifier != null && browserIdentifier.matches(DEVICE_IDENTIFIER)
                 ? browserIdentifier : newDeviceIdentifier();
         String fingerprint = fingerprint(deviceIdentifier);
-        String device = DeviceDescription.of(userAgent);
+        String device = signInMailer.deviceDescription(userAgent);
         SignInOutcome.SignedIn signedIn = transactionTemplate.execute(status -> {
             long id = method.userAccountId();
             activatePendingAssignments(id, method.email(), now);

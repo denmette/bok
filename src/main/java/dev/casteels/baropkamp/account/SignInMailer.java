@@ -40,6 +40,15 @@ class SignInMailer {
                 translations.getTranslation("sign-in-email.text", DUTCH, name, moment(signedInAt), device));
     }
 
+    // UC-011 BR-007: "<browser> op <besturingssysteem>", with the names of the device table.
+    String deviceDescription(String userAgent) {
+        return translations.getTranslation("sign-in-email.device", DUTCH,
+                DeviceDescription.browser(userAgent)
+                        .orElseGet(() -> translations.getTranslation("sign-in-email.unknown-browser", DUTCH)),
+                DeviceDescription.system(userAgent)
+                        .orElseGet(() -> translations.getTranslation("sign-in-email.unknown-system", DUTCH)));
+    }
+
     /**
      * UC-011 A7: the email of the block report to one Platform Host.
      * @throws MailException when the Email Service does not accept it
