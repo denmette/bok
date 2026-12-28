@@ -166,6 +166,7 @@ note right of UC030
 end note
 
 legend right
+  |<#LightBlue>| Status: Reviewed |
   |<#PaleTurquoise>| Status: Approved |
   |<#LightGray>| Status: Obsolete |
 endlegend
