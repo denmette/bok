@@ -367,3 +367,4 @@ them.
 | OQ-132   | Block report text              | FR-100, C-012                                      |
 | OQ-133   | Remembered Activity            | FR-030                                             |
 | OQ-134   | Dutch only, translatable       | C-012                                              |
+| OQ-135   | Invitation email text          | FR-018, FR-099, NFR-009                            |

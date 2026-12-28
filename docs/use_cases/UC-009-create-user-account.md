@@ -34,7 +34,7 @@
 **Trigger:** A User Account with that email address exists (step 4)  
 **Flow:**
 
-1. System shows the message "Er bestaat al een gebruikersaccount voor dit e-mailadres: <naam> (<e-mailadres>), status <status>.", where <status> is Uitgenodigd, Actief or Uitgeschakeld for the status Invited, Active or Disabled, and marks the email address with the message "Dit e-mailadres wordt al gebruikt".
+1. System shows the message "Er bestaat al een gebruikersaccount voor dit e-mailadres: <naam> (<e-mailadres>), status <status>.", where <naam> and <e-mailadres> are those stored on the existing User Account and <status> is Uitgenodigd, Actief or Uitgeschakeld for the status Invited, Active or Disabled, and marks the email address with the message "Dit e-mailadres wordt al gebruikt".
 2. Use case ends.
 
 ### A2: Invalid Email Address
@@ -83,12 +83,12 @@ Each email address belongs to at most one User Account, ignoring upper and lower
 
 ### BR-002: Invitation In Dutch
 
-The Invitation email is written in Dutch (C-012).
+The Invitation email is written in Dutch (C-012), with the subject "Uitnodiging voor Bar op Kamp" and the text "Dag <naam>, er is een gebruikersaccount voor je aangemaakt op Bar op Kamp. Vervolledig je gebruikersaccount via deze link. De link kan één keer gebruikt worden en is geldig tot <moment>: <link>", where <moment> is the expiry moment of BR-003. This one email tells the person that the User Account was created and that they are invited (FR-099), what to do, and by when (NFR-009).
 
 ### BR-003: Exact Invitation Expiry
 
-The expiry moment of an Invitation is exactly 14 days after its hand-over moment (BR-004). The Invitation is valid only before its expiry moment; from the expiry moment on, UC-010 refuses it (UC-010 BR-001). The Invitation email states the expiry moment that is recorded for the Invitation, with its date, its time to the second and the time zone Europe/Brussels, never as a date alone: "<dag> <maand> <jaar> om <uu:mm:ss> (Europe/Brussels)", for example "11 januari 2027 om 14:30:12 (Europe/Brussels)".
+The expiry moment of an Invitation is exactly 14 days after its hand-over moment (BR-004). The Invitation is valid only before its expiry moment; from the expiry moment on, UC-010 refuses it (UC-010 BR-001). The Invitation email states the expiry moment that is recorded for the Invitation, with its date, its time to the second and the time zone Europe/Brussels, never as a date alone: "<dag> <maand> <jaar> om <uu:mm:ss> (Europe/Brussels)", with the day without a leading zero and the hours, minutes and seconds with two digits, for example "1 januari 2027 om 09:05:02 (Europe/Brussels)".
 
 ### BR-004: Invitation Recorded After Hand-Over
 
-The hand-over moment is the moment, in whole seconds, at which System hands the Invitation email to the Email Service; System takes it once, and the expiry moment in the email and the recorded one both come from it. A later moment at which the email reaches the person never changes the expiry. The Invitation is recorded, and becomes usable, only when the Email Service accepts the email; a refused hand-over records no Invitation and leaves the User Account in status invited, so that one can be resent (UC-043).
+The hand-over moment is the moment, in whole seconds with any fraction dropped, at which System hands the Invitation email to the Email Service; System takes it once, and the expiry moment in the email and the recorded one both come from it. A later moment at which the email reaches the person never changes the expiry. The Invitation is recorded, and becomes usable, only when the Email Service accepts the email; a refused hand-over records no Invitation and leaves the User Account in status invited, so that one can be resent (UC-043).

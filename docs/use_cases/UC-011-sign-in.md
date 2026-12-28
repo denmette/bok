@@ -23,7 +23,7 @@
 3. Staff User chooses to sign in through an Identity Provider.
 4. Identity Provider confirms the identity of the Staff User.
 5. System checks that a User Account is linked to the identity, the Passkey or the verified password and that it is active.
-6. System activates every Pending Assignment (BR-003) linked to the email address of the User Account, where a Pending Assignment as Primary Supervisor replaces the current Primary Supervisor of that Activity with the remaining access chosen at the appointment (UC-004 BR-003) and closes the open notification group that the Activity has no Primary Supervisor as Completed Elsewhere (UC-040 BR-008), and records the sign-in and any activated role in the Security Audit Log, sets the moment of the last sign-in of the User Account, and sets the count of failed password sign-ins for the email address of the User Account back to zero (BR-002).
+6. System activates every Pending Assignment (BR-003) linked to the email address of the User Account, where a Pending Assignment as Primary Supervisor replaces the current Primary Supervisor of that Activity with the remaining access chosen at the appointment (UC-004 BR-003) and closes the open notification group that the Activity has no Primary Supervisor as Completed Elsewhere (UC-040 BR-008), and records in the Security Audit Log the sign-in, every activated role, and for a replaced Primary Supervisor the role change to Member or the removal of their access (NFR-021), sets the moment of the last sign-in of the User Account, and sets the count of failed password sign-ins for the email address of the User Account back to zero (BR-002).
 7. System signs the Staff User in and shows the dashboard of the Selected Activity (BR-004).
 
 ## Alternative Flows
@@ -50,7 +50,7 @@
 **Trigger:** The check of A2 step 2 fails, because the password or the second factor is wrong or the email address has no active User Account with a password sign-in method, and the attempt is neither the fifth failed one while four earlier ones are less than 15 minutes old nor made during a block (A7) (step 3)  
 **Flow:**
 
-1. System refuses the sign-in with the message "Aanmelden mislukt. Controleer je gegevens en probeer opnieuw.", without saying which part was wrong (BR-005), and records the Failed Sign-in in the Security Audit Log.
+1. System refuses the sign-in with the message "Aanmelden mislukt. Controleer je gegevens en probeer opnieuw.", without saying which part was wrong (BR-005), records the Failed Sign-in in the Security Audit Log, and counts the failure for the email address (BR-002).
 2. Use case continues at step 2.
 
 ### A4: User Account Not Active
@@ -144,7 +144,7 @@ Password sign-in always requires the second factor (UC-010 BR-002).
 
 ### BR-002: Brute-Force Protection
 
-Failed password sign-ins count per email address entered, ignoring upper and lower case, also for an address without a User Account or with a User Account that is not active, whose password check fails. The fifth failed password sign-in for an email address while four earlier ones are less than 15 minutes old blocks password sign-in for that address for 15 minutes: an attempt less than 15 minutes after the fifth failure is blocked, one made 15 minutes after it or later is not. A failure 15 minutes old or older no longer counts. An attempt during the block is refused, does not count and does not extend the block. Every successful sign-in of the User Account, by any sign-in method, sets the count of its email address back to zero (step 6). A block is reported to every Platform Host only when the address belongs to a User Account (FR-100). Only failed password sign-ins count; a sign-in that the Identity Provider or the Passkey did not confirm does not. Repeated failed or suspicious sign-ins never disable the User Account; only a Platform Host can disable it, with a reason (UC-013 BR-004).
+Failed password sign-ins, with a wrong password or a wrong second factor, count per email address entered, ignoring upper and lower case, also for an address without a User Account or with a User Account that is not active, whose password check fails. The fifth failed password sign-in for an email address while four earlier ones are less than 15 minutes old blocks password sign-in for that address for 15 minutes: an attempt less than 15 minutes after the fifth failure is blocked, one made 15 minutes after it or later is not. A failure 15 minutes old or older no longer counts. An attempt during the block is refused, does not count and does not extend the block. Every successful sign-in of the User Account, by any sign-in method, sets the count of its email address back to zero (step 6). A block is reported to every Platform Host only when the address belongs to a User Account (FR-100). Only failed password sign-ins count; a sign-in that the Identity Provider or the Passkey did not confirm does not. Repeated failed or suspicious sign-ins never disable the User Account; only a Platform Host can disable it, with a reason (UC-013 BR-004).
 
 ### BR-003: Claiming Pending Assignments
 
@@ -164,7 +164,7 @@ A device or browser becomes known for a User Account when the User Account is co
 
 ### BR-007: Sign-in Notification Text
 
-The sign-in notification is written in Dutch (C-012), with the subject "Nieuwe aanmelding bij Bar op Kamp" and the text "Dag <naam>, je gebruikersaccount is aangemeld op <moment> vanaf <browser en besturingssysteem>. Was jij dit niet? Neem dan contact op met een Platform Host." The moment is written as in the Invitation (UC-009 BR-003), with its date, its time to the second and the time zone Europe/Brussels, for example "11 januari 2027 om 14:30:12 (Europe/Brussels)". The browser and operating system are inserted as the browser reports them, untranslated, for example "Firefox on macOS".
+The sign-in notification is written in Dutch (C-012), with the subject "Nieuwe aanmelding bij Bar op Kamp" and the text "Dag <naam>, je gebruikersaccount is aangemeld op <moment> vanaf <browser en besturingssysteem>. Was jij dit niet? Neem dan contact op met een Platform Host." The moment is the moment of the sign-in, the last sign-in moment set in step 6, written as in the Invitation (UC-009 BR-003), with its date, its time to the second and the time zone Europe/Brussels, for example "11 januari 2027 om 14:30:12 (Europe/Brussels)". The browser and operating system are inserted as the browser reports them, untranslated, for example "Firefox on macOS".
 
 ### BR-008: Block Report Text
 

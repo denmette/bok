@@ -1718,3 +1718,27 @@ C-012 asked for the UI, emails and Privacy Information in Dutch and English, wit
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** C-012, UC-009 step 6, UC-009 A1, UC-009 BR-002, UC-009 BR-003, UC-011 BR-007, UC-011 BR-008, UC-000 step 6, UC-036 step 2, UC-036 BR-002  
 
+## OQ-135: What is the exact text of the Invitation email of UC-009?
+
+**Element:** UC-009 BR-002  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+BR-002 said only that the Invitation is written in Dutch, so a scenario could not check its subject or text.
+
+**Answer:** Subject "Uitnodiging voor Bar op Kamp", text "Dag <naam>, er is een gebruikersaccount voor je aangemaakt op Bar op Kamp. Vervolledig je gebruikersaccount via deze link. De link kan één keer gebruikt worden en is geldig tot <moment>: <link>", the moment as in BR-003 with the day without a leading zero.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-009 BR-002, UC-009 BR-003  
+
+## OQ-136: How does UC-043 resend an Invitation after UC-009 A3, and what do the other sending use cases do with a refused hand-over?
+
+**Element:** UC-043  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Open  
+
+UC-009 A3 lets the Platform Host resend the Invitation later (UC-043), but UC-043 starts when "a person reports" a problem and sends an Invitation naming an Activity, which an account created in UC-009 does not have. UC-009 BR-003 and BR-004 apply to every Invitation through the entity model, yet UC-004, UC-008 and UC-043 neither cite them nor say what happens when the Email Service refuses the hand-over. Readings: (a) UC-043 gains a resend the Platform Host starts on its own, with an Invitation without an Activity, and every sending use case gets a flow like UC-009 A3; (b) the rules of UC-009 stay local to UC-009 and the other use cases define their own.
+
+**Assumption:** (a), to be written when UC-043, UC-004 and UC-008 are specified; UC-009 was approved with this left to them (Maarten Casteels, 2026-12-28).  
+
