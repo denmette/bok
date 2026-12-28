@@ -38,7 +38,6 @@ public class UserAccountRepository {
                 .set(USER_ACCOUNT.EMAIL, email)
                 .set(USER_ACCOUNT.STATUS, UserAccountStatus.INVITED.value())
                 .set(USER_ACCOUNT.PLATFORM_HOST, false)
-                .set(USER_ACCOUNT.FAILED_SIGN_IN_COUNT, 0)
                 .set(USER_ACCOUNT.CREATED_AT, createdAt)
                 .returning(USER_ACCOUNT.ID)
                 .fetchSingle(USER_ACCOUNT.ID);
