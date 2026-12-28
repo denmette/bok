@@ -1,0 +1,42 @@
+package dev.casteels.baropkamp.security;
+
+import com.vaadin.flow.spring.security.VaadinSecurityConfigurer;
+import dev.casteels.baropkamp.account.ui.SignInView;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+
+/**
+ * Sign-in (UC-011) and view access control. The sign-in view signs the Staff User in itself, through
+ * {@code SignInService}; Spring Security's own form login knows no user, so it never signs anyone in.
+ */
+@Configuration(proxyBeanMethods = false)
+@EnableWebSecurity
+class SecurityConfiguration {
+
+    @Bean
+    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        http.with(VaadinSecurityConfigurer.vaadin(), configurer -> configurer.loginView(SignInView.class));
+        return http.build();
+    }
+
+    /** ADR-002: Argon2id with the minimum parameters of OWASP: 19 MiB, 2 iterations, 1 lane. */
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return new Argon2PasswordEncoder(16, 32, 1, 19 * 1024, 2);
+    }
+
+    /** No user signs in through form login; every sign-in goes through the sign-in view. */
+    @Bean
+    UserDetailsService noFormLoginUsers() {
+        return username -> {
+            throw new UsernameNotFoundException("Sign in through the sign-in view");
+        };
+    }
+}
