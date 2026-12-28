@@ -23,9 +23,9 @@
 3. Platform Host enters the name and email address and confirms.
 4. System checks that no User Account has that email address.
 5. System creates the User Account in status invited and records the creation in the Security Audit Log.
-6. System hands an Invitation for the email address to the Email Service at the hand-over moment (BR-004), in Dutch and English (BR-002), that asks the person to complete the User Account and states the moment its link stops being valid (BR-003, NFR-009).
+6. System hands an Invitation for the email address to the Email Service at the hand-over moment (BR-004), in Dutch (BR-002), that asks the person to complete the User Account and states the moment its link stops being valid (BR-003, NFR-009).
 7. Email Service accepts the Invitation, and System records the Invitation (BR-004).
-8. System confirms with the message "User Account created and Invitation sent to <email address>" ("Gebruikersaccount aangemaakt en uitnodiging verstuurd naar <e-mailadres>").
+8. System confirms with the message "Gebruikersaccount aangemaakt en uitnodiging verstuurd naar <e-mailadres>".
 
 ## Alternative Flows
 
@@ -34,7 +34,7 @@
 **Trigger:** A User Account with that email address exists (step 4)  
 **Flow:**
 
-1. System shows the message "A User Account already exists for this email address: <name> (<email address>), status <status>." ("Er bestaat al een gebruikersaccount voor dit e-mailadres: <naam> (<e-mailadres>), status <status>."), where <status> is Invited, Active or Disabled (Uitgenodigd, Actief or Uitgeschakeld), and marks the email address with the message "This email address is already used" ("Dit e-mailadres wordt al gebruikt").
+1. System shows the message "Er bestaat al een gebruikersaccount voor dit e-mailadres: <naam> (<e-mailadres>), status <status>.", where <status> is Uitgenodigd, Actief or Uitgeschakeld for the status Invited, Active or Disabled, and marks the email address with the message "Dit e-mailadres wordt al gebruikt".
 2. Use case ends.
 
 ### A2: Invalid Email Address
@@ -42,7 +42,7 @@
 **Trigger:** The entered email address is missing, does not follow the email format of the entity model (USER_ACCOUNT.email, Format: Email), or is longer than 254 characters (step 3)  
 **Flow:**
 
-1. System refuses the entry and marks the email address with the message "Enter the email address of the person" ("Geef het e-mailadres van de persoon in") when it is missing, "Enter a valid email address" ("Geef een geldig e-mailadres in") when it is not valid, or "The email address is at most 254 characters" ("Het e-mailadres is maximaal 254 tekens") when it is too long. When the name is refused as well (A4), System marks both with their messages at once.
+1. System refuses the entry and marks the email address with the message "Geef het e-mailadres van de persoon in" when it is missing, "Geef een geldig e-mailadres in" when it is not valid, or "Het e-mailadres is maximaal 254 tekens" when it is too long. When the name is refused as well (A4), System marks both with their messages at once.
 2. Use case continues at step 3.
 
 ### A3: Invitation Email Not Sent
@@ -50,7 +50,7 @@
 **Trigger:** Email Service does not accept the Invitation when System hands it over (step 7)  
 **Flow:**
 
-1. System records no Invitation (BR-004), keeps the User Account in status invited and shows the message "The User Account of <email address> was created, but the Invitation email could not be sent. Resend it later." ("Het gebruikersaccount van <e-mailadres> is aangemaakt, maar de uitnodigingsmail kon niet verstuurd worden. Verstuur ze later opnieuw."), so that the Platform Host can resend the Invitation (UC-043).
+1. System records no Invitation (BR-004), keeps the User Account in status invited and shows the message "Het gebruikersaccount van <e-mailadres> is aangemaakt, maar de uitnodigingsmail kon niet verstuurd worden. Verstuur ze later opnieuw.", so that the Platform Host can resend the Invitation (UC-043).
 2. Use case ends.
 
 ### A4: Invalid Name
@@ -58,7 +58,7 @@
 **Trigger:** The entered name is missing or longer than 100 characters (step 3)  
 **Flow:**
 
-1. System refuses the entry and marks the name with the message "Enter the name of the person" ("Geef de naam van de persoon in") when it is missing, or "The name is at most 100 characters" ("De naam is maximaal 100 tekens") when it is too long. When the email address is refused as well (A2), System marks both with their messages at once.
+1. System refuses the entry and marks the name with the message "Geef de naam van de persoon in" when it is missing, or "De naam is maximaal 100 tekens" when it is too long. When the email address is refused as well (A2), System marks both with their messages at once.
 2. Use case continues at step 3.
 
 ## Postconditions
@@ -81,13 +81,13 @@
 
 Each email address belongs to at most one User Account, ignoring upper and lower case. No use case creates a second User Account for an address in use.
 
-### BR-002: Invitation In Both Languages
+### BR-002: Invitation In Dutch
 
-The person has no language setting yet, so the Invitation email gives its text in Dutch first, then in English (C-012).
+The Invitation email is written in Dutch (C-012).
 
 ### BR-003: Exact Invitation Expiry
 
-The expiry moment of an Invitation is exactly 14 days after its hand-over moment (BR-004). The Invitation is valid only before its expiry moment; from the expiry moment on, UC-010 refuses it (UC-010 BR-001). The Invitation email states the expiry moment that is recorded for the Invitation, with its date, its time to the second and the time zone Europe/Brussels, never as a date alone: "<day> <month> <year> om <hh:mm:ss> (Europe/Brussels)" in Dutch and "<day> <month> <year> at <hh:mm:ss> (Europe/Brussels)" in English, for example "11 januari 2027 om 14:30:12 (Europe/Brussels)" and "11 January 2027 at 14:30:12 (Europe/Brussels)".
+The expiry moment of an Invitation is exactly 14 days after its hand-over moment (BR-004). The Invitation is valid only before its expiry moment; from the expiry moment on, UC-010 refuses it (UC-010 BR-001). The Invitation email states the expiry moment that is recorded for the Invitation, with its date, its time to the second and the time zone Europe/Brussels, never as a date alone: "<dag> <maand> <jaar> om <uu:mm:ss> (Europe/Brussels)", for example "11 januari 2027 om 14:30:12 (Europe/Brussels)".
 
 ### BR-004: Invitation Recorded After Hand-Over
 

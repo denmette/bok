@@ -18,23 +18,17 @@ _None — the Privacy Information is public._
 ## Main Success Scenario
 
 1. Staff User or Requester opens the Privacy Information from the public website or the operational application.
-2. System shows the Privacy Information in the chosen language.
+2. System shows the Privacy Information in Dutch (BR-002).
 
 ## Alternative Flows
 
-### A1: Other Language
-
-**Trigger:** The person chooses the other language (step 2)  
-**Flow:**
-
-1. System shows the Privacy Information in Dutch or English as chosen.
-2. Use case ends.
+_None — no step of the main success scenario can fail or branch._
 
 ## Postconditions
 
 ### Success Postconditions
 
-- The person has seen the Privacy Information in Dutch or English.
+- The person has seen the Privacy Information in Dutch.
 
 ### Failure Postconditions
 
@@ -48,4 +42,4 @@ The Privacy Information states which personal data is collected, why each kind i
 
 ### BR-002: Languages
 
-The Privacy Information is available in Dutch and English.
+The Privacy Information is written in Dutch (C-012).

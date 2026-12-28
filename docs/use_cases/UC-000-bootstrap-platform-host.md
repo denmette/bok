@@ -24,7 +24,7 @@
 3. System checks that the name is given and that the email address is a valid email address.
 4. System checks that no User Account has that email address (UC-009 BR-001).
 5. System creates the User Account in status invited, without the Platform Host role, starts the Platform Bootstrap for it, and records the creation in the Security Audit Log.
-6. Email Service delivers an Invitation to the email address, in Dutch and English (UC-009 BR-002).
+6. Email Service delivers an Invitation to the email address, in Dutch (UC-009 BR-002).
 7. System reports to the Deployment Operator that the Platform Bootstrap is started and that the Invitation was sent, with the date until which it is valid.
 
 ## Alternative Flows

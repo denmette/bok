@@ -1705,3 +1705,16 @@ BR-004 picked the only Activity when no valid last-selected one existed, without
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** UC-011 step 7, UC-011 BR-004  
 
+## OQ-134: In which languages are the screens and emails offered for now?
+
+**Element:** C-012  
+**Raised by:** /use-case-spec, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+C-012 asked for the UI, emails and Privacy Information in Dutch and English, with the screen language taken from the browser, and every use case worded its messages in both languages.
+
+**Answer:** Dutch only for now, everywhere: screens, emails and Privacy Information. Every text is kept in translation files so that English can be added later without code changes; the specifications keep only the Dutch texts.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** C-012, UC-009 step 6, UC-009 A1, UC-009 BR-002, UC-009 BR-003, UC-011 BR-007, UC-011 BR-008, UC-000 step 6, UC-036 step 2, UC-036 BR-002  
+

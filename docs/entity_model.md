@@ -162,7 +162,7 @@ A failed password sign-in for an email address, kept for 15 minutes to decide a 
 
 ### PASSWORD_SIGN_IN_BLOCK
 
-A temporary block of password sign-in for an email address after five failed password sign-ins within 15 minutes (UC-011 BR-002).
+A temporary block of password sign-in for an email address after a fifth failed password sign-in while four earlier ones are less than 15 minutes old (UC-011 BR-002).
 
 | Attribute     | Description                                             | Data Type | Length/Precision | Validation Rules               |
 |---------------|---------------------------------------------------------|-----------|------------------|--------------------------------|
@@ -172,7 +172,7 @@ A temporary block of password sign-in for an email address after five failed pas
 
 #### Constraints
 
-- A block is removed when blocked_until has passed.
+- An attempt is blocked while it is before blocked_until; the block is removed from blocked_until on.
 
 ### INVITATION
 

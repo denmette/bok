@@ -50,7 +50,7 @@
 **Trigger:** The check of A2 step 2 fails, because the password or the second factor is wrong or the email address has no active User Account with a password sign-in method, and the attempt is neither the fifth failed one while four earlier ones are less than 15 minutes old nor made during a block (A7) (step 3)  
 **Flow:**
 
-1. System refuses the sign-in with the message "Sign-in failed. Check your details and try again." ("Aanmelden mislukt. Controleer je gegevens en probeer opnieuw."), without saying which part was wrong (BR-005), and records the Failed Sign-in in the Security Audit Log.
+1. System refuses the sign-in with the message "Aanmelden mislukt. Controleer je gegevens en probeer opnieuw.", without saying which part was wrong (BR-005), and records the Failed Sign-in in the Security Audit Log.
 2. Use case continues at step 2.
 
 ### A4: User Account Not Active
@@ -58,7 +58,7 @@
 **Trigger:** The User Account linked to the identity or the Passkey is not active, or no User Account is linked to the identity or the Passkey (step 5)  
 **Flow:**
 
-1. System refuses the sign-in with the message "Sign-in failed. Check your details and try again." ("Aanmelden mislukt. Controleer je gegevens en probeer opnieuw.") (BR-005) and records the Failed Sign-in in the Security Audit Log.
+1. System refuses the sign-in with the message "Aanmelden mislukt. Controleer je gegevens en probeer opnieuw." (BR-005) and records the Failed Sign-in in the Security Audit Log.
 2. Use case ends.
 
 ### A5: New Device
@@ -75,7 +75,7 @@
 **Trigger:** The User Account has no role in any Activity that is not Anonymised (step 7)  
 **Flow:**
 
-1. System signs the Staff User in and shows the message "No Activity is assigned to you yet." ("Er is je nog geen activiteit toegewezen."); the Staff User sees the account-wide Notification Centre (UC-040 BR-003), and a Platform Host also sees the platform functions.
+1. System signs the Staff User in and shows the message "Er is je nog geen activiteit toegewezen."; the Staff User sees the account-wide Notification Centre (UC-040 BR-003), and a Platform Host also sees the platform functions.
 2. Use case ends.
 
 ### A7: Password Sign-in Blocked
@@ -83,7 +83,7 @@
 **Trigger:** The check of A2 step 2 fails for the fifth time for the email address while four earlier failures are less than 15 minutes old, or password sign-in for the email address is blocked (step 3)  
 **Flow:**
 
-1. System refuses the sign-in with the message "Too many failed attempts. Try again in 15 minutes." ("Te veel mislukte pogingen. Probeer opnieuw over 15 minuten.") and records the Failed Sign-in in the Security Audit Log.
+1. System refuses the sign-in with the message "Te veel mislukte pogingen. Probeer opnieuw over 15 minuten." and records the Failed Sign-in in the Security Audit Log.
 2. When this attempt starts the block, System blocks password sign-in for the email address for 15 minutes (BR-002); when the address belongs to a User Account, System reports the block to every Platform Host with the acknowledgement-only Platform-Level Notification and the email of BR-008 (FR-100, C-012), and the notification stands also when the Email Service does not accept the email.
 3. Use case continues at step 2.
 
@@ -110,7 +110,7 @@
 **Trigger:** The email address entered for password sign-in is missing, not a valid email address as UC-009 A2 checks it, or longer than 254 characters (step 3)  
 **Flow:**
 
-1. System marks the email address with the message "Enter a valid email address" ("Geef een geldig e-mailadres in"), checks no password, records nothing, and does not count the attempt toward a block (BR-002).
+1. System marks the email address with the message "Geef een geldig e-mailadres in", checks no password, records nothing, and does not count the attempt toward a block (BR-002).
 2. Use case continues at step 2.
 
 ### A8: Identity Not Confirmed
@@ -118,7 +118,7 @@
 **Trigger:** The Identity Provider does not confirm the identity (step 4), or the Staff User does not confirm the Passkey (A1)  
 **Flow:**
 
-1. System shows the message "Sign-in was not completed. Choose a sign-in method." ("Aanmelden is niet voltooid. Kies een manier om aan te melden.") and records nothing; the attempt does not count toward the block (BR-002).
+1. System shows the message "Aanmelden is niet voltooid. Kies een manier om aan te melden." and records nothing; the attempt does not count toward the block (BR-002).
 2. Use case continues at step 2.
 
 ## Postconditions
@@ -144,7 +144,7 @@ Password sign-in always requires the second factor (UC-010 BR-002).
 
 ### BR-002: Brute-Force Protection
 
-Failed password sign-ins count per email address entered, ignoring upper and lower case, also for an address without a User Account or with a User Account that is not active, whose password check fails. The fifth failed password sign-in for an email address while four earlier ones are less than 15 minutes old blocks password sign-in for that address for 15 minutes; a failure 15 minutes old or older no longer counts. An attempt during the block is refused, does not count and does not extend the block. Every successful sign-in of the User Account, by any sign-in method, sets the count of its email address back to zero (step 6). A block is reported to every Platform Host only when the address belongs to a User Account (FR-100). Only failed password sign-ins count; a sign-in that the Identity Provider or the Passkey did not confirm does not. Repeated failed or suspicious sign-ins never disable the User Account; only a Platform Host can disable it, with a reason (UC-013 BR-004).
+Failed password sign-ins count per email address entered, ignoring upper and lower case, also for an address without a User Account or with a User Account that is not active, whose password check fails. The fifth failed password sign-in for an email address while four earlier ones are less than 15 minutes old blocks password sign-in for that address for 15 minutes: an attempt less than 15 minutes after the fifth failure is blocked, one made 15 minutes after it or later is not. A failure 15 minutes old or older no longer counts. An attempt during the block is refused, does not count and does not extend the block. Every successful sign-in of the User Account, by any sign-in method, sets the count of its email address back to zero (step 6). A block is reported to every Platform Host only when the address belongs to a User Account (FR-100). Only failed password sign-ins count; a sign-in that the Identity Provider or the Passkey did not confirm does not. Repeated failed or suspicious sign-ins never disable the User Account; only a Platform Host can disable it, with a reason (UC-013 BR-004).
 
 ### BR-003: Claiming Pending Assignments
 
@@ -164,8 +164,8 @@ A device or browser becomes known for a User Account when the User Account is co
 
 ### BR-007: Sign-in Notification Text
 
-The sign-in notification has the subject "Nieuwe aanmelding bij Bar op Kamp / New sign-in to Bar op Kamp" and gives its text in Dutch first, then in English: "Dag <naam>, je gebruikersaccount is aangemeld op <moment> vanaf <browser en besturingssysteem>. Was jij dit niet? Neem dan contact op met een Platform Host." and "Hello <name>, your User Account was signed in on <moment> from <browser and operating system>. If this was not you, contact a Platform Host." The moment is written as in the Invitation (UC-009 BR-003), with its date, its time to the second and the time zone Europe/Brussels: "11 januari 2027 om 14:30:12 (Europe/Brussels)" and "11 January 2027 at 14:30:12 (Europe/Brussels)". The browser and operating system are those the browser reports, for example "Firefox on macOS".
+The sign-in notification is written in Dutch (C-012), with the subject "Nieuwe aanmelding bij Bar op Kamp" and the text "Dag <naam>, je gebruikersaccount is aangemeld op <moment> vanaf <browser en besturingssysteem>. Was jij dit niet? Neem dan contact op met een Platform Host." The moment is written as in the Invitation (UC-009 BR-003), with its date, its time to the second and the time zone Europe/Brussels, for example "11 januari 2027 om 14:30:12 (Europe/Brussels)". The browser and operating system are inserted as the browser reports them, untranslated, for example "Firefox on macOS".
 
 ### BR-008: Block Report Text
 
-The block report names the Staff User by name and never the email address (UC-040 BR-004): "Aanmelden met wachtwoord voor het gebruikersaccount van <naam> is geblokkeerd op <moment> na 5 mislukte pogingen. De blokkering duurt 15 minuten en stopt vanzelf; het gebruikersaccount uitschakelen is een aparte beslissing." and "Password sign-in for the User Account of <name> was blocked on <moment> after 5 failed attempts. The block lasts 15 minutes and ends by itself; disabling the User Account is a separate decision.", with the moment written as in BR-007. The email has the subject "Aanmelden geblokkeerd / Sign-in blocked" and gives the Dutch text first, then the English; the Platform-Level Notification shows the text in the language of the screen (C-012).
+The block report is written in Dutch (C-012) and names the Staff User by name and never the email address (UC-040 BR-004): "Aanmelden met wachtwoord voor het gebruikersaccount van <naam> is geblokkeerd op <moment> na 5 mislukte pogingen. De blokkering duurt 15 minuten en stopt vanzelf; het gebruikersaccount uitschakelen is een aparte beslissing.", with the moment written as in BR-007. The Platform-Level Notification shows this text, and the email has the subject "Aanmelden geblokkeerd" and this text.
