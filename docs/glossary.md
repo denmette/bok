@@ -18,6 +18,7 @@
 | Completed | Activity status after the planned end date, in which no new Sales are allowed and the Retention Period is running. |  |
 | Correction | A financial entry that cancels, reverses or reduces an earlier Top-up or Sale, or fully reverses an earlier Refund; a reduced Sale paid from two Wallets returns the money to the Family Wallet first, with a mandatory explanation, leaving the original entry visible. | Adjustment |
 | Deployment Operator | The person who installs and runs the platform and maintains its installation settings; not a Staff User and has no role in the application. | Administrator |
+| Email Service | The external service through which the platform sends its emails, such as Invitations; it accepts or refuses an email when the platform hands it over. |  |
 | End-of-Activity Policy | The Supervisor's choice of how remaining Wallet balance is handled at the end of an Activity: refund it, or encourage Participants to spend it. |  |
 | Erasure Request | A valid request to erase a person's personal data, processed across the live database, generated exports, archives and, where technically possible, backups. |  |
 | Exception | An approved Approval Request: a recorded, justified deviation from a Purchase Rule for one Participant and Product; its units do not count toward the normal Purchase Limit. | Override |
