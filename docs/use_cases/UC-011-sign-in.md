@@ -23,7 +23,7 @@
 3. Staff User chooses to sign in through an Identity Provider.
 4. Identity Provider confirms the identity of the Staff User.
 5. System checks that a User Account is linked to the identity, the Passkey or the verified password and that it is active.
-6. System activates every Pending Assignment linked to the email address of the User Account, where a Pending Assignment as Primary Supervisor replaces the current Primary Supervisor of that Activity with the remaining access chosen at the appointment (UC-004 BR-003) and closes the open notification group that the Activity has no Primary Supervisor as Completed Elsewhere (UC-040 BR-008), and records the sign-in and any activated role in the Security Audit Log, sets the moment of the last sign-in of the User Account, and sets the count of failed password sign-ins for the email address of the User Account back to zero (BR-002).
+6. System activates every Pending Assignment (BR-003) linked to the email address of the User Account, where a Pending Assignment as Primary Supervisor replaces the current Primary Supervisor of that Activity with the remaining access chosen at the appointment (UC-004 BR-003) and closes the open notification group that the Activity has no Primary Supervisor as Completed Elsewhere (UC-040 BR-008), and records the sign-in and any activated role in the Security Audit Log, sets the moment of the last sign-in of the User Account, and sets the count of failed password sign-ins for the email address of the User Account back to zero (BR-002).
 7. System signs the Staff User in and shows the dashboard of the Selected Activity.
 
 ## Alternative Flows
@@ -41,13 +41,13 @@
 **Trigger:** Staff User chooses password sign-in (step 3)  
 **Flow:**
 
-1. Staff User enters email address and password, then the second factor.
+1. Staff User enters email address and password, then the second factor (BR-001).
 2. System verifies the password and the second factor against the enabled password sign-in method of the User Account with that email address; for an address without a User Account, of a User Account that is not active, or of a User Account without a password sign-in method, the check fails (BR-002).
 3. Use case continues at step 5.
 
 ### A3: Wrong Password Or Second Factor
 
-**Trigger:** The password or the second factor entered for password sign-in is wrong, and it is neither the fifth failed attempt within 15 minutes nor made during a block (A7), when System verifies it in A2 step 2 (step 3)  
+**Trigger:** The check of A2 step 2 fails, because the password or the second factor is wrong or the email address has no active User Account with a password sign-in method, and the attempt is neither the fifth failed one while four earlier ones are less than 15 minutes old nor made during a block (A7) (step 3)  
 **Flow:**
 
 1. System refuses the sign-in with the message "Sign-in failed. Check your details and try again." ("Aanmelden mislukt. Controleer je gegevens en probeer opnieuw."), without saying which part was wrong (BR-005), and records the Failed Sign-in in the Security Audit Log.
@@ -63,7 +63,7 @@
 
 ### A5: New Device
 
-**Trigger:** The device or browser is not known for this User Account (BR-006) (step 6)  
+**Trigger:** The device or browser is not known for this User Account (BR-006), once step 6 has run (step 6)  
 **Flow:**
 
 1. System hands a sign-in notification for the email address of the User Account to the Email Service, in Dutch first, then in English, that names the moment of the sign-in with its date, its time and the time zone Europe/Brussels, names the browser and operating system as the browser reports them (for example "Firefox on macOS"), and asks the Staff User to contact a Platform Host when it was not them (NFR-009, C-012).
@@ -80,7 +80,7 @@
 
 ### A7: Password Sign-in Blocked
 
-**Trigger:** The password sign-in is the fifth failed one for the email address within 15 minutes, or password sign-in for the email address is blocked, when System verifies it in A2 step 2 (step 3)  
+**Trigger:** The check of A2 step 2 fails for the fifth time for the email address while four earlier failures are less than 15 minutes old, or password sign-in for the email address is blocked (step 3)  
 **Flow:**
 
 1. System refuses the sign-in with the message "Too many failed attempts. Try again in 15 minutes." ("Te veel mislukte pogingen. Probeer opnieuw over 15 minuten.") and records the Failed Sign-in in the Security Audit Log.
@@ -99,7 +99,7 @@
 
 ### A10: Sign-in Notification Not Sent
 
-**Trigger:** Email Service does not accept the sign-in notification of A5 step 1 (step 6)  
+**Trigger:** Email Service does not accept the sign-in notification of A5 step 1, once step 6 has run (step 6)  
 **Flow:**
 
 1. System keeps the device or browser unknown, so that the next sign-in from it sends the sign-in notification again (BR-006).
@@ -107,11 +107,11 @@
 
 ### A11: Invalid Email Address For Password Sign-in
 
-**Trigger:** The email address entered for password sign-in is not a valid email address, by the email format of the entity model (USER_ACCOUNT.email, Format: Email) (step 3)  
+**Trigger:** The email address entered for password sign-in is not a valid email address, as UC-009 A2 checks it (step 3)  
 **Flow:**
 
 1. System marks the email address with the message "Enter a valid email address" ("Geef een geldig e-mailadres in"), checks no password, records nothing, and does not count the attempt toward a block (BR-002).
-2. Use case continues at step 3.
+2. Use case continues at step 2.
 
 ### A8: Identity Not Confirmed
 
@@ -132,7 +132,7 @@
 ### Failure Postconditions
 
 - No access is granted without a confirmed identity and an active User Account.
-- Every failed sign-in attempt with a password, and every refused sign-in of a User Account that is not active or not linked, is recorded in the Security Audit Log.
+- Every failed password check (A3, A7), and every refused sign-in of a User Account that is not active or not linked, is recorded in the Security Audit Log.
 - No password sign-in succeeds while password sign-in for the email address is blocked, also with the right password and second factor.
 - A failed or blocked sign-in never changes the status of the User Account.
 
