@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -70,13 +71,12 @@ public class UserAccountService {
         InvitationToken token = InvitationToken.generate();
         OffsetDateTime now = OffsetDateTime.now(clock);
         UserAccountSummary created = transactionTemplate
-                .execute(status -> insertInvited(name, email, token, platformHostId, now));
-        return new CreatedUserAccount(created,
-                sendInvitation(created, token, now.plus(INVITATION_VALIDITY)));
+                .execute(status -> insertInvited(name, email, platformHostId, now));
+        return new CreatedUserAccount(created, sendInvitation(created, token));
     }
 
-    private UserAccountSummary insertInvited(String name, String email, InvitationToken token,
-            long platformHostId, OffsetDateTime now) {
+    private UserAccountSummary insertInvited(String name, String email, long platformHostId,
+            OffsetDateTime now) {
         // UC-009 BR-001: No second User Account for an email address, ignoring case.
         userAccountRepository.findByEmail(email).ifPresent(existing -> {
             throw new EmailAddressAlreadyUsedException(existing);
@@ -92,22 +92,25 @@ public class UserAccountService {
             }
             throw ex;
         }
-        invitationRepository.insert(id, token.hash(), now, now.plus(INVITATION_VALIDITY));
         securityAuditLogRepository.insert(new SecurityAuditLogEntry(SecurityAuditEventType.ACCOUNT_CREATED, id,
                 platformHostId, null, null, null, null, now));
         return new UserAccountSummary(id, name, email, UserAccountStatus.INVITED);
     }
 
-    private boolean sendInvitation(UserAccountSummary userAccount, InvitationToken token,
-            OffsetDateTime expiresAt) {
+    private boolean sendInvitation(UserAccountSummary userAccount, InvitationToken token) {
+        // UC-009 BR-004: One hand-over moment, in whole seconds, sets the expiry in email and record.
+        OffsetDateTime handoverAt = OffsetDateTime.now(clock).truncatedTo(ChronoUnit.SECONDS);
+        OffsetDateTime expiresAt = handoverAt.plus(INVITATION_VALIDITY);
         try {
             invitationMailer.sendInvitation(userAccount.name(), userAccount.email(), token.token(), expiresAt);
-            return true;
         }
         catch (MailException ex) {
             // UC-009 A3: the User Account stays invited; the Platform Host can resend later (UC-043)
             LOG.warn("Invitation email for User Account {} was not sent", userAccount.id(), ex);
             return false;
         }
+        // UC-009 BR-004: The Invitation is recorded only after the Email Service accepted it.
+        invitationRepository.insert(userAccount.id(), token.hash(), handoverAt, expiresAt);
+        return true;
     }
 }

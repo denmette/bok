@@ -19,14 +19,14 @@ public class InvitationRepository {
     }
 
     /**
-     * Inserts a valid Invitation; expiresAt lies 14 days after sentAt.
+     * Inserts a valid Invitation; expiresAt lies 14 days after handoverAt.
      * @return the id of the new Invitation
      */
-    public long insert(long userAccountId, String tokenHash, OffsetDateTime sentAt, OffsetDateTime expiresAt) {
+    public long insert(long userAccountId, String tokenHash, OffsetDateTime handoverAt, OffsetDateTime expiresAt) {
         return ctx.insertInto(INVITATION)
                 .set(INVITATION.USER_ACCOUNT_ID, userAccountId)
                 .set(INVITATION.TOKEN_HASH, tokenHash)
-                .set(INVITATION.SENT_AT, sentAt)
+                .set(INVITATION.HANDOVER_AT, handoverAt)
                 .set(INVITATION.EXPIRES_AT, expiresAt)
                 .returning(INVITATION.ID)
                 .fetchSingle(INVITATION.ID);

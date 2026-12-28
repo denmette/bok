@@ -17,8 +17,11 @@ import org.springframework.stereotype.Component;
 class InvitationMailer {
 
     private static final ZoneId PLATFORM_ZONE = ZoneId.of("Europe/Brussels");
-    private static final DateTimeFormatter DUTCH_DATE = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.of("nl"));
-    private static final DateTimeFormatter ENGLISH_DATE = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH);
+    // UC-009 BR-003: The email states the exact expiry moment, never a date alone.
+    private static final DateTimeFormatter DUTCH_EXPIRY = DateTimeFormatter
+            .ofPattern("d MMMM yyyy 'om' HH:mm:ss '(Europe/Brussels)'", Locale.of("nl"));
+    private static final DateTimeFormatter ENGLISH_EXPIRY = DateTimeFormatter
+            .ofPattern("d MMMM yyyy 'at' HH:mm:ss '(Europe/Brussels)'", Locale.ENGLISH);
 
     private final JavaMailSender mailSender;
     private final String from;
@@ -32,8 +35,8 @@ class InvitationMailer {
     }
 
     /**
-     * UC-009 step 6: delivers the Invitation link to the invited person, with the date until which
-     * it is valid (NFR-009).
+     * UC-009 step 6: delivers the Invitation link to the invited person, with the moment its link
+     * stops being valid (NFR-009).
      * @throws MailException when the Email Service does not accept the email (UC-009 A3)
      */
     // UC-009 BR-002: The Invitation gives its text in Dutch first, then English.
@@ -58,7 +61,7 @@ class InvitationMailer {
                 A User Account was created for you on Bar op Kamp. Complete your User Account with \
                 this link. The link can be used once and is valid until %4$s:
                 %2$s
-                """.formatted(name, link, DUTCH_DATE.format(expiry), ENGLISH_DATE.format(expiry)));
+                """.formatted(name, link, DUTCH_EXPIRY.format(expiry), ENGLISH_EXPIRY.format(expiry)));
         mailSender.send(message);
     }
 }
