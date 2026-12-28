@@ -8,7 +8,7 @@
 **Secondary Actors:** Email Service  
 **Goal:** Approve or reject a pending Activity Registration Request with an explanation the Requester receives.  
 **Trigger:** Platform Host decides to review the Activity Registration Requests.  
-**Status:** Reviewed  
+**Status:** Approved  
 
 **Requirements:** [FR-004, FR-005, FR-006, FR-007](../requirements.md)
 
