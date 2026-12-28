@@ -36,6 +36,23 @@ Feature: UC-045 Sign Out
     And no dashboard is shown
 
   @BR-001 @NFR-025
-  Scenario: Only actions of the Staff User keep the session open
-    Then a session ends 30 minutes after the last action of the Staff User
-    And what an open screen sends by itself does not keep the session open
+  Scenario: An action less than 30 minutes after the last one keeps the session open
+    Given a Staff User's session in which the last action was just now
+    When the Staff User acts again 29 minutes and 59 seconds after the last action
+    Then the session is still open
+    When the Staff User acts again 29 minutes and 59 seconds after the last action
+    Then the session is still open
+
+  @BR-001 @NFR-025
+  Scenario: An action 30 minutes after the last one finds the session ended
+    Given a Staff User's session in which the last action was just now
+    When the Staff User acts again 30 minutes and 0 seconds after the last action
+    Then the session has ended before the action is handled
+
+  @BR-001 @NFR-025
+  Scenario: What an open screen sends by itself does not keep the session open
+    Given a Staff User's session in which the last action was just now
+    When the open screen sends by itself every 5 minutes for 25 minutes
+    Then the session is still open
+    When the Staff User acts again 30 minutes and 0 seconds after the last action
+    Then the session has ended before the action is handled

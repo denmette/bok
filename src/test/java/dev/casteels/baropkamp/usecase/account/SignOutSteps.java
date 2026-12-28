@@ -7,9 +7,18 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Paragraph;
 import dev.casteels.baropkamp.account.ui.DashboardView;
 import dev.casteels.baropkamp.account.ui.SignInView;
+import dev.casteels.baropkamp.security.InactivitySignOutFilter;
+import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
-import org.springframework.core.env.Environment;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.mock.web.MockHttpSession;
 
 /**
  * Steps of UC-045 Sign Out, in the window of {@link SignInSteps}.
@@ -17,11 +26,15 @@ import org.springframework.core.env.Environment;
 public class SignOutSteps {
 
     private final SignInSteps signIn;
-    private final Environment environment;
+    private final InactivitySignOutFilter inactivitySignOut;
+    private MockHttpSession session;
+    private Instant lastAction;
+    private Instant now;
+    private boolean endedBeforeHandled;
 
-    public SignOutSteps(SignInSteps signIn, Environment environment) {
+    public SignOutSteps(SignInSteps signIn, FilterRegistrationBean<InactivitySignOutFilter> inactivitySignOut) {
         this.signIn = signIn;
-        this.environment = environment;
+        this.inactivitySignOut = inactivitySignOut.getFilter();
     }
 
     @When("the Staff User chooses {string} in the header")
@@ -85,13 +98,50 @@ public class SignOutSteps {
         assertThat(window.find(SignInView.class).exists()).isTrue();
     }
 
-    @Then("a session ends 30 minutes after the last action of the Staff User")
-    public void sessionTimeout() {
-        assertThat(environment.getProperty("server.servlet.session.timeout")).isEqualTo("30m");
+    @Given("a Staff User's session in which the last action was just now")
+    public void sessionWithAction() throws Exception {
+        session = new MockHttpSession();
+        now = Instant.parse("2027-07-10T10:00:00Z");
+        request(false);
     }
 
-    @Then("what an open screen sends by itself does not keep the session open")
-    public void heartbeatsDoNotCount() {
-        assertThat(environment.getProperty("vaadin.closeIdleSessions", Boolean.class)).isTrue();
+    @When("the Staff User acts again {int} minutes and {int} seconds after the last action")
+    public void actsAgain(int minutes, int seconds) throws Exception {
+        now = lastAction.plus(Duration.ofMinutes(minutes).plusSeconds(seconds));
+        request(false);
+    }
+
+    @When("the open screen sends by itself every {int} minutes for {int} minutes")
+    public void heartbeats(int every, int during) throws Exception {
+        Instant start = now;
+        for (int minute = every; minute <= during; minute += every) {
+            now = start.plus(Duration.ofMinutes(minute));
+            request(true);
+        }
+    }
+
+    @Then("the session is still open")
+    public void stillOpen() {
+        assertThat(session.isInvalid()).isFalse();
+    }
+
+    @Then("the session has ended before the action is handled")
+    public void endedBeforeHandled() {
+        assertThat(session.isInvalid()).isTrue();
+        assertThat(endedBeforeHandled).isTrue();
+    }
+
+    /** One request of the browser at the moment {@code now}: an action, or what the open screen sends itself. */
+    private void request(boolean heartbeat) throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/");
+        request.setSession(session);
+        if (heartbeat) {
+            request.setParameter("v-r", "heartbeat");
+        }
+        inactivitySignOut.withClock(Clock.fixed(now, ZoneOffset.UTC)).doFilter(request,
+                new MockHttpServletResponse(), (handled, response) -> endedBeforeHandled = session.isInvalid());
+        if (!heartbeat && !session.isInvalid()) {
+            lastAction = now;
+        }
     }
 }
