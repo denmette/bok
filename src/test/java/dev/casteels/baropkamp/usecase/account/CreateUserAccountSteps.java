@@ -170,18 +170,32 @@ public class CreateUserAccountSteps {
         assertThat(sentEmail().getTo()).containsExactly(email);
     }
 
-    @Then("the Invitation email states the valid-until date in Dutch before it states it in English")
-    public void invitationStatesDateInDutchThenEnglish() {
-        var expiry = invitationTime("expires_at").atZoneSameInstant(ZoneId.of("Europe/Brussels"));
-        String dutchDate = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.of("nl")).format(expiry);
-        String englishDate = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH).format(expiry);
-        String text = sentEmail().getText();
-        assertThat(text.indexOf(dutchDate)).isNotNegative().isLessThan(text.indexOf(englishDate));
+    @Then("the Invitation expires exactly {int} days after it was handed to the Email Service")
+    public void invitationIsValidFor(int days) {
+        // BR-003, BR-004: the expiry moment is 14 days after the one hand-over moment, in whole seconds
+        var handoverAt = invitationTime("handover_at");
+        assertThat(handoverAt.getNano()).isZero();
+        assertThat(invitationTime("expires_at")).isEqualTo(handoverAt.plusDays(days));
     }
 
-    @Then("the Invitation is valid until {int} days after it was sent")
-    public void invitationIsValidFor(int days) {
-        assertThat(invitationTime("expires_at")).isEqualTo(invitationTime("sent_at").plusDays(days));
+    // BR-003: date, time to the second and time zone; BR-002: Dutch first, then English
+    @Then("the Invitation email states that moment with date, time and time zone Europe\\/Brussels in Dutch before it states it in English")
+    public void invitationStatesExpiryInDutchThenEnglish() {
+        var expiry = invitationTime("expires_at").atZoneSameInstant(ZoneId.of("Europe/Brussels"));
+        String dutch = DateTimeFormatter.ofPattern("d MMMM yyyy 'om' HH:mm:ss '(Europe/Brussels)'", Locale.of("nl"))
+                .format(expiry);
+        String english = DateTimeFormatter.ofPattern("d MMMM yyyy 'at' HH:mm:ss '(Europe/Brussels)'", Locale.ENGLISH)
+                .format(expiry);
+        String text = sentEmail().getText();
+        assertThat(text).contains(dutch).contains(english);
+        assertThat(text.indexOf(dutch)).isLessThan(text.indexOf(english));
+    }
+
+    @Then("no Invitation is recorded for {string}")
+    public void noInvitationIsRecorded(String email) {
+        assertThat(jdbcClient.sql("""
+                select count(*) from invitation i join user_account u on u.id = i.user_account_id
+                where u.email = :email""").param("email", email).query(Integer.class).single()).isZero();
     }
 
     @Then("no Invitation email is sent")
