@@ -48,7 +48,8 @@ SELECT account.id, account.id, 'Password',
        TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01'
 FROM user_account account
 WHERE account.id IN (900001, 900101, 900102, 900103, 900104, 900105, 900106, 900107, 900108)
-ON CONFLICT DO NOTHING;
+-- a database from before C-024 holds the secret unencrypted: replace it
+ON CONFLICT (id) DO UPDATE SET second_factor_credential = EXCLUDED.second_factor_credential;
 
 INSERT INTO activity_role (id, activity_id, user_account_id, role, granted_at)
 VALUES (900301, 900201, 900101, 'Member', TIMESTAMP WITH TIME ZONE '2026-03-03 10:00:00+01'),
@@ -93,7 +94,8 @@ SELECT account.id, account.id, 'Password',
        'v1:/ta+COA0YOi0wwG87HgygnjrtOjMB8MI+yPAeX4H662af/YQyZ0lv4xKn2fj/x8vzE5hxMTF/EvV+ley', TRUE, TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01'
 FROM user_account account
 WHERE account.id IN (900110, 900111, 900112)
-ON CONFLICT DO NOTHING;
+-- a database from before C-024 holds the secret unencrypted: replace it
+ON CONFLICT (id) DO UPDATE SET second_factor_credential = EXCLUDED.second_factor_credential;
 
 INSERT INTO activity_role (id, activity_id, user_account_id, role, granted_at)
 VALUES (900308, 900206, 900111, 'Primary Supervisor', TIMESTAMP WITH TIME ZONE '2026-03-03 10:00:00+01')
@@ -134,7 +136,8 @@ SELECT account.id, account.id, 'Password',
        'v1:/ta+COA0YOi0wwG87HgygnjrtOjMB8MI+yPAeX4H662af/YQyZ0lv4xKn2fj/x8vzE5hxMTF/EvV+ley', account.status = 'Active', TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01'
 FROM user_account account
 WHERE account.id BETWEEN 900601 AND 900660
-ON CONFLICT DO NOTHING;
+-- a database from before C-024 holds the secret unencrypted: replace it
+ON CONFLICT (id) DO UPDATE SET second_factor_credential = EXCLUDED.second_factor_credential;
 
 -- Staff Users with a password but no Second Factor (UC-011 A12, BR-009; UC-046): one with an Activity, one without
 -- any, and one with two Activities and none selected last.
