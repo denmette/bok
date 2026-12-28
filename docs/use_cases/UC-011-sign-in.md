@@ -160,11 +160,11 @@ A wrong password or second factor, a User Account that is not active, an email a
 
 ### BR-006: Known Device
 
-A device or browser becomes known for a User Account when the User Account is completed on it (UC-010) and at every successful sign-in from it, except when the Email Service did not accept the sign-in notification of a new one (A10). A sign-in from a known device sends no sign-in notification.
+A device or browser becomes known for a User Account when the User Account is completed on it (UC-010) and at every successful sign-in from it, except when the Email Service did not accept the sign-in notification of a new one (A10). A device or browser is recognised by an identifier that System stores in the browser for one year when it becomes known; a private window, a browser whose stored data was cleared, or another browser has no such identifier and is a new device. A sign-in from a known device sends no sign-in notification.
 
 ### BR-007: Sign-in Notification Text
 
-The sign-in notification is written in Dutch (C-012), with the subject "Nieuwe aanmelding bij Bar op Kamp" and the text "Dag <naam>, je gebruikersaccount is aangemeld op <moment> vanaf <browser en besturingssysteem>. Was jij dit niet? Neem dan contact op met een Platform Host." The moment is the moment of the sign-in, the last sign-in moment set in step 6, written as in the Invitation (UC-009 BR-003), with its date, its time to the second and the time zone Europe/Brussels, for example "11 januari 2027 om 14:30:12 (Europe/Brussels)". The browser and operating system are inserted as the browser reports them, untranslated, for example "Firefox on macOS".
+The sign-in notification is written in Dutch (C-012), with the subject "Nieuwe aanmelding bij Bar op Kamp" and the text "Dag <naam>, je gebruikersaccount is aangemeld op <moment> vanaf <browser en besturingssysteem>. Was jij dit niet? Neem dan contact op met een Platform Host." The moment is the moment of the sign-in, the last sign-in moment set in step 6, written as in the Invitation (UC-009 BR-003), with its date, its time to the second and the time zone Europe/Brussels, for example "11 januari 2027 om 14:30:12 (Europe/Brussels)". The browser and operating system are written as "<browser> op <besturingssysteem>", with the names the browser reports, for example "Firefox op macOS", and at most 100 characters; a name the browser does not report is written as "onbekende browser" or "onbekend besturingssysteem".
 
 ### BR-008: Block Report Text
 

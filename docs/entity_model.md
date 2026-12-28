@@ -137,9 +137,9 @@ A device or browser from which a User Account has signed in before, used to dete
 |--------------------|-------------------------------------------|-----------|------------------|-----------------------------------------|
 | id                 | Unique identifier                         | Long      | 19               | Primary Key, Sequence                   |
 | user_account_id    | User Account that signed in on the device | Long      | 19               | Not Null, Foreign Key (USER_ACCOUNT.id) |
-| device_fingerprint | Identifier of the device or browser       | String    | 255              | Not Null                                |
+| device_fingerprint | Hash of the identifier stored in the browser for one year (UC-011 BR-006) | String    | 255              | Not Null                                |
 | first_seen_at      | Time of the first sign-in from the device | DateTime  | -                | Not Null                                |
-| device_description | Browser and operating system as the browser reports them, such as Firefox on macOS | String    | 100              | Not Null                                |
+| device_description | Browser and operating system as the sign-in notification names them, such as Firefox op macOS (UC-011 BR-007) | String    | 100              | Not Null                                |
 
 #### Constraints
 

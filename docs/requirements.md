@@ -368,3 +368,5 @@ them.
 | OQ-133   | Remembered Activity            | FR-030                                             |
 | OQ-134   | Dutch only, translatable       | C-012                                              |
 | OQ-135   | Invitation email text          | FR-018, FR-099, NFR-009                            |
+| OQ-137   | Device name in the email       | FR-024, C-012                                      |
+| OQ-138   | Known device recognition       | FR-024                                             |

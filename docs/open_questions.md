@@ -1742,3 +1742,30 @@ UC-009 A3 lets the Platform Host resend the Invitation later (UC-043), but UC-04
 
 **Assumption:** (a), to be written when UC-043, UC-004 and UC-008 are specified; UC-009 was approved with this left to them (Maarten Casteels, 2026-12-28).  
 
+## OQ-137: How does the sign-in notification name the device?
+
+**Element:** UC-011 BR-007  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+"Firefox on macOS" put an English word into the Dutch email, and the raw text a browser sends may exceed the 100 characters of KNOWN_DEVICE.device_description.
+
+**Answer:** "<browser> op <besturingssysteem>", for example "Firefox op macOS", at most 100 characters, with "onbekende browser" or "onbekend besturingssysteem" for a name the browser does not report.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-011 BR-007, Entity: KNOWN_DEVICE  
+
+
+## OQ-138: What makes a sign-in come from a known device?
+
+**Element:** UC-011 BR-006  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+BR-006 said when a device becomes known but not how it is recognised; browser and operating system alone would let an intruder with the same kind of browser sign in without a notification.
+
+**Answer:** An identifier stored in the browser for one year when the device becomes known, of which only a hash is kept; a private window, cleared browser data or another browser is a new device.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-011 BR-006, Entity: KNOWN_DEVICE  
+
