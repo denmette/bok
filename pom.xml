@@ -79,6 +79,7 @@
         <testcontainers-jooq-codegen.version>0.0.5</testcontainers-jooq-codegen.version>
         <cucumber.version>8.1.0</cucumber.version>
         <!-- ADR-002: Argon2id for passwords through Spring Security -->
+        <zxing.version>3.6.0</zxing.version>
         <bouncycastle.version>1.87</bouncycastle.version>
 
         <!-- jOOQ code generation from the Flyway migrations (needs Docker) -->
@@ -165,6 +166,13 @@
             <groupId>org.bouncycastle</groupId>
             <artifactId>bcprov-jdk18on</artifactId>
             <version>${bouncycastle.version}</version>
+        </dependency>
+
+        <dependency>
+            <!-- UC-046 step 2: the secret of the Second Factor as a code to scan -->
+            <groupId>com.google.zxing</groupId>
+            <artifactId>core</artifactId>
+            <version>${zxing.version}</version>
         </dependency>
 
         <!-- Email Service (C-009) -->
