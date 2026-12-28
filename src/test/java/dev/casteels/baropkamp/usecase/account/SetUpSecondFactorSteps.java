@@ -2,6 +2,8 @@ package dev.casteels.baropkamp.usecase.account;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.google.zxing.common.BitMatrix;
+import com.google.zxing.qrcode.decoder.Decoder;
 import com.vaadin.browserless.BrowserlessUIContext;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Image;
@@ -14,7 +16,16 @@ import io.cucumber.java.Before;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import java.net.URI;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
+import java.util.Arrays;
+import java.util.Base64;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.time.temporal.ChronoUnit;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
@@ -104,6 +115,61 @@ public class SetUpSecondFactorSteps {
         assertThat(window.find(Image.class).id("second-factor-qr-code").getSrc()).startsWith("data:image/svg+xml");
         // UC-046 BR-003: a standard secret, 32 characters of the base-32 alphabet
         assertThat(secretShown()).matches("[A-Z2-7]{32}");
+    }
+
+    @Then("the code to scan holds the secret shown as a standard time-based key with periods of 30 seconds")
+    public void codeToScanHoldsStandardKey() throws Exception {
+        BrowserlessUIContext window = signIn.window();
+        String src = window.find(Image.class).id("second-factor-qr-code").getSrc();
+        String svg = new String(Base64.getDecoder().decode(src.substring(src.indexOf(',') + 1)),
+                StandardCharsets.UTF_8);
+        URI key = URI.create(new Decoder().decode(modules(svg)).getText());
+        Map<String, String> parameters = Arrays.stream(key.getRawQuery().split("&"))
+                .map(parameter -> parameter.split("=", 2))
+                .collect(Collectors.toMap(pair -> pair[0],
+                        pair -> URLDecoder.decode(pair[1], StandardCharsets.UTF_8)));
+        // UC-046 BR-003: the common key format of time-based codes, read by every authenticator app
+        assertThat(key.getScheme()).isEqualTo("otpauth");
+        assertThat(key.getHost()).isEqualTo("totp");
+        assertThat(parameters.get("secret")).isEqualTo(secretShown());
+        // UC-046 BR-001: periods of 30 seconds; missing values mean the standard's defaults
+        assertThat(parameters.getOrDefault("period", "30")).isEqualTo("30");
+        assertThat(parameters.getOrDefault("digits", "6")).isEqualTo("6");
+        assertThat(parameters.getOrDefault("algorithm", "SHA1")).isEqualTo("SHA1");
+    }
+
+    /** Reads the dark modules of the code to scan back from the squares of its SVG path. */
+    private static BitMatrix modules(String svg) {
+        Matcher box = Pattern.compile("viewBox=\"0 0 (\\d+) (\\d+)\"").matcher(svg);
+        assertThat(box.find()).isTrue();
+        int width = Integer.parseInt(box.group(1));
+        Matcher square = Pattern.compile("M(\\d+) (\\d+)h1v1h-1z").matcher(svg);
+        BitMatrix all = new BitMatrix(width, Integer.parseInt(box.group(2)));
+        int left = width;
+        int top = width;
+        int right = 0;
+        int bottom = 0;
+        while (square.find()) {
+            int x = Integer.parseInt(square.group(1));
+            int y = Integer.parseInt(square.group(2));
+            all.set(x, y);
+            left = Math.min(left, x);
+            top = Math.min(top, y);
+            right = Math.max(right, x);
+            bottom = Math.max(bottom, y);
+        }
+        // the finder patterns sit in three corners, so the dark modules span the whole code
+        int size = right - left + 1;
+        assertThat(bottom - top + 1).isEqualTo(size);
+        BitMatrix code = new BitMatrix(size);
+        for (int y = 0; y < size; y++) {
+            for (int x = 0; x < size; x++) {
+                if (all.get(left + x, top + y)) {
+                    code.set(x, y);
+                }
+            }
+        }
+        return code;
     }
 
     @Then("the setup shows the instruction {string}")

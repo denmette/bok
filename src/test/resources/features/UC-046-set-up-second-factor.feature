@@ -13,6 +13,7 @@ Feature: UC-046 Set Up Second Factor
     Given "wim.wachtwoord@example.test" has signed in with a password without a Second Factor
     When the Staff User chooses "Nu instellen" on the reminder
     Then the setup shows the secret as a code to scan and as text to type
+    And the code to scan holds the secret shown as a standard time-based key with periods of 30 seconds
     And the setup shows the instruction "Voeg Bar op Kamp toe aan je authenticator-app of wachtwoordmanager en geef de verificatiecode in die je daar te zien krijgt."
     And the setup shows the help text "Je kunt hiervoor bijvoorbeeld Microsoft Authenticator, Google Authenticator of een wachtwoordmanager met ondersteuning voor verificatiecodes gebruiken."
     And the setup offers the choice "Later"
@@ -28,7 +29,7 @@ Feature: UC-046 Set Up Second Factor
     And the password sign-in method of "wim.wachtwoord@example.test" has a Second Factor, stored encrypted
     And the Security Audit Log records that "wim.wachtwoord@example.test" set up a Second Factor
 
-  @BR-002
+  @BR-002 @NFR-013
   Scenario: Every later password sign-in asks for the code of the new Second Factor
     Given "wim.wachtwoord@example.test" has set up a Second Factor
     When the Staff User enters the email address "wim.wachtwoord@example.test" and the right password
