@@ -1310,3 +1310,16 @@ Copies of a Platform-Level Notification could stay actionable after their action
 **Answer:** Restoring an invited User Account always creates a new single-use Invitation valid for 14 days, invalidates all earlier links and includes it in the account-restored email. A Platform-Level Notification whose action is completed elsewhere or becomes impossible is not left open: every copy becomes non-actionable and handled with an outcome such as Completed Elsewhere or Not Applicable, and stays only as history. The notification that an Activity has no Primary Supervisor closes only when the role is actually assigned: assigning an active User Account or claiming the Pending Assignment closes it; recording a Pending Assignment or sending an Invitation does not.  
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** UC-014 step 4, UC-014 step 5, UC-014 BR-002, UC-040 A3, UC-040 A6, UC-040 BR-008, UC-004 step 5, UC-004 A6, UC-004 A8, UC-006 A1, UC-006 A2, UC-007 step 4, UC-010 step 6, UC-011 step 6, UC-042 step 4, Entity: NOTIFICATION, Entity: INVITATION  
+
+## OQ-104: Can the Platform Host search User Accounts when appointing a Primary Supervisor?
+
+**Element:** UC-004 step 2  
+**Raised by:** Maarten Casteels, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+UC-004 identified the person only by the name and email address the Platform Host entered. The Platform Host role is platform-wide, so finding an existing User Account by searching is a product decision.
+
+**Answer:** The Platform Host can search all User Accounts of the platform when appointing a Primary Supervisor, and can still enter the name and email address of a new person.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-004 step 2, UC-004 step 3, UC-004 step 4, UC-004 BR-007  

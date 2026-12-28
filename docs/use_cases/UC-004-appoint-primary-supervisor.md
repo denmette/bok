@@ -20,9 +20,9 @@
 ## Main Success Scenario
 
 1. Platform Host selects the Activity and chooses to appoint its Primary Supervisor.
-2. System asks for the name and email address of the person.
-3. Platform Host enters the name and email address and confirms.
-4. System looks for a User Account with that email address and finds an active one.
+2. System offers to search all User Accounts of the platform (BR-007) or to enter the name and email address of the person.
+3. Platform Host selects a User Account from the search results, or enters the name and email address, and confirms.
+4. System looks for the selected User Account, or a User Account with the entered email address, and finds an active one.
 5. System assigns the User Account as Primary Supervisor of the Activity, in the same operation gives a replaced Primary Supervisor the remaining access chosen in A4 (BR-003), makes the Activity available to that person, closes the open notification group that the Activity has no Primary Supervisor (UC-006 A1) as Completed Elsewhere (UC-040 BR-008), and records the role change in the Security Audit Log.
 6. System adds a notification to the Notification Centre of the Primary Supervisor, and Email Service delivers an email that names the Activity.
 
@@ -39,7 +39,7 @@
 
 ### A2: Invited User Account
 
-**Trigger:** A User Account in status invited has the entered email address and no Pending Assignment for it exists in the Activity (step 4)  
+**Trigger:** The User Account is in status invited and no Pending Assignment for it exists in the Activity (step 4)  
 **Flow:**
 
 1. System records a Pending Assignment as Primary Supervisor for that User Account and records it in the Security Audit Log.
@@ -48,7 +48,7 @@
 
 ### A3: Disabled User Account
 
-**Trigger:** A disabled User Account has the entered email address and no Pending Assignment for it exists in the Activity (step 4)  
+**Trigger:** The User Account is disabled and no Pending Assignment for it exists in the Activity (step 4)  
 **Flow:**
 
 1. System records a Pending Assignment as Primary Supervisor for that User Account and in the Security Audit Log, sends no email, adds a notification to the Notification Centre of every Platform Host as a Platform-Level Notification (FR-113), and states that the User Account is disabled and that restoring it (UC-014) sends the notification.
@@ -79,7 +79,7 @@
 2. Use case continues at step 6.
 ### A7: Existing Pending Assignment
 
-**Trigger:** An unclaimed Pending Assignment for the entered email address already exists in the Activity, and the User Account is invited or disabled (step 4)  
+**Trigger:** An unclaimed Pending Assignment for the email address of the User Account already exists in the Activity, and the User Account is invited or disabled (step 4)  
 **Flow:**
 
 1. System changes the role of that Pending Assignment to Primary Supervisor instead of recording a second one, and records the change in the Security Audit Log.
@@ -136,3 +136,7 @@ A User Account has one role per Activity. When the appointed User Account alread
 ### BR-006: Existing Pending Assignment Promoted
 
 An email address has at most one Pending Assignment per Activity. When the appointed email address already has an unclaimed Pending Assignment in the Activity, that Pending Assignment becomes the Pending Assignment as Primary Supervisor; no second one is recorded, and an invited User Account receives a new Invitation for the Primary Supervisor role that makes every earlier Invitation link invalid; a disabled User Account receives nothing until it is restored (BR-004). BR-001 and BR-003 still apply when it is claimed. For an active User Account the Pending Assignment is not promoted but replaced at once by the Primary Supervisor role, without an Invitation, with the notification and email of step 6 (A8).
+
+### BR-007: Search All User Accounts
+
+The Platform Host can search all User Accounts of the platform by name or email address, whatever their status and their roles in any Activity. A deleted User Account has no name or email address and is not found.

@@ -338,3 +338,4 @@ them.
 | OQ-101   | Account-restored email         | FR-026, FR-099, FR-114                             |
 | OQ-103   | Closing Platform-Level Notifications | FR-009, FR-026, FR-098, FR-100, FR-113          |
 | OQ-102   | Pending Assignments on disabling | FR-025, FR-113, NFR-021                          |
+| OQ-104   | Search User Accounts when appointing | FR-009                                       |
