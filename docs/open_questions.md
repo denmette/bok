@@ -1833,7 +1833,7 @@ With one identifier replaced at each sign-in, two Staff Users taking turns on a 
 
 "The names the browser reports" gave no mapping a scenario could check, and a longer name had no rule.
 
-**Answer:** Edge, Chrome, Firefox or Safari, recognised in that order, and Windows, macOS, iOS, iPadOS, Android or Linux; anything else is "onbekende browser" or "onbekend besturingssysteem".  
+**Answer:** Edge, Chrome, Firefox or Safari, checked in this sequence, and Windows, macOS, iOS, iPadOS, Android or Linux; anything else is "onbekende browser" or "onbekend besturingssysteem".  
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** UC-011 BR-007  
 
