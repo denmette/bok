@@ -1,0 +1,101 @@
+/*
+ * Bar op Kamp — application styles on top of the Aura theme.
+ * Source of truth: the Bar op Kamp design system (tokens, components, layouts).
+ */
+@import "css/fonts.css";
+
+html {
+  color-scheme: light;
+
+  /* Brand palette */
+  --bok-navy: #17324d;
+  --bok-navy-hover: #2a4a6b;
+  --bok-orange: #b94f2c;
+  --bok-orange-hover: #9c4124;
+  --bok-orange-soft: #fbe9e1;
+  --bok-yellow: #f2c14e;
+  --bok-yellow-soft: #fcefc9;
+  --bok-cream: #fff8ee;
+  --bok-cream-deep: #f6ecdd;
+  --bok-green: #237a70;
+  --bok-green-hover: #1b635b;
+  --bok-green-soft: #e3f2ef;
+  --bok-red: #b44242;
+  --bok-red-hover: #963535;
+  --bok-red-soft: #f9e6e4;
+  --bok-info-soft: #e8eef4;
+  --bok-white: #ffffff;
+
+  /* Text, borders and focus */
+  --bok-ink: var(--bok-navy);
+  --bok-ink-muted: #52677b;          /* 5.9:1 on white */
+  --bok-border-strong: #8a7b6b;      /* control edges, 4.1:1 on white */
+  --bok-border-subtle: #e4d8c8;      /* decorative dividers only */
+  --bok-focus: var(--bok-navy);
+  --bok-focus-inverse: var(--bok-yellow);
+
+  /* Type */
+  --bok-font-display: Fredoka, "Nunito Sans", system-ui, sans-serif;
+  --bok-font-sans: "Nunito Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Shape and depth */
+  --bok-radius-sm: 10px;
+  --bok-radius-md: 12px;
+  --bok-radius-lg: 14px;
+  --bok-shadow-sm: 0 1px 2px rgba(23, 50, 77, 0.08);
+  --bok-shadow-md: 0 6px 18px rgba(23, 50, 77, 0.10);
+  --bok-shadow-lg: 0 16px 40px rgba(23, 50, 77, 0.16);
+  --bok-control-height: 48px;
+
+  /* Aura theme */
+  --aura-background-color-light: var(--bok-cream);
+  --aura-app-background: var(--bok-cream);
+  --aura-accent-color-light: var(--bok-orange);
+  --aura-accent-text-color-light: var(--bok-orange-hover);
+  --aura-neutral-light: var(--bok-navy);
+  --aura-red: var(--bok-red);
+  --aura-green: var(--bok-green);
+  --aura-yellow: var(--bok-yellow);
+  --aura-orange: var(--bok-orange);
+  --aura-blue: var(--bok-navy);
+  --aura-font-family: var(--bok-font-sans);
+  --aura-base-font-size: 16;
+  --aura-base-line-height: 1.5;
+
+  /* Base styles shared by all themes */
+  --vaadin-radius-s: var(--bok-radius-sm);
+  --vaadin-radius-m: var(--bok-radius-md);
+  --vaadin-radius-l: var(--bok-radius-lg);
+}
+
+/* Playful display type for headings only; everything functional stays Nunito Sans. */
+h1, h2, h3,
+.bok-display {
+  font-family: var(--bok-font-display);
+  font-weight: 600;
+  color: var(--bok-navy);
+}
+h1 { font-size: 30px; line-height: 36px; }
+h2 { font-size: 22px; line-height: 28px; }
+h3 { font-size: 18px; line-height: 24px; }
+
+/* Amounts: aligned figures */
+.bok-amount {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* A visible focus ring everywhere */
+:focus-visible {
+  outline: 3px solid var(--bok-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

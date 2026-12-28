@@ -94,5 +94,8 @@ Public License as published by the Free Software Foundation, either version 3 of
 later version. See [LICENSE](LICENSE) for the GNU Lesser General Public License and [COPYING](COPYING) for the GNU
 General Public License it builds on.
 
+The fonts Fredoka and Nunito Sans in `src/main/resources/META-INF/resources/css/fonts` are licensed under the
+SIL Open Font License 1.1; their license files sit next to them.
+
 This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
 warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
