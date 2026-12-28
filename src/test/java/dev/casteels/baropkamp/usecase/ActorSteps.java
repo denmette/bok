@@ -16,7 +16,8 @@ import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.security.core.Authentication;
 
 /**
- * Steps every use case shares: who is signed in, the language the browser prefers, and the Email
+ * Steps every use case shares: who is signed in, the language the browser prefers (the screens stay
+ * Dutch, C-012), and the Email
  * Service. Holds the browser window of the signed-in person for the other steps of a scenario.
  */
 public class ActorSteps {
@@ -26,7 +27,7 @@ public class ActorSteps {
     private final JavaMailSenderImpl mailSender;
 
     private BrowserlessUIContext window;
-    private Locale locale = Locale.ENGLISH;
+    private Locale locale = Locale.of("nl");
 
     public ActorSteps(SecuredBrowserlessApplicationContext<Authentication> app, JdbcClient jdbcClient,
             JavaMailSenderImpl mailSender) {
@@ -62,11 +63,6 @@ public class ActorSteps {
     @Given("the browser prefers English")
     public void browserPrefersEnglish() {
         locale = Locale.ENGLISH;
-    }
-
-    @Given("the browser prefers Dutch")
-    public void browserPrefersDutch() {
-        locale = Locale.of("nl");
     }
 
     @Given("the Email Service does not accept emails")

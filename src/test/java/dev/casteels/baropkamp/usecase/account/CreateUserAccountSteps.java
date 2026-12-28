@@ -178,17 +178,14 @@ public class CreateUserAccountSteps {
         assertThat(invitationTime("expires_at")).isEqualTo(handoverAt.plusDays(days));
     }
 
-    // BR-003: date, time to the second and time zone; BR-002: Dutch first, then English
-    @Then("the Invitation email states that moment with date, time and time zone Europe\\/Brussels in Dutch before it states it in English")
-    public void invitationStatesExpiryInDutchThenEnglish() {
+    // BR-002: in Dutch; BR-003: date, time to the second and time zone Europe/Brussels
+    @Then("the Invitation email states that moment as {string}")
+    public void invitationStatesExpiry(String format) {
+        assertThat(format).isEqualTo("<dag> <maand> <jaar> om <uu:mm:ss> (Europe/Brussels)");
         var expiry = invitationTime("expires_at").atZoneSameInstant(ZoneId.of("Europe/Brussels"));
-        String dutch = DateTimeFormatter.ofPattern("d MMMM yyyy 'om' HH:mm:ss '(Europe/Brussels)'", Locale.of("nl"))
+        String moment = DateTimeFormatter.ofPattern("d MMMM yyyy 'om' HH:mm:ss '(Europe/Brussels)'", Locale.of("nl"))
                 .format(expiry);
-        String english = DateTimeFormatter.ofPattern("d MMMM yyyy 'at' HH:mm:ss '(Europe/Brussels)'", Locale.ENGLISH)
-                .format(expiry);
-        String text = sentEmail().getText();
-        assertThat(text).contains(dutch).contains(english);
-        assertThat(text.indexOf(dutch)).isLessThan(text.indexOf(english));
+        assertThat(sentEmail().getText()).contains("geldig tot " + moment);
     }
 
     @Then("no Invitation is recorded for {string}")
