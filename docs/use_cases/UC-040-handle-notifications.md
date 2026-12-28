@@ -19,8 +19,8 @@
 
 1. Staff User opens the Notification Centre.
 2. System lists every open notification of the Staff User's account that is not hidden (BR-007), as actionable only while the Staff User's current role allows its task, whatever the Selected Activity and also without one (BR-003), actionable ones first, each stating what happened, the Activity when relevant, whether action is required and the deadline when there is one.
-3. Staff User opens an actionable notification.
-4. System marks it read and, when the notification concerns an Activity other than the Selected Activity, makes that Activity the Selected Activity as in UC-016 step 4 before showing any of its data (BR-005), then opens the task it concerns, without showing the Activity dashboard first.
+3. Staff User opens a notification that step 2 listed as actionable.
+4. System marks it read and, when the notification concerns an Activity other than the Selected Activity, makes that Activity the Selected Activity and the Activity selected last, with the permissions of the Staff User's role in it (UC-016 BR-003), before showing any of its data (BR-005), and opens the task it concerns directly.
 5. Staff User completes the task.
 6. System marks the notification handled and removes it from the open notifications.
 
@@ -28,7 +28,7 @@
 
 ### A1: Informational Notification
 
-**Trigger:** The opened notification is acknowledgement-only (BR-006) and is not a Platform-Level Notification, which A3 handles (step 3)  
+**Trigger:** Staff User opens a notification that step 2 listed as acknowledgement-only and that is not a Platform-Level Notification, which A3 handles (step 3)  
 **Flow:**
 
 1. System marks it read and shows its content without opening operational data of the Activity (BR-003).
@@ -42,18 +42,18 @@
 
 1. System shows the outcome stated in the notification without switching the Selected Activity and without operational data of the Activity, and marks the notification handled.
 2. Use case ends.
-### A3: Platform-Level Notification Without An Activity Role
+### A3: Platform-Level Notification
 
-**Trigger:** Platform Host opens an actionable Platform-Level Notification whose task is a platform-level action, or which concerns an Activity in which the Platform Host lacks the Activity role its task needs (step 3)  
+**Trigger:** Platform Host opens a Platform-Level Notification, actionable or acknowledgement-only (step 3)  
 **Flow:**
 
-1. System marks it read, shows the platform metadata of BR-004, and offers the platform-level action, or states that the notification is acknowledgement-only when the Platform Host cannot perform the Activity operation.
-2. Platform Host completes the platform-level action, or acknowledges an acknowledgement-only notification.
+1. System marks it read, shows the platform metadata of BR-004 without switching the Selected Activity, and offers the platform-level action when it is actionable, or states that it is acknowledgement-only.
+2. Platform Host completes the platform-level action, declines it as in A5, or acknowledges an acknowledgement-only notification.
 3. System marks the notification handled and removes it from the open notifications.
 4. Use case ends.
 ### A4: No Role For The Task
 
-**Trigger:** The Staff User lacks the role in the notification's Activity that its task needs, and A3 does not apply (step 4)  
+**Trigger:** When the notification is opened, the Staff User's current role in its Activity no longer allows its task, for example because the role was changed after step 2 listed it, and it is not a Platform-Level Notification (step 4)  
 **Flow:**
 
 1. System keeps the Selected Activity unchanged and shows the notification as acknowledgement-only, without operational data of that Activity (BR-003).
@@ -61,7 +61,7 @@
 3. Use case ends.
 ### A5: Declined Or Acknowledged Without Acting
 
-**Trigger:** Staff User decides not to perform the task, for example a Platform Host who decides not to restore a disabled User Account (step 5)  
+**Trigger:** Staff User decides not to perform the task of an actionable notification, also from A3 step 2, for example a Platform Host who decides not to restore a disabled User Account (step 5)  
 **Flow:**
 
 1. Staff User declines the task or acknowledges the notification.
@@ -104,8 +104,8 @@ An actionable notification whose task is an operation in another Activity switch
 
 ### BR-006: Actionable Or Acknowledgement-Only
 
-A notification is actionable when its recipient can perform a permitted action for it, and acknowledgement-only otherwise. A technical notification is actionable only when the recipient can perform a meaningful action; a failed or delayed Anonymisation and an undeliverable retention warning, which the Scheduler retries by itself, are acknowledgement-only and say so (UC-037 A1, UC-039 A2).
+A notification is actionable when its recipient, with the current role, can perform a permitted action for it, and acknowledgement-only otherwise; the same notification can become acknowledgement-only when the recipient's role changes. A technical notification is actionable only when the recipient can perform a meaningful action; a failed or delayed Anonymisation and an undeliverable retention warning, which the Scheduler retries by itself, are acknowledgement-only and say so (UC-037 A1, UC-039 A2).
 
 ### BR-007: Notifications When Roles Or Accounts Change
 
-When a User Account loses the Platform Host role, its Platform-Level Notifications are hidden at once and can no longer be opened or acted on, and no platform metadata is shown to it; the notifications are not deleted. Every Platform-Level Notification goes to every active Platform Host, so the remaining active Platform Hosts keep theirs; one that only the former Platform Host received is added for every remaining active Platform Host. A disabled User Account cannot reach the Notification Centre and receives no new Platform-Level Notifications, while its pending ones stay available to the active Platform Hosts. When a User Account is deleted (UC-042, UC-041), its notifications are removed with its recipient link; the Security Audit Log keeps only the entries needed for security and legal obligations (NFR-021), without the content of Platform-Level Notifications.
+When a User Account loses the Platform Host role, its Platform-Level Notifications are hidden at once and can no longer be opened or acted on, and no platform metadata is shown to it; the notifications are not deleted. Every Platform-Level Notification goes to every active Platform Host, so the remaining active Platform Hosts keep theirs; one that only the former Platform Host received is added for every remaining active Platform Host. A disabled User Account cannot reach the Notification Centre and receives no new Platform-Level Notifications, while its pending ones stay available to the active Platform Hosts. When a User Account is disabled or deleted (UC-013, UC-042, UC-041), every open Platform-Level Notification it has that no other active Platform Host has is first added for every remaining active Platform Host. A deleted User Account's notifications are then removed with its recipient link; the Security Audit Log keeps only the entries needed for security and legal obligations (NFR-021), without the content of Platform-Level Notifications.

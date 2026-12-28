@@ -21,7 +21,7 @@
 1. Platform Host selects the User Account and chooses to disable it.
 2. System shows every role the User Account has on the platform and in activities, and asks for the reason.
 3. Platform Host enters the reason and confirms.
-4. System removes the Platform Host role, every Activity role and all Activity access of the User Account, disables the User Account and its stored sign-in methods, signs the person out everywhere, closes its access to the Notification Centre, hides its Platform-Level Notifications and stops new ones to it, while its pending ones stay available to the active Platform Hosts (UC-040 BR-007), and records the disabling with its reason and every removed role in the Security Audit Log.
+4. System removes the Platform Host role, every Activity role and all Activity access of the User Account, disables the User Account and its stored sign-in methods, signs the person out everywhere, closes its access to the Notification Centre, hides its Platform-Level Notifications and stops new ones to it after handing every open one that no other active Platform Host has to the remaining active Platform Hosts, hides the notifications of every removed Activity role and adds an acknowledgement-only notice of each removed role, readable once the User Account is restored and without operational data (UC-040 BR-007), and records the disabling with its reason and every removed role in the Security Audit Log.
 5. Email Service delivers an email to the account holder stating that the User Account is disabled, with the reason.
 
 ## Alternative Flows

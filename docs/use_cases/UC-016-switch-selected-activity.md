@@ -49,4 +49,4 @@ No screen and no action reaches data of an Activity in which the Staff User has 
 
 ### BR-003: Switch From A Notification
 
-Opening an actionable notification of another Activity in which the Staff User has the role its task needs makes that Activity the Selected Activity as in step 4 before any of its operational data is shown (UC-040 BR-005); otherwise the Selected Activity does not change.
+Opening an actionable notification of another Activity in which the Staff User has the role its task needs makes that Activity the Selected Activity and the Activity selected last, with the permissions of the role in it as in step 4, and opens the notification's task instead of the dashboard before any of its operational data is shown (UC-040 BR-005); otherwise the Selected Activity does not change.

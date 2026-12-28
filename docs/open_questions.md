@@ -1271,3 +1271,16 @@ Disabling removed every Activity role but did not say whether the Platform Host 
 **Answer:** Disabling removes the Platform Host role, every Activity role and all Activity access, and hides all Platform-Level Notifications; only the audit information NFR-021 requires is kept. Sign-in methods are enabled again only on restore, and neither the Platform Host role nor any Activity role is restored automatically. The last active Platform Host cannot be disabled or lose the role; a replacement Platform Host must exist first.  
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** UC-013 step 4, UC-013 BR-002, UC-013 BR-005, UC-014 step 6, UC-014 BR-001, UC-015 A3, UC-042 BR-002, FR-025, FR-026, Glossary: User Account, Entity: USER_ACCOUNT  
+
+## OQ-101: Which message does a restored User Account receive when nothing was held back?
+
+**Element:** UC-014 step 5  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+Disabling removes every role, so a restored User Account often has no Pending Assignment, while step 5 always sent an access notification naming them.
+
+**Answer:** Restoring always sends a plain account-restored email. With Pending Assignments it includes the normal access notification; without them it states: “Your account has been restored. Your previous roles and Activity access have not been restored automatically. Contact the Platform Host if you need access again.” No message claims that Activity or Platform Host access was restored unless a new role was explicitly granted.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-014 step 5, UC-014 BR-002, FR-026  

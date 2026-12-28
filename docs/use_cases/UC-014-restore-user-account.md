@@ -22,7 +22,7 @@
 2. System shows the disabled User Account, the reason recorded when it was disabled (UC-013 BR-004) and its Pending Assignments.
 3. Platform Host chooses to restore it.
 4. System sets the User Account to active, or to invited when it was never completed, enables its stored sign-in methods and records the change in the Security Audit Log.
-5. Email Service delivers an access notification that names every Activity with a Pending Assignment, or an Invitation when the User Account was never completed.
+5. Email Service delivers an account-restored email: with the access notification that names every Activity with a Pending Assignment when there is one, otherwise only the message “Your account has been restored. Your previous roles and Activity access have not been restored automatically. Contact the Platform Host if you need access again.”; a User Account that was never completed receives its Invitation instead (BR-002).
 6. System states that the former Platform Host role and activity roles are not restored, and that activity roles are granted again through UC-004, UC-008 or UC-019.
 
 ## Alternative Flows
@@ -40,7 +40,8 @@
 ### Success Postconditions
 
 - The User Account is active with its stored sign-in methods working again, or invited when it was never completed, and neither its former Platform Host role nor its former activity roles are restored.
-- The person received the access notification or the Invitation for every Pending Assignment.
+- The person received the account-restored email, with the access notification for every Pending Assignment or the plain restore message when there is none, or the Invitation when the User Account was never completed.
+- No message claims that any Activity or Platform Host access was restored unless a new role was explicitly granted.
 
 ### Failure Postconditions
 
@@ -54,4 +55,4 @@ Restoring a User Account restores sign-in only; the Platform Host role is not re
 
 ### BR-002: Message On Restore
 
-Restoring sends the message that was held back while the User Account was disabled: an access notification, or an Invitation when the User Account was never completed.
+Restoring always sends an account-restored email. It contains the message held back while the User Account was disabled: the access notification for its Pending Assignments, or an Invitation when the User Account was never completed. Without a Pending Assignment it states only “Your account has been restored. Your previous roles and Activity access have not been restored automatically. Contact the Platform Host if you need access again.” No message says that Activity or Platform Host access was restored unless a new role was explicitly granted.

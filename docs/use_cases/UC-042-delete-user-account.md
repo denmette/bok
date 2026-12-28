@@ -20,7 +20,7 @@
 1. Staff User chooses to delete their User Account.
 2. System checks the roles of the User Account and explains that personal data and all Activity access are removed, and that records they made stay without their name.
 3. Staff User confirms the deletion.
-4. System removes every role and Pending Assignment and every notification of the User Account, keeping no Platform-Level Notification content for it (UC-040 BR-007), and records the deletion in the Security Audit Log without personal data.
+4. System first adds every open Platform-Level Notification of the User Account that no other active Platform Host has for every remaining active Platform Host, then removes every role and Pending Assignment and every notification of the User Account, keeping no Platform-Level Notification content for it (UC-040 BR-007), and records the deletion in the Security Audit Log without personal data.
 5. System removes the name, email address, sign-in methods and other personal data, replaces the person in records they made by an anonymous reference, and signs the Staff User out.
 
 ## Alternative Flows
