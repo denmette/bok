@@ -23,7 +23,7 @@ actor "Identity Provider" as idp
 actor "Email Service" as email
 
 rectangle "Bar op Kamp" {
-    usecase "UC-001\nSubmit Activity Registration Request" as UC001 #LightBlue
+    usecase "UC-001\nSubmit Activity Registration Request" as UC001 #PaleTurquoise
     usecase "UC-002\nDecide Activity Registration Request" as UC002
     usecase "UC-003\nCreate Activity" as UC003
     usecase "UC-004\nAppoint Primary Supervisor" as UC004
