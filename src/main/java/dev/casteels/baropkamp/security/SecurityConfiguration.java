@@ -2,8 +2,13 @@ package dev.casteels.baropkamp.security;
 
 import com.vaadin.flow.spring.security.VaadinSecurityConfigurer;
 import dev.casteels.baropkamp.account.ui.SignInView;
+import java.time.Clock;
+import java.time.Duration;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.Ordered;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -28,6 +33,18 @@ class SecurityConfiguration {
                 // UC-045 step 3: after "Afmelden", the sign-in with the message that the Staff User signed out
                 "/sign-in?" + SignInView.SIGNED_OUT));
         return http.build();
+    }
+
+    /**
+     * UC-045 BR-001: the sign-out after 30 minutes without an action, before Spring Security reads the session.
+     */
+    @Bean
+    FilterRegistrationBean<InactivitySignOutFilter> inactivitySignOutFilter(Clock clock,
+            @Value("${server.servlet.session.timeout}") Duration timeout) {
+        FilterRegistrationBean<InactivitySignOutFilter> registration =
+                new FilterRegistrationBean<>(new InactivitySignOutFilter(clock, timeout));
+        registration.setOrder(Ordered.HIGHEST_PRECEDENCE + 50);
+        return registration;
     }
 
     /** ADR-002: Argon2id with the minimum parameters of OWASP: 19 MiB, 2 iterations, 1 lane. */
