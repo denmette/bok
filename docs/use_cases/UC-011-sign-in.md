@@ -10,7 +10,7 @@
 **Trigger:** Staff User asks to sign in to the operational application.  
 **Status:** Draft  
 
-**Requirements:** [FR-020, FR-021, FR-022, FR-024, FR-035, NFR-013, NFR-014, NFR-021](../requirements.md)
+**Requirements:** [FR-020, FR-021, FR-022, FR-024, FR-035, NFR-013, NFR-014, NFR-021, C-012](../requirements.md)
 
 ## Preconditions
 
@@ -47,19 +47,18 @@
 
 ### A3: Wrong Password Or Second Factor
 
-**Trigger:** The password or the second factor entered for password sign-in is wrong (step 3)  
+**Trigger:** The password or the second factor entered for password sign-in is wrong, and it is neither the fifth failed attempt within 15 minutes nor made during a block (A7) (step 3)  
 **Flow:**
 
-1. System refuses the sign-in without saying which part was wrong and records the failed attempt in the Security Audit Log.
-2. After repeated failed attempts for the User Account, System temporarily blocks further attempts and reports the repeated failures to every Platform Host as an acknowledgement-only Platform-Level Notification and an email (FR-100, NFR-014), because the block ends by itself and disabling stays a separate decision (UC-013).
-3. Use case continues at step 2.
+1. System refuses the sign-in with the message "Sign-in failed. Check your details and try again." ("Aanmelden mislukt. Controleer je gegevens en probeer opnieuw."), without saying which part was wrong (BR-005), and records the Failed Sign-in in the Security Audit Log.
+2. Use case continues at step 2.
 
 ### A4: User Account Not Active
 
-**Trigger:** The User Account is disabled or no User Account is linked to the identity (step 5)  
+**Trigger:** The User Account is not active, or no User Account is linked to the identity (step 5)  
 **Flow:**
 
-1. System refuses the sign-in and records the attempt in the Security Audit Log.
+1. System refuses the sign-in with the message "Sign-in failed. Check your details and try again." ("Aanmelden mislukt. Controleer je gegevens en probeer opnieuw.") (BR-005) and records the Failed Sign-in in the Security Audit Log.
 2. Use case ends.
 
 ### A5: New Device
@@ -67,7 +66,7 @@
 **Trigger:** The Staff User signs in from a device or browser not used before with this User Account (step 6)  
 **Flow:**
 
-1. Email Service delivers a sign-in notification to the email address of the User Account, naming the time and the device.
+1. Email Service delivers a sign-in notification to the email address of the User Account, in Dutch first, then in English, that names the moment of the sign-in with its date, its time and the time zone Europe/Brussels, names the device or browser, and asks the Staff User to contact a Platform Host when it was not them (NFR-009, C-012).
 2. Use case continues at step 7.
 
 ### A6: No Activity Assigned
@@ -75,8 +74,25 @@
 **Trigger:** The User Account has no role in any Activity that is not Anonymised (step 7)  
 **Flow:**
 
-1. System signs the Staff User in and states that no Activity is assigned yet; the Staff User sees the account-wide Notification Centre (UC-040 BR-003), and a Platform Host also sees the platform functions.
+1. System signs the Staff User in and shows the message "No Activity is assigned to you yet." ("Er is je nog geen activiteit toegewezen."); the Staff User sees the account-wide Notification Centre (UC-040 BR-003), and a Platform Host also sees the platform functions.
 2. Use case ends.
+
+### A7: Password Sign-in Blocked
+
+**Trigger:** The password sign-in is the fifth failed one for the User Account within 15 minutes, or password sign-in for the User Account is blocked (step 3)  
+**Flow:**
+
+1. System refuses the sign-in with the message "Too many failed attempts. Try again in 15 minutes." ("Te veel mislukte pogingen. Probeer opnieuw over 15 minuten.") and records the Failed Sign-in in the Security Audit Log.
+2. When this attempt starts the block, System blocks password sign-in for the User Account for 15 minutes and reports it to every Platform Host as an acknowledgement-only Platform-Level Notification and an email (FR-100, BR-002).
+3. Use case continues at step 2.
+
+### A8: Identity Not Confirmed
+
+**Trigger:** The Identity Provider does not confirm the identity (step 4), or the Staff User does not confirm the Passkey (A1)  
+**Flow:**
+
+1. System shows the message "Sign-in was not completed. Choose a sign-in method." ("Aanmelden is niet voltooid. Kies een manier om aan te melden.") and records nothing; the attempt does not count toward the block (BR-002).
+2. Use case continues at step 2.
 
 ## Postconditions
 
@@ -89,7 +105,9 @@
 ### Failure Postconditions
 
 - No access is granted without a confirmed identity and an active User Account.
-- Every failed sign-in attempt is recorded in the Security Audit Log.
+- Every failed sign-in attempt with a password, and every refused sign-in of a User Account that is not active or not linked, is recorded in the Security Audit Log.
+- No password sign-in succeeds while password sign-in for the User Account is blocked, also with the right password and second factor.
+- A failed or blocked sign-in never changes the status of the User Account.
 
 ## Business Rules
 
@@ -99,7 +117,7 @@ Password sign-in always requires the second factor (UC-010 BR-002).
 
 ### BR-002: Brute-Force Protection
 
-Repeated failed password sign-ins for one User Account lead to rate limiting and a temporary block, and are monitored and reported to the Platform Host. Repeated failed or suspicious sign-ins never disable the User Account; only a Platform Host can disable it, with a reason (UC-013 BR-004).
+The fifth failed password sign-in for one User Account within 15 minutes blocks password sign-in for that User Account for 15 minutes; an attempt during the block is refused and does not extend it. Every block is reported to every Platform Host (FR-100). Only failed password sign-ins count; a sign-in that the Identity Provider or the Passkey did not confirm does not. Repeated failed or suspicious sign-ins never disable the User Account; only a Platform Host can disable it, with a reason (UC-013 BR-004).
 
 ### BR-003: Claiming Pending Assignments
 
@@ -108,3 +126,7 @@ At every successful sign-in, each Pending Assignment linked to the email address
 ### BR-004: Selected Activity After Sign-in
 
 After sign-in, the Selected Activity is the Activity the Staff User selected last, when the Staff User still has a role in it and it is not Anonymised. Otherwise it is the only such Activity; when there are several, System asks the Staff User to choose one (UC-016).
+
+### BR-005: No Hint Whether A User Account Exists
+
+A wrong password or second factor, a User Account that is not active, and an identity without a linked User Account are refused with the same message, so the screen never reveals whether a User Account exists for an email address or identity, or which part was wrong.

@@ -1501,3 +1501,58 @@ UC-009 BR-003 said UC-010 refuses the link at the stated moment, while UC-010 A3
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** UC-009 step 6, UC-009 BR-003, UC-009 BR-004  
 
+## OQ-119: When does UC-011 block password sign-in, and for how long?
+
+**Element:** UC-011 BR-002  
+**Raised by:** /use-case-spec, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+NFR-014 asked for a temporary block after repeated failed password sign-ins without a number of attempts, a time window or a duration.
+
+**Answer:** 5 failed password sign-ins for one User Account within 15 minutes block its password sign-in for 15 minutes; every block is reported to every Platform Host.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-011 A7, UC-011 BR-002, NFR-014  
+
+
+## OQ-120: Which messages does UC-011 show when a sign-in is refused?
+
+**Element:** UC-011 A3  
+**Raised by:** /use-case-spec, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+A3, A4 and A6 only paraphrased their messages, so a scenario could not quote them (ADR-001).
+
+**Answer:** "Sign-in failed. Check your details and try again." ("Aanmelden mislukt. Controleer je gegevens en probeer opnieuw.") for a wrong password or second factor, a User Account that is not active and an identity without a User Account alike; "Too many failed attempts. Try again in 15 minutes." ("Te veel mislukte pogingen. Probeer opnieuw over 15 minuten.") while blocked; "No Activity is assigned to you yet." ("Er is je nog geen activiteit toegewezen.") without an Activity.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-011 A3, UC-011 A4, UC-011 A6, UC-011 A7, UC-011 BR-005  
+
+
+## OQ-121: What happens when the Identity Provider or the Passkey does not confirm the identity in UC-011?
+
+**Element:** UC-011 step 4  
+**Raised by:** /use-case-spec, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+No flow covered a person who cancels at the Identity Provider or does not confirm the Passkey.
+
+**Answer:** System shows "Sign-in was not completed. Choose a sign-in method." ("Aanmelden is niet voltooid. Kies een manier om aan te melden.") and continues at step 2; nothing is recorded and it does not count toward the block.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-011 A8, UC-011 BR-002  
+
+
+## OQ-122: In which language is the sign-in notification of UC-011 sent?
+
+**Element:** UC-011 A5  
+**Raised by:** /use-case-spec, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+A User Account has no language setting, and A5 did not say in which language the new-device email is written.
+
+**Answer:** Dutch first, then English, like the Invitation (UC-009 BR-002); it names the moment with date, time and Europe/Brussels, the device or browser, and asks to contact a Platform Host when it was not them.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-011 A5  
+
