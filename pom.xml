@@ -80,7 +80,7 @@
 
         <!-- jOOQ code generation from the Flyway migrations (needs Docker) -->
         <jooq.codegen.package>dev.casteels.baropkamp.db</jooq.codegen.package>
-        <jooq.codegen.postgres-image>postgres:17-alpine</jooq.codegen.postgres-image>
+        <jooq.codegen.postgres-image>postgres:18-alpine</jooq.codegen.postgres-image>
         <jooq.codegen.skip>false</jooq.codegen.skip>
     </properties>
 
