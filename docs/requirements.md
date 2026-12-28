@@ -375,3 +375,5 @@ them.
 | OQ-141   | Sign-in answer time            | NFR-013                                            |
 | OQ-142   | Identifier per browser         | FR-024                                             |
 | OQ-143   | Browser and system names       | FR-024, C-008                                      |
+| OQ-144   | Answer time measure            | NFR-013                                            |
+| OQ-145   | Browser name table             | FR-024, C-008                                      |

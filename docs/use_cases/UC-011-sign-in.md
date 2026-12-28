@@ -10,7 +10,7 @@
 **Trigger:** Staff User asks to sign in to the operational application.  
 **Status:** Draft  
 
-**Requirements:** [FR-020, FR-021, FR-022, FR-024, FR-030, FR-035, FR-100, NFR-009, NFR-013, NFR-014, NFR-015, NFR-021, C-012](../requirements.md)
+**Requirements:** [FR-020, FR-021, FR-022, FR-024, FR-030, FR-035, FR-100, NFR-009, NFR-013, NFR-014, NFR-015, NFR-021, C-008, C-012](../requirements.md)
 
 ## Preconditions
 
@@ -156,7 +156,7 @@ After sign-in, the Selected Activity is the Activity the Staff User selected las
 
 ### BR-005: No Hint Whether A User Account Exists
 
-A wrong password or second factor, a User Account that is not active, an email address without a User Account, and an identity without a linked User Account are refused with the same message and an email address without a User Account or with one that is not active is blocked in the same way as the address of an active User Account (BR-002), so the screen never reveals whether a User Account exists for an email address or identity, or which part was wrong. A password sign-in also takes the same time, within 100 ms, whether or not the email address belongs to an active User Account with a password, so the answer time reveals it neither.
+A wrong password or second factor, a User Account that is not active, an email address without a User Account, and an identity without a linked User Account are refused with the same message and an email address without a User Account or with one that is not active is blocked in the same way as the address of an active User Account (BR-002), so the screen never reveals whether a User Account exists for an email address or identity, or which part was wrong. A password sign-in also takes the same time, within 100 ms, whether or not the email address belongs to an active User Account with a password, so the answer time reveals it neither: the median answer time of 20 password sign-ins for an address without a User Account differs by less than 100 ms from the median of 20 password sign-ins with a wrong password for an active User Account.
 
 ### BR-006: Known Device
 
@@ -164,7 +164,23 @@ A device or browser becomes known for a User Account when the User Account is co
 
 ### BR-007: Sign-in Notification Text
 
-The sign-in notification is written in Dutch (C-012), with the subject "Nieuwe aanmelding bij Bar op Kamp" and the text "Dag <naam>, je gebruikersaccount is aangemeld op <moment> vanaf <browser en besturingssysteem>. Was jij dit niet? Neem dan contact op met een Platform Host." The moment is the moment of the sign-in, the last sign-in moment set in step 6 in whole seconds with any fraction dropped, written as in the Invitation (UC-009 BR-003), with its date, its time to the second and the time zone Europe/Brussels, for example "11 januari 2027 om 14:30:12 (Europe/Brussels)". The browser and operating system are written as "<browser> op <besturingssysteem>", for example "Firefox op macOS". The browser is Edge, Chrome, Firefox or Safari (C-008), checked one after the other in this sequence against what the browser reports, because Edge also names Chrome and Chrome also names Safari; the operating system is Windows, macOS, iOS, iPadOS, Android or Linux. Any other browser or operating system is written as "onbekende browser" or "onbekend besturingssysteem".
+The sign-in notification is written in Dutch (C-012), with the subject "Nieuwe aanmelding bij Bar op Kamp" and the text "Dag <naam>, je gebruikersaccount is aangemeld op <moment> vanaf <browser en besturingssysteem>. Was jij dit niet? Neem dan contact op met een Platform Host." The moment is the moment of the sign-in, the last sign-in moment set in step 6 in whole seconds with any fraction dropped, written as in the Invitation (UC-009 BR-003), with its date, its time to the second and the time zone Europe/Brussels, for example "11 januari 2027 om 14:30:12 (Europe/Brussels)". The browser and operating system are written as "<browser> op <besturingssysteem>", for example "Firefox op macOS", with the names this table gives for what the browser reports, checked from top to bottom; the first row that matches gives the name:
+
+| Part                | The browser reports                                         | Name                       |
+|---------------------|-------------------------------------------------------------|----------------------------|
+| Browser             | Edg, EdgA or EdgiOS                                         | Edge                       |
+| Browser             | OPR or SamsungBrowser                                       | onbekende browser          |
+| Browser             | Chrome or CriOS                                             | Chrome                     |
+| Browser             | Firefox or FxiOS                                            | Firefox                    |
+| Browser             | Safari                                                      | Safari                     |
+| Browser             | none of these                                               | onbekende browser          |
+| Operating system    | iPhone                                                      | iOS                        |
+| Operating system    | iPad                                                        | iPadOS                     |
+| Operating system    | Android                                                     | Android                    |
+| Operating system    | Windows                                                     | Windows                    |
+| Operating system    | Macintosh, also for an iPad that reports itself as a Mac    | macOS                      |
+| Operating system    | Linux                                                       | Linux                      |
+| Operating system    | none of these                                               | onbekend besturingssysteem |
 
 ### BR-008: Block Report Text
 

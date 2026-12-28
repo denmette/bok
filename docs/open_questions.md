@@ -1837,3 +1837,30 @@ With one identifier replaced at each sign-in, two Staff Users taking turns on a 
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** UC-011 BR-007  
 
+## OQ-144: How is the equal answer time of UC-011 BR-005 measured?
+
+**Element:** UC-011 BR-005  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+"Within 100 ms" did not say whether one attempt, an average or a percentile is compared.
+
+**Answer:** The median of 20 password sign-ins for an address without a User Account differs by less than 100 ms from the median of 20 with a wrong password for an active User Account.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-011 BR-005  
+
+
+## OQ-145: How are the browser and operating system names read from what the browser reports?
+
+**Element:** UC-011 BR-007  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+Browsers on iOS report other names, other Chromium browsers also report Chrome, and an iPad may report itself as a Mac.
+
+**Answer:** The table of UC-011 BR-007, checked from top to bottom; Opera and Samsung Internet are an unknown browser, an iPad reporting a Mac is macOS.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-011 BR-007  
+
