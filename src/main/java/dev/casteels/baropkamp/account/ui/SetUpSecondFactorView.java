@@ -1,5 +1,6 @@
 package dev.casteels.baropkamp.account.ui;
 
+import dev.casteels.baropkamp.ui.Bok;
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.EncodeHintType;
 import com.google.zxing.WriterException;
@@ -15,7 +16,7 @@ import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.BeforeEnterEvent;
@@ -45,6 +46,9 @@ public class SetUpSecondFactorView extends VerticalLayout implements HasDynamicT
 
     public SetUpSecondFactorView(SecondFactorService secondFactorService) {
         this.secondFactorService = secondFactorService;
+        setPadding(false);
+        setSpacing(false);
+        addClassName("bok-page");
         code.setLabel(getTranslation("sign-in.verification-code"));
         code.getElement().setAttribute("autocomplete", "one-time-code");
         code.getElement().setAttribute("inputmode", "numeric");
@@ -62,15 +66,17 @@ public class SetUpSecondFactorView extends VerticalLayout implements HasDynamicT
         secret = secondFactorService.newSecret();
         removeAll();
         Paragraph instruction = new Paragraph(getTranslation("second-factor.instruction"));
+        instruction.addClassName("bok-lead");
         Image qrCode = new Image(qrCode(SecondFactor.keyUri(secret, staffUser.email())),
                 getTranslation("second-factor.qr-code"));
         qrCode.setId("second-factor-qr-code");
-        qrCode.setWidth("200px");
+
         // UC-046 step 2: the secret as text to type, in groups of four
         Span secretText = new Span(secret.replaceAll("(.{4})(?!$)", "$1 "));
         secretText.setId("second-factor-secret");
-        secretText.getStyle().set("font-family", "monospace").set("font-size", "1.1em");
+        secretText.addClassName("bok-secret");
         Paragraph help = new Paragraph(getTranslation("second-factor.help"));
+        help.addClassName("bok-help");
         code.clear();
         code.setInvalid(false);
         Button enable = new Button(getTranslation("second-factor.enable"), click -> enable(staffUser));
@@ -80,8 +86,18 @@ public class SetUpSecondFactorView extends VerticalLayout implements HasDynamicT
             secret = null;
             UI.getCurrent().navigate(DashboardView.class);
         });
-        add(new H1(getTranslation("second-factor.set-up-title")), instruction, qrCode, secretText, help, code,
-                new HorizontalLayout(enable, later));
+        Div secretColumn = new Div(secretText, help);
+        secretColumn.addClassName("bok-setup-secret");
+        Div setup = new Div(qrCode, secretColumn);
+        setup.addClassName("bok-setup");
+        code.setWidth("16em");
+        Div actions = Bok.actions(enable, later);
+        actions.addClassName("bok-start");
+        Div card = Bok.card(setup, code, actions);
+        card.getStyle().set("max-width", "720px");
+        Div head = new Div(new H1(getTranslation("second-factor.set-up-title")), instruction);
+        head.addClassName("bok-page-head");
+        add(head, card);
     }
 
     private void enable(SignedInStaffUser staffUser) {

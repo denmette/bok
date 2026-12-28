@@ -1,5 +1,6 @@
 package dev.casteels.baropkamp.booking.ui;
 
+import dev.casteels.baropkamp.ui.Bok;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.datepicker.DatePicker;
@@ -97,9 +98,13 @@ public class ActivityRegistrationRequestView extends VerticalLayout implements H
         // UC-001 BR-001: The form asks for no data about Participants.
         FormLayout form = new FormLayout(activityName, location, plannedStartDate, plannedEndDate,
                 proposedSupervisorName, contactEmail);
-        setMaxWidth("48rem");
-        add(new H1(getTranslation("activity-registration-request.title")),
-                new Paragraph(getTranslation("activity-registration-request.intro")), form, submit, result);
+        setPadding(false);
+        setSpacing(false);
+        addClassNames("bok-auth", "bok-public");
+        Paragraph intro = new Paragraph(getTranslation("activity-registration-request.intro"));
+        intro.addClassName("bok-lead");
+        add(Bok.brand(), Bok.card(new H1(getTranslation("activity-registration-request.title")), intro, form,
+                result, Bok.actions(submit)));
     }
 
     private void submit() {

@@ -1,5 +1,6 @@
 package dev.casteels.baropkamp.booking.ui;
 
+import dev.casteels.baropkamp.ui.Bok;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -24,7 +25,10 @@ public class ConfirmActivityRegistrationRequestView extends VerticalLayout
     public ConfirmActivityRegistrationRequestView(ActivityRegistrationRequestService service) {
         this.service = service;
         result.setId("confirm-activity-registration-request-result");
-        add(new H1(getTranslation("activity-registration-request.confirm-title")), result);
+        setPadding(false);
+        setSpacing(false);
+        addClassNames("bok-auth", "bok-public");
+        add(Bok.brand(), Bok.card(new H1(getTranslation("activity-registration-request.confirm-title")), result));
     }
 
     @Override

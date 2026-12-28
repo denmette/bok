@@ -1,11 +1,12 @@
 package dev.casteels.baropkamp.account.ui;
 
+import dev.casteels.baropkamp.ui.Bok;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.HasDynamicTitle;
 import com.vaadin.flow.router.Route;
@@ -27,7 +28,15 @@ public class SecondFactorReminderView extends VerticalLayout implements HasDynam
         // UC-011 BR-009: "Later" goes on to what the sign-in would show without the reminder
         Button later = new Button(getTranslation("second-factor.later"),
                 click -> UI.getCurrent().navigate(DashboardView.class));
-        add(new H1(getTranslation("second-factor.title")), reminder, new HorizontalLayout(setUp, later));
+        setPadding(false);
+        setSpacing(false);
+        addClassName("bok-page");
+        Div card = Bok.card(new H1(getTranslation("second-factor.title")), reminder, Bok.actions(setUp, later));
+        card.addClassName("bok-card-raised");
+        card.getStyle().set("max-width", "640px");
+        card.getChildren().reduce((first, second) -> second)
+                .ifPresent(actions -> actions.getElement().getClassList().add("bok-start"));
+        add(card);
     }
 
     @Override

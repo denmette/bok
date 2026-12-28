@@ -1,16 +1,17 @@
 package dev.casteels.baropkamp.account.ui;
 
+import dev.casteels.baropkamp.ui.Bok;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.HasDynamicTitle;
 import com.vaadin.flow.router.Route;
-import com.vaadin.flow.router.RouterLink;
-import com.vaadin.flow.spring.security.AuthenticationContext;
 import dev.casteels.baropkamp.account.SecondFactorService;
 import dev.casteels.baropkamp.activity.ActivityOfStaffUser;
 import dev.casteels.baropkamp.security.StaffUserSession;
@@ -24,11 +25,10 @@ import java.util.Optional;
 @PermitAll
 public class DashboardView extends VerticalLayout implements HasDynamicTitle, BeforeEnterObserver {
 
-    private final AuthenticationContext authenticationContext;
     private final SecondFactorService secondFactorService;
 
-    public DashboardView(AuthenticationContext authenticationContext, SecondFactorService secondFactorService) {
-        this.authenticationContext = authenticationContext;
+    /** The Platform Host use cases (NFR-015, UC-011 A6) are offered in the navigation of {@link MainLayout}. */
+    public DashboardView(SecondFactorService secondFactorService) {
         this.secondFactorService = secondFactorService;
     }
 
@@ -40,27 +40,33 @@ public class DashboardView extends VerticalLayout implements HasDynamicTitle, Be
             return;
         }
         removeAll();
+        setPadding(false);
+        setSpacing(false);
+        addClassName("bok-page");
         Optional<ActivityOfStaffUser> selected = StaffUserSession.selectedActivity();
+        Span context = new Span(getTranslation("navigation.overview"));
+        context.addClassName("bok-context");
+        Div head = new Div(context);
+        head.addClassName("bok-page-head");
+        add(head);
         if (selected.isPresent()) {
-            add(new H1(selected.get().name()));
+            head.add(new H1(selected.get().name()));
         }
         else {
             // UC-011 A6: no role in any Activity yet
             Paragraph noActivity = new Paragraph(getTranslation("sign-in.no-activity"));
             noActivity.setId("no-activity");
-            add(new H1(getTranslation("dashboard.title")), noActivity);
+            head.add(new H1(getTranslation("dashboard.title")));
+            add(Bok.alert(Bok.Alert.INFO, noActivity));
         }
         if (StaffUserSession.staffUser()
                 .filter(staffUser -> secondFactorService.canSetUp(staffUser.userAccountId())).isPresent()) {
             // UC-011 BR-009: the dashboard and the screen of A6 show that two-step verification is not enabled
             Paragraph notEnabled = new Paragraph(getTranslation("second-factor.not-enabled"));
             notEnabled.setId("second-factor-not-enabled");
-            add(notEnabled, new Button(getTranslation("second-factor.set-up-now"),
-                    click -> UI.getCurrent().navigate(SetUpSecondFactorView.class)));
-        }
-        if (authenticationContext.hasRole("PLATFORM_HOST")) {
-            // UC-011 A6: a Platform Host also sees the Platform Host use cases (NFR-015)
-            add(new RouterLink(getTranslation("platform.create-user-account"), CreateUserAccountView.class));
+            Button setUp = new Button(getTranslation("second-factor.set-up-now"),
+                    click -> UI.getCurrent().navigate(SetUpSecondFactorView.class));
+            add(Bok.alert(Bok.Alert.WARNING, notEnabled, setUp));
         }
     }
 

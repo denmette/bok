@@ -1,8 +1,10 @@
 package dev.casteels.baropkamp.account.ui;
 
+import dev.casteels.baropkamp.ui.Bok;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.formlayout.FormLayout;
+import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.notification.Notification;
@@ -63,7 +65,13 @@ public class CreateUserAccountView extends VerticalLayout implements HasDynamicT
         create.addThemeVariants(ButtonVariant.PRIMARY);
         result.setId("create-user-account-result");
 
-        add(new H1(getTranslation("create-user-account.title")), new FormLayout(name, email), create, result);
+        setPadding(false);
+        setSpacing(false);
+        addClassName("bok-page");
+        Div actions = Bok.actions(create);
+        Div card = Bok.card(new FormLayout(name, email), result, actions);
+        card.getStyle().set("max-width", "720px");
+        add(new H1(getTranslation("create-user-account.title")), card);
     }
 
     private void create() {

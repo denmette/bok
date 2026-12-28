@@ -1,12 +1,15 @@
 package dev.casteels.baropkamp.account.ui;
 
+import dev.casteels.baropkamp.ui.Bok;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.applayout.AppLayout;
+import com.vaadin.flow.component.applayout.DrawerToggle;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.orderedlayout.FlexComponent;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.select.Select;
+import com.vaadin.flow.router.RouterLink;
 import com.vaadin.flow.router.AfterNavigationEvent;
 import com.vaadin.flow.router.AfterNavigationObserver;
 import com.vaadin.flow.spring.security.AuthenticationContext;
@@ -29,6 +32,8 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver {
     private final Browser browser;
 
     private final Select<ActivityOfStaffUser> activitySelector = new Select<>();
+    private final Div navigation = new Div();
+    private final Span user = new Span();
     private boolean updating;
 
     public MainLayout(SelectedActivityService selectedActivityService, AuthenticationContext authenticationContext,
@@ -37,8 +42,6 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver {
         this.authenticationContext = authenticationContext;
         this.browser = browser;
 
-        Span title = new Span("Bar op Kamp");
-        title.addClassName("app-title");
         activitySelector.setLabel(getTranslation("activity-selector.label"));
         activitySelector.setId("activity-selector");
         // UC-016 step 2: every Activity with the role of the Staff User in it
@@ -49,15 +52,26 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver {
                 select(event.getValue());
             }
         });
-        Button signOut = new Button(getTranslation("sign-out.button"), click -> signOut());
+        Button signOut = new Button(getTranslation("sign-out.button"), VaadinIcon.SIGN_OUT.create(),
+                click -> signOut());
         signOut.setId("sign-out");
 
-        HorizontalLayout bar = new HorizontalLayout(title, activitySelector, signOut);
-        bar.setWidthFull();
-        bar.setAlignItems(FlexComponent.Alignment.BASELINE);
-        bar.expand(activitySelector);
-        bar.getStyle().set("padding", "0 var(--vaadin-padding-m, 1rem)");
-        addToNavbar(bar);
+        // design system Navigation: a navy side navigation with the Selected Activity switch at the top
+        navigation.addClassName("bok-nav-items");
+        user.addClassName("bok-nav-user");
+        Div footer = new Div(user, signOut);
+        footer.addClassName("bok-nav-footer");
+        Div drawer = new Div(Bok.brand(), activitySelector, navigation, footer);
+        drawer.addClassName("bok-nav");
+        addToDrawer(drawer);
+
+        // on narrow screens a top bar with the menu button replaces the side navigation
+        DrawerToggle toggle = new DrawerToggle();
+        toggle.setAriaLabel(getTranslation("navigation.menu"));
+        Div topBar = new Div(toggle, Bok.brand());
+        topBar.addClassName("bok-topbar");
+        addToNavbar(topBar);
+        setPrimarySection(Section.DRAWER);
     }
 
     @Override
@@ -75,6 +89,36 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver {
         updating = false;
         // UC-016 precondition: a role in at least one Activity
         activitySelector.setVisible(!activities.isEmpty());
+
+        navigation.removeAll();
+        navigation.add(item(getTranslation("navigation.overview"), DashboardView.class, VaadinIcon.HOME_O));
+        if (authenticationContext.hasRole("PLATFORM_HOST")) {
+            navigation.add(item(getTranslation("platform.create-user-account"), CreateUserAccountView.class,
+                    VaadinIcon.USER_CARD));
+        }
+        // design system Navigation: the current item is marked
+        String path = event.getLocation().getPath();
+        navigation.getChildren().map(RouterLink.class::cast).forEach(link -> {
+            boolean currentPage = link.getHref().equals(path);
+            link.getElement().setAttribute("highlight", currentPage);
+            if (currentPage) {
+                link.getElement().setAttribute("aria-current", "page");
+            }
+            else {
+                link.getElement().removeAttribute("aria-current");
+            }
+        });
+        user.removeAll();
+        staffUser.ifPresent(signedIn -> user.add(new Span(signedIn.name()), new Span(signedIn.email())));
+        user.getChildren().findFirst().ifPresent(name -> name.getElement().setAttribute("class", "bok-nav-name"));
+    }
+
+    private static RouterLink item(String label, Class<? extends com.vaadin.flow.component.Component> view,
+            VaadinIcon icon) {
+        RouterLink item = new RouterLink(label, view);
+        item.getElement().insertChild(0, icon.create().getElement());
+        item.addClassName("bok-nav-item");
+        return item;
     }
 
     // UC-016 step 4: the Selected Activity, remembered as selected last, and its dashboard

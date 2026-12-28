@@ -1,9 +1,9 @@
 package dev.casteels.baropkamp.account.ui;
 
+import dev.casteels.baropkamp.ui.Bok;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
@@ -58,7 +58,12 @@ public class SignInView extends VerticalLayout implements HasDynamicTitle, Befor
         code.getElement().setAttribute("inputmode", "numeric");
         signedOut.setId("signed-out-message");
         result.setId("sign-in-result");
-        add(new H1(getTranslation("sign-in.title")), signedOut, step, result);
+        step.addClassName("bok-sign-in-step");
+        setPadding(false);
+        setSpacing(false);
+        addClassName("bok-auth");
+        add(Bok.brand(), Bok.card(new H1(getTranslation("sign-in.title")), Bok.alert(Bok.Alert.INFO, signedOut),
+                Bok.alert(Bok.Alert.DANGER, result), step));
         showPasswordStep();
     }
 
@@ -82,7 +87,7 @@ public class SignInView extends VerticalLayout implements HasDynamicTitle, Befor
         signIn.addThemeVariants(ButtonVariant.PRIMARY);
         signIn.addClickShortcut(com.vaadin.flow.component.Key.ENTER);
         step.removeAll();
-        step.add(new FormLayout(email, password), signIn);
+        step.add(email, password, signIn);
     }
 
     // UC-011 A2 step 3
@@ -93,11 +98,12 @@ public class SignInView extends VerticalLayout implements HasDynamicTitle, Befor
         confirm.addThemeVariants(ButtonVariant.PRIMARY);
         confirm.addClickShortcut(com.vaadin.flow.component.Key.ENTER);
         step.removeAll();
-        step.add(new FormLayout(code), confirm);
+        step.add(code, confirm);
         code.focus();
     }
 
     private void signIn() {
+        signedOut.setText("");
         String entered = email.getValue() == null ? "" : email.getValue().strip();
         // UC-011 A11: A missing, invalid or too long email address is marked; no password is checked.
         if (entered.isEmpty() || entered.length() > 254
