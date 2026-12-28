@@ -1,5 +1,7 @@
 package dev.casteels.baropkamp.account.ui;
 
+import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -9,6 +11,7 @@ import com.vaadin.flow.router.HasDynamicTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.RouterLink;
 import com.vaadin.flow.spring.security.AuthenticationContext;
+import dev.casteels.baropkamp.account.SecondFactorService;
 import dev.casteels.baropkamp.activity.ActivityOfStaffUser;
 import dev.casteels.baropkamp.security.StaffUserSession;
 import jakarta.annotation.security.PermitAll;
@@ -17,14 +20,16 @@ import java.util.Optional;
 /**
  * UC-011 step 7: the dashboard of the Selected Activity, or A6 when no Activity is assigned yet.
  */
-@Route("")
+@Route(value = "", layout = MainLayout.class)
 @PermitAll
 public class DashboardView extends VerticalLayout implements HasDynamicTitle, BeforeEnterObserver {
 
     private final AuthenticationContext authenticationContext;
+    private final SecondFactorService secondFactorService;
 
-    public DashboardView(AuthenticationContext authenticationContext) {
+    public DashboardView(AuthenticationContext authenticationContext, SecondFactorService secondFactorService) {
         this.authenticationContext = authenticationContext;
+        this.secondFactorService = secondFactorService;
     }
 
     @Override
@@ -45,8 +50,16 @@ public class DashboardView extends VerticalLayout implements HasDynamicTitle, Be
             noActivity.setId("no-activity");
             add(new H1(getTranslation("dashboard.title")), noActivity);
         }
+        if (StaffUserSession.staffUser()
+                .filter(staffUser -> secondFactorService.canSetUp(staffUser.userAccountId())).isPresent()) {
+            // UC-011 BR-009: the dashboard and the screen of A6 show that two-step verification is not enabled
+            Paragraph notEnabled = new Paragraph(getTranslation("second-factor.not-enabled"));
+            notEnabled.setId("second-factor-not-enabled");
+            add(notEnabled, new Button(getTranslation("second-factor.set-up-now"),
+                    click -> UI.getCurrent().navigate(SetUpSecondFactorView.class)));
+        }
         if (authenticationContext.hasRole("PLATFORM_HOST")) {
-            // UC-011 A6: a Platform Host also sees the platform functions
+            // UC-011 A6: a Platform Host also sees the Platform Host use cases (NFR-015)
             add(new RouterLink(getTranslation("platform.create-user-account"), CreateUserAccountView.class));
         }
     }

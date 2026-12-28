@@ -16,7 +16,9 @@ public enum SecurityAuditEventType {
     ACCOUNT_RESTORED("Account Restored"),
     ACCOUNT_DELETED("Account Deleted"),
     ACCESS_REMOVED("Access Removed"),
-    ERASURE("Erasure");
+    ERASURE("Erasure"),
+    PLATFORM_BOOTSTRAP_COMPLETED("Platform Bootstrap Completed"),
+    SECOND_FACTOR_SET_UP("Second Factor Set Up");
 
     private final String value;
 

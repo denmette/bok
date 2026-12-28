@@ -14,7 +14,6 @@ public record PasswordSignIn(
         // UC-011 A11: A missing, invalid or too long email address is refused.
         @NotBlank @Email @Pattern(regexp = "[^@\\s]+@[^@\\s]+\\.[^@\\s]+") @Size(max = 254) String email,
         String password,
-        String secondFactor,
         String deviceIdentifier,
         String userAgent) {
 }

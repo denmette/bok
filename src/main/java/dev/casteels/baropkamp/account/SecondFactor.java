@@ -2,7 +2,10 @@ package dev.casteels.baropkamp.account;
 
 import java.nio.ByteBuffer;
 import java.security.GeneralSecurityException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Locale;
 import javax.crypto.Mac;
@@ -10,16 +13,57 @@ import javax.crypto.spec.SecretKeySpec;
 
 /**
  * The second factor of a password: a time-based one-time code of six digits (RFC 6238, HMAC-SHA1, 30 seconds),
- * from a secret stored in Base32. The code of the previous and the next 30 seconds is accepted as well, for a
- * clock that is a little off.
+ * from a secret in Base32 (UC-046 BR-003). The code of the previous and the next 30 seconds is accepted as well,
+ * for a clock that is a little off (UC-046 BR-001).
  */
-final class SecondFactor {
+public final class SecondFactor {
+
+    private static final String ISSUER = "Bar op Kamp";
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     private static final int STEP_SECONDS = 30;
     private static final int DIGITS = 6;
     private static final String BASE32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 
     private SecondFactor() {
+    }
+
+    /** UC-046 step 1: a new secret of 160 bits, as RFC 4226 recommends, in Base32. */
+    static String newSecret() {
+        byte[] bytes = new byte[20];
+        RANDOM.nextBytes(bytes);
+        return encode(bytes);
+    }
+
+    /**
+     * UC-046 BR-003: the key URI that authenticator apps and password managers read from the code to scan.
+     */
+    public static String keyUri(String secret, String email) {
+        String label = encode(ISSUER) + ":" + encode(email);
+        return "otpauth://totp/" + label + "?secret=" + secret + "&issuer=" + encode(ISSUER)
+                + "&algorithm=SHA1&digits=" + DIGITS + "&period=" + STEP_SECONDS;
+    }
+
+    private static String encode(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8).replace("+", "%20");
+    }
+
+    static String encode(byte[] bytes) {
+        StringBuilder out = new StringBuilder();
+        int buffer = 0;
+        int bits = 0;
+        for (byte b : bytes) {
+            buffer = (buffer << 8) | (b & 0xff);
+            bits += 8;
+            while (bits >= 5) {
+                out.append(BASE32.charAt((buffer >> (bits - 5)) & 0x1f));
+                bits -= 5;
+            }
+        }
+        if (bits > 0) {
+            out.append(BASE32.charAt((buffer << (5 - bits)) & 0x1f));
+        }
+        return out.toString();
     }
 
     static boolean matches(String base32Secret, String code, Instant now) {

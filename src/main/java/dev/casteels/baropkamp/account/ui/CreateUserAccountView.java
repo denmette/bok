@@ -27,7 +27,7 @@ import jakarta.annotation.security.RolesAllowed;
 /**
  * UC-009 Create User Account.
  */
-@Route("user-accounts/new")
+@Route(value = "user-accounts/new", layout = MainLayout.class)
 @RolesAllowed("PLATFORM_HOST")
 public class CreateUserAccountView extends VerticalLayout implements HasDynamicTitle {
 

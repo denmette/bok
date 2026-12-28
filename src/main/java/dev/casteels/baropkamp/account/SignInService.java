@@ -36,7 +36,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.validation.annotation.Validated;
 
 /**
- * UC-011 Sign In with a password and a second factor.
+ * UC-011 Sign In with a password, and with the code of a Second Factor when the password has one.
  */
 @Service
 @Validated
@@ -50,8 +50,6 @@ public class SignInService {
     private static final int FAILURES_BEFORE_BLOCK = 4;
     private static final Duration DEVICE_VALIDITY = Duration.ofDays(365);
     private static final String DEVICE_IDENTIFIER = "[A-Za-z0-9_-]{43}";
-    // a second factor secret for addresses without one, so that they take the same time (BR-005)
-    private static final String STAND_IN_SECRET = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP";
 
     private final UserAccountRepository userAccountRepository;
     private final SignInMethodRepository signInMethodRepository;
@@ -63,6 +61,7 @@ public class SignInService {
     private final SecurityAuditLogRepository securityAuditLogRepository;
     private final SignInMailer signInMailer;
     private final BlockReporter blockReporter;
+    private final SecondFactorSecrets secondFactorSecrets;
     private final PasswordEncoder passwordEncoder;
     private final TransactionTemplate transactionTemplate;
     private final Clock clock;
@@ -73,7 +72,8 @@ public class SignInService {
             PasswordSignInGuardRepository guardRepository, KnownDeviceRepository knownDeviceRepository,
             ActivityRoleRepository activityRoleRepository, PendingAssignmentRepository pendingAssignmentRepository,
             NotificationRepository notificationRepository, SecurityAuditLogRepository securityAuditLogRepository,
-            SignInMailer signInMailer, BlockReporter blockReporter, PasswordEncoder passwordEncoder,
+            SignInMailer signInMailer, BlockReporter blockReporter, SecondFactorSecrets secondFactorSecrets,
+            PasswordEncoder passwordEncoder,
             TransactionTemplate transactionTemplate, Clock clock) {
         this.userAccountRepository = userAccountRepository;
         this.signInMethodRepository = signInMethodRepository;
@@ -85,6 +85,7 @@ public class SignInService {
         this.securityAuditLogRepository = securityAuditLogRepository;
         this.signInMailer = signInMailer;
         this.blockReporter = blockReporter;
+        this.secondFactorSecrets = secondFactorSecrets;
         this.passwordEncoder = passwordEncoder;
         this.transactionTemplate = transactionTemplate;
         this.clock = clock;
@@ -100,9 +101,13 @@ public class SignInService {
     private record Verified(PasswordSignInMethod method) implements Attempt {
     }
 
+    private record CodeRequired(PasswordSignInMethod method) implements Attempt {
+    }
+
     /**
-     * UC-011 A2 to step 7: signs a Staff User in with a password and a second factor; A3 when they are wrong,
-     * A7 when password sign-in for the address is blocked.
+     * UC-011 A2 steps 1–2 to step 7: checks the password; asks for the code when the password has a Second
+     * Factor (A2 step 3), and otherwise signs the Staff User in with the reminder of A12. A3 when the password
+     * is wrong, A7 when password sign-in for the address is blocked.
      */
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public SignInOutcome signInWithPassword(@Valid PasswordSignIn command) {
@@ -110,6 +115,22 @@ public class SignInService {
         String address = command.email().strip().toLowerCase(Locale.ROOT);
         OffsetDateTime now = OffsetDateTime.now(clock);
         Attempt attempt = transactionTemplate.execute(status -> attempt(address, command, now));
+        return outcome(attempt, command.deviceIdentifier(), command.userAgent(), now);
+    }
+
+    /**
+     * UC-011 A2 step 3 to step 7: checks the code of the Second Factor after the right password; A3 when it is
+     * wrong, A7 when password sign-in for the address is blocked by now.
+     */
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    public SignInOutcome signInWithSecondFactor(PendingSecondFactor pending, String code, String deviceIdentifier,
+            String userAgent) {
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        Attempt attempt = transactionTemplate.execute(status -> codeAttempt(pending, code, now));
+        return outcome(attempt, deviceIdentifier, userAgent, now);
+    }
+
+    private SignInOutcome outcome(Attempt attempt, String deviceIdentifier, String userAgent, OffsetDateTime now) {
         return switch (attempt) {
             case Refused refused -> {
                 if (refused.blockedAccountName() != null) {
@@ -118,7 +139,9 @@ public class SignInService {
                 }
                 yield refused.outcome();
             }
-            case Verified verified -> signIn(verified.method(), command.deviceIdentifier(), command.userAgent(), now);
+            case CodeRequired required -> new SignInOutcome.SecondFactorRequired(new PendingSecondFactor(
+                    required.method().userAccountId(), required.method().email().toLowerCase(Locale.ROOT)));
+            case Verified verified -> signIn(verified.method(), deviceIdentifier, userAgent, now);
         };
     }
 
@@ -133,9 +156,37 @@ public class SignInService {
         }
         Optional<PasswordSignInMethod> method = signInMethodRepository.findEnabledPassword(address)
                 .filter(found -> found.status() == UserAccountStatus.ACTIVE);
-        if (verify(method, command, now)) {
-            return new Verified(method.orElseThrow());
+        if (passwordMatches(method, command.password())) {
+            // UC-011 BR-001: The code of the Second Factor is asked for after the right password.
+            return method.get().hasSecondFactor() ? new CodeRequired(method.get()) : new Verified(method.get());
         }
+        return fail(owner, address, now);
+    }
+
+    private Attempt codeAttempt(PendingSecondFactor pending, String code, OffsetDateTime now) {
+        String address = pending.address();
+        guardRepository.lock(address);
+        guardRepository.removePassed(address, now.minus(FAILURE_WINDOW), now);
+        Optional<UserAccountSummary> owner = userAccountRepository.findByEmail(address);
+        // UC-011 A2 step 3: the address must still not be blocked; during a block no code is checked.
+        if (guardRepository.isBlocked(address, now)) {
+            auditFailedSignIn(owner, address, now);
+            return new Refused(new SignInOutcome.Blocked(), null);
+        }
+        Optional<PasswordSignInMethod> method = signInMethodRepository.findEnabledPassword(address)
+                .filter(found -> found.status() == UserAccountStatus.ACTIVE)
+                .filter(found -> found.userAccountId() == pending.userAccountId())
+                .filter(PasswordSignInMethod::hasSecondFactor);
+        // UC-011 BR-001: Only the code of the moment of its secret signs in (UC-046 BR-001).
+        if (method.isPresent() && SecondFactor.matches(
+                secondFactorSecrets.decrypt(method.get().encryptedSecondFactor()), code, now.toInstant())) {
+            return new Verified(method.get());
+        }
+        return fail(owner, address, now);
+    }
+
+    // UC-011 BR-002: A wrong password and a wrong code count alike toward the block of the address.
+    private Attempt fail(Optional<UserAccountSummary> owner, String address, OffsetDateTime now) {
         auditFailedSignIn(owner, address, now);
         // UC-011 BR-002: The fifth failure while four earlier ones are under 15 minutes old blocks for 15 minutes.
         if (guardRepository.countFailures(address) >= FAILURES_BEFORE_BLOCK) {
@@ -147,16 +198,12 @@ public class SignInService {
         return new Refused(new SignInOutcome.Failed(), null);
     }
 
-    // UC-011 BR-001: Password sign-in always requires the second factor.
-    // UC-011 BR-005: Every attempt checks a password and a code, so its time does not show whether an account exists.
-    private boolean verify(Optional<PasswordSignInMethod> method, PasswordSignIn command, OffsetDateTime now) {
-        String password = command.password() == null ? "" : command.password();
-        boolean passwordMatches = passwordEncoder.matches(password,
+    // UC-011 BR-005: Every attempt checks a password, so its time does not show whether an account exists.
+    private boolean passwordMatches(Optional<PasswordSignInMethod> method, String entered) {
+        String password = entered == null ? "" : entered;
+        boolean matches = passwordEncoder.matches(password,
                 method.map(PasswordSignInMethod::passwordHash).orElse(standInPasswordHash));
-        boolean secondFactorMatches = SecondFactor.matches(
-                method.map(PasswordSignInMethod::secondFactorSecret).orElse(STAND_IN_SECRET),
-                command.secondFactor(), now.toInstant());
-        return method.isPresent() && passwordMatches && secondFactorMatches;
+        return method.isPresent() && matches;
     }
 
     private void auditFailedSignIn(Optional<UserAccountSummary> owner, String address, OffsetDateTime now) {
@@ -181,7 +228,8 @@ public class SignInService {
             guardRepository.removeFailures(method.email().toLowerCase(Locale.ROOT));
             SignedInStaffUser staffUser = new SignedInStaffUser(id, method.name(), method.email(),
                     userAccountRepository.isPlatformHost(id));
-            return selectActivity(staffUser, deviceIdentifier);
+            // UC-011 BR-009: A password sign-in without Second Factor is followed by the reminder (A12).
+            return selectActivity(staffUser, deviceIdentifier, !method.hasSecondFactor());
         });
         boolean known = Boolean.TRUE.equals(transactionTemplate.execute(status -> {
             if (!knownDeviceRepository.isKnown(method.userAccountId(), fingerprint, now.minus(DEVICE_VALIDITY))) {
@@ -261,7 +309,8 @@ public class SignInService {
     }
 
     // UC-011 BR-004: The Activity selected last, else the only one; with several, the Staff User chooses (A9).
-    private SignInOutcome.SignedIn selectActivity(SignedInStaffUser staffUser, String deviceIdentifier) {
+    private SignInOutcome.SignedIn selectActivity(SignedInStaffUser staffUser, String deviceIdentifier,
+            boolean secondFactorReminder) {
         long id = staffUser.userAccountId();
         List<ActivityOfStaffUser> activities = activityRoleRepository.findActivities(id);
         Optional<Long> last = userAccountRepository.findLastSelectedActivity(id);
@@ -273,22 +322,7 @@ public class SignInService {
             userAccountRepository.setLastSelectedActivity(id, selected.get().id());
         }
         List<ActivityOfStaffUser> toChoose = selected.isEmpty() && activities.size() > 1 ? activities : List.of();
-        return new SignInOutcome.SignedIn(staffUser, selected, toChoose, deviceIdentifier);
-    }
-
-    /**
-     * UC-011 A9 steps 2–3: makes the chosen Activity the Selected Activity and remembers it as selected last.
-     * @throws IllegalArgumentException when the Staff User has no role in it, or it is Anonymised
-     */
-    @Transactional
-    public ActivityOfStaffUser chooseActivity(long userAccountId, long activityId) {
-        ActivityOfStaffUser chosen = activityRoleRepository.findActivities(userAccountId).stream()
-                .filter(activity -> activity.id() == activityId)
-                .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("No role in Activity " + activityId));
-        // UC-011 BR-004: The chosen Activity is remembered as the Activity selected last.
-        userAccountRepository.setLastSelectedActivity(userAccountId, activityId);
-        return chosen;
+        return new SignInOutcome.SignedIn(staffUser, selected, toChoose, deviceIdentifier, secondFactorReminder);
     }
 
     private String newDeviceIdentifier() {

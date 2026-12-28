@@ -22,6 +22,30 @@ public class SignInMethodRepository {
     }
 
     /**
+     * Whether the User Account has an enabled password sign-in method without a Second Factor.
+     */
+    public boolean hasPasswordWithoutSecondFactor(long userAccountId) {
+        return ctx.fetchExists(SIGN_IN_METHOD, SIGN_IN_METHOD.USER_ACCOUNT_ID.eq(userAccountId)
+                .and(SIGN_IN_METHOD.METHOD_TYPE.eq(PASSWORD))
+                .and(SIGN_IN_METHOD.ENABLED.isTrue())
+                .and(SIGN_IN_METHOD.SECOND_FACTOR_CREDENTIAL.isNull()));
+    }
+
+    /**
+     * Stores the encrypted secret of the Second Factor with the password sign-in method that has none yet.
+     * @return false when the User Account has no such method
+     */
+    public boolean setSecondFactor(long userAccountId, String encryptedSecret) {
+        return ctx.update(SIGN_IN_METHOD)
+                .set(SIGN_IN_METHOD.SECOND_FACTOR_CREDENTIAL, encryptedSecret)
+                .where(SIGN_IN_METHOD.USER_ACCOUNT_ID.eq(userAccountId))
+                .and(SIGN_IN_METHOD.METHOD_TYPE.eq(PASSWORD))
+                .and(SIGN_IN_METHOD.ENABLED.isTrue())
+                .and(SIGN_IN_METHOD.SECOND_FACTOR_CREDENTIAL.isNull())
+                .execute() == 1;
+    }
+
+    /**
      * The enabled password sign-in method of the User Account with an email address, ignoring case.
      */
     public Optional<PasswordSignInMethod> findEnabledPassword(String email) {

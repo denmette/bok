@@ -24,7 +24,9 @@ class SecurityConfiguration {
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         // the fonts of the theme, which the sign-in view needs before anyone is signed in
         http.authorizeHttpRequests(requests -> requests.requestMatchers("/css/**").permitAll());
-        http.with(VaadinSecurityConfigurer.vaadin(), configurer -> configurer.loginView(SignInView.class));
+        http.with(VaadinSecurityConfigurer.vaadin(), configurer -> configurer.loginView(SignInView.class,
+                // UC-045 step 3: after "Afmelden", the sign-in with the message that the Staff User signed out
+                "/sign-in?" + SignInView.SIGNED_OUT));
         return http.build();
     }
 

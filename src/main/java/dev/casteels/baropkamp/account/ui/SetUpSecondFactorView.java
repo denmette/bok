@@ -1,0 +1,132 @@
+package dev.casteels.baropkamp.account.ui;
+
+import com.google.zxing.BarcodeFormat;
+import com.google.zxing.EncodeHintType;
+import com.google.zxing.WriterException;
+import com.google.zxing.common.BitMatrix;
+import com.google.zxing.qrcode.QRCodeWriter;
+import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel;
+import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.html.H1;
+import com.vaadin.flow.component.html.Image;
+import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.notification.NotificationVariant;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.router.BeforeEnterEvent;
+import com.vaadin.flow.router.BeforeEnterObserver;
+import com.vaadin.flow.router.HasDynamicTitle;
+import com.vaadin.flow.router.Route;
+import dev.casteels.baropkamp.account.SecondFactor;
+import dev.casteels.baropkamp.account.SecondFactorService;
+import dev.casteels.baropkamp.account.SignedInStaffUser;
+import dev.casteels.baropkamp.account.WrongVerificationCodeException;
+import dev.casteels.baropkamp.security.StaffUserSession;
+import jakarta.annotation.security.PermitAll;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+import java.util.Map;
+
+/**
+ * UC-046 Set Up Second Factor.
+ */
+@Route(value = "second-factor", layout = MainLayout.class)
+@PermitAll
+public class SetUpSecondFactorView extends VerticalLayout implements HasDynamicTitle, BeforeEnterObserver {
+
+    private final SecondFactorService secondFactorService;
+    private final TextField code = new TextField();
+    private String secret;
+
+    public SetUpSecondFactorView(SecondFactorService secondFactorService) {
+        this.secondFactorService = secondFactorService;
+        code.setLabel(getTranslation("sign-in.verification-code"));
+        code.getElement().setAttribute("autocomplete", "one-time-code");
+        code.getElement().setAttribute("inputmode", "numeric");
+    }
+
+    @Override
+    public void beforeEnter(BeforeEnterEvent event) {
+        SignedInStaffUser staffUser = StaffUserSession.staffUser().orElseThrow();
+        // UC-046 precondition: a password sign-in method without a Second Factor
+        if (!secondFactorService.canSetUp(staffUser.userAccountId())) {
+            event.forwardTo(DashboardView.class);
+            return;
+        }
+        // UC-046 step 1
+        secret = secondFactorService.newSecret();
+        removeAll();
+        Paragraph instruction = new Paragraph(getTranslation("second-factor.instruction"));
+        Image qrCode = new Image(qrCode(SecondFactor.keyUri(secret, staffUser.email())),
+                getTranslation("second-factor.qr-code"));
+        qrCode.setId("second-factor-qr-code");
+        qrCode.setWidth("200px");
+        // UC-046 step 2: the secret as text to type, in groups of four
+        Span secretText = new Span(secret.replaceAll("(.{4})(?!$)", "$1 "));
+        secretText.setId("second-factor-secret");
+        secretText.getStyle().set("font-family", "monospace").set("font-size", "1.1em");
+        Paragraph help = new Paragraph(getTranslation("second-factor.help"));
+        code.clear();
+        code.setInvalid(false);
+        Button enable = new Button(getTranslation("second-factor.enable"), click -> enable(staffUser));
+        enable.addThemeVariants(ButtonVariant.PRIMARY);
+        // UC-046 A2: nothing is stored, and the secret is forgotten
+        Button later = new Button(getTranslation("second-factor.later"), click -> {
+            secret = null;
+            UI.getCurrent().navigate(DashboardView.class);
+        });
+        add(new H1(getTranslation("second-factor.set-up-title")), instruction, qrCode, secretText, help, code,
+                new HorizontalLayout(enable, later));
+    }
+
+    private void enable(SignedInStaffUser staffUser) {
+        try {
+            secondFactorService.setUp(staffUser.userAccountId(), secret, code.getValue());
+        }
+        catch (WrongVerificationCodeException ex) {
+            // UC-046 A1: nothing stored, the same secret stays
+            code.setInvalid(true);
+            code.setErrorMessage(getTranslation("second-factor.wrong-code"));
+            return;
+        }
+        secret = null;
+        Notification notification = Notification.show(getTranslation("second-factor.enabled"), 8000,
+                Notification.Position.TOP_CENTER);
+        notification.addThemeVariants(NotificationVariant.SUCCESS);
+        // UC-046 step 5: back to where the setup started; the dashboard shows A6 or A9 when the sign-in reached them
+        UI.getCurrent().navigate(DashboardView.class);
+    }
+
+    private static String qrCode(String content) {
+        try {
+            BitMatrix matrix = new QRCodeWriter().encode(content, BarcodeFormat.QR_CODE, 0, 0,
+                    Map.of(EncodeHintType.MARGIN, 4, EncodeHintType.ERROR_CORRECTION, ErrorCorrectionLevel.M));
+            StringBuilder path = new StringBuilder();
+            for (int y = 0; y < matrix.getHeight(); y++) {
+                for (int x = 0; x < matrix.getWidth(); x++) {
+                    if (matrix.get(x, y)) {
+                        path.append('M').append(x).append(' ').append(y).append("h1v1h-1z");
+                    }
+                }
+            }
+            String svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 " + matrix.getWidth() + " "
+                    + matrix.getHeight() + "\" shape-rendering=\"crispEdges\"><rect width=\"100%\" height=\"100%\" "
+                    + "fill=\"#fff\"/><path fill=\"#000\" d=\"" + path + "\"/></svg>";
+            return "data:image/svg+xml;base64," + Base64.getEncoder().encodeToString(
+                    svg.getBytes(StandardCharsets.UTF_8));
+        }
+        catch (WriterException ex) {
+            throw new IllegalStateException("The code to scan could not be made", ex);
+        }
+    }
+
+    @Override
+    public String getPageTitle() {
+        return getTranslation("second-factor.set-up-title");
+    }
+}

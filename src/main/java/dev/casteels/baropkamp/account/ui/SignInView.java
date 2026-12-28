@@ -4,6 +4,7 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.formlayout.FormLayout;
+import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -11,28 +12,38 @@ import com.vaadin.flow.component.textfield.EmailField;
 import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.validator.EmailValidator;
+import com.vaadin.flow.router.BeforeEnterEvent;
+import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.HasDynamicTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 import dev.casteels.baropkamp.account.PasswordSignIn;
+import dev.casteels.baropkamp.account.PendingSecondFactor;
 import dev.casteels.baropkamp.account.SignInOutcome;
 import dev.casteels.baropkamp.account.SignInService;
 import dev.casteels.baropkamp.security.StaffUserSession;
 
 /**
- * UC-011 Sign In, with a password and a second factor.
+ * UC-011 Sign In with a password, and then the code of the Second Factor when the password has one; also the
+ * screen UC-045 Sign Out ends on.
  */
 @Route("sign-in")
 @AnonymousAllowed
-public class SignInView extends VerticalLayout implements HasDynamicTitle {
+public class SignInView extends VerticalLayout implements HasDynamicTitle, BeforeEnterObserver {
+
+    /** The query parameter of the logout success URL (UC-045 step 3). */
+    public static final String SIGNED_OUT = "signed-out";
 
     private final SignInService signInService;
     private final Browser browser;
 
     private final EmailField email = new EmailField();
     private final PasswordField password = new PasswordField();
-    private final TextField secondFactor = new TextField();
+    private final TextField code = new TextField();
+    private final Paragraph signedOut = new Paragraph();
     private final Paragraph result = new Paragraph();
+    private final Div step = new Div();
+    private PendingSecondFactor pending;
 
     public SignInView(SignInService signInService, Browser browser) {
         this.signInService = signInService;
@@ -42,13 +53,48 @@ public class SignInView extends VerticalLayout implements HasDynamicTitle {
         email.setI18n(new EmailField.EmailFieldI18n()
                 .setPatternErrorMessage(getTranslation("sign-in.email-invalid")));
         password.setLabel(getTranslation("sign-in.password"));
-        secondFactor.setLabel(getTranslation("sign-in.second-factor"));
-        secondFactor.getElement().setAttribute("autocomplete", "one-time-code");
+        code.setLabel(getTranslation("sign-in.verification-code"));
+        code.getElement().setAttribute("autocomplete", "one-time-code");
+        code.getElement().setAttribute("inputmode", "numeric");
+        signedOut.setId("signed-out-message");
         result.setId("sign-in-result");
+        add(new H1(getTranslation("sign-in.title")), signedOut, step, result);
+        showPasswordStep();
+    }
 
+    @Override
+    public void beforeEnter(BeforeEnterEvent event) {
+        if (event.getLocation().getQueryParameters().getParameters().containsKey(SIGNED_OUT)) {
+            // UC-045 step 3
+            signedOut.setText(getTranslation("sign-out.signed-out"));
+        }
+        else if (browser.signedInHere() && StaffUserSession.staffUser().isEmpty()) {
+            // UC-045 A1: the session ended after 30 minutes without an action
+            signedOut.setText(getTranslation("sign-out.inactive"));
+            browser.forgetSignedIn();
+        }
+    }
+
+    // UC-011 A2 step 1
+    private void showPasswordStep() {
+        pending = null;
         Button signIn = new Button(getTranslation("sign-in.submit"), event -> signIn());
         signIn.addThemeVariants(ButtonVariant.PRIMARY);
-        add(new H1(getTranslation("sign-in.title")), new FormLayout(email, password, secondFactor), signIn, result);
+        signIn.addClickShortcut(com.vaadin.flow.component.Key.ENTER);
+        step.removeAll();
+        step.add(new FormLayout(email, password), signIn);
+    }
+
+    // UC-011 A2 step 3
+    private void showCodeStep(PendingSecondFactor pendingSecondFactor) {
+        pending = pendingSecondFactor;
+        code.clear();
+        Button confirm = new Button(getTranslation("sign-in.submit"), event -> confirmCode());
+        confirm.addThemeVariants(ButtonVariant.PRIMARY);
+        confirm.addClickShortcut(com.vaadin.flow.component.Key.ENTER);
+        step.removeAll();
+        step.add(new FormLayout(code), confirm);
+        code.focus();
     }
 
     private void signIn() {
@@ -63,13 +109,34 @@ public class SignInView extends VerticalLayout implements HasDynamicTitle {
         }
         email.setInvalid(false);
         SignInOutcome outcome = signInService.signInWithPassword(new PasswordSignIn(entered, password.getValue(),
-                secondFactor.getValue(), browser.deviceIdentifier().orElse(null), browser.userAgent()));
+                browser.deviceIdentifier().orElse(null), browser.userAgent()));
         password.clear();
-        secondFactor.clear();
+        handle(outcome);
+    }
+
+    private void confirmCode() {
+        SignInOutcome outcome = signInService.signInWithSecondFactor(pending, code.getValue(),
+                browser.deviceIdentifier().orElse(null), browser.userAgent());
+        code.clear();
+        handle(outcome);
+    }
+
+    private void handle(SignInOutcome outcome) {
         switch (outcome) {
-            // UC-011 BR-005: The same message whatever was wrong, and whether or not the account exists.
-            case SignInOutcome.Failed failed -> result.setText(getTranslation("sign-in.failed"));
-            case SignInOutcome.Blocked blocked -> result.setText(getTranslation("sign-in.blocked"));
+            case SignInOutcome.Failed failed -> {
+                // UC-011 BR-005: The same message whatever was wrong, and whether or not the account exists.
+                // UC-011 A3 step 2: after a wrong code, the code is asked for again.
+                result.setText(getTranslation("sign-in.failed"));
+            }
+            case SignInOutcome.Blocked blocked -> {
+                // UC-011 A7 step 3: back to the sign-in methods
+                result.setText(getTranslation("sign-in.blocked"));
+                showPasswordStep();
+            }
+            case SignInOutcome.SecondFactorRequired required -> {
+                result.setText("");
+                showCodeStep(required.pending());
+            }
             case SignInOutcome.SignedIn signedIn -> signedIn(signedIn);
         }
     }
@@ -78,17 +145,19 @@ public class SignInView extends VerticalLayout implements HasDynamicTitle {
         StaffUserSession.signIn(signedIn.staffUser());
         // UC-011 BR-006: The browser keeps its identifier for another year.
         browser.storeDeviceIdentifier(signedIn.deviceIdentifier());
+        browser.markSignedIn();
         if (signedIn.selectedActivity().isPresent()) {
             StaffUserSession.select(signedIn.selectedActivity().get());
-            UI.getCurrent().navigate(DashboardView.class);
-        }
-        else if (!signedIn.activitiesToChoose().isEmpty()) {
-            // UC-011 A9: several Activities and none selected last
-            StaffUserSession.askToChoose(signedIn.activitiesToChoose());
-            UI.getCurrent().navigate(ChooseActivityView.class);
         }
         else {
-            StaffUserSession.askToChoose(java.util.List.of());
+            // UC-011 A9 with several Activities to choose from, A6 without any
+            StaffUserSession.askToChoose(signedIn.activitiesToChoose());
+        }
+        // UC-011 A12: the reminder comes before the dashboard, the message of A6 and the choice of A9
+        if (signedIn.secondFactorReminder()) {
+            UI.getCurrent().navigate(SecondFactorReminderView.class);
+        }
+        else {
             UI.getCurrent().navigate(DashboardView.class);
         }
     }

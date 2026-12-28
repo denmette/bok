@@ -10,7 +10,7 @@ import com.vaadin.flow.router.HasDynamicTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.RouterLink;
 import com.vaadin.flow.spring.security.AuthenticationContext;
-import dev.casteels.baropkamp.account.SignInService;
+import dev.casteels.baropkamp.account.SelectedActivityService;
 import dev.casteels.baropkamp.activity.ActivityOfStaffUser;
 import dev.casteels.baropkamp.security.StaffUserSession;
 import jakarta.annotation.security.PermitAll;
@@ -18,15 +18,15 @@ import jakarta.annotation.security.PermitAll;
 /**
  * UC-011 A9: the Staff User chooses one of several Activities.
  */
-@Route("choose-activity")
+@Route(value = "choose-activity", layout = MainLayout.class)
 @PermitAll
 public class ChooseActivityView extends VerticalLayout implements HasDynamicTitle, BeforeEnterObserver {
 
-    private final SignInService signInService;
+    private final SelectedActivityService selectedActivityService;
     private final AuthenticationContext authenticationContext;
 
-    public ChooseActivityView(SignInService signInService, AuthenticationContext authenticationContext) {
-        this.signInService = signInService;
+    public ChooseActivityView(SelectedActivityService selectedActivityService, AuthenticationContext authenticationContext) {
+        this.selectedActivityService = selectedActivityService;
         this.authenticationContext = authenticationContext;
     }
 
@@ -45,7 +45,7 @@ public class ChooseActivityView extends VerticalLayout implements HasDynamicTitl
 
     private void choose(ActivityOfStaffUser activity) {
         long staffUser = StaffUserSession.staffUser().orElseThrow().userAccountId();
-        StaffUserSession.select(signInService.chooseActivity(staffUser, activity.id()));
+        StaffUserSession.select(selectedActivityService.select(staffUser, activity.id()));
         UI.getCurrent().navigate(DashboardView.class);
     }
 
