@@ -8,8 +8,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * The languages of the operational application (C-012): English and Dutch. Vaadin shows the
- * one the browser prefers and English when the browser prefers neither (OQ-113).
+ * The language of the operational application (C-012): Dutch only for now (OQ-134). Every text is in
+ * vaadin-i18n/translations.properties; adding translations_en.properties and its locale here offers
+ * English without other code changes.
  */
 @Configuration(proxyBeanMethods = false)
 class LocalizationConfiguration {
@@ -18,6 +19,6 @@ class LocalizationConfiguration {
 
     @Bean
     I18NProvider i18nProvider() {
-        return new DefaultI18NProvider(List.of(Locale.ENGLISH, DUTCH));
+        return new DefaultI18NProvider(List.of(DUTCH));
     }
 }
