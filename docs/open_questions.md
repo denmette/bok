@@ -1323,3 +1323,65 @@ UC-004 identified the person only by the name and email address the Platform Hos
 **Answer:** The Platform Host can search all User Accounts of the platform when appointing a Primary Supervisor, and can still enter the name and email address of a new person.  
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** UC-004 step 2, UC-004 step 3, UC-004 step 4, UC-004 BR-007  
+
+## OQ-105: How does the first Platform Host User Account come to exist?
+
+**Element:** UC-009  
+**Raised by:** /use-case-implement, 2026-12-28  
+**Blocking:** No  
+**Status:** Answered  
+
+UC-009 starts with a signed-in Platform Host, and only a Platform Host creates User Accounts or grants the Platform Host role. No use case or requirement says how the very first Platform Host account is created on a new installation. Readings: (a) an installation setting names the email address of the first Platform Host, and the system creates that invited User Account with the Platform Host role on first start; (b) an operator runs a one-time command; (c) the first User Account that completes an Invitation becomes Platform Host. UC-009 is implemented and restricted to the Platform Host role; it cannot be reached until sign-in (UC-011) and this question are settled.
+
+**Answer:** An installation setting names the email address of the first Platform Host; on first start the system creates that User Account in status invited with the Platform Host role and sends its Invitation. This is new behaviour outside UC-009 and needs a requirement (/requirements) before it is resolved.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+
+## OQ-106: In which language is the Invitation email of UC-009 sent?
+
+**Element:** UC-009 step 6  
+**Raised by:** /use-case-implement, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+C-012 requires emails in Dutch and English, but the invited person has no language setting yet. Readings: (a) both languages in one email, Dutch first; (b) the language the Platform Host uses at that moment; (c) a language chosen per Invitation, which would be a new input.
+
+**Answer:** Both languages in one email: Dutch first, then English.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-009 step 6, UC-009 BR-002  
+
+## OQ-107: What happens when the Invitation email of UC-009 cannot be sent?
+
+**Element:** UC-009 step 6  
+**Raised by:** /use-case-implement, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+UC-009 has no alternative flow for a failure of the Email Service at step 6, after the User Account was created at step 5. Readings: (a) the User Account stays invited and the Platform Host sees that the email was not sent and can resend it later (UC-043); (b) the creation is undone; (c) as (a), and every Platform Host also receives a technical problem notification (FR-100).
+
+**Answer:** The User Account stays invited; the Platform Host sees that the Invitation email was not sent and can resend it later through UC-043.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-009 A3  
+
+## OQ-108: Which messages does the Platform Host see in UC-009?
+
+**Element:** UC-009  
+**Raised by:** /vaadin-flow-ui, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+UC-009 states the outcomes but words no message, so the view showed English texts of its own, while C-012 requires Dutch and English.
+
+**Answer:** The texts the view showed, each with a Dutch version: the confirmation of step 7, the message of A1, the message of A2, and the message of A3 when the Invitation email cannot be sent.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-009 step 7, UC-009 A1, UC-009 A2, UC-009 A3  
+
+## OQ-112: Does UC-009 A3 also cover an Invitation that bounces later?
+
+**Element:** UC-009 A3  
+**Raised by:** /use-case-spec, 2026-12-28  
+**Blocking:** No  
+**Status:** Open  
+**Assumed:** No: A3 covers only an Invitation the Email Service does not accept when System hands it over; a later report that the address is unreachable is not part of UC-009.  
+
+A3 named both "cannot deliver" and "could not be sent". Only the Platform Host's current screen can show the A3 message, so a bounce reported later would need another way to reach a Platform Host.
+

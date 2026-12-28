@@ -339,3 +339,6 @@ them.
 | OQ-103   | Closing Platform-Level Notifications | FR-009, FR-026, FR-098, FR-100, FR-113          |
 | OQ-102   | Pending Assignments on disabling | FR-025, FR-113, NFR-021                          |
 | OQ-104   | Search User Accounts when appointing | FR-009                                       |
+| OQ-106   | Invitation email languages     | FR-018, C-012                                      |
+| OQ-107   | Invitation email not sent      | FR-018                                             |
+| OQ-108   | Create User Account messages   | FR-018, C-012                                      |
