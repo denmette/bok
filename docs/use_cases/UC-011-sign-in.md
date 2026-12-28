@@ -93,7 +93,7 @@
 **Flow:**
 
 1. System signs the Staff User in and asks the Staff User to choose one of these Activities; until the choice, the account-wide Notification Centre is available (UC-040 BR-003).
-2. Staff User chooses an Activity, or opens an actionable notification of one of these Activities in the Notification Centre, which chooses the Activity of that notification (UC-040 BR-005).
+2. Staff User chooses an Activity, or opens in the Notification Centre a notification that sets the Selected Activity by UC-040 BR-005, which chooses the Activity of that notification; a notification that does not set the Selected Activity, such as a platform-level action, leaves the choice open.
 3. System makes it the Selected Activity and remembers it as the Activity selected last (BR-004).
 4. Use case continues at step 7.
 
@@ -164,7 +164,7 @@ A device or browser becomes known for a User Account when the User Account is co
 
 ### BR-007: Sign-in Notification Text
 
-The sign-in notification is written in Dutch (C-012), with the subject "Nieuwe aanmelding bij Bar op Kamp" and the text "Dag <naam>, je gebruikersaccount is aangemeld op <moment> vanaf <browser en besturingssysteem>. Was jij dit niet? Neem dan contact op met een Platform Host." The moment is the moment of the sign-in, the last sign-in moment set in step 6, written as in the Invitation (UC-009 BR-003), with its date, its time to the second and the time zone Europe/Brussels, for example "11 januari 2027 om 14:30:12 (Europe/Brussels)". The browser and operating system are written as "<browser> op <besturingssysteem>", with the names the browser reports, for example "Firefox op macOS", and at most 100 characters; a name the browser does not report is written as "onbekende browser" or "onbekend besturingssysteem".
+The sign-in notification is written in Dutch (C-012), with the subject "Nieuwe aanmelding bij Bar op Kamp" and the text "Dag <naam>, je gebruikersaccount is aangemeld op <moment> vanaf <browser en besturingssysteem>. Was jij dit niet? Neem dan contact op met een Platform Host." The moment is the moment of the sign-in, the last sign-in moment set in step 6 in whole seconds with any fraction dropped, written as in the Invitation (UC-009 BR-003), with its date, its time to the second and the time zone Europe/Brussels, for example "11 januari 2027 om 14:30:12 (Europe/Brussels)". The browser and operating system are written as "<browser> op <besturingssysteem>", with the names the browser reports, for example "Firefox op macOS", and at most 100 characters; a name the browser does not report is written as "onbekende browser" or "onbekend besturingssysteem".
 
 ### BR-008: Block Report Text
 
