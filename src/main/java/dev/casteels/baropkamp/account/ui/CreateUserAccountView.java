@@ -43,6 +43,10 @@ public class CreateUserAccountView extends VerticalLayout implements HasDynamicT
 
         name.setLabel(getTranslation("create-user-account.name"));
         email.setLabel(getTranslation("create-user-account.email"));
+        // UC-009 A2: the field's own format check shows the message of the specification too
+        email.setI18n(new EmailField.EmailFieldI18n()
+                .setRequiredErrorMessage(getTranslation("create-user-account.email-missing"))
+                .setPatternErrorMessage(getTranslation("create-user-account.email-invalid")));
         // UC-009 A4: A missing name or one longer than 100 characters is refused and marked.
         binder.forField(name)
                 .asRequired(getTranslation("create-user-account.name-missing"))
