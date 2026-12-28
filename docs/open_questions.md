@@ -1964,3 +1964,81 @@ UC-001 did not say what a refused confirmation email leaves behind, gave no mess
 **Answer:** A refused confirmation email stores nothing and shows "De bevestigingsmail kon niet verstuurd worden. Probeer het later opnieuw."; the length messages follow UC-009; today is the date in Europe/Brussels.  
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** UC-001 A2, UC-001 A4, UC-001 BR-002  
+
+## OQ-154: Must every password sign-in have a second factor?
+
+**Element:** NFR-013  
+**Raised by:** Maarten Casteels, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+NFR-013 required a second factor for 100% of password sign-ins; the product owner would not enforce it, but push it.
+
+**Answer:** A Second Factor is required only for Platform Hosts; for every other Staff User it is optional and recommended.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** NFR-013, FR-022, UC-010 A2, UC-010 BR-002, UC-011 BR-001, UC-000 BR-003, UC-012, Glossary: Second Factor, Entity: SIGN_IN_METHOD  
+
+## OQ-155: How does the platform push a Staff User to set up a second factor?
+
+**Element:** UC-011 BR-009  
+**Raised by:** /use-case-spec, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+With an optional Second Factor, the platform has to encourage it.
+
+**Answer:** A reminder after every password sign-in without a Second Factor, and a message on the dashboard until one is set up; a new use case sets it up.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-011 A12, UC-011 BR-009, UC-046, FR-120  
+
+## OQ-156: Does the password sign-in ask for the code before or after checking the password?
+
+**Element:** UC-011 BR-005  
+**Raised by:** /use-case-spec, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+With an optional Second Factor, only accounts with one see the code screen, so hiding whether the password was right no longer works.
+
+**Answer:** The usual flow: the password is checked first, and only after the right password does a User Account with a Second Factor get asked for the code; a wrong password and a wrong code give the same message and both count toward the block.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-011 A2, UC-011 A3, UC-011 A7, UC-011 BR-005  
+
+## OQ-157: How does a Staff User sign out?
+
+**Element:** UC-045  
+**Raised by:** /use-case-spec, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+No specification described signing out or the end of a session.
+
+**Answer:** "Afmelden" on every screen after sign-in, and an automatic sign-out after 30 minutes without activity.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-045, FR-121, NFR-025  
+
+## OQ-158: Which Dutch texts do the Second Factor and sign-out screens show?
+
+**Element:** UC-046 step 2  
+**Raised by:** /use-case-spec, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+The reminder, the dashboard message, the code label, the setup and the sign-out needed Dutch texts.
+
+**Answer:** Flemish texts with "tweestapsverificatie" and "account": the reminder "Beveilig je account met tweestapsverificatie. Zo kan niemand zich aanmelden met alleen je wachtwoord.", the dashboard "Je hebt tweestapsverificatie nog niet ingeschakeld.", the label "Verificatiecode", the setup instruction and help text naming authenticator apps and password managers with verification codes, "Tweestapsverificatie is ingeschakeld. Voortaan vragen we je bij het aanmelden naast je wachtwoord ook om een verificatiecode.", "De verificatiecode is ongeldig. Probeer het opnieuw.", "Je bent afgemeld." and "Je bent automatisch afgemeld omdat je 30 minuten niet actief was."; password managers that generate verification codes are supported explicitly.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-011 A2, UC-011 BR-009, UC-046 step 2, UC-046 step 5, UC-046 A1, UC-046 BR-003, UC-045 step 3, UC-045 A1  
+
+## OQ-159: How is the secret of a Second Factor stored?
+
+**Element:** UC-046 BR-002  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+The secret must stay readable to check codes, so it cannot be hashed like a password.
+
+**Answer:** Encrypted with a key that lives only in the server settings, never in code or the database.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** C-024, UC-046 BR-002, Entity: SIGN_IN_METHOD.second_factor_credential  

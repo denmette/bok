@@ -109,7 +109,7 @@ The platform-wide account of a Staff User, one per email address, kept as an ano
 
 ### SIGN_IN_METHOD
 
-A way in which a User Account signs in: an Identity Provider link, a Passkey or a password with a second factor.
+A way in which a User Account signs in: an Identity Provider link, a Passkey or a password, with a Second Factor when one is set up.
 
 | Attribute                | Description                                                              | Data Type | Length/Precision | Validation Rules                                       |
 |--------------------------|--------------------------------------------------------------------------|-----------|------------------|--------------------------------------------------------|
@@ -119,7 +119,7 @@ A way in which a User Account signs in: an Identity Provider link, a Passkey or 
 | provider_name            | Name of the Identity Provider                                            | String    | 50               | Optional                                               |
 | external_subject         | Identifier of the person at the Identity Provider                        | String    | 255              | Optional                                               |
 | credential               | Passkey public key or securely stored password                           | String    | 500              | Optional                                               |
-| second_factor_credential | Secret of the second factor of a password                                | String    | 500              | Optional                                               |
+| second_factor_credential | Encrypted secret of the Second Factor of a password, when one is set up (C-024) | String    | 500              | Optional                                               |
 | enabled                  | Whether the method can be used; false while the User Account is disabled | Boolean   | 1                | Not Null                                               |
 | created_at               | Time the method was registered                                           | DateTime  | -                | Not Null                                               |
 
@@ -127,7 +127,7 @@ A way in which a User Account signs in: an Identity Provider link, a Passkey or 
 
 - An Identity Provider method has provider_name and external_subject; provider_name and external_subject are unique together.
 - A Passkey method has a credential.
-- A Password method has a credential, stored only as an Argon2id hash (NFR-012), and a second_factor_credential (NFR-013).
+- A Password method has a credential, stored only as an Argon2id hash (NFR-012); its second_factor_credential is set when a Second Factor is set up (UC-046), and always for a User Account with the Platform Host role (NFR-013).
 
 ### KNOWN_DEVICE
 
@@ -326,7 +326,7 @@ A record of a security-relevant event, kept only as long as necessary under a do
 | Attribute       | Description                                                                          | Data Type | Length/Precision | Validation Rules                                                                                                                                                                |
 |-----------------|--------------------------------------------------------------------------------------|-----------|------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | id              | Unique identifier                                                                    | Long      | 19               | Primary Key, Sequence                                                                                                                                                           |
-| event_type      | Kind of event                                                                        | String    | 30               | Not Null, Values: Sign-in, Failed Sign-in, Account Created, Password Changed, Role Change, Pending Assignment, Assignment Withdrawn, Account Disabled, Account Restored, Account Deleted, Access Removed, Erasure, Platform Bootstrap Completed |
+| event_type      | Kind of event                                                                        | String    | 30               | Not Null, Values: Sign-in, Failed Sign-in, Account Created, Password Changed, Role Change, Pending Assignment, Assignment Withdrawn, Account Disabled, Account Restored, Account Deleted, Access Removed, Erasure, Platform Bootstrap Completed, Second Factor Set Up |
 | user_account_id | User Account the event concerns; the anonymous record after deletion                 | Long      | 19               | Optional, Foreign Key (USER_ACCOUNT.id)                                                                                                                                         |
 | actor_id        | Staff User who caused the event; the anonymous record after deletion                 | Long      | 19               | Optional, Foreign Key (USER_ACCOUNT.id)                                                                                                                                         |
 | activity_id     | Activity the event concerns                                                          | Long      | 19               | Optional, Foreign Key (ACTIVITY.id)                                                                                                                                             |
@@ -897,7 +897,7 @@ audit or prove a rule; no business decision is taken on them alone. **Derived** 
 | Entity                        | Kind       | Requirements                                                                            | Use cases                                                                              |
 |-------------------------------|------------|-----------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------|
 | USER_ACCOUNT                  | Core       | FR-009, FR-018, FR-019, FR-025, FR-026, FR-028, FR-029, FR-111, FR-113, FR-114, C-018   | UC-004, UC-008, UC-009, UC-010, UC-011, UC-013, UC-014, UC-015, UC-016, UC-041, UC-042 |
-| SIGN_IN_METHOD                | Core       | FR-019, FR-020, FR-021, FR-022, NFR-012, NFR-013, NFR-014                               | UC-010, UC-011, UC-012, UC-013, UC-014, UC-042                                         |
+| SIGN_IN_METHOD                | Core       | FR-019, FR-020, FR-021, FR-022, FR-120, NFR-012, NFR-013, NFR-014                       | UC-010, UC-011, UC-012, UC-013, UC-014, UC-042, UC-046                                 |
 | KNOWN_DEVICE                  | Supporting | FR-024                                                                                  | UC-010, UC-011, UC-042                                                                         |
 | PASSWORD_SIGN_IN_FAILURE      | Supporting | NFR-014                                                                                 | UC-011                                                                                 |
 | PASSWORD_SIGN_IN_BLOCK        | Supporting | NFR-014                                                                                 | UC-011                                                                                 |
@@ -906,7 +906,7 @@ audit or prove a rule; no business decision is taken on them alone. **Derived** 
 | ACTIVITY_ROLE                 | Core       | FR-009, FR-010, FR-025, FR-027, FR-028, FR-033, FR-035, FR-037, FR-105, FR-115, NFR-015 | UC-004, UC-007, UC-008, UC-010, UC-011, UC-013, UC-015, UC-016, UC-019, UC-020, UC-041, UC-042 |
 | PENDING_ASSIGNMENT            | Core       | FR-009, FR-035, FR-036, FR-113, FR-114, NFR-016, NFR-021                                | UC-004, UC-008, UC-010, UC-011, UC-013, UC-014, UC-019, UC-020, UC-041, UC-042, UC-043 |
 | NOTIFICATION                  | Supporting | FR-007, FR-030, FR-075, FR-078, FR-092, FR-093, FR-094, FR-098, FR-100, FR-101, FR-113, NFR-009, NFR-015 | UC-002, UC-004, UC-006, UC-007, UC-008, UC-011, UC-013, UC-015, UC-019, UC-020, UC-029, UC-030, UC-031, UC-033, UC-037, UC-038, UC-039, UC-040, UC-041, UC-042, UC-043 |
-| SECURITY_AUDIT_LOG_ENTRY      | Supporting | NFR-021, FR-018, FR-023, FR-025, FR-103, FR-111                                         | UC-004, UC-008, UC-009, UC-010, UC-011, UC-012, UC-013, UC-014, UC-015, UC-019, UC-020, UC-041, UC-042                 |
+| SECURITY_AUDIT_LOG_ENTRY      | Supporting | NFR-021, FR-018, FR-023, FR-025, FR-103, FR-111                                         | UC-004, UC-008, UC-009, UC-010, UC-011, UC-012, UC-013, UC-014, UC-015, UC-019, UC-020, UC-041, UC-042, UC-046         |
 | ACTIVITY_REGISTRATION_REQUEST | Core       | FR-001 to FR-007, FR-104, FR-116                                                        | UC-001, UC-002, UC-044                                                                 |
 | ACTIVITY                      | Core       | FR-008, FR-010 to FR-016, FR-089, FR-090, FR-102, FR-106, FR-107, FR-117, C-022         | UC-002, UC-003, UC-005, UC-006, UC-007, UC-016, UC-037, UC-038, UC-039                                 |
 | EXTENSION                     | Core       | FR-091, FR-093, FR-094                                                                  | UC-038                                                                                 |

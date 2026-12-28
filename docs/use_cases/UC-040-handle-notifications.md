@@ -20,7 +20,7 @@
 1. Staff User opens the Notification Centre.
 2. System lists every open notification of the Staff User's account that is not hidden (BR-007), as actionable only while the Staff User's current role allows its task, whatever the Selected Activity and also without one (BR-003), actionable ones first, each stating what happened, the Activity when relevant, whether action is required and the deadline when there is one.
 3. Staff User opens a notification that step 2 listed as actionable and that is not a Platform-Level Notification, which A3 handles.
-4. System marks it read and, when the notification concerns an Activity other than the Selected Activity, makes that Activity the Selected Activity and the Activity selected last, with the permissions of the Staff User's role in it (UC-016 BR-003), before showing any of its data (BR-005), and opens the task it concerns directly.
+4. System marks it read and, when the notification concerns an Activity other than the Selected Activity, makes that Activity the Selected Activity and the Activity selected last, with the permissions of the Staff User's role in it as in UC-016 step 4, before showing any of its data (BR-005), and opens the task it concerns directly.
 5. Staff User completes the task.
 6. System marks the notification handled and removes it from the open notifications.
 
@@ -108,7 +108,7 @@ A Platform-Level Notification may show the staff-account and Activity metadata n
 
 ### BR-005: Switch Before Acting
 
-An actionable notification whose task is an operation in another Activity switches the Selected Activity to that Activity (UC-016 BR-003) before any of its operational data is shown or its task can be performed, and only when the Staff User has the Activity role the task needs there. A platform-level action of a Platform-Level Notification never switches the Selected Activity (A3). Without that role the notification is acknowledgement-only and the Selected Activity does not change. The notification is marked handled by BR-001.
+An actionable notification whose task is an operation in another Activity switches the Selected Activity to that Activity, as UC-016 step 4 does, before any of its operational data is shown or its task can be performed, and only when the Staff User has the Activity role the task needs there. A platform-level action of a Platform-Level Notification never switches the Selected Activity (A3). Without that role the notification is acknowledgement-only and the Selected Activity does not change. The notification is marked handled by BR-001.
 
 ### BR-006: Actionable Or Acknowledgement-Only
 

@@ -105,7 +105,7 @@ The platform completes at most one Platform Bootstrap in its life. While a start
 
 ### BR-003: Role After Completion
 
-The person becomes Platform Host only by completing the Invitation (UC-010) with a sign-in method that UC-010 offers: an Identity Provider, a Passkey, or a password with a second factor (UC-010 BR-002). Completing it grants the Platform Host role, completes the Platform Bootstrap and records the completion in the Security Audit Log in one operation.
+The person becomes Platform Host only by completing the Invitation (UC-010) with a sign-in method that UC-010 offers: an Identity Provider, a Passkey, or a password with a Second Factor, which a Platform Bootstrap requires (UC-010 BR-002). Completing it grants the Platform Host role, completes the Platform Bootstrap and records the completion in the Security Audit Log in one operation.
 
 ### BR-004: No Application Role For The Deployment Operator
 

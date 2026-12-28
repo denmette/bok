@@ -10,7 +10,7 @@
 **Trigger:** Staff User receives an Invitation and decides to accept it.  
 **Status:** Draft  
 
-**Requirements:** [FR-019, FR-020, FR-021, FR-022, FR-035, FR-119, NFR-012, NFR-013, NFR-021](../requirements.md)
+**Requirements:** [FR-019, FR-020, FR-021, FR-022, FR-035, FR-119, FR-120, NFR-012, NFR-013, NFR-021](../requirements.md)
 
 ## Preconditions
 
@@ -19,7 +19,7 @@
 ## Main Success Scenario
 
 1. Staff User opens the link of the Invitation.
-2. System checks that the Invitation is valid, unused and not replaced by a resent Invitation, and that the User Account is not disabled, shows the name and email address of the User Account, and offers the sign-in methods: Identity Provider, Passkey, or password with a second factor.
+2. System checks that the Invitation is valid, unused and not replaced by a resent Invitation, and that the User Account is not disabled, shows the name and email address of the User Account, and offers the sign-in methods: Identity Provider, Passkey, or password.
 3. Staff User chooses to sign in through an Identity Provider.
 4. Identity Provider confirms the identity of the Staff User.
 5. System links the identity to the User Account, sets the User Account to active and marks the Invitation as used.
@@ -35,14 +35,15 @@
 1. Staff User registers a Passkey on the device.
 2. Use case continues at step 5.
 
-### A2: Password With Second Factor
+### A2: Password
 
 **Trigger:** Staff User chooses a password (step 3)  
 **Flow:**
 
-1. Staff User chooses a password and sets up a second factor.
-2. System stores the password securely and confirms the second factor.
-3. Use case continues at step 5.
+1. Staff User chooses a password, and System offers to set up a Second Factor as in UC-046 steps 1 to 4 and A1, with the setup stored and recorded as in UC-046 step 5, recommended for every User Account and required when completing the Invitation of a Platform Bootstrap (BR-002).
+2. Staff User sets up the Second Factor, or, except for a Platform Bootstrap, chooses "Later".
+3. System stores the password securely, with the Second Factor when one was set up.
+4. Use case continues at step 5.
 
 ### A3: Invitation No Longer Valid
 
@@ -88,7 +89,7 @@ An Invitation can be used once, and only before its expiry moment, 14 days after
 
 ### BR-002: Second Factor For Passwords
 
-A User Account with password sign-in always has a second factor; a password alone never grants access.
+A password sign-in method may be completed without a Second Factor; System recommends one and reminds the Staff User of it at every password sign-in (UC-011 BR-009). Completing the Invitation of a Platform Bootstrap (UC-000) with a password requires a Second Factor, so that the User Account of a Platform Host always has one (NFR-013).
 
 ### BR-003: Pending Assignments Claimed On Completion
 

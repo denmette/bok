@@ -50,7 +50,7 @@ _None — the function is available before sign-in._
 ### Success Postconditions
 
 - The User Account has the new password; the old password no longer grants access.
-- The second factor of the User Account is unchanged and still required.
+- The Second Factor of the User Account, when it has one, is unchanged and still required.
 - The reset link cannot be used again.
 
 ### Failure Postconditions
