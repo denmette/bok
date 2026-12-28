@@ -92,7 +92,7 @@
 **Trigger:** The Staff User has a role in several Activities that are not Anonymised, and none of them is the Activity the Staff User selected last (step 7)  
 **Flow:**
 
-1. System signs the Staff User in and asks the Staff User to choose one of these Activities; until the choice, the account-wide Notification Centre is available (UC-040 BR-003).
+1. System signs the Staff User in and asks the Staff User to choose one of these Activities; until the choice, the account-wide Notification Centre is available (UC-040 BR-003), and for a Platform Host also the platform functions, as in A6.
 2. Staff User chooses an Activity, or opens in the Notification Centre a notification that sets the Selected Activity by UC-040 BR-005, which chooses the Activity of that notification; a notification that does not set the Selected Activity, such as a platform-level action, leaves the choice open.
 3. System makes it the Selected Activity and remembers it as the Activity selected last (BR-004); for a choice by a notification, System opens the task of that notification instead of the dashboard (UC-040 step 4), and the use case ends there.
 4. Use case continues at step 7.
@@ -125,7 +125,7 @@
 
 ### Success Postconditions
 
-- The Staff User is signed in with the permissions of their role in the Selected Activity, or, after A6 and until the choice of A9, without a Selected Activity and with the account-wide Notification Centre.
+- The Staff User is signed in with the permissions of their role in the Selected Activity, or, after A6 and until the choice of A9, without a Selected Activity and with the account-wide Notification Centre, and for a Platform Host also the platform functions.
 - Every Pending Assignment for the email address of the User Account is an active role.
 - The sign-in is recorded in the Security Audit Log.
 
@@ -156,7 +156,7 @@ After sign-in, the Selected Activity is the Activity the Staff User selected las
 
 ### BR-005: No Hint Whether A User Account Exists
 
-A wrong password or second factor, a User Account that is not active, an email address without a User Account, and an identity without a linked User Account are refused with the same message and an email address without a User Account or with one that is not active is blocked in the same way as the address of an active User Account (BR-002), so the screen never reveals whether a User Account exists for an email address or identity, or which part was wrong. A password sign-in also takes the same time, within 100 ms, whether or not the email address belongs to an active User Account with a password, so the answer time reveals it neither: the median answer time of 20 password sign-ins for an address without a User Account differs by less than 100 ms from the median of 20 password sign-ins with a wrong password for an active User Account.
+A wrong password or second factor, a User Account that is not active, an email address without a User Account, and an identity without a linked User Account are refused with the same message and an email address without a User Account or with one that is not active is blocked in the same way as the address of an active User Account (BR-002), so the screen never reveals whether a User Account exists for an email address or identity, or which part was wrong. A password sign-in also takes the same time, within 100 ms, whether or not the email address belongs to an active User Account with a password, so the answer time reveals it neither: each of 20 password sign-ins is made for another email address, so that no block arises, and the median answer time of 20 sign-ins for addresses without a User Account, of 20 for User Accounts that are not active or have no password sign-in method, and of 20 with a wrong password for active User Accounts differ from each other by less than 100 ms.
 
 ### BR-006: Known Device
 
