@@ -1,0 +1,33 @@
+name: Feature or change request
+description: Propose new behaviour or a change to a use case.
+title: "[Request]: "
+labels: [ enhancement, triage ]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Behaviour is specified before it is built. A request is discussed here first and, once accepted, becomes a
+        change of the requirements and use cases under docs/.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Which problem do you run into, and for whom?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What should the platform do?
+    validations:
+      required: true
+  - type: input
+    id: affected
+    attributes:
+      label: Affected requirements or use cases
+      placeholder: FR-020, UC-011
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered

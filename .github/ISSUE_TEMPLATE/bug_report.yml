@@ -1,0 +1,61 @@
+name: Bug report
+description: Something does not work as the use case describes.
+title: "[Bug]: "
+labels: [ bug, triage ]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a problem. Please never include real personal data (names, birth dates, amounts of
+        real participants) in this issue: describe the situation with invented data.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the problem as you saw it.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+      description: What should have happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Sign in as a Supervisor
+        2. Open the bar of the Activity
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: use-case
+    attributes:
+      label: Use case
+      description: The use case involved, when you know it (for example UC-009). See docs/use_cases.
+      placeholder: UC-XXX
+  - type: dropdown
+    id: role
+    attributes:
+      label: Your role
+      options:
+        - Platform Host
+        - Primary Supervisor
+        - Assistant Supervisor
+        - Member
+        - Other or not signed in
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and device
+      placeholder: Firefox 150 on Android
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Remove personal data before pasting.
+      render: text

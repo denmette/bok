@@ -1,0 +1,23 @@
+name: Specification question
+description: Something in the requirements, glossary, use cases or entity model is unclear or contradicts itself.
+title: "[Spec]: "
+labels: [ specification, triage ]
+body:
+  - type: input
+    id: element
+    attributes:
+      label: Element
+      description: The requirement, use case step, business rule, glossary term or entity concerned.
+      placeholder: UC-040 BR-008
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: Question or contradiction
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Suggested answer
