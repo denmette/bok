@@ -139,6 +139,7 @@ A device or browser from which a User Account has signed in before, used to dete
 | user_account_id    | User Account that signed in on the device | Long      | 19               | Not Null, Foreign Key (USER_ACCOUNT.id) |
 | device_fingerprint | Identifier of the device or browser       | String    | 255              | Not Null                                |
 | first_seen_at      | Time of the first sign-in from the device | DateTime  | -                | Not Null                                |
+| device_description | Browser and operating system as the browser reports them, such as Firefox on macOS | String    | 100              | Not Null                                |
 
 #### Constraints
 
@@ -156,7 +157,7 @@ A failed password sign-in for an email address, kept for 15 minutes to decide a 
 
 #### Constraints
 
-- A failure is removed 15 minutes after failed_at, when the address is blocked, and when a sign-in with the address succeeds.
+- A failure counts while it is less than 15 minutes old; it is removed when it is 15 minutes old, when the address is blocked, and when the User Account of the address signs in successfully by any sign-in method.
 - No failure is recorded while password sign-in for the address is blocked.
 
 ### PASSWORD_SIGN_IN_BLOCK

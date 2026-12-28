@@ -22,8 +22,8 @@
 2. System offers the sign-in methods: Identity Provider, Passkey, or password with a second factor.
 3. Staff User chooses to sign in through an Identity Provider.
 4. Identity Provider confirms the identity of the Staff User.
-5. System checks that the User Account linked to the identity is active.
-6. System activates every Pending Assignment linked to the email address of the User Account, where a Pending Assignment as Primary Supervisor replaces the current Primary Supervisor of that Activity with the remaining access chosen at the appointment (UC-004 BR-003) and closes the open notification group that the Activity has no Primary Supervisor as Completed Elsewhere (UC-040 BR-008), and records the sign-in and any activated role in the Security Audit Log, and records the device or browser as known when it already is (BR-006).
+5. System checks that a User Account is linked to the identity or the Passkey and that it is active.
+6. System activates every Pending Assignment linked to the email address of the User Account, where a Pending Assignment as Primary Supervisor replaces the current Primary Supervisor of that Activity with the remaining access chosen at the appointment (UC-004 BR-003) and closes the open notification group that the Activity has no Primary Supervisor as Completed Elsewhere (UC-040 BR-008), and records the sign-in and any activated role in the Security Audit Log, and sets the count of failed password sign-ins for the email address of the User Account back to zero (BR-002).
 7. System signs the Staff User in and shows the dashboard of the Selected Activity.
 
 ## Alternative Flows
@@ -42,12 +42,12 @@
 **Flow:**
 
 1. Staff User enters email address and password, then the second factor.
-2. System verifies the password and the second factor.
+2. System verifies the password and the second factor against the enabled password sign-in method of the User Account with that email address; for an address without a User Account, or of a User Account that is not active, the check fails (BR-002).
 3. Use case continues at step 5.
 
 ### A3: Wrong Password Or Second Factor
 
-**Trigger:** The password or the second factor entered for password sign-in is wrong, and it is neither the fifth failed attempt within 15 minutes nor made during a block (A7), when System verifies it in A2 (step 3)  
+**Trigger:** The password or the second factor entered for password sign-in is wrong, and it is neither the fifth failed attempt within 15 minutes nor made during a block (A7), when System verifies it in A2 step 2 (step 3)  
 **Flow:**
 
 1. System refuses the sign-in with the message "Sign-in failed. Check your details and try again." ("Aanmelden mislukt. Controleer je gegevens en probeer opnieuw."), without saying which part was wrong (BR-005), and records the Failed Sign-in in the Security Audit Log.
@@ -55,7 +55,7 @@
 
 ### A4: User Account Not Active
 
-**Trigger:** The User Account linked to the identity or the Passkey is not active, or no User Account is linked to the identity (step 5)  
+**Trigger:** The User Account linked to the identity or the Passkey is not active, or no User Account is linked to the identity or the Passkey (step 5)  
 **Flow:**
 
 1. System refuses the sign-in with the message "Sign-in failed. Check your details and try again." ("Aanmelden mislukt. Controleer je gegevens en probeer opnieuw.") (BR-005) and records the Failed Sign-in in the Security Audit Log.
@@ -63,11 +63,11 @@
 
 ### A5: New Device
 
-**Trigger:** The Staff User signs in from a device or browser not used before with this User Account (step 6)  
+**Trigger:** The device or browser is not known for this User Account (BR-006) (step 6)  
 **Flow:**
 
-1. Email Service delivers a sign-in notification to the email address of the User Account, in Dutch first, then in English, that names the moment of the sign-in with its date, its time and the time zone Europe/Brussels, names the device or browser, and asks the Staff User to contact a Platform Host when it was not them (NFR-009, C-012).
-2. System records the device or browser as known (BR-006).
+1. System hands a sign-in notification for the email address of the User Account to the Email Service, in Dutch first, then in English, that names the moment of the sign-in with its date, its time and the time zone Europe/Brussels, names the browser and operating system as the browser reports them (for example "Firefox on macOS"), and asks the Staff User to contact a Platform Host when it was not them (NFR-009, C-012).
+2. When the Email Service accepts it, System records the device or browser as known (BR-006).
 3. Use case continues at step 7.
 
 ### A6: No Activity Assigned
@@ -80,11 +80,11 @@
 
 ### A7: Password Sign-in Blocked
 
-**Trigger:** The password sign-in is the fifth failed one for the email address within 15 minutes, or password sign-in for the email address is blocked, when System verifies it in A2 (step 3)  
+**Trigger:** The password sign-in is the fifth failed one for the email address within 15 minutes, or password sign-in for the email address is blocked, when System verifies it in A2 step 2 (step 3)  
 **Flow:**
 
 1. System refuses the sign-in with the message "Too many failed attempts. Try again in 15 minutes." ("Te veel mislukte pogingen. Probeer opnieuw over 15 minuten.") and records the Failed Sign-in in the Security Audit Log.
-2. When this attempt starts the block, System blocks password sign-in for the email address for 15 minutes (BR-002); when the address belongs to a User Account, System reports the block to every Platform Host as an acknowledgement-only Platform-Level Notification and an email (FR-100), and the notification stands also when the Email Service does not accept the email.
+2. When this attempt starts the block, System blocks password sign-in for the email address for 15 minutes (BR-002); when the address belongs to a User Account, System reports the block to every Platform Host as an acknowledgement-only Platform-Level Notification and an email, in Dutch first, then in English (FR-100, C-012), that name the Staff User of the User Account by name without the email address (UC-040 BR-004), the moment of the block with its date, its time and the time zone Europe/Brussels, and that password sign-in is blocked for 15 minutes, ends by itself, and that disabling the User Account is a separate decision (UC-013); the notification stands also when the Email Service does not accept the email.
 3. Use case continues at step 2.
 
 ### A9: Activity To Choose
@@ -99,7 +99,7 @@
 
 ### A10: Sign-in Notification Not Sent
 
-**Trigger:** Email Service does not accept the sign-in notification of A5 (step 6)  
+**Trigger:** Email Service does not accept the sign-in notification of A5 step 1 (step 6)  
 **Flow:**
 
 1. System keeps the device or browser unknown, so that the next sign-in from it sends the sign-in notification again (BR-006).
@@ -136,7 +136,7 @@ Password sign-in always requires the second factor (UC-010 BR-002).
 
 ### BR-002: Brute-Force Protection
 
-Failed password sign-ins count per email address entered, ignoring upper and lower case, also for an address without a User Account or with a User Account that is not active, whose password check fails. The fifth failed password sign-in for an email address within 15 minutes blocks password sign-in for that address for 15 minutes. An attempt during the block is refused, does not count and does not extend the block; a successful sign-in sets the count back to zero. A block is reported to every Platform Host only when the address belongs to a User Account (FR-100). Only failed password sign-ins count; a sign-in that the Identity Provider or the Passkey did not confirm does not. Repeated failed or suspicious sign-ins never disable the User Account; only a Platform Host can disable it, with a reason (UC-013 BR-004).
+Failed password sign-ins count per email address entered, ignoring upper and lower case, also for an address without a User Account or with a User Account that is not active, whose password check fails. The fifth failed password sign-in for an email address while four earlier ones are less than 15 minutes old blocks password sign-in for that address for 15 minutes; a failure 15 minutes old or older no longer counts. An attempt during the block is refused, does not count and does not extend the block. Every successful sign-in of the User Account, by any sign-in method, sets the count of its email address back to zero (step 6). A block is reported to every Platform Host only when the address belongs to a User Account (FR-100). Only failed password sign-ins count; a sign-in that the Identity Provider or the Passkey did not confirm does not. Repeated failed or suspicious sign-ins never disable the User Account; only a Platform Host can disable it, with a reason (UC-013 BR-004).
 
 ### BR-003: Claiming Pending Assignments
 

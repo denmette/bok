@@ -1597,3 +1597,44 @@ No step recorded a device as known, "not used before" was not defined, and no fl
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** UC-011 step 6, UC-011 A5, UC-011 A7, UC-011 A10, UC-011 BR-006, UC-010 step 6  
 
+## OQ-126: What does the block report of UC-011 tell the Platform Hosts?
+
+**Element:** UC-011 A7  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+A7 reported a block to every Platform Host without its content or language, while UC-040 BR-004 limits what a Platform-Level Notification may show.
+
+**Answer:** Dutch first, then English; it names the Staff User by name without the email address, the moment of the block with date, time and Europe/Brussels, that password sign-in is blocked for 15 minutes and ends by itself, and that disabling is a separate decision (UC-013); acknowledgement only.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-011 A7  
+
+
+## OQ-127: Which sign-in resets the failed password sign-ins of UC-011, and does a failure exactly 15 minutes old count?
+
+**Element:** UC-011 BR-002  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+No step applied the reset, BR-002 did not say whether a sign-in through an Identity Provider or a Passkey resets the count, and "within 15 minutes" left the boundary open.
+
+**Answer:** Every successful sign-in of the User Account, by any method, resets the count of its email address at step 6; only failures less than 15 minutes old count.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-011 step 6, UC-011 BR-002, NFR-014, Entity: PASSWORD_SIGN_IN_FAILURE  
+
+
+## OQ-128: How does the sign-in notification of UC-011 name the device?
+
+**Element:** UC-011 A5  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+The email named "the device or browser" while KNOWN_DEVICE held only an identifier.
+
+**Answer:** The browser and operating system as the browser reports them, for example "Firefox on macOS", kept as KNOWN_DEVICE.device_description.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-011 A5, Entity: KNOWN_DEVICE  
+
