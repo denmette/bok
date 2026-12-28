@@ -25,7 +25,7 @@
 5. System creates the User Account in status invited and records the creation in the Security Audit Log.
 6. System hands an Invitation for the email address to the Email Service at the hand-over moment (BR-004), in Dutch (BR-002), that asks the person to complete the User Account and states the moment its link stops being valid (BR-003, NFR-009).
 7. Email Service accepts the Invitation, and System records the Invitation (BR-004).
-8. System confirms with the message "Gebruikersaccount aangemaakt en uitnodiging verstuurd naar <e-mailadres>".
+8. System confirms with the message "Account aangemaakt en uitnodiging verstuurd naar <e-mailadres>".
 
 ## Alternative Flows
 
@@ -34,7 +34,7 @@
 **Trigger:** A User Account with that email address exists (step 4)  
 **Flow:**
 
-1. System shows the message "Er bestaat al een gebruikersaccount voor dit e-mailadres: <naam> (<e-mailadres>), status <status>.", where <naam> and <e-mailadres> are those stored on the existing User Account and <status> is Uitgenodigd, Actief or Uitgeschakeld for the status Invited, Active or Disabled, and marks the email address with the message "Dit e-mailadres wordt al gebruikt".
+1. System shows the message "Er bestaat al een account voor dit e-mailadres: <naam> (<e-mailadres>), status <status>.", where <naam> and <e-mailadres> are those stored on the existing User Account and <status> is Uitgenodigd, Actief or Uitgeschakeld for the status Invited, Active or Disabled, and marks the email address with the message "Dit e-mailadres wordt al gebruikt".
 2. Use case ends.
 
 ### A2: Invalid Email Address
@@ -50,7 +50,7 @@
 **Trigger:** Email Service does not accept the Invitation when System hands it over (step 7)  
 **Flow:**
 
-1. System records no Invitation (BR-004), keeps the User Account in status invited and shows the message "Het gebruikersaccount van <e-mailadres> is aangemaakt, maar de uitnodigingsmail kon niet verstuurd worden. Verstuur ze later opnieuw.", so that the Platform Host can resend the Invitation (UC-043).
+1. System records no Invitation (BR-004), keeps the User Account in status invited and shows the message "Het account van <e-mailadres> is aangemaakt, maar de uitnodigingsmail kon niet verstuurd worden. Verstuur ze later opnieuw.", so that the Platform Host can resend the Invitation (UC-043).
 2. Use case ends.
 
 ### A4: Invalid Name
@@ -83,7 +83,7 @@ Each email address belongs to at most one User Account, ignoring upper and lower
 
 ### BR-002: Invitation In Dutch
 
-The Invitation email is written in Dutch (C-012), with the subject "Uitnodiging voor Bar op Kamp" and the text "Dag <naam>, er is een gebruikersaccount voor je aangemaakt op Bar op Kamp. Vervolledig je gebruikersaccount via deze link. De link kan één keer gebruikt worden en is geldig tot <moment>: <link>", where <moment> is the expiry moment of BR-003. This one email tells the person that the User Account was created and that they are invited (FR-099), what to do, and by when (NFR-009).
+The Invitation email is written in Dutch (C-012), with the subject "Uitnodiging voor Bar op Kamp" and the text "Dag <naam>, er is een account voor je aangemaakt op Bar op Kamp. Vervolledig je account via deze link. De link kan één keer gebruikt worden en is geldig tot <moment>: <link>", where <moment> is the expiry moment of BR-003. This one email tells the person that the User Account was created and that they are invited (FR-099), what to do, and by when (NFR-009).
 
 ### BR-003: Exact Invitation Expiry
 

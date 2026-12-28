@@ -2055,3 +2055,16 @@ The activity selector shows each Activity with the role of the Staff User in it,
 **Answer:** Primary Supervisor is shown as "Hoofdleiding", Assistant Supervisor as "Assistent" and Member as "Leiding", never "Lid", because every Member is a leader. The selector is labelled "Activiteit", the button of the code step "Aanmelden", the button that confirms the setup "Inschakelen" and the sign-out "Afmelden".  
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** C-012
+
+## OQ-161: Which Dutch word do the screens, messages and emails use for a User Account?
+
+**Element:** C-012  
+**Raised by:** /use-case-implement, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+The texts of UC-009 and UC-011 say "gebruikersaccount", while the texts of UC-046 say "account"; the platform should use one word.
+
+**Answer:** Every Dutch text uses "account", never "gebruikersaccount": in labels, messages, notifications and emails. The answer to OQ-135 for the Invitation email is read with "account" as well.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** C-012

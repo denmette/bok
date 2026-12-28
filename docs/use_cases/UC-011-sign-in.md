@@ -176,7 +176,7 @@ A device or browser becomes known for a User Account when the User Account is co
 
 ### BR-007: Sign-in Notification Text
 
-The sign-in notification is written in Dutch (C-012), with the subject "Nieuwe aanmelding bij Bar op Kamp" and the text "Dag <naam>, je gebruikersaccount is aangemeld op <moment> vanaf <browser en besturingssysteem>. Was jij dit niet? Neem dan contact op met een Platform Host." The moment is the moment of the sign-in, the last sign-in moment set in step 6 in whole seconds with any fraction dropped, written as in the Invitation (UC-009 BR-003), with its date, its time to the second and the time zone Europe/Brussels, for example "11 januari 2027 om 14:30:12 (Europe/Brussels)". The browser and operating system are written as "<browser> op <besturingssysteem>", for example "Firefox op macOS", with the names this table gives for what the browser reports, checked from top to bottom; the first row that matches gives the name:
+The sign-in notification is written in Dutch (C-012), with the subject "Nieuwe aanmelding bij Bar op Kamp" and the text "Dag <naam>, je account is aangemeld op <moment> vanaf <browser en besturingssysteem>. Was jij dit niet? Neem dan contact op met een Platform Host." The moment is the moment of the sign-in, the last sign-in moment set in step 6 in whole seconds with any fraction dropped, written as in the Invitation (UC-009 BR-003), with its date, its time to the second and the time zone Europe/Brussels, for example "11 januari 2027 om 14:30:12 (Europe/Brussels)". The browser and operating system are written as "<browser> op <besturingssysteem>", for example "Firefox op macOS", with the names this table gives for what the browser reports, checked from top to bottom; the first row that matches gives the name:
 
 | Part                | The browser reports                                         | Name                       |
 |---------------------|-------------------------------------------------------------|----------------------------|
@@ -196,7 +196,7 @@ The sign-in notification is written in Dutch (C-012), with the subject "Nieuwe a
 
 ### BR-008: Block Report Text
 
-The block report is written in Dutch (C-012) and names the Staff User by name and never the email address (UC-040 BR-004): "Aanmelden met wachtwoord voor het gebruikersaccount van <naam> is geblokkeerd op <moment> na 5 mislukte pogingen. De blokkering duurt 15 minuten en stopt vanzelf; het gebruikersaccount uitschakelen is een aparte beslissing.", with the moment written as in BR-007. The Platform-Level Notification shows this text, and the email has the subject "Aanmelden geblokkeerd" and this text.
+The block report is written in Dutch (C-012) and names the Staff User by name and never the email address (UC-040 BR-004): "Aanmelden met wachtwoord voor het account van <naam> is geblokkeerd op <moment> na 5 mislukte pogingen. De blokkering duurt 15 minuten en stopt vanzelf; het account uitschakelen is een aparte beslissing.", with the moment written as in BR-007. The Platform-Level Notification shows this text, and the email has the subject "Aanmelden geblokkeerd" and this text.
 
 ### BR-009: Reminder To Set Up A Second Factor
 

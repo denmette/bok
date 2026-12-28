@@ -395,3 +395,4 @@ them.
 | OQ-158   | Second Factor and sign-out texts | FR-120, FR-121, C-012                            |
 | OQ-159   | Encrypted Second Factor secrets | C-024                                             |
 | OQ-160   | Dutch role names and labels    | FR-029, C-012                                      |
+| OQ-161   | Dutch word for User Account    | FR-018, FR-020, C-012                              |
