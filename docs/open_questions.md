@@ -1664,3 +1664,44 @@ A11 checked the address "as UC-009 A2 checks it", which also refuses a missing a
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** UC-011 A11  
 
+## OQ-131: What is the exact text of the sign-in notification of UC-011?
+
+**Element:** UC-011 A5  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+A5 named the content of the new-device email but neither its wording nor the format of the moment, so a scenario could not quote it (ADR-001).
+
+**Answer:** The subject, the Dutch and English texts and the moment format of UC-011 BR-007, the moment written as in the Invitation (UC-009 BR-003).  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-011 A5, UC-011 BR-007  
+
+
+## OQ-132: What is the exact text of the block report of UC-011?
+
+**Element:** UC-011 A7  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+A7 named the content of the block report but not its wording or the format of the moment.
+
+**Answer:** The Dutch and English texts and the email subject of UC-011 BR-008; the email gives Dutch first, the in-app notification the language of the screen.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-011 A7, UC-011 BR-008  
+
+
+## OQ-133: Is the Activity that sign-in selects without a choice remembered as selected last?
+
+**Element:** UC-011 BR-004  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+BR-004 picked the only Activity when no valid last-selected one existed, without saying whether it is remembered.
+
+**Answer:** Yes: every Activity that sign-in selects, by the rule or by the choice of A9, is remembered as selected last.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-011 step 7, UC-011 BR-004  
+

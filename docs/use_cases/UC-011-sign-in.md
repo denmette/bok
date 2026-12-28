@@ -10,7 +10,7 @@
 **Trigger:** Staff User asks to sign in to the operational application.  
 **Status:** Draft  
 
-**Requirements:** [FR-020, FR-021, FR-022, FR-024, FR-035, NFR-009, NFR-013, NFR-014, NFR-015, NFR-021, C-012](../requirements.md)
+**Requirements:** [FR-020, FR-021, FR-022, FR-024, FR-030, FR-035, FR-100, NFR-009, NFR-013, NFR-014, NFR-015, NFR-021, C-012](../requirements.md)
 
 ## Preconditions
 
@@ -24,7 +24,7 @@
 4. Identity Provider confirms the identity of the Staff User.
 5. System checks that a User Account is linked to the identity, the Passkey or the verified password and that it is active.
 6. System activates every Pending Assignment (BR-003) linked to the email address of the User Account, where a Pending Assignment as Primary Supervisor replaces the current Primary Supervisor of that Activity with the remaining access chosen at the appointment (UC-004 BR-003) and closes the open notification group that the Activity has no Primary Supervisor as Completed Elsewhere (UC-040 BR-008), and records the sign-in and any activated role in the Security Audit Log, sets the moment of the last sign-in of the User Account, and sets the count of failed password sign-ins for the email address of the User Account back to zero (BR-002).
-7. System signs the Staff User in and shows the dashboard of the Selected Activity.
+7. System signs the Staff User in and shows the dashboard of the Selected Activity (BR-004).
 
 ## Alternative Flows
 
@@ -66,7 +66,7 @@
 **Trigger:** The device or browser is not known for this User Account (BR-006), once step 6 has run (step 6)  
 **Flow:**
 
-1. System hands a sign-in notification for the email address of the User Account to the Email Service, in Dutch first, then in English, that names the moment of the sign-in with its date, its time and the time zone Europe/Brussels, names the browser and operating system as the browser reports them (for example "Firefox on macOS"), and asks the Staff User to contact a Platform Host when it was not them (NFR-009, C-012).
+1. System hands the sign-in notification of BR-007 for the email address of the User Account to the Email Service (NFR-009, C-012).
 2. When the Email Service accepts it, System records the device or browser as known (BR-006).
 3. Use case continues at step 7.
 
@@ -84,7 +84,7 @@
 **Flow:**
 
 1. System refuses the sign-in with the message "Too many failed attempts. Try again in 15 minutes." ("Te veel mislukte pogingen. Probeer opnieuw over 15 minuten.") and records the Failed Sign-in in the Security Audit Log.
-2. When this attempt starts the block, System blocks password sign-in for the email address for 15 minutes (BR-002); when the address belongs to a User Account, System reports the block to every Platform Host as an acknowledgement-only Platform-Level Notification and an email, in Dutch first, then in English (FR-100, C-012), that name the Staff User of the User Account by name without the email address (UC-040 BR-004), the moment of the block with its date, its time and the time zone Europe/Brussels, and that password sign-in is blocked for 15 minutes, ends by itself, and that disabling the User Account is a separate decision (UC-013); the notification stands also when the Email Service does not accept the email.
+2. When this attempt starts the block, System blocks password sign-in for the email address for 15 minutes (BR-002); when the address belongs to a User Account, System reports the block to every Platform Host with the acknowledgement-only Platform-Level Notification and the email of BR-008 (FR-100, C-012), and the notification stands also when the Email Service does not accept the email.
 3. Use case continues at step 2.
 
 ### A9: Activity To Choose
@@ -152,7 +152,7 @@ At every successful sign-in, each Pending Assignment linked to the email address
 
 ### BR-004: Selected Activity After Sign-in
 
-After sign-in, the Selected Activity is the Activity the Staff User selected last, when the Staff User still has a role in it and it is not Anonymised. Otherwise it is the only such Activity; when there are several, System asks the Staff User to choose one (A9), and the Staff User can switch later (UC-016).
+After sign-in, the Selected Activity is the Activity the Staff User selected last, when the Staff User still has a role in it and it is not Anonymised. Otherwise it is the only such Activity; when there are several, System asks the Staff User to choose one (A9), and the Staff User can switch later (UC-016). The Activity that sign-in selects, by this rule or by the choice of A9, is remembered as the Activity selected last.
 
 ### BR-005: No Hint Whether A User Account Exists
 
@@ -161,3 +161,11 @@ A wrong password or second factor, a User Account that is not active, an email a
 ### BR-006: Known Device
 
 A device or browser becomes known for a User Account when the User Account is completed on it (UC-010) and at every successful sign-in from it, except when the Email Service did not accept the sign-in notification of a new one (A10). A sign-in from a known device sends no sign-in notification.
+
+### BR-007: Sign-in Notification Text
+
+The sign-in notification has the subject "Nieuwe aanmelding bij Bar op Kamp / New sign-in to Bar op Kamp" and gives its text in Dutch first, then in English: "Dag <naam>, je gebruikersaccount is aangemeld op <moment> vanaf <browser en besturingssysteem>. Was jij dit niet? Neem dan contact op met een Platform Host." and "Hello <name>, your User Account was signed in on <moment> from <browser and operating system>. If this was not you, contact a Platform Host." The moment is written as in the Invitation (UC-009 BR-003), with its date, its time to the second and the time zone Europe/Brussels: "11 januari 2027 om 14:30:12 (Europe/Brussels)" and "11 January 2027 at 14:30:12 (Europe/Brussels)". The browser and operating system are those the browser reports, for example "Firefox on macOS".
+
+### BR-008: Block Report Text
+
+The block report names the Staff User by name and never the email address (UC-040 BR-004): "Aanmelden met wachtwoord voor het gebruikersaccount van <naam> is geblokkeerd op <moment> na 5 mislukte pogingen. De blokkering duurt 15 minuten en stopt vanzelf; het gebruikersaccount uitschakelen is een aparte beslissing." and "Password sign-in for the User Account of <name> was blocked on <moment> after 5 failed attempts. The block lasts 15 minutes and ends by itself; disabling the User Account is a separate decision.", with the moment written as in BR-007. The email has the subject "Aanmelden geblokkeerd / Sign-in blocked" and gives the Dutch text first, then the English; the Platform-Level Notification shows the text in the language of the screen (C-012).
