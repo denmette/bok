@@ -93,8 +93,6 @@ The platform-wide account of a Staff User, one per email address, kept as an ano
 | completed_at              | Time the Invitation was completed; empty while never completed              | DateTime  | -                | Optional                                             |
 | disabled_reason           | Reason the Platform Host entered when disabling                             | String    | 500              | Optional                                             |
 | disabled_at               | Time the User Account was disabled                                          | DateTime  | -                | Optional                                             |
-| failed_sign_in_count      | Consecutive failed password sign-ins, for rate limiting                     | Integer   | 10               | Not Null                                             |
-| sign_in_blocked_until     | End of a temporary sign-in block after repeated failed attempts             | DateTime  | -                | Optional                                             |
 | last_selected_activity_id | Activity the Staff User selected last                                       | Long      | 19               | Optional, Foreign Key (ACTIVITY.id)                  |
 | last_sign_in_at           | Time of the last successful sign-in                                         | DateTime  | -                | Optional                                             |
 | created_at                | Time the User Account was created                                           | DateTime  | -                | Not Null                                             |
@@ -105,7 +103,6 @@ The platform-wide account of a Staff User, one per email address, kept as an ano
 - email is unique on its lower-case value; email and name are set unless status is Deleted, and empty when it is.
 - disabled_reason and disabled_at are set exactly when status is Disabled.
 - deleted_at is set exactly when status is Deleted; a Deleted User Account has platform_host false and no SIGN_IN_METHOD, KNOWN_DEVICE, INVITATION, PASSWORD_RESET, ACTIVITY_ROLE or NOTIFICATION rows.
-- failed_sign_in_count is 0 or more.
 - status becomes Disabled only through a Platform Host with a reason, never automatically (UC-013 BR-004).
 - At least one User Account with status Active has platform_host true (UC-013 BR-002).
 - A Disabled User Account has platform_host false and no ACTIVITY_ROLE; restoring it sets neither again (UC-013 BR-005, UC-014 BR-001).
@@ -146,6 +143,35 @@ A device or browser from which a User Account has signed in before, used to dete
 #### Constraints
 
 - user_account_id and device_fingerprint are unique together.
+
+### PASSWORD_SIGN_IN_FAILURE
+
+A failed password sign-in for an email address, kept for 15 minutes to decide a block (UC-011 BR-002).
+
+| Attribute     | Description                                             | Data Type | Length/Precision | Validation Rules       |
+|---------------|---------------------------------------------------------|-----------|------------------|------------------------|
+| id            | Unique identifier                                       | Long      | 19               | Primary Key, Sequence  |
+| email_address | Email address entered, in lower case                    | String    | 254              | Not Null, Format: Email |
+| failed_at     | Moment of the failed password sign-in                   | DateTime  | -                | Not Null               |
+
+#### Constraints
+
+- A failure is removed 15 minutes after failed_at, when the address is blocked, and when a sign-in with the address succeeds.
+- No failure is recorded while password sign-in for the address is blocked.
+
+### PASSWORD_SIGN_IN_BLOCK
+
+A temporary block of password sign-in for an email address after five failed password sign-ins within 15 minutes (UC-011 BR-002).
+
+| Attribute     | Description                                             | Data Type | Length/Precision | Validation Rules               |
+|---------------|---------------------------------------------------------|-----------|------------------|--------------------------------|
+| id            | Unique identifier                                       | Long      | 19               | Primary Key, Sequence          |
+| email_address | Email address entered, in lower case                    | String    | 254              | Not Null, Unique, Format: Email |
+| blocked_until | End of the block, 15 minutes after the fifth failure    | DateTime  | -                | Not Null                       |
+
+#### Constraints
+
+- A block is removed when blocked_until has passed.
 
 ### INVITATION
 
@@ -870,6 +896,8 @@ audit or prove a rule; no business decision is taken on them alone. **Derived** 
 | USER_ACCOUNT                  | Core       | FR-009, FR-018, FR-019, FR-025, FR-026, FR-028, FR-029, FR-111, FR-113, FR-114, C-018   | UC-004, UC-008, UC-009, UC-010, UC-011, UC-013, UC-014, UC-015, UC-016, UC-041, UC-042 |
 | SIGN_IN_METHOD                | Core       | FR-019, FR-020, FR-021, FR-022, NFR-012, NFR-013, NFR-014                               | UC-010, UC-011, UC-012, UC-013, UC-014, UC-042                                         |
 | KNOWN_DEVICE                  | Supporting | FR-024                                                                                  | UC-011, UC-042                                                                         |
+| PASSWORD_SIGN_IN_FAILURE      | Supporting | NFR-014                                                                                 | UC-011                                                                                 |
+| PASSWORD_SIGN_IN_BLOCK        | Supporting | NFR-014                                                                                 | UC-011                                                                                 |
 | INVITATION                    | Supporting | FR-018, FR-019, FR-036, FR-112, FR-114                                                  | UC-004, UC-008, UC-009, UC-010, UC-014, UC-043                                         |
 | PASSWORD_RESET                | Supporting | FR-023                                                                                  | UC-012                                                                                 |
 | ACTIVITY_ROLE                 | Core       | FR-009, FR-010, FR-025, FR-027, FR-028, FR-033, FR-035, FR-037, FR-105, FR-115, NFR-015 | UC-004, UC-007, UC-008, UC-010, UC-011, UC-013, UC-015, UC-016, UC-019, UC-020, UC-041, UC-042 |
@@ -914,6 +942,8 @@ anonymisation decides the entity's end.
 | USER_ACCOUNT                                      | Platform                  | UC-009; UC-004, UC-008 for a new address        | Becomes Deleted, an anonymous record, through UC-042 or UC-041                           |
 | SIGN_IN_METHOD                                    | USER_ACCOUNT              | UC-010                                          | Disabled with the account (UC-013); removed on deletion                                  |
 | KNOWN_DEVICE                                      | USER_ACCOUNT              | UC-011                                          | Removed on deletion                                                                      |
+| PASSWORD_SIGN_IN_FAILURE                          | Platform                  | UC-011                                          | Removed after 15 minutes, at a block, or at a successful sign-in                         |
+| PASSWORD_SIGN_IN_BLOCK                            | Platform                  | UC-011                                          | Removed when blocked_until has passed                                                    |
 | INVITATION                                        | USER_ACCOUNT              | UC-009, UC-004, UC-008, UC-014, UC-043          | Used, invalidated or expired; removed on deletion                                        |
 | PASSWORD_RESET                                    | USER_ACCOUNT              | UC-012                                          | Used or expired; removed on deletion                                                     |
 | ACTIVITY_ROLE                                     | ACTIVITY and USER_ACCOUNT | UC-004, UC-019, claim of a Pending Assignment   | UC-015, UC-020, replacement in UC-004, disabling, deletion                               |
@@ -1114,7 +1144,7 @@ Personal data per field, and what each event does to it. "—" means the event d
   new_anonymisation_date, date_of_birth. Activity dates are evaluated in ACTIVITY.time_zone, in which a day starts at
   00:00 (UC-006 BR-001).
 - **DateTime** attributes are absolute instants, stored with time zone and shown in the Activity's time zone: every
-  attribute ending in `_at`, deadline, sign_in_blocked_until and scheduled_for.
+  attribute ending in `_at`, deadline, blocked_until and scheduled_for.
 - ACTIVITY.time_zone is an IANA time zone name, Europe/Brussels by default, configurable per Activity while in
   Preparation (C-022, UC-005 BR-005).
 - The date of an instant, such as a cancellation date or the date of a Sale for participant_age, is taken in the

@@ -1556,3 +1556,44 @@ A User Account has no language setting, and A5 did not say in which language the
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** UC-011 A5  
 
+## OQ-123: What does UC-011 do when the Staff User must choose among several Activities?
+
+**Element:** UC-011 BR-004  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+BR-004 said System asks the Staff User to choose when there are several Activities and none was selected last, but no flow covered it, and UC-016 starts only on the Staff User's own wish.
+
+**Answer:** System shows the Activities to choose from, with the account-wide Notification Centre available; the chosen one becomes the Selected Activity and is remembered as selected last, and the use case continues at step 7.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-011 A9, UC-011 BR-004  
+
+
+## OQ-124: How are failed password sign-ins of UC-011 counted?
+
+**Element:** UC-011 BR-002  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+BR-002 counted per User Account, so the block message showed whether an account exists (against BR-005), and it said neither whether attempts during a block count nor what resets the count; the entity model kept a consecutive counter on USER_ACCOUNT.
+
+**Answer:** Count per email address entered, also for an unknown address or a User Account that is not active; attempts during a block do not count; a successful sign-in resets the count; Platform Hosts are notified only when the address belongs to a User Account.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-011 A7, UC-011 BR-002, UC-011 BR-005, Entity: PASSWORD_SIGN_IN_FAILURE, Entity: PASSWORD_SIGN_IN_BLOCK  
+
+
+## OQ-125: When is a device known in UC-011, and what if a sign-in email is refused?
+
+**Element:** UC-011 A5  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+No step recorded a device as known, "not used before" was not defined, and no flow covered the Email Service refusing the new-device email or the block email.
+
+**Answer:** A device becomes known at every successful sign-in and when the User Account is completed (UC-010). A refused new-device email lets the sign-in go on and leaves the device unknown, so the email is sent again next time; a refused block email leaves the in-app Platform-Level Notification standing.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-011 step 6, UC-011 A5, UC-011 A7, UC-011 A10, UC-011 BR-006, UC-010 step 6  
+

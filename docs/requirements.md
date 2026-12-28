@@ -355,3 +355,6 @@ them.
 | OQ-120   | Sign-in refusal messages       | FR-020, FR-021, FR-022                             |
 | OQ-121   | Identity not confirmed         | FR-020, FR-021                                     |
 | OQ-122   | Sign-in notification language  | FR-024, C-012                                      |
+| OQ-123   | Activity choice at sign-in     | FR-030                                             |
+| OQ-124   | Counting failed sign-ins       | NFR-014                                            |
+| OQ-125   | Known devices                  | FR-024                                             |
