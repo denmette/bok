@@ -8,7 +8,7 @@
 **Secondary Actors:** Email Service  
 **Goal:** Create a User Account for a new Staff User and invite them to complete it.  
 **Trigger:** Platform Host decides that a new person needs access to the platform.  
-**Status:** Reviewed  
+**Status:** Approved  
 
 **Requirements:** [FR-018, FR-099, NFR-021](../requirements.md)
 
