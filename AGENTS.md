@@ -22,6 +22,7 @@ built, with the AI Unified Process: the documents under `docs/` are the source o
 | `docs/architecture/stack.md`          | Layers, layer skills, module layout, commands, markers               |
 | `src/main/java/dev/casteels/baropkamp/` | Code, one package per business area, Vaadin views in `<area>.ui`   |
 | `src/main/resources/db/migration/`    | Flyway migrations                                                    |
+| `src/test/resources/features/`        | Use case scenarios in Gherkin, one `UC-XXX-*.feature` per use case   |
 
 ## Commands
 
@@ -29,6 +30,7 @@ built, with the AI Unified Process: the documents under `docs/` are the source o
 |-----------------------------|----------------------------------------------------|
 | Build, all tests            | `./mvnw verify`                                    |
 | Unit tests                  | `./mvnw test`                                      |
+| Use case scenarios          | `./mvnw test -Dtest=UseCaseScenariosTest`          |
 | End-to-end tests            | `./mvnw verify -Pe2e`                              |
 | Build without Docker        | `./mvnw verify -Djooq.codegen.skip=true -DskipITs` |
 
@@ -59,6 +61,9 @@ Always use `./mvnw`, never a locally installed Maven.
 - New schema changes are new migrations; never edit a migration that was committed.
 - Query with the generated jOOQ classes; no SQL strings for what the DSL can express.
 - Never put real personal data, secrets or credentials in code, tests or configuration.
+- Write the tests of a use case as Gherkin scenarios in `src/test/resources/features/UC-XXX-*.feature`, following
+  the skill `.agents/skills/cucumber-use-case-test/SKILL.md`: tagged `@UC-XXX`, `@A1` … and `@BR-YYY`, with
+  expected values taken from the use case, never from the code.
 
 ### Git
 
@@ -73,5 +78,7 @@ Always use `./mvnw`, never a locally installed Maven.
 ## Checks before you finish
 
 - `./mvnw verify` passes.
+- For changes to feature files, `python3 .agents/skills/cucumber-use-case-test/scripts/check_features.py` reports no
+  errors.
 - For changes under `docs/`, the AI Unified Process checks pass: the strict use case validator, the specification lint
   and the PlantUML syntax check of `docs/use_cases.puml`.

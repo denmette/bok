@@ -16,7 +16,7 @@ column from the integration layer up, and `/use-case-coverage` searches for the 
 | Client      | –                                | –                  | –                       | –                                          |
 | Service     | Spring Boot                      | `spring-service`   | `spring-service-test`   | `dev.casteels.baropkamp.<feature>`         |
 | API         | –                                | –                  | –                       | –                                          |
-| UI          | Vaadin Flow                      | `vaadin-flow-ui`   | `vaadin-flow-ui-test`   | `dev.casteels.baropkamp.<feature>.ui`      |
+| UI          | Vaadin Flow                      | `vaadin-flow-ui`   | `cucumber-use-case-test` | `dev.casteels.baropkamp.<feature>.ui`      |
 | E2E         | Playwright for Java (Vaadin)     | –                  | `vaadin-e2e-test`       | `src/test/java/dev/casteels/baropkamp/e2e` |
 
 The technologies follow the constraints of `docs/requirements.md`: Java 25 (C-001), Spring Boot (C-002), Vaadin Flow
@@ -29,7 +29,7 @@ configuration, not through an adapter of a provider contract, so the project has
 
 | Use case offered through | Tested in | Test skill            |
 |--------------------------|-----------|-----------------------|
-| UI                       | UI        | `vaadin-flow-ui-test` |
+| UI                       | UI        | `cucumber-use-case-test` |
 | Service                  | Service   | `spring-service-test` |
 
 A use case is tested in the first row its `**Layers:**` line names, or in the first row when it has no such line. The
@@ -38,6 +38,13 @@ service alone and name `Service` on their `**Layers:**` line. That layer's tests
 against the real database and exercise every layer below it, so `/use-case-test` runs its test skill and the ones
 above it and writes no tests of their own for the layers below unless a run names them
 (`/use-case-test UC-001 persistence`).
+
+**Use case tests in Gherkin:** `cucumber-use-case-test` is this project's own test skill
+(`.agents/skills/cucumber-use-case-test`, linked from `.claude/skills`), in place of `vaadin-flow-ui-test`. Its tests
+run in process, real database: Gherkin scenarios, one feature file per use case under
+`src/test/resources/features/`, run by Cucumber (`UseCaseScenariosTest`), with steps that drive the views through
+Vaadin Browserless against the real services and PostgreSQL. Its checker,
+`.agents/skills/cucumber-use-case-test/scripts/check_features.py`, traces every feature file to its use case.
 
 **E2E scope:** Test cases only
 
@@ -58,6 +65,7 @@ service and repository classes, and its Vaadin Flow views in a `ui` subpackage. 
 | Build              | `./mvnw verify`               |
 | Unit tests         | `./mvnw test`                 |
 | Integration tests  | `./mvnw verify`               |
+| Use case scenarios | `./mvnw test -Dtest=UseCaseScenariosTest` (report: `target/cucumber/use-cases.html`) |
 | End-to-end tests   | `./mvnw verify -Pe2e`         |
 
 ## Markers
@@ -78,3 +86,5 @@ reference and corrects them. Do not edit the rows by hand; rerun the layer skill
 | UI    | vaadin-flow-ui | Code | `UC-XXX` in the view's class Javadoc (`/** UC-XXX <Use Case Name>. */`)                                 |
 | UI    | vaadin-flow-ui | Code | `// UC-XXX BR-YYY:` directly above the `Binder` validator or UI guard that enforces the rule            |
 | UI    | vaadin-flow-ui | Name | `@Route` view class `<Name>View` named after the use case (`ManagePersonsView` for "Manage Persons")    |
+| UI    | cucumber-use-case-test | Test | Gherkin tags: `@UC-XXX` on the Feature; on a scenario `@A1` … for an alternative flow, `@BR-YYY` for a business rule of the use case, `@NFR-XXX`/`@C-XXX` for a requirement whose limit it checks; a scenario without a flow tag covers the Main Success Scenario |
+| UI    | cucumber-use-case-test | Name | `src/test/resources/features/UC-XXX-<use-case-name>.feature` with `Feature: UC-XXX <Use Case Name>`; steps in `dev.casteels.baropkamp.usecase.<area>.<UseCaseName>Steps`, run by `UseCaseScenariosTest` |
