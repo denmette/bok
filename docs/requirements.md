@@ -237,6 +237,7 @@ Groups, Rooms, Name Badges and Stock Management, and online Top-ups, are outside
 | C-020 | Transparency                   | The product provides the information on processing of personal data in concise, plain language.                                                                                 | Regulatory  | Vision §13 (legal review pending) | High     | Open   |
 | C-021 | Data Location                  | All personal data is stored and processed inside the European Economic Area: application, databases, backups and relevant external services where technically and contractually applicable. | Regulatory  | Vision §13 (legal review pending) | High     | Open   |
 | C-022 | Activity Time Zone             | Every Activity has a time zone in which its dates are evaluated; it is Europe/Brussels by default in the MVP and stays configurable per Activity for future activities.            | Technical   |                                 | Medium   | Open   |
+| C-023 | Readable Use Case Tests        | The tests of a use case are scenarios in plain language that a person can read without knowing the code, that name the use case, alternative flow and business rule they check, and that run in every build. | Technical   |                                 | Medium   | Open   |
 
 ## Decision Traceability
 
