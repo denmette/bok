@@ -18,6 +18,7 @@ import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.RouterLink;
 import dev.casteels.baropkamp.account.ui.ChooseActivityView;
 import dev.casteels.baropkamp.account.ui.DashboardView;
+import dev.casteels.baropkamp.account.ui.SecondFactorReminderView;
 import dev.casteels.baropkamp.account.ui.SignInView;
 import dev.casteels.baropkamp.usecase.ActorSteps;
 import dev.casteels.baropkamp.usecase.TestBrowser;
@@ -37,6 +38,7 @@ import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Set;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -116,6 +118,9 @@ public class SignInSteps {
         jdbcClient.sql("delete from notification where message like :start and created_at >= :since")
                 .param("start", BLOCK_REPORT_START + "%").param("since", scenarioStart).update();
         restoreAssignments();
+        // UC-046: the test User Accounts without Second Factor stay without one
+        jdbcClient.sql("update sign_in_method set second_factor_credential = null where id in (900120, 900121, 900122)")
+                .update();
     }
 
     /** Puts the roles, Pending Assignments and notifications of the test data back after a sign-in claimed them. */
@@ -189,6 +194,37 @@ public class SignInSteps {
         signIn(email, TEST_PASSWORD, secondFactor(0));
     }
 
+    @When("the Staff User signs in as {string} with the right password")
+    public void signInWithRightPasswordOnly(String email) {
+        signInWithPasswordOnly(email, TEST_PASSWORD);
+    }
+
+    @When("the Staff User enters the email address {string} and the right password")
+    public void enterRightPassword(String email) {
+        signInWithPasswordOnly(email, TEST_PASSWORD);
+    }
+
+    @When("the Staff User enters the email address {string} and a wrong password")
+    public void enterWrongPassword(String email) {
+        signInWithPasswordOnly(email, "Verkeerd-2027!");
+    }
+
+    @When("the Staff User enters the right verification code")
+    public void enterRightCode() {
+        enterCode(secondFactor(0));
+    }
+
+    @When("the Staff User enters a wrong verification code")
+    public void enterWrongCode() {
+        enterCode(secondFactor(20));
+    }
+
+    @When("the Staff User chooses {string} on the reminder")
+    public void chooseOnReminder(String choice) {
+        SecondFactorReminderView view = window.find(SecondFactorReminderView.class).single();
+        window.test(window.find(Button.class, view).withText(choice).single()).click();
+    }
+
     @When("the Staff User signs in as {string} with a wrong password")
     public void signInWithWrongPassword(String email) {
         signIn(email, "Verkeerd-2027!", secondFactor(0));
@@ -197,6 +233,7 @@ public class SignInSteps {
     @When("the Staff User signs in as {string} with a wrong second factor")
     public void signInWithWrongSecondFactor(String email) {
         signIn(email, TEST_PASSWORD, secondFactor(20));
+        assertThat(codeField()).as("the code is asked for again").isPresent();
     }
 
     @When("the Staff User asks to sign in with the email address {string}")
@@ -300,6 +337,42 @@ public class SignInSteps {
         assertThat(window.find(DashboardView.class).exists()).isFalse();
     }
 
+    @Then("the Staff User is asked for the verification code")
+    public void askedForCode() {
+        assertThat(codeField()).as("the field Verificatiecode").isPresent();
+        assertThat(window.find(EmailField.class).exists()).as("email and password are gone").isFalse();
+    }
+
+    @Then("no verification code is asked for")
+    public void noCodeAsked() {
+        assertThat(codeField()).isEmpty();
+    }
+
+    @Then("the reminder {string} is shown with the choices {string} and {string}")
+    public void reminderIsShown(String text, String first, String second) {
+        assertThat(window.find(SecondFactorReminderView.class).exists()).as("reminder").isTrue();
+        SecondFactorReminderView view = window.find(SecondFactorReminderView.class).single();
+        assertThat(window.find(Paragraph.class).id("second-factor-reminder").getText()).isEqualTo(text);
+        assertThat(window.find(Button.class, view).all().stream().map(Button::getText))
+                .containsExactly(first, second);
+    }
+
+    @Then("no reminder is shown")
+    public void noReminder() {
+        assertThat(window.find(SecondFactorReminderView.class).exists()).isFalse();
+    }
+
+    @Then("the screen shows the message {string} with the choice {string}")
+    public void notEnabledMessage(String text, String choice) {
+        assertThat(window.find(Paragraph.class).id("second-factor-not-enabled").getText()).isEqualTo(text);
+        assertThat(window.findInView(Button.class).withText(choice).exists()).as(choice).isTrue();
+    }
+
+    @Then("the screen shows no message about two-step verification")
+    public void noNotEnabledMessage() {
+        assertThat(window.find(Paragraph.class).withId("second-factor-not-enabled").exists()).isFalse();
+    }
+
     @Then("the sign-in is offered")
     public void signInIsOffered() {
         assertThat(window.find(SignInView.class).exists()).isTrue();
@@ -338,7 +411,8 @@ public class SignInSteps {
     @Then("the Staff User is asked to choose one of {string} and {string}")
     public void askedToChoose(String first, String second) {
         assertThat(window.find(ChooseActivityView.class).exists()).as("choice").isTrue();
-        assertThat(window.find(Button.class).all().stream().map(Button::getText))
+        ChooseActivityView view = window.find(ChooseActivityView.class).single();
+        assertThat(window.find(Button.class, view).all().stream().map(Button::getText))
                 .containsExactlyInAnyOrder(first, second);
     }
 
@@ -534,7 +608,26 @@ public class SignInSteps {
 
     // --- helpers ---
 
-    private BrowserlessUIContext openWindow() {
+    /** The window of the Staff User who signed in, or tried to, in this scenario. */
+    public BrowserlessUIContext window() {
+        assertThat(window).as("a window is open").isNotNull();
+        window.activate();
+        return window;
+    }
+
+    /** UC-011 A2: signs in with the test password and, when asked for, the code of the test secret. */
+    public void signInAs(String email) {
+        signInWithRightPassword(email);
+    }
+
+    /** UC-045 A1: the session of the window ends, as after 30 minutes without an action; the browser stays. */
+    public void endSession() {
+        window.getUser().close();
+        windows.remove(window);
+        window = null;
+    }
+
+    BrowserlessUIContext openWindow() {
         window = app.newUser().newWindow();
         windows.add(window);
         window.activate();
@@ -542,17 +635,36 @@ public class SignInSteps {
         return window;
     }
 
+    /** UC-011 A2: the email address and password, and then the code when the sign-in asks for it (A2 step 3). */
     private void signIn(String email, String password, String secondFactor) {
+        signInWithPasswordOnly(email, password);
+        if (codeField().isPresent()) {
+            enterCode(secondFactor);
+        }
+    }
+
+    public void signInWithPasswordOnly(String email, String password) {
         enteredAddresses.add(email);
         openWindow().navigate(SignInView.class);
-        fillIn(email, password, secondFactor);
+        fillIn(email, password);
         window.test(window.find(Button.class).withText("Aanmelden").single()).click();
     }
 
-    private void fillIn(String email, String password, String secondFactor) {
+    public void enterCode(String code) {
+        window.test(codeField().orElseThrow()).setValue(code);
+        window.test(window.find(Button.class).withText("Aanmelden").single()).click();
+    }
+
+    Optional<TextField> codeField() {
+        if (window.find(SignInView.class).exists() == false) {
+            return Optional.empty();
+        }
+        return window.find(TextField.class).withCaption("Verificatiecode").all().stream().findFirst();
+    }
+
+    private void fillIn(String email, String password) {
         window.test(window.find(EmailField.class).single()).setValue(email);
         window.test(window.find(PasswordField.class).single()).setValue(password);
-        window.test(window.find(TextField.class).withCaption("Tweede factor").single()).setValue(secondFactor);
     }
 
     private List<Long> measure(List<String> addresses, String password) {
@@ -560,7 +672,7 @@ public class SignInSteps {
         for (String address : addresses) {
             enteredAddresses.add(address);
             openWindow().navigate(SignInView.class);
-            fillIn(address, password, secondFactor(0));
+            fillIn(address, password);
             Button signIn = window.find(Button.class).withText("Aanmelden").single();
             long start = System.nanoTime();
             window.test(signIn).click();
@@ -637,10 +749,15 @@ public class SignInSteps {
         }
     }
 
-    /** The code of the second factor (RFC 6238), offset by a number of 30-second steps from now. */
+    /** The code of the second factor of the test data, offset by a number of 30-second steps from now. */
     private static String secondFactor(int stepOffset) {
+        return code(SECOND_FACTOR_SECRET, stepOffset);
+    }
+
+    /** The code of a Second Factor secret (RFC 6238), offset by a number of 30-second steps from now. */
+    public static String code(String secret, int stepOffset) {
         try {
-            byte[] key = base32(SECOND_FACTOR_SECRET);
+            byte[] key = base32(secret);
             long step = System.currentTimeMillis() / 30_000 + stepOffset;
             Mac mac = Mac.getInstance("HmacSHA1");
             mac.init(new SecretKeySpec(key, "HmacSHA1"));

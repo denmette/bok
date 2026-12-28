@@ -2,7 +2,7 @@
 # Tags: @UC-XXX for the use case, @A1 ... for an alternative flow, @BR-XXX for a business rule of this
 # use case, @NFR-XXX and @C-XXX for a requirement whose limit the scenario checks.
 # The test password of every test User Account is in src/test/resources/db/migration/R__uc011_sign_in.sql;
-# the steps compute the second factor from the secret stored there. Sign-in through an Identity Provider
+# the steps compute the code of the Second Factor from the secret stored there (encrypted, C-024). Sign-in through an Identity Provider
 # (the main success scenario, A4, A8) and with a Passkey (A1) are not built yet.
 @UC-011
 Feature: UC-011 Sign In
@@ -15,6 +15,66 @@ Feature: UC-011 Sign In
     And the Security Audit Log records the sign-in of "sam.staff@example.test"
     And the moment of the last sign-in of "sam.staff@example.test" is set
     And "Zomerkamp 2027" is remembered as the Activity selected last of "sam.staff@example.test"
+
+  @A2 @BR-001 @BR-005
+  Scenario: The verification code is asked for only after the right password
+    When the Staff User enters the email address "sam.staff@example.test" and the right password
+    Then the Staff User is asked for the verification code
+    And no dashboard is shown
+    When the Staff User enters the right verification code
+    Then the dashboard of "Zomerkamp 2027" is shown
+
+  @A3 @BR-005
+  Scenario: After a wrong password no verification code is asked for
+    When the Staff User enters the email address "sam.staff@example.test" and a wrong password
+    Then the sign-in is refused with the message "Aanmelden mislukt. Controleer je gegevens en probeer opnieuw."
+    And no verification code is asked for
+
+  @A3 @BR-001
+  Scenario: After a wrong verification code the code is asked for again
+    When the Staff User enters the email address "sam.staff@example.test" and the right password
+    And the Staff User enters a wrong verification code
+    Then the sign-in is refused with the message "Aanmelden mislukt. Controleer je gegevens en probeer opnieuw."
+    And the Staff User is asked for the verification code
+    When the Staff User enters the right verification code
+    Then the dashboard of "Zomerkamp 2027" is shown
+
+  @A2 @BR-001 @BR-009
+  Scenario: A password without a Second Factor signs in with the password alone and the Staff User is reminded
+    When the Staff User signs in as "wim.wachtwoord@example.test" with the right password
+    Then no verification code is asked for
+    And the reminder "Beveilig je account met tweestapsverificatie. Zo kan niemand zich aanmelden met alleen je wachtwoord." is shown with the choices "Nu instellen" and "Later"
+    And no dashboard is shown
+    And the Security Audit Log records the sign-in of "wim.wachtwoord@example.test"
+
+  @A12 @BR-009
+  Scenario: After "Later" the dashboard tells that two-step verification is not enabled
+    When the Staff User signs in as "wim.wachtwoord@example.test" with the right password
+    And the Staff User chooses "Later" on the reminder
+    Then the dashboard of "Zomerkamp 2027" is shown
+    And the screen shows the message "Je hebt tweestapsverificatie nog niet ingeschakeld." with the choice "Nu instellen"
+
+  @A12 @A6 @BR-009
+  Scenario: The reminder comes before the message that no Activity is assigned
+    When the Staff User signs in as "wanda.wachtwoord@example.test" with the right password
+    Then the reminder "Beveilig je account met tweestapsverificatie. Zo kan niemand zich aanmelden met alleen je wachtwoord." is shown with the choices "Nu instellen" and "Later"
+    When the Staff User chooses "Later" on the reminder
+    Then the Staff User is signed in and sees the message "Er is je nog geen activiteit toegewezen."
+    And the screen shows the message "Je hebt tweestapsverificatie nog niet ingeschakeld." with the choice "Nu instellen"
+
+  @A12 @A9 @BR-009
+  Scenario: The reminder comes before the choice of an Activity
+    When the Staff User signs in as "willem.wachtwoord@example.test" with the right password
+    Then the reminder "Beveilig je account met tweestapsverificatie. Zo kan niemand zich aanmelden met alleen je wachtwoord." is shown with the choices "Nu instellen" and "Later"
+    When the Staff User chooses "Later" on the reminder
+    Then the Staff User is asked to choose one of "Zomerkamp 2027" and "Winterkamp 2027"
+
+  @BR-009
+  Scenario: A Staff User with a Second Factor sees no reminder
+    When the Staff User signs in as "sam.staff@example.test" with the right password and second factor
+    Then no reminder is shown
+    And the dashboard of "Zomerkamp 2027" is shown
+    And the screen shows no message about two-step verification
 
   Scenario: Only a signed-in Staff User reaches the dashboard
     When a visitor who is not signed in opens the operational application

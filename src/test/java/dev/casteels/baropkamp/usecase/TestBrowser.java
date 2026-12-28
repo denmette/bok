@@ -5,7 +5,7 @@ import java.util.Optional;
 
 /**
  * The browser of the Staff User in a scenario: what it reports about itself and the device identifier it keeps
- * (UC-011 BR-006, BR-007). It takes the place of the real browser, which Browserless does not have.
+ * (UC-011 BR-006, BR-007), and whether a Staff User signed in in it (UC-045 A1). It takes the place of the real browser, which Browserless does not have.
  */
 public class TestBrowser implements Browser {
 
@@ -14,6 +14,7 @@ public class TestBrowser implements Browser {
 
     private String userAgent = FIREFOX_ON_MACOS;
     private String deviceIdentifier;
+    private boolean signedIn;
 
     @Override
     public Optional<String> deviceIdentifier() {
@@ -30,6 +31,21 @@ public class TestBrowser implements Browser {
         deviceIdentifier = identifier;
     }
 
+    @Override
+    public boolean signedInHere() {
+        return signedIn;
+    }
+
+    @Override
+    public void markSignedIn() {
+        signedIn = true;
+    }
+
+    @Override
+    public void forgetSignedIn() {
+        signedIn = false;
+    }
+
     /** Another browser, or a private window: no stored identifier. */
     public void forgetDeviceIdentifier() {
         deviceIdentifier = null;
@@ -42,5 +58,6 @@ public class TestBrowser implements Browser {
     public void reset() {
         userAgent = FIREFOX_ON_MACOS;
         deviceIdentifier = null;
+        signedIn = false;
     }
 }

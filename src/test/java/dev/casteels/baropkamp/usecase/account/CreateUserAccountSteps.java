@@ -80,7 +80,7 @@ public class CreateUserAccountSteps {
         enteredEmails.add(email);
         window.test(window.find(TextField.class).single()).setValue(name);
         window.test(window.find(EmailField.class).single()).setValue(email);
-        window.test(window.find(Button.class).single()).click();
+        window.test(window.findInView(Button.class).single()).click();
     }
 
     @When("the Platform Host creates a User Account for {string} with an email address of {int} characters")
