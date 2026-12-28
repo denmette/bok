@@ -1,0 +1,48 @@
+# Dependabot keeps Maven dependencies, Maven plugins and GitHub Actions up to date.
+# Pull requests use Conventional Commits: build(deps) for Maven, ci(deps) for actions.
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Brussels
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: build
+      include: scope
+    labels: [ dependencies, java ]
+    groups:
+      spring-boot:
+        patterns: [ "org.springframework.boot*", "org.springframework*" ]
+      vaadin:
+        patterns: [ "com.vaadin*", "org.vaadin*" ]
+      jooq:
+        patterns: [ "org.jooq*" ]
+      testcontainers:
+        patterns: [ "org.testcontainers*" ]
+      maven-plugins:
+        patterns: [ "org.apache.maven.plugins*" ]
+      patch-updates:
+        update-types: [ patch ]
+    ignore:
+      # Spring Boot manages these versions; update them by upgrading Spring Boot
+      - dependency-name: "org.flywaydb*"
+      - dependency-name: "org.postgresql*"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Brussels
+    commit-message:
+      prefix: ci
+      include: scope
+    labels: [ dependencies, github-actions ]
+    groups:
+      actions:
+        patterns: [ "*" ]
