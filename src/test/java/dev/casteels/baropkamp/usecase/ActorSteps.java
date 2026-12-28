@@ -60,6 +60,11 @@ public class ActorSteps {
         window = app.newUser(email, "MEMBER").newWindow();
     }
 
+    @Given("a Requester who is not signed in opens the public website")
+    public void requesterOpensPublicWebsite() {
+        window = app.newUser().newWindow();
+    }
+
     @Given("the browser prefers English")
     public void browserPrefersEnglish() {
         locale = Locale.ENGLISH;
