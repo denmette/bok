@@ -7,7 +7,7 @@
 **Primary Actor:** Staff User  
 **Goal:** End one's own session, so that nobody else continues in it on a shared device.  
 **Trigger:** Staff User chooses "Afmelden", or does nothing in the operational application for 30 minutes.  
-**Status:** Reviewed  
+**Status:** Approved  
 
 **Requirements:** [FR-121, NFR-025, C-012](../requirements.md)
 
