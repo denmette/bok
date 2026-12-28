@@ -1864,3 +1864,12 @@ Browsers on iOS report other names, other Chromium browsers also report Chrome, 
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** UC-011 BR-007  
 
+
+## OQ-146: What does the notification say that tells a former Primary Supervisor their access was removed?
+
+**Element:** UC-004 BR-003  
+**Raised by:** /use-case-implement, 2026-12-28  
+**Blocking:** Yes  
+**Status:** Open  
+
+UC-004 BR-003 gives a former Primary Supervisor who loses all access an acknowledgement-only notification that the access was removed, and UC-011 step 6 makes that replacement at sign-in, but no specification gives the text of that notification (C-012 asks for a Dutch text). Sign-in removes the access and hides the former Primary Supervisor's other notifications of the Activity, and sends no such notification until its text is given.
