@@ -7,7 +7,7 @@
 **Primary Actor:** Staff User  
 **Goal:** Work in another assigned Activity without signing out and without mixing its data with the previous one.  
 **Trigger:** Staff User wants to work in another of their activities.  
-**Status:** Reviewed  
+**Status:** Approved  
 
 **Requirements:** [FR-028, FR-029, FR-030, NFR-015](../requirements.md)
 
