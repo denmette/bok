@@ -10,7 +10,7 @@
 **Trigger:** Staff User receives an Invitation and decides to accept it.  
 **Status:** Draft  
 
-**Requirements:** [FR-019, FR-020, FR-021, FR-022, FR-035, NFR-012, NFR-013, NFR-021](../requirements.md)
+**Requirements:** [FR-019, FR-020, FR-021, FR-022, FR-035, FR-119, NFR-012, NFR-013, NFR-021](../requirements.md)
 
 ## Preconditions
 
@@ -23,7 +23,7 @@
 3. Staff User chooses to sign in through an Identity Provider.
 4. Identity Provider confirms the identity of the Staff User.
 5. System links the identity to the User Account, sets the User Account to active and marks the Invitation as used.
-6. System activates every Pending Assignment of the User Account, where a Pending Assignment as Primary Supervisor replaces the current Primary Supervisor of that Activity with the remaining access chosen at the appointment (UC-004 BR-003) and closes the open notification group that the Activity has no Primary Supervisor as Completed Elsewhere (UC-040 BR-008), records the sign-in and the role changes in the Security Audit Log, and signs the Staff User in.
+6. System activates every Pending Assignment of the User Account, where a Pending Assignment as Primary Supervisor replaces the current Primary Supervisor of that Activity with the remaining access chosen at the appointment (UC-004 BR-003) and closes the open notification group that the Activity has no Primary Supervisor as Completed Elsewhere (UC-040 BR-008), grants the Platform Host role when the User Account is the one of a started Platform Bootstrap and completes that Platform Bootstrap (UC-000 BR-003), records the sign-in, the role changes and the completion of a Platform Bootstrap in the Security Audit Log, and signs the Staff User in.
 
 ## Alternative Flows
 
@@ -49,7 +49,7 @@
 **Trigger:** The Invitation is older than 14 days, already used, or replaced by a resent Invitation (step 2)  
 **Flow:**
 
-1. System states that the Invitation is no longer valid and that the Supervisor or Platform Host who invited the Staff User can resend it (UC-043).
+1. System states that the Invitation is no longer valid and that the Supervisor or Platform Host who invited the Staff User can resend it (UC-043); for the Invitation of a Platform Bootstrap, that the Deployment Operator can start the Platform Bootstrap again (UC-000 A3).
 2. Use case ends.
 
 ### A4: Identity Not Confirmed

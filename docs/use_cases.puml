@@ -11,6 +11,7 @@ actor "Primary Supervisor" as primary
 actor "Assistant Supervisor" as assistant
 actor "Member" as member
 actor "Scheduler" as scheduler
+actor "Deployment Operator" as operator
 
 host --|> staff
 supervisor --|> staff
@@ -23,6 +24,7 @@ actor "Identity Provider" as idp
 actor "Email Service" as email
 
 rectangle "Bar op Kamp" {
+    usecase "UC-000\nBootstrap Platform Host" as UC000
     usecase "UC-001\nSubmit Activity Registration Request" as UC001 #PaleTurquoise
     usecase "UC-002\nDecide Activity Registration Request" as UC002 #PaleTurquoise
     usecase "UC-003\nCreate Activity" as UC003 #PaleTurquoise
@@ -83,6 +85,7 @@ primary --> UC007
 
 ' ---------- Accounts and access ----------
 supervisor --> UC008
+operator --> UC000
 host --> UC009
 staff --> UC010
 staff --> UC011
@@ -137,6 +140,7 @@ UC001 --> email
 UC002 --> email
 UC004 --> email
 UC008 --> email
+UC000 --> email
 UC009 --> email
 UC011 --> email
 UC012 --> email

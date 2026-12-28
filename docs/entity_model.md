@@ -7,6 +7,7 @@ erDiagram
     USER_ACCOUNT ||--o{ SIGN_IN_METHOD : "signs in with"
     USER_ACCOUNT ||--o{ KNOWN_DEVICE : "is used on"
     USER_ACCOUNT ||--o{ INVITATION : "receives"
+    USER_ACCOUNT ||--o{ PLATFORM_BOOTSTRAP : "is first Platform Host of"
     USER_ACCOUNT ||--o{ PASSWORD_RESET : "requests"
     USER_ACCOUNT ||--o{ ACTIVITY_ROLE : "holds"
     USER_ACCOUNT ||--o{ NOTIFICATION : "receives"
@@ -167,6 +168,25 @@ A single-use link, valid for 14 days, with which a person completes an invited U
 - A User Account has at most one Invitation that is neither used, invalidated nor expired; sending a new one sets invalidated_at on every earlier one in the same operation (UC-043 BR-002).
 - No Invitation is sent while the User Account is Disabled; restoring a never-completed User Account sends a new Invitation and sets invalidated_at on every earlier one (UC-014 BR-002).
 
+### PLATFORM_BOOTSTRAP
+
+The one-time start of a new installation that names the User Account of the first Platform Host (UC-000).
+
+| Attribute       | Description                                                             | Data Type | Length/Precision | Validation Rules                        |
+|-----------------|-------------------------------------------------------------------------|-----------|------------------|-----------------------------------------|
+| id              | Unique identifier                                                       | Long      | 19               | Primary Key, Sequence                   |
+| user_account_id | User Account of the first Platform Host                                 | Long      | 19               | Not Null, Foreign Key (USER_ACCOUNT.id) |
+| started_at      | Time the Deployment Operator started the Platform Bootstrap             | DateTime  | -                | Not Null                                |
+| completed_at    | Time the Invitation was completed and the Platform Host role granted    | DateTime  | -                | Optional                                |
+| closed_at       | Time a started Platform Bootstrap without valid Invitation was replaced | DateTime  | -                | Optional                                |
+
+#### Constraints
+
+- completed_at and closed_at are never both set.
+- At most one Platform Bootstrap has completed_at set, and at most one has neither completed_at nor closed_at (UC-000 BR-002).
+- A Platform Bootstrap starts only while no User Account has platform_host true and none has completed_at set (UC-000 BR-001).
+- completed_at is set, platform_host of its User Account set to true and the completion recorded in the Security Audit Log in one operation, when the User Account completes its Invitation (UC-000 BR-003, UC-010).
+
 ### PASSWORD_RESET
 
 A single-use link, valid for 60 minutes, with which a Staff User sets a new password.
@@ -275,7 +295,7 @@ A record of a security-relevant event, kept only as long as necessary under a do
 | Attribute       | Description                                                                          | Data Type | Length/Precision | Validation Rules                                                                                                                                                                |
 |-----------------|--------------------------------------------------------------------------------------|-----------|------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | id              | Unique identifier                                                                    | Long      | 19               | Primary Key, Sequence                                                                                                                                                           |
-| event_type      | Kind of event                                                                        | String    | 30               | Not Null, Values: Sign-in, Failed Sign-in, Account Created, Password Changed, Role Change, Pending Assignment, Assignment Withdrawn, Account Disabled, Account Restored, Account Deleted, Access Removed, Erasure |
+| event_type      | Kind of event                                                                        | String    | 30               | Not Null, Values: Sign-in, Failed Sign-in, Account Created, Password Changed, Role Change, Pending Assignment, Assignment Withdrawn, Account Disabled, Account Restored, Account Deleted, Access Removed, Erasure, Platform Bootstrap Completed |
 | user_account_id | User Account the event concerns; the anonymous record after deletion                 | Long      | 19               | Optional, Foreign Key (USER_ACCOUNT.id)                                                                                                                                         |
 | actor_id        | Staff User who caused the event; the anonymous record after deletion                 | Long      | 19               | Optional, Foreign Key (USER_ACCOUNT.id)                                                                                                                                         |
 | activity_id     | Activity the event concerns                                                          | Long      | 19               | Optional, Foreign Key (ACTIVITY.id)                                                                                                                                             |
@@ -976,7 +996,7 @@ and signs in, or, when it was never completed, completes its Invitation.
 
 | From                      | To       | When                                                                                 |
 |---------------------------|----------|--------------------------------------------------------------------------------------|
-| –                         | Invited  | Created by the Platform Host, or for a new email address by UC-004 or UC-008         |
+| –                         | Invited  | Created by the Platform Host, by the Platform Bootstrap (UC-000), or for a new email address by UC-004 or UC-008 |
 | Invited                   | Active   | Invitation completed (completed_at set)                                              |
 | Invited, Active           | Disabled | Platform Host with a reason; platform_host false, roles removed, sign-in methods disabled, Platform-Level Notifications hidden |
 | Disabled                  | Active   | Restored and completed_at set; sign-in methods enabled, platform_host and roles not restored |
@@ -988,7 +1008,7 @@ Deleted is final.
 
 ## Roles And Access
 
-- The Platform Host role is platform-wide: USER_ACCOUNT.platform_host. The Activity roles are rows of ACTIVITY_ROLE.
+- The Platform Host role is platform-wide: USER_ACCOUNT.platform_host. The first Platform Host receives it by completing the Invitation of the Platform Bootstrap (UC-000 BR-003). The Activity roles are rows of ACTIVITY_ROLE.
 - Primary Supervisor: at most one per Activity (partial unique key on ACTIVITY_ROLE), exactly one while the Activity
   is Active, Completed or Interrupted until Anonymisation; an Activity in Preparation, or Cancelled from Preparation,
   may have none. The Activity becomes Active only with one (UC-006 BR-004).

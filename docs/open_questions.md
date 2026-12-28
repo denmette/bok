@@ -1329,12 +1329,13 @@ UC-004 identified the person only by the name and email address the Platform Hos
 **Element:** UC-009  
 **Raised by:** /use-case-implement, 2026-12-28  
 **Blocking:** No  
-**Status:** Answered  
+**Status:** Withdrawn  
 
 UC-009 starts with a signed-in Platform Host, and only a Platform Host creates User Accounts or grants the Platform Host role. No use case or requirement says how the very first Platform Host account is created on a new installation. Readings: (a) an installation setting names the email address of the first Platform Host, and the system creates that invited User Account with the Platform Host role on first start; (b) an operator runs a one-time command; (c) the first User Account that completes an Invitation becomes Platform Host. UC-009 is implemented and restricted to the Platform Host role; it cannot be reached until sign-in (UC-011) and this question are settled.
 
 **Answer:** An installation setting names the email address of the first Platform Host; on first start the system creates that User Account in status invited with the Platform Host role and sends its Invitation. This is new behaviour outside UC-009 and needs a requirement (/requirements) before it is resolved.  
 **Answered by:** Maarten Casteels, 2026-12-28  
+**Withdrawn:** Replaced by OQ-109: the Platform Host role is granted only when the first Platform Host completes the Invitation, not when the User Account is created; UC-000 specifies the Platform Bootstrap.  
 
 ## OQ-106: In which language is the Invitation email of UC-009 sent?
 
@@ -1375,6 +1376,39 @@ UC-009 states the outcomes but words no message, so the view showed English text
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** UC-009 step 7, UC-009 A1, UC-009 A2, UC-009 A3  
 
+## OQ-109: How does a new installation get its first Platform Host?
+
+**Element:** UC-000  
+**Raised by:** Maarten Casteels, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+No use case created the first Platform Host (OQ-105), and only a Platform Host creates User Accounts.
+
+**Answer:** A Deployment Operator, who is no role of the application, names the first Platform Host once, only while no Platform Host exists; the platform creates or invites that person, who completes the account with the existing sign-in methods; the Platform Host role is granted only after that completion; the bootstrap is one-time, recorded in the Security Audit Log on completion, cannot be repeated during normal operation, and no entry point of the application creates a Platform Host afterwards; failed or repeated attempts are refused safely; afterwards the normal Platform Host account management applies and the last active Platform Host cannot be disabled or removed.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-000, UC-000 BR-001, UC-000 BR-002, UC-000 BR-003, UC-000 BR-004, UC-000 BR-005, UC-010 step 6, FR-119, NFR-021, Glossary: Deployment Operator, Glossary: Platform Bootstrap, Entity: PLATFORM_BOOTSTRAP  
+
+## OQ-110: May a Platform Bootstrap start again when its Invitation expired or was not sent?
+
+**Element:** UC-000 A3  
+**Raised by:** /use-case-spec, 2026-12-28  
+**Blocking:** No  
+**Status:** Open  
+**Assumed:** Yes: a started Platform Bootstrap without a valid Invitation is closed, and a new start sends a new Invitation, to the same User Account or to a new email address.  
+
+The decision refuses repeated attempts, but no Platform Host exists to resend an expired Invitation (UC-043), so without a new start the installation would stay without a Platform Host.
+
+## OQ-111: Does the Platform Bootstrap refuse an email address that already has a User Account?
+
+**Element:** UC-000 A5  
+**Raised by:** /use-case-spec, 2026-12-28  
+**Blocking:** No  
+**Status:** Open  
+**Assumed:** Yes: the Platform Bootstrap never grants the role to an existing User Account other than the one of its own earlier, closed start.  
+
+A new installation normally has no User Accounts; an existing one could belong to someone else, and granting it the role without a new Invitation would skip the account verification.
+
 ## OQ-112: Does UC-009 A3 also cover an Invitation that bounces later?
 
 **Element:** UC-009 A3  
@@ -1384,6 +1418,7 @@ UC-009 states the outcomes but words no message, so the view showed English text
 **Assumed:** No: A3 covers only an Invitation the Email Service does not accept when System hands it over; a later report that the address is unreachable is not part of UC-009.  
 
 A3 named both "cannot deliver" and "could not be sent". Only the Platform Host's current screen can show the A3 message, so a bounce reported later would need another way to reach a Platform Host.
+
 
 ## OQ-113: How does the operational application choose between Dutch and English?
 
@@ -1397,4 +1432,3 @@ C-012 requires the UI in Dutch and English, and UC-009 words every message in bo
 **Answer:** The language the browser prefers: Dutch when the browser prefers Dutch, otherwise English.  
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** C-012  
-
