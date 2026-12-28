@@ -22,6 +22,8 @@ Feature: UC-009 Create User Account
     Then an Invitation email is sent to "nora.new@example.test"
     And the Invitation expires exactly 14 days after it was handed to the Email Service
     And the Invitation email states that moment as "<dag> <maand> <jaar> om <uu:mm:ss> (Europe/Brussels)"
+    And the Invitation email has the subject "Uitnodiging voor Bar op Kamp"
+    And the Invitation email reads "Dag Nora New, er is een gebruikersaccount voor je aangemaakt op Bar op Kamp. Vervolledig je gebruikersaccount via deze link. De link kan één keer gebruikt worden en is geldig tot <moment>: <link>"
 
   @C-012
   Scenario: The screens are in Dutch also when the browser prefers English

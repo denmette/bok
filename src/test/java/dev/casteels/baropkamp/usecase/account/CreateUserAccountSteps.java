@@ -188,6 +188,24 @@ public class CreateUserAccountSteps {
         assertThat(sentEmail().getText()).contains("geldig tot " + moment);
     }
 
+    // BR-002: the subject of the Invitation
+    @Then("the Invitation email has the subject {string}")
+    public void invitationHasSubject(String subject) {
+        assertThat(sentEmail().getSubject()).isEqualTo(subject);
+    }
+
+    // BR-002: the exact text, with the expiry moment of BR-003 and a one-time link
+    @Then("the Invitation email reads {string}")
+    public void invitationReads(String text) {
+        var expiry = invitationTime("expires_at").atZoneSameInstant(ZoneId.of("Europe/Brussels"));
+        String moment = DateTimeFormatter.ofPattern("d MMMM yyyy 'om' HH:mm:ss '(Europe/Brussels)'", Locale.of("nl"))
+                .format(expiry);
+        String[] parts = text.replace("<moment>", moment).split("<link>", -1);
+        String body = sentEmail().getText();
+        assertThat(body).startsWith(parts[0]).endsWith(parts[1]);
+        assertThat(body.substring(parts[0].length(), body.length() - parts[1].length())).matches("https?://\\S+/invitation/\\S+");
+    }
+
     @Then("no Invitation is recorded for {string}")
     public void noInvitationIsRecorded(String email) {
         assertThat(jdbcClient.sql("""
