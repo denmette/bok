@@ -2042,3 +2042,16 @@ The secret must stay readable to check codes, so it cannot be hashed like a pass
 **Answer:** Encrypted with a key that lives only in the server settings, never in code or the database.  
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** C-024, UC-046 BR-002, Entity: SIGN_IN_METHOD.second_factor_credential  
+
+## OQ-160: Which Dutch names do the roles and the new controls get on the screens?
+
+**Element:** UC-016 step 2  
+**Raised by:** /use-case-implement, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+The activity selector shows each Activity with the role of the Staff User in it, and the selector, the code step of the sign-in, the setup of the Second Factor and the sign-out need labels; the specifications name the roles only in English.
+
+**Answer:** Primary Supervisor is shown as "Hoofdleiding", Assistant Supervisor as "Assistent" and Member as "Leiding", never "Lid", because every Member is a leader. The selector is labelled "Activiteit", the button of the code step "Aanmelden", the button that confirms the setup "Inschakelen" and the sign-out "Afmelden".  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** C-012

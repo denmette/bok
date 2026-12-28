@@ -68,14 +68,20 @@ No Maven installation is needed: `./mvnw` downloads the version the project uses
 ./mvnw spring-boot:test-run   # with the test data of src/test/resources/db/migration
 ```
 
+The application encrypts the secrets of Second Factors with a key from the settings (C-024, ADR-003) and does not
+start without it. Set `SECOND_FACTOR_KEY` to 32 random bytes in Base64, for example `openssl rand -base64 32`, and
+keep it with the other secrets of the installation: a lost key makes every Second Factor unusable. The tests and
+`spring-boot:test-run` use a fixed key that exists only for them, in `src/test/resources/config/application.properties`.
+
 Spring Boot starts the services of `compose.yaml` itself and connects to them: PostgreSQL, and Mailpit as the Email
 Service, which catches every email at <http://localhost:8025>. This needs the `docker` command with Compose v2;
 with Podman, install the Docker CLI and the Compose plugin (`brew install docker docker-compose`) and point
 `DOCKER_HOST` at the Podman socket. Open the application at <http://localhost:8080>.
 
-With the test data, every test User Account signs in with the password and the second factor secret that
+With the test data, every test User Account signs in with the password and the Second Factor secret that
 `src/test/resources/db/migration/R__uc011_sign_in.sql` names; add the secret to an authenticator app to get the
-codes. `paula.host@example.test` is a Platform Host, `lena.leider@example.test` has two Activities to choose from.
+codes. `paula.host@example.test` is a Platform Host, `lena.leider@example.test` has two Activities to choose from,
+and the `*.wachtwoord@example.test` accounts have no Second Factor yet, to try the reminder and the setup.
 
 ## Project layout
 
