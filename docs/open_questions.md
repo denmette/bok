@@ -1385,3 +1385,16 @@ UC-009 states the outcomes but words no message, so the view showed English text
 
 A3 named both "cannot deliver" and "could not be sent". Only the Platform Host's current screen can show the A3 message, so a bounce reported later would need another way to reach a Platform Host.
 
+## OQ-113: How does the operational application choose between Dutch and English?
+
+**Element:** C-012  
+**Raised by:** /use-case-implement, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+C-012 requires the UI in Dutch and English, and UC-009 words every message in both, but no requirement says how a screen picks its language. Readings: (a) the language the browser prefers, Dutch when it prefers Dutch and English otherwise; (b) a language switch on the screen; (c) Dutch only for now.
+
+**Answer:** The language the browser prefers: Dutch when the browser prefers Dutch, otherwise English.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** C-012  
+
