@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.vaadin.browserless.BrowserlessUIContext;
 import com.vaadin.flow.component.select.Select;
 import dev.casteels.baropkamp.activity.ActivityOfStaffUser;
+import dev.casteels.baropkamp.activity.ActivityRoleType;
+import dev.casteels.baropkamp.security.StaffUserSession;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import java.util.List;
@@ -44,6 +46,16 @@ public class SwitchSelectedActivitySteps {
     public void selected(String activity) {
         Select<ActivityOfStaffUser> selector = selector();
         assertThat(selector.getItemLabelGenerator().apply(selector.getValue())).isEqualTo(activity);
+    }
+
+    @Then("the role in effect is {string} in {string}")
+    public void roleInEffect(String role, String activity) {
+        signIn.window();
+        // UC-016 BR-001: the permissions in effect are those of the role in the Selected Activity
+        assertThat(StaffUserSession.selectedActivity()).hasValueSatisfying(selected -> {
+            assertThat(selected.name()).isEqualTo(activity);
+            assertThat(selected.role()).isEqualTo(ActivityRoleType.of(role));
+        });
     }
 
     @Then("the Staff User can switch the Activity")
