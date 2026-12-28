@@ -1,0 +1,135 @@
+-- Test data of UC-011 Sign In: Staff Users with a password and a second factor, their Activities and roles,
+-- and Pending Assignments. The password of every test User Account is Kampvuur-2027!, a test value; the
+-- secret of the second factor is GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ. Fixed ids from 900100; safe to run again.
+
+INSERT INTO activity (id, name, location, planned_start_date, planned_end_date, time_zone, status,
+                      bar_session_duration_minutes, multiple_units_allowed, end_of_activity_policy,
+                      stopped_automatically, extensions_used, anonymised_at, created_at)
+VALUES (900201, 'Zomerkamp 2027', 'Kampterrein De Heide', DATE '2027-07-10', DATE '2027-07-20', 'Europe/Brussels',
+        'Preparation', 60, FALSE, 'Refund', FALSE, 0, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
+       (900202, 'Winterkamp 2027', 'Jeugdherberg Het Woud', DATE '2027-12-27', DATE '2027-12-30', 'Europe/Brussels',
+        'Preparation', 60, FALSE, 'Refund', FALSE, 0, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
+       (900203, 'Voorjaarskamp 2025', 'Kampterrein De Heide', DATE '2025-04-01', DATE '2025-04-05', 'Europe/Brussels',
+        'Anonymised', 60, FALSE, 'Refund', FALSE, 0, TIMESTAMP WITH TIME ZONE '2026-01-10 10:00:00+01',
+        TIMESTAMP WITH TIME ZONE '2025-01-01 10:00:00+01'),
+       (900204, 'Paaskamp 2027', 'Kampterrein De Heide', DATE '2027-03-29', DATE '2027-04-02', 'Europe/Brussels',
+        'Preparation', 60, FALSE, 'Refund', FALSE, 0, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO user_account (id, email, name, status, platform_host, completed_at, disabled_reason, disabled_at,
+                          last_selected_activity_id, created_at)
+VALUES (900101, 'sam.staff@example.test', 'Sam Staff', 'Active', FALSE, TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01',
+        NULL, NULL, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
+       (900102, 'lena.leider@example.test', 'Lena Leider', 'Active', FALSE, TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01',
+        NULL, NULL, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
+       (900103, 'dora.disabled@example.test', 'Dora Disabled', 'Disabled', FALSE, TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01',
+        'Test data: left the platform', TIMESTAMP WITH TIME ZONE '2026-04-01 10:00:00+01', NULL,
+        TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
+       (900104, 'nina.nieuw@example.test', 'Nina Nieuw', 'Active', FALSE, TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01',
+        NULL, NULL, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
+       (900105, 'pim.pending@example.test', 'Pim Pending', 'Active', FALSE, TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01',
+        NULL, NULL, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
+       (900106, 'lars.laatst@example.test', 'Lars Laatst', 'Active', FALSE, TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01',
+        NULL, NULL, 900202, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
+       (900107, 'pieter.primair@example.test', 'Pieter Primair', 'Active', FALSE, TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01',
+        NULL, NULL, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
+       (900108, 'bo.baas@example.test', 'Bo Baas', 'Active', FALSE, TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01',
+        NULL, NULL, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
+       (900109, 'ilona.invited@example.test', 'Ilona Invited', 'Invited', FALSE, NULL,
+        NULL, NULL, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO sign_in_method (id, user_account_id, method_type, credential, second_factor_credential, enabled, created_at)
+SELECT account.id, account.id, 'Password',
+       '$argon2id$v=19$m=19456,t=2,p=1$JFRv0dxpQvGWjVMAUmb1Iw$eFuEjAruPHLWeJafi5ND+2nM9bD4MEgwotxfJceyuVg',
+       'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', account.status = 'Active',
+       TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01'
+FROM user_account account
+WHERE account.id IN (900001, 900101, 900102, 900103, 900104, 900105, 900106, 900107, 900108)
+ON CONFLICT DO NOTHING;
+
+INSERT INTO activity_role (id, activity_id, user_account_id, role, granted_at)
+VALUES (900301, 900201, 900101, 'Member', TIMESTAMP WITH TIME ZONE '2026-03-03 10:00:00+01'),
+       (900302, 900201, 900102, 'Member', TIMESTAMP WITH TIME ZONE '2026-03-03 10:00:00+01'),
+       (900303, 900202, 900102, 'Member', TIMESTAMP WITH TIME ZONE '2026-03-03 10:00:00+01'),
+       (900304, 900203, 900104, 'Member', TIMESTAMP WITH TIME ZONE '2025-03-03 10:00:00+01'),
+       (900305, 900201, 900106, 'Member', TIMESTAMP WITH TIME ZONE '2026-03-03 10:00:00+01'),
+       (900306, 900202, 900106, 'Member', TIMESTAMP WITH TIME ZONE '2026-03-03 10:00:00+01'),
+       (900307, 900204, 900107, 'Primary Supervisor', TIMESTAMP WITH TIME ZONE '2026-03-03 10:00:00+01')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO pending_assignment (id, activity_id, email, role, former_primary_keeps_member, created_at, created_by_id)
+VALUES (900401, 900202, 'Pim.Pending@example.test', 'Member', NULL, TIMESTAMP WITH TIME ZONE '2026-03-04 10:00:00+01',
+        900102),
+       (900402, 900204, 'bo.baas@example.test', 'Primary Supervisor', TRUE,
+        TIMESTAMP WITH TIME ZONE '2026-03-04 10:00:00+01', 900001)
+ON CONFLICT DO NOTHING;
+
+-- A replacement of a Primary Supervisor who loses all access, and an Activity whose open notification group says
+-- that it has no Primary Supervisor.
+INSERT INTO activity (id, name, location, planned_start_date, planned_end_date, time_zone, status,
+                      bar_session_duration_minutes, multiple_units_allowed, end_of_activity_policy,
+                      stopped_automatically, extensions_used, anonymised_at, created_at)
+VALUES (900205, 'Herfstkamp 2027', 'Kampterrein De Heide', DATE '2027-10-25', DATE '2027-10-29', 'Europe/Brussels',
+        'Preparation', 60, FALSE, 'Refund', FALSE, 0, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
+       (900206, 'Kerstkamp 2027', 'Jeugdherberg Het Woud', DATE '2027-12-22', DATE '2027-12-24', 'Europe/Brussels',
+        'Preparation', 60, FALSE, 'Refund', FALSE, 0, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO user_account (id, email, name, status, platform_host, completed_at, created_at)
+VALUES (900110, 'hanne.herfst@example.test', 'Hanne Herfst', 'Active', FALSE,
+        TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01', TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
+       (900111, 'karel.kerst@example.test', 'Karel Kerst', 'Active', FALSE,
+        TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01', TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
+       (900112, 'kim.kerst@example.test', 'Kim Kerst', 'Active', FALSE,
+        TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01', TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO sign_in_method (id, user_account_id, method_type, credential, second_factor_credential, enabled, created_at)
+SELECT account.id, account.id, 'Password',
+       '$argon2id$v=19$m=19456,t=2,p=1$JFRv0dxpQvGWjVMAUmb1Iw$eFuEjAruPHLWeJafi5ND+2nM9bD4MEgwotxfJceyuVg',
+       'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', TRUE, TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01'
+FROM user_account account
+WHERE account.id IN (900110, 900111, 900112)
+ON CONFLICT DO NOTHING;
+
+INSERT INTO activity_role (id, activity_id, user_account_id, role, granted_at)
+VALUES (900308, 900206, 900111, 'Primary Supervisor', TIMESTAMP WITH TIME ZONE '2026-03-03 10:00:00+01')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO pending_assignment (id, activity_id, email, role, former_primary_keeps_member, created_at, created_by_id)
+VALUES (900403, 900205, 'hanne.herfst@example.test', 'Primary Supervisor', NULL,
+        TIMESTAMP WITH TIME ZONE '2026-03-04 10:00:00+01', 900001),
+       (900404, 900206, 'kim.kerst@example.test', 'Primary Supervisor', FALSE,
+        TIMESTAMP WITH TIME ZONE '2026-03-04 10:00:00+01', 900001)
+ON CONFLICT DO NOTHING;
+
+INSERT INTO notification (id, recipient_id, activity_id, notification_type, message, action_required, platform_level,
+                          notification_group, created_at, declined)
+VALUES (900501, 900001, 900205, 'No Primary Supervisor', 'Herfstkamp 2027 heeft geen hoofdverantwoordelijke.', TRUE,
+        TRUE, 900501, TIMESTAMP WITH TIME ZONE '2026-03-05 10:00:00+01', FALSE),
+       (900502, 900111, 900206, 'Activity Update', 'Test data: a notification of Kerstkamp 2027.', FALSE, FALSE,
+        900502, TIMESTAMP WITH TIME ZONE '2026-03-05 10:00:00+01', FALSE)
+ON CONFLICT DO NOTHING;
+
+-- UC-011 BR-005: twenty addresses of each kind for the answer time: active User Accounts with a password
+-- (900601-900620 and, to start a block, 900641-900660) and User Accounts that are not active (900621-900640).
+INSERT INTO user_account (id, email, name, status, platform_host, completed_at, disabled_reason, disabled_at, created_at)
+SELECT n,
+       CASE WHEN n <= 900620 THEN 'tijd.actief.' WHEN n <= 900640 THEN 'tijd.uit.' ELSE 'tijd.blok.' END
+           || (n - 900600) || '@example.test',
+       'Tijd ' || (n - 900600), CASE WHEN n BETWEEN 900621 AND 900640 THEN 'Disabled' ELSE 'Active' END, FALSE,
+       TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01',
+       CASE WHEN n BETWEEN 900621 AND 900640 THEN 'Test data: not active' END,
+       CASE WHEN n BETWEEN 900621 AND 900640 THEN TIMESTAMP WITH TIME ZONE '2026-04-01 10:00:00+01' END,
+       TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'
+FROM generate_series(900601, 900660) AS n
+ON CONFLICT DO NOTHING;
+
+INSERT INTO sign_in_method (id, user_account_id, method_type, credential, second_factor_credential, enabled, created_at)
+SELECT account.id, account.id, 'Password',
+       '$argon2id$v=19$m=19456,t=2,p=1$JFRv0dxpQvGWjVMAUmb1Iw$eFuEjAruPHLWeJafi5ND+2nM9bD4MEgwotxfJceyuVg',
+       'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', account.status = 'Active', TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01'
+FROM user_account account
+WHERE account.id BETWEEN 900601 AND 900660
+ON CONFLICT DO NOTHING;

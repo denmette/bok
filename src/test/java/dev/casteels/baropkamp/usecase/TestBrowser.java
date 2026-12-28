@@ -1,0 +1,46 @@
+package dev.casteels.baropkamp.usecase;
+
+import dev.casteels.baropkamp.account.ui.Browser;
+import java.util.Optional;
+
+/**
+ * The browser of the Staff User in a scenario: what it reports about itself and the device identifier it keeps
+ * (UC-011 BR-006, BR-007). It takes the place of the real browser, which Browserless does not have.
+ */
+public class TestBrowser implements Browser {
+
+    static final String FIREFOX_ON_MACOS =
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5; rv:128.0) Gecko/20100101 Firefox/128.0";
+
+    private String userAgent = FIREFOX_ON_MACOS;
+    private String deviceIdentifier;
+
+    @Override
+    public Optional<String> deviceIdentifier() {
+        return Optional.ofNullable(deviceIdentifier);
+    }
+
+    @Override
+    public String userAgent() {
+        return userAgent;
+    }
+
+    @Override
+    public void storeDeviceIdentifier(String identifier) {
+        deviceIdentifier = identifier;
+    }
+
+    /** Another browser, or a private window: no stored identifier. */
+    public void forgetDeviceIdentifier() {
+        deviceIdentifier = null;
+    }
+
+    public void reportAs(String userAgent) {
+        this.userAgent = userAgent;
+    }
+
+    public void reset() {
+        userAgent = FIREFOX_ON_MACOS;
+        deviceIdentifier = null;
+    }
+}

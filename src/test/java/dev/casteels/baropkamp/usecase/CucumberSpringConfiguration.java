@@ -10,13 +10,14 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.security.core.Authentication;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 /**
  * The application the scenarios run against: the real services and a PostgreSQL container, with the
- * views driven in the JVM by Vaadin Browserless. Only the Email Service is replaced.
+ * views driven in the JVM by Vaadin Browserless. Only the Email Service and the browser are replaced.
  */
 @CucumberContextConfiguration
 @SpringBootTest
@@ -35,6 +36,13 @@ class CucumberSpringConfiguration {
                 ApplicationContext applicationContext) {
             return SpringBrowserlessApplicationContext.createSecured(applicationContext,
                     BarOpKampApplication.class);
+        }
+
+        // The browser of the Staff User, which Browserless does not have (UC-011 BR-006, BR-007).
+        @Bean
+        @Primary
+        TestBrowser testBrowser() {
+            return new TestBrowser();
         }
     }
 }

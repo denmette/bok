@@ -1,0 +1,286 @@
+# Scenarios of docs/use_cases/UC-011-sign-in.md.
+# Tags: @UC-XXX for the use case, @A1 ... for an alternative flow, @BR-XXX for a business rule of this
+# use case, @NFR-XXX and @C-XXX for a requirement whose limit the scenario checks.
+# The test password of every test User Account is in src/test/resources/db/migration/R__uc011_sign_in.sql;
+# the steps compute the second factor from the secret stored there. Sign-in through an Identity Provider
+# (the main success scenario, A4, A8) and with a Passkey (A1) are not built yet.
+@UC-011
+Feature: UC-011 Sign In
+  As a Staff User, I get access to the operational application with my own User Account.
+
+  @A2 @BR-001 @BR-004
+  Scenario: A Staff User signs in with a password and a second factor and sees the dashboard of their Activity
+    When the Staff User signs in as "sam.staff@example.test" with the right password and second factor
+    Then the dashboard of "Zomerkamp 2027" is shown
+    And the Security Audit Log records the sign-in of "sam.staff@example.test"
+    And the moment of the last sign-in of "sam.staff@example.test" is set
+    And "Zomerkamp 2027" is remembered as the Activity selected last of "sam.staff@example.test"
+
+  Scenario: Only a signed-in Staff User reaches the dashboard
+    When a visitor who is not signed in opens the operational application
+    Then the sign-in is offered
+    And no dashboard is shown
+
+  @A3 @BR-005
+  Scenario: A wrong password is refused without saying which part was wrong
+    When the Staff User signs in as "sam.staff@example.test" with a wrong password
+    Then the sign-in is refused with the message "Aanmelden mislukt. Controleer je gegevens en probeer opnieuw."
+    And no dashboard is shown
+    And the Security Audit Log records a Failed Sign-in for "sam.staff@example.test"
+    And 1 failed password sign-in counts for "sam.staff@example.test"
+
+  @A3 @BR-001 @BR-005
+  Scenario: The right password with a wrong second factor is refused with the same message
+    When the Staff User signs in as "sam.staff@example.test" with a wrong second factor
+    Then the sign-in is refused with the message "Aanmelden mislukt. Controleer je gegevens en probeer opnieuw."
+    And no dashboard is shown
+    And 1 failed password sign-in counts for "sam.staff@example.test"
+
+  @A3 @BR-002 @BR-005
+  Scenario: An email address without a User Account is refused with the same message and counted
+    When the Staff User signs in as "niemand@example.test" with the right password and second factor
+    Then the sign-in is refused with the message "Aanmelden mislukt. Controleer je gegevens en probeer opnieuw."
+    And the Security Audit Log records a Failed Sign-in for "niemand@example.test"
+    And 1 failed password sign-in counts for "niemand@example.test"
+
+  @A3 @BR-005
+  Scenario: A User Account that is not active is refused with the same message and keeps its status
+    When the Staff User signs in as "dora.disabled@example.test" with the right password and second factor
+    Then the sign-in is refused with the message "Aanmelden mislukt. Controleer je gegevens en probeer opnieuw."
+    And no dashboard is shown
+    And the User Account of "dora.disabled@example.test" is still in status "Disabled"
+
+  @A11 @BR-002
+  Scenario Outline: An invalid email address is marked, and no password is checked
+    When the Staff User asks to sign in with the email address "<email address>"
+    Then the email address is marked with the message "Geef een geldig e-mailadres in"
+    And no Failed Sign-in is recorded for "<email address>"
+    And 0 failed password sign-ins count for "<email address>"
+
+    Examples:
+      | email address  |
+      |                |
+      | geen-adres     |
+      | twee@@adres.be |
+
+  @A11
+  Scenario: An email address of 254 characters is checked
+    When the Staff User asks to sign in with an email address of 254 characters
+    Then the sign-in is refused with the message "Aanmelden mislukt. Controleer je gegevens en probeer opnieuw."
+
+  @A11
+  Scenario: An email address of 255 characters is marked
+    When the Staff User asks to sign in with an email address of 255 characters
+    Then the email address is marked with the message "Geef een geldig e-mailadres in"
+
+  @A7 @BR-002 @BR-008 @C-012
+  Scenario: The fifth failure within 15 minutes blocks password sign-in and is reported to every Platform Host
+    Given password sign-in for "sam.staff@example.test" has failed 4 times
+    When the Staff User signs in as "sam.staff@example.test" with a wrong password
+    Then the sign-in is refused with the message "Te veel mislukte pogingen. Probeer opnieuw over 15 minuten."
+    And the Security Audit Log records a Failed Sign-in for "sam.staff@example.test"
+    And password sign-in for "sam.staff@example.test" is blocked for 15 minutes
+    And every Platform Host receives the acknowledgement-only notification "Aanmelden met wachtwoord voor het gebruikersaccount van Sam Staff is geblokkeerd op <moment> na 5 mislukte pogingen. De blokkering duurt 15 minuten en stopt vanzelf; het gebruikersaccount uitschakelen is een aparte beslissing."
+    And every Platform Host is sent an email with the subject "Aanmelden geblokkeerd" and the text "Aanmelden met wachtwoord voor het gebruikersaccount van Sam Staff is geblokkeerd op <moment> na 5 mislukte pogingen. De blokkering duurt 15 minuten en stopt vanzelf; het gebruikersaccount uitschakelen is een aparte beslissing."
+    And the User Account of "sam.staff@example.test" is still in status "Active"
+
+  @A7 @BR-002
+  Scenario: During a block even the right password and second factor are refused, and the block is not extended
+    Given password sign-in for "sam.staff@example.test" is blocked
+    When the Staff User signs in as "sam.staff@example.test" with the right password and second factor
+    Then the sign-in is refused with the message "Te veel mislukte pogingen. Probeer opnieuw over 15 minuten."
+    And no dashboard is shown
+    And the Security Audit Log records a Failed Sign-in for "sam.staff@example.test"
+    And the block of "sam.staff@example.test" still ends 15 minutes after the fifth failure
+
+  @A7 @BR-002
+  Scenario: An attempt less than 15 minutes after the fifth failure is blocked
+    Given password sign-in for "sam.staff@example.test" is blocked
+    And the fifth failure for "sam.staff@example.test" was 14 minutes and 59 seconds ago
+    When the Staff User signs in as "sam.staff@example.test" with the right password and second factor
+    Then the sign-in is refused with the message "Te veel mislukte pogingen. Probeer opnieuw over 15 minuten."
+
+  @BR-002
+  Scenario: An attempt 15 minutes after the fifth failure is not blocked
+    Given password sign-in for "sam.staff@example.test" is blocked
+    And the fifth failure for "sam.staff@example.test" was 15 minutes and 0 seconds ago
+    When the Staff User signs in as "sam.staff@example.test" with the right password and second factor
+    Then the dashboard of "Zomerkamp 2027" is shown
+
+  @BR-002
+  Scenario: A failure 15 minutes old no longer counts toward a block
+    Given password sign-in for "sam.staff@example.test" has failed 4 times
+    And those failures are 15 minutes old
+    When the Staff User signs in as "sam.staff@example.test" with a wrong password
+    Then the sign-in is refused with the message "Aanmelden mislukt. Controleer je gegevens en probeer opnieuw."
+    And 1 failed password sign-in counts for "sam.staff@example.test"
+
+  @A7 @BR-002
+  Scenario: Four failures less than 15 minutes old still count toward a block
+    Given password sign-in for "sam.staff@example.test" has failed 4 times
+    And those failures are 14 minutes and 59 seconds old
+    When the Staff User signs in as "sam.staff@example.test" with a wrong password
+    Then the sign-in is refused with the message "Te veel mislukte pogingen. Probeer opnieuw over 15 minuten."
+
+  @BR-002
+  Scenario: A successful sign-in sets the count back to zero
+    Given password sign-in for "sam.staff@example.test" has failed 4 times
+    When the Staff User signs in as "sam.staff@example.test" with the right password and second factor
+    Then 0 failed password sign-ins count for "sam.staff@example.test"
+
+  @BR-002
+  Scenario: Failures count per email address, ignoring upper and lower case
+    Given password sign-in for "Sam.Staff@Example.test" has failed 4 times
+    When the Staff User signs in as "sam.staff@example.test" with a wrong password
+    Then the sign-in is refused with the message "Te veel mislukte pogingen. Probeer opnieuw over 15 minuten."
+
+  @A7 @BR-002 @BR-005
+  Scenario: An email address without a User Account is blocked in the same way, without a report
+    Given password sign-in for "niemand@example.test" has failed 4 times
+    When the Staff User signs in as "niemand@example.test" with a wrong password
+    Then the sign-in is refused with the message "Te veel mislukte pogingen. Probeer opnieuw over 15 minuten."
+    And password sign-in for "niemand@example.test" is blocked for 15 minutes
+    And no Platform Host is told about a block
+
+  @A7
+  Scenario: The block report stands when the Email Service does not accept its email
+    Given password sign-in for "sam.staff@example.test" has failed 4 times
+    And the Email Service does not accept emails
+    When the Staff User signs in as "sam.staff@example.test" with a wrong password
+    Then the sign-in is refused with the message "Te veel mislukte pogingen. Probeer opnieuw over 15 minuten."
+    And every Platform Host receives the acknowledgement-only notification "Aanmelden met wachtwoord voor het gebruikersaccount van Sam Staff is geblokkeerd op <moment> na 5 mislukte pogingen. De blokkering duurt 15 minuten en stopt vanzelf; het gebruikersaccount uitschakelen is een aparte beslissing."
+
+  @BR-005
+  Scenario: A password sign-in takes the same time whether or not the email address belongs to an active User Account
+    When password sign-ins are measured, each for another email address: 20 without a User Account, 20 of User Accounts that are not active, and 20 with a wrong password for active User Accounts
+    Then the median answer times differ from each other by less than 100 ms
+
+  @BR-005
+  Scenario: An attempt that starts a block takes the same time whether or not the email address belongs to a User Account
+    When attempts that start a block are measured, each for another email address: 20 of User Accounts and 20 without a User Account
+    Then the median answer times differ from each other by less than 100 ms
+
+  @A5 @BR-006 @BR-007 @NFR-009 @C-012
+  Scenario: A sign-in from a new device sends the sign-in notification
+    Given the Staff User uses a browser that reports "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5; rv:128.0) Gecko/20100101 Firefox/128.0"
+    When the Staff User signs in as "sam.staff@example.test" with the right password and second factor
+    Then the dashboard of "Zomerkamp 2027" is shown
+    And the sign-in notification is sent to "sam.staff@example.test" with the subject "Nieuwe aanmelding bij Bar op Kamp" and the text "Dag Sam Staff, je gebruikersaccount is aangemeld op <moment> vanaf Firefox op macOS. Was jij dit niet? Neem dan contact op met een Platform Host."
+
+  @BR-006
+  Scenario: A second sign-in from the same browser sends no sign-in notification
+    Given "sam.staff@example.test" has signed in from this browser before
+    When the Staff User signs in as "sam.staff@example.test" with the right password and second factor
+    Then the dashboard of "Zomerkamp 2027" is shown
+    And no sign-in notification is sent
+
+  @BR-006
+  Scenario: Another browser is a new device
+    Given "sam.staff@example.test" has signed in from this browser before
+    And the Staff User uses another browser
+    When the Staff User signs in as "sam.staff@example.test" with the right password and second factor
+    Then a sign-in notification is sent to "sam.staff@example.test"
+
+  @BR-006
+  Scenario: A browser is known separately for each User Account
+    Given "sam.staff@example.test" has signed in from this browser before
+    When the Staff User signs in as "lars.laatst@example.test" with the right password and second factor
+    Then a sign-in notification is sent to "lars.laatst@example.test"
+
+  @BR-006
+  Scenario: A device not used for a year is a new device again
+    Given "sam.staff@example.test" has signed in from this browser before
+    And the last sign-in of "sam.staff@example.test" from this browser was 365 days ago
+    When the Staff User signs in as "sam.staff@example.test" with the right password and second factor
+    Then a sign-in notification is sent to "sam.staff@example.test"
+
+  @BR-006
+  Scenario: A device used within the year stays known
+    Given "sam.staff@example.test" has signed in from this browser before
+    And the last sign-in of "sam.staff@example.test" from this browser was 364 days ago
+    When the Staff User signs in as "sam.staff@example.test" with the right password and second factor
+    Then no sign-in notification is sent
+
+  @A10 @BR-006
+  Scenario: When the Email Service does not accept the sign-in notification, the next sign-in sends it again
+    Given the Email Service does not accept emails
+    When the Staff User signs in as "sam.staff@example.test" with the right password and second factor
+    Then the dashboard of "Zomerkamp 2027" is shown
+    When the Email Service accepts emails again
+    And the Staff User signs in as "sam.staff@example.test" with the right password and second factor
+    Then a sign-in notification is sent to "sam.staff@example.test"
+
+  @BR-007
+  Scenario Outline: The sign-in notification names the browser and operating system from the table
+    Given the Staff User uses a browser that reports "<the browser reports>"
+    When the Staff User signs in as "sam.staff@example.test" with the right password and second factor
+    Then the sign-in notification names the device "<device>"
+
+    Examples:
+      | the browser reports                                                                                                             | device                                         |
+      | Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 Edg/126.0.0.0  | Edge op Windows                                |
+      | Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 OPR/111.0.0.0  | onbekende browser op Windows                   |
+      | Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/25.0 Chrome/121.0.0.0 Mobile Safari/537.36 | onbekende browser op Android                 |
+      | Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36          | Chrome op Android                              |
+      | Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/126.0 Mobile/15E148 Safari/604.1 | Chrome op iOS                           |
+      | Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1 | Safari op iOS                          |
+      | Mozilla/5.0 (iPad; CPU OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/127.0 Mobile/15E148 Safari/605.1.15 | Firefox op iPadOS                             |
+      | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15          | Safari op macOS                                |
+      | Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0                                                          | Firefox op Linux                               |
+      | Lynx/2.9.0 libwww-FM/2.14                                                                                                       | onbekende browser op onbekend besturingssysteem |
+
+  @A6
+  Scenario: A Staff User without an Activity is signed in and told so
+    When the Staff User signs in as "nina.nieuw@example.test" with the right password and second factor
+    Then the Staff User is signed in and sees the message "Er is je nog geen activiteit toegewezen."
+    And the platform functions are not offered
+
+  @A6
+  Scenario: A Platform Host without an Activity also sees the platform functions
+    When the Staff User signs in as "paula.host@example.test" with the right password and second factor
+    Then the Staff User is signed in and sees the message "Er is je nog geen activiteit toegewezen."
+    And the platform functions are offered
+
+  @A9 @BR-004
+  Scenario: A Staff User with several Activities and none selected last chooses one
+    When the Staff User signs in as "lena.leider@example.test" with the right password and second factor
+    Then the Staff User is asked to choose one of "Winterkamp 2027" and "Zomerkamp 2027"
+    And no dashboard is shown
+    When the Staff User chooses "Winterkamp 2027"
+    Then the dashboard of "Winterkamp 2027" is shown
+    And "Winterkamp 2027" is remembered as the Activity selected last of "lena.leider@example.test"
+
+  @BR-004
+  Scenario: The Activity selected last is selected again
+    When the Staff User signs in as "lars.laatst@example.test" with the right password and second factor
+    Then the dashboard of "Winterkamp 2027" is shown
+
+  @BR-003
+  Scenario: A Pending Assignment for the email address becomes an active role at sign-in
+    When the Staff User signs in as "pim.pending@example.test" with the right password and second factor
+    Then "pim.pending@example.test" holds the role "Member" in "Winterkamp 2027"
+    And no Pending Assignment remains for "pim.pending@example.test"
+    And the Security Audit Log records the role change of "pim.pending@example.test" to "Member" in "Winterkamp 2027"
+    And the dashboard of "Winterkamp 2027" is shown
+
+  @BR-003
+  Scenario: A Pending Assignment as Primary Supervisor replaces the Primary Supervisor, who stays a Member
+    When the Staff User signs in as "bo.baas@example.test" with the right password and second factor
+    Then "bo.baas@example.test" holds the role "Primary Supervisor" in "Paaskamp 2027"
+    And "pieter.primair@example.test" holds the role "Member" in "Paaskamp 2027"
+    And the Security Audit Log records the role change of "bo.baas@example.test" to "Primary Supervisor" in "Paaskamp 2027"
+    And the Security Audit Log records the role change of "pieter.primair@example.test" to "Member" in "Paaskamp 2027"
+
+  @BR-003
+  Scenario: A replaced Primary Supervisor who loses all access no longer sees the Activity's notifications
+    When the Staff User signs in as "kim.kerst@example.test" with the right password and second factor
+    Then "kim.kerst@example.test" holds the role "Primary Supervisor" in "Kerstkamp 2027"
+    And "karel.kerst@example.test" holds no role in "Kerstkamp 2027"
+    And the Security Audit Log records that the access of "karel.kerst@example.test" to "Kerstkamp 2027" was removed
+    And the notifications of "karel.kerst@example.test" about "Kerstkamp 2027" are hidden
+
+  @BR-003
+  Scenario: The notification that an Activity has no Primary Supervisor is closed when one signs in
+    When the Staff User signs in as "hanne.herfst@example.test" with the right password and second factor
+    Then "hanne.herfst@example.test" holds the role "Primary Supervisor" in "Herfstkamp 2027"
+    And the notification that "Herfstkamp 2027" has no Primary Supervisor is closed as "Completed Elsewhere"
