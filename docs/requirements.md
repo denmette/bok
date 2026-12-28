@@ -13,10 +13,10 @@ Groups, Rooms, Name Badges and Stock Management, and online Top-ups, are outside
 | ID     | Title                                 | User Story                                                                                                                                                                                                                   | Priority | Status |
 |--------|---------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------|--------|
 | FR-001 | Submit Public Registration Request    | As a Requester, I want to submit an Activity Registration Request on the public website without a User Account, giving activity name, planned dates, location, proposed Supervisor and a contact email address, so that I can ask for an activity without signing up first. | High     | Open   |
-| FR-002 | Submit Registration Request In App    | As a Supervisor, I want to submit an Activity Registration Request from my dashboard with my known User Account details prefilled so that the Platform Host can review it with less back-and-forth.                       | Medium   | Open   |
+| FR-002 | Submit Registration Request In App    | As a Staff User, I want to submit an Activity Registration Request from my dashboard with my known User Account details prefilled so that the Platform Host can review it with less back-and-forth.                       | Medium   | Open   |
 | FR-003 | No Participant Data In Request        | As a Requester, I want the Activity Registration Request form to ask for no Participant data so that no personal data of children is collected before an activity exists.                                                 | High     | Open   |
 | FR-104 | Confirm Request Email Address         | As a Platform Host, I want a public Activity Registration Request to enter my review queue only after the Requester confirmed the contact email address through a single-use confirmation link so that every request I review has a reachable contact. | High     | Open   |
-| FR-116 | Remove Expired Registration Requests | As a Platform Host, I want an unconfirmed public Activity Registration Request removed automatically once its 7-day confirmation link has expired, while confirmed and reviewed requests stay, so that no unconfirmed contact data is kept. | Medium | Open |
+| FR-116 | Remove Expired Registration Requests | As a Platform Host, I want an unconfirmed Activity Registration Request removed automatically once its 7-day confirmation link has expired, while confirmed and reviewed requests stay, so that no unconfirmed contact data is kept. | Medium | Open |
 | FR-004 | Review Registration Requests          | As a Platform Host, I want to see all pending Activity Registration Requests, public and in-app alike, so that I can review them in one place.                                                                              | High     | Open   |
 | FR-005 | Approve Registration Request          | As a Platform Host, I want to approve an Activity Registration Request with a mandatory explanation so that the Requester knows why and what happens next.                                                                 | High     | Open   |
 | FR-006 | Reject Registration Request           | As a Platform Host, I want to reject an Activity Registration Request with a mandatory explanation so that the Requester understands the decision.                                                                         | High     | Open   |
@@ -377,3 +377,10 @@ them.
 | OQ-143   | Browser and system names       | FR-024, C-008                                      |
 | OQ-144   | Answer time measure            | NFR-013                                            |
 | OQ-145   | Browser name table             | FR-024, C-008                                      |
+| OQ-147   | Screen texts of a request      | FR-001                                             |
+| OQ-148   | Confirmation email text        | FR-104                                             |
+| OQ-149   | Unconfirmed requests limit     | FR-104                                             |
+| OQ-150   | Who submits in the application | FR-002                                             |
+| OQ-151   | Prefilled request details      | FR-002, FR-104                                     |
+| OQ-152   | Expired requests in the limit  | FR-104                                             |
+| OQ-153   | Refused email, lengths, today  | FR-001, C-012                                      |

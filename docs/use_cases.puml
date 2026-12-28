@@ -73,7 +73,7 @@ rectangle "Bar op Kamp" {
 
 ' ---------- Activity registration and setup ----------
 requester --> UC001
-supervisor --> UC001
+staff --> UC001
 host --> UC002
 host --> UC003
 host --> UC004

@@ -5,7 +5,7 @@
 **Use Case ID:** UC-044  
 **Use Case Name:** Remove Expired Registration Requests  
 **Primary Actor:** Scheduler  
-**Goal:** Remove every public Activity Registration Request whose confirmation link expired unconfirmed, so that no unconfirmed contact data is kept.  
+**Goal:** Remove every Activity Registration Request whose confirmation link expired unconfirmed, so that no unconfirmed contact data is kept.  
 **Trigger:** A new calendar day starts in the Europe/Brussels time zone, the platform default (C-022).  
 **Status:** Draft  
 
@@ -49,7 +49,7 @@
 
 ### BR-001: Only Expired Unconfirmed Requests
 
-Only a public request whose confirmation link expired before it was confirmed is removed (UC-001 BR-003); a request confirmed, reviewed or submitted from the operational application is never removed by this run.
+Only a request whose confirmation link expired before it was confirmed is removed (UC-001 BR-003), public or submitted from the operational application with another contact email address (UC-001 BR-006); a request confirmed or reviewed, or submitted from the operational application without a confirmation link, is never removed by this run.
 
 ### BR-002: No Participant Data
 

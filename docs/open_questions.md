@@ -1873,3 +1873,94 @@ Browsers on iOS report other names, other Chromium browsers also report Chrome, 
 **Status:** Open  
 
 UC-004 BR-003 gives a former Primary Supervisor who loses all access an acknowledgement-only notification that the access was removed, and UC-011 step 6 makes that replacement at sign-in, but no specification gives the text of that notification (C-012 asks for a Dutch text). Sign-in removes the access and hides the former Primary Supervisor's other notifications of the Activity, and sends no such notification until its text is given.
+
+## OQ-147: Which Dutch texts does UC-001 show on the screen?
+
+**Element:** UC-001 A2  
+**Raised by:** /use-case-implement, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+UC-001 stated no texts for the thanks after submitting, the confirmation, an expired link or the refused details, while C-012 asks for Dutch texts.
+
+**Answer:** "Bedankt. We hebben een bevestigingslink gestuurd naar <e-mailadres>. Open de link binnen 7 dagen om je aanvraag te bevestigen.", "Je aanvraag is bevestigd. De Platform Host bekijkt ze en antwoordt per e-mail.", "Deze link is niet meer geldig.", and the field messages "Vul dit veld in", "De startdatum mag niet in het verleden liggen", "De einddatum mag niet voor de startdatum liggen" and "Geef een geldig e-mailadres in".  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-001 step 5, UC-001 step 7, UC-001 A2, UC-001 A3  
+
+## OQ-148: What does the confirmation email of UC-001 say?
+
+**Element:** UC-001 BR-004  
+**Raised by:** /use-case-implement, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+Step 5 sends a confirmation link, but no subject, text or expiry wording was given.
+
+**Answer:** Subject "Bevestig je aanvraag bij Bar op Kamp", text "Hallo, bevestig je aanvraag voor de activiteit <activiteit> via deze link. De link kan één keer gebruikt worden en is geldig tot <moment>: <link> Heb je niets aangevraagd? Dan mag je deze e-mail negeren.", with the moment written as in the Invitation.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-001 BR-003, UC-001 BR-004  
+
+## OQ-149: How often may the public form send a confirmation email to one address?
+
+**Element:** UC-001 BR-005  
+**Raised by:** /use-case-implement, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+The public form sends an email to any address entered, so anyone could flood an address with confirmation emails.
+
+**Answer:** At most 3 unconfirmed requests per contact email address at a time; a further one shows the same thanks, but stores and sends nothing.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-001 BR-005, UC-001 A5  
+
+## OQ-150: Which signed-in Staff User may submit an Activity Registration Request from the dashboard?
+
+**Element:** UC-001 A1  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+A1 named "a signed-in Supervisor", while Supervisor is a role per Activity, and a new Staff User has no Activity yet.
+
+**Answer:** Any signed-in Staff User, recorded as the Requester.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-001 A1, UC-001 BR-006  
+
+## OQ-151: May the prefilled details of a request in the application be changed?
+
+**Element:** UC-001 BR-006  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+A1 skipped the confirmation because the address of the User Account is confirmed, which holds only while the address is unchanged.
+
+**Answer:** Both the proposed Supervisor and the contact email address may be changed; another contact email address needs the confirmation link like a public request.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-001 A1, UC-001 BR-006, Entity: ACTIVITY_REGISTRATION_REQUEST  
+
+## OQ-152: Does an expired request that is not removed yet count toward the limit of UC-001 BR-005?
+
+**Element:** UC-001 BR-005  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+UC-044 removes expired requests once a day, so a request can be expired and still stored.
+
+**Answer:** No; only unconfirmed requests whose link has not expired yet count.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-001 BR-005  
+
+## OQ-153: What happens to a refused confirmation email, to details that are too long, and which day is today?
+
+**Element:** UC-001 A4  
+**Raised by:** /use-case-implement, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+UC-001 did not say what a refused confirmation email leaves behind, gave no messages for details over the lengths of the entity model, and did not name the time zone of "today".
+
+**Answer:** A refused confirmation email stores nothing and shows "De bevestigingsmail kon niet verstuurd worden. Probeer het later opnieuw."; the length messages follow UC-009; today is the date in Europe/Brussels.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-001 A2, UC-001 A4, UC-001 BR-002  

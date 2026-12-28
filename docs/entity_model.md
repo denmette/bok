@@ -358,7 +358,7 @@ A request to run an Activity on the platform, without Participant data.
 | requester_id             | User Account of a Requester who submitted in the application | Long      | 19               | Optional, Foreign Key (USER_ACCOUNT.id)                    |
 | status                   | State of the request                                         | String    | 20               | Not Null, Values: Unconfirmed, Pending, Approved, Rejected |
 | confirmation_token_hash  | Securely stored token of the confirmation link               | String    | 128              | Optional, Unique                                           |
-| confirmation_sent_at     | Time the confirmation link was sent                          | DateTime  | -                | Optional                                                   |
+| confirmation_sent_at     | Time, in whole seconds, the confirmation email was handed to the Email Service | DateTime  | -                | Optional                                                   |
 | confirmed_at             | Time the Requester confirmed the address                     | DateTime  | -                | Optional                                                   |
 | submitted_at             | Time the request was submitted                               | DateTime  | -                | Not Null                                                   |
 | decided_at               | Time the Platform Host decided                               | DateTime  | -                | Optional                                                   |
@@ -368,7 +368,7 @@ A request to run an Activity on the platform, without Participant data.
 #### Constraints
 
 - planned_end_date is on or after planned_start_date, and planned_start_date is today or later when submitted (UC-001 BR-002).
-- A Public request starts Unconfirmed with confirmation_token_hash and confirmation_sent_at; an Application request starts Pending with requester_id and without them.
+- A Public request starts Unconfirmed with confirmation_token_hash and confirmation_sent_at. An Application request has requester_id; it starts Pending without them when contact_email is the email address of the Requester's User Account, and otherwise Unconfirmed with them (UC-001 BR-006).
 - An Unconfirmed request whose confirmation link expired, 7 days after confirmation_sent_at, is removed (UC-044).
 - decided_at, decided_by_id and decision_explanation are set exactly when status is Approved or Rejected; a decided request is never decided again (UC-002 BR-003).
 
@@ -992,7 +992,8 @@ Completed, Cancelled or Interrupted. Active, Completed and Interrupted always ha
 ### Activity Registration Request States
 
 Public: Unconfirmed → Pending (address confirmed within 7 days) → Approved or Rejected; Unconfirmed → removed (link
-expired, UC-044). Application: Pending → Approved or Rejected. Approved and Rejected are final.
+expired, UC-044). Application: Pending → Approved or Rejected when contact_email is the Requester's own address;
+otherwise as Public (UC-001 BR-006). Approved and Rejected are final.
 
 ### Bar Session States
 
