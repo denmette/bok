@@ -1,0 +1,100 @@
+package dev.casteels.baropkamp.booking;
+
+import jakarta.validation.Valid;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.mail.MailException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.interceptor.TransactionAspectSupport;
+import org.springframework.validation.annotation.Validated;
+
+/**
+ * Activity Registration Requests: asking the Platform Host to run a new Activity.
+ */
+@Service
+@Validated
+@Transactional(readOnly = true)
+public class ActivityRegistrationRequestService {
+
+    private static final Logger LOG = LoggerFactory.getLogger(ActivityRegistrationRequestService.class);
+
+    static final Duration CONFIRMATION_VALIDITY = Duration.ofDays(7);
+    static final int MAX_UNCONFIRMED_PER_ADDRESS = 3;
+    private static final ZoneId PLATFORM_ZONE = ZoneId.of("Europe/Brussels");
+
+    private final ActivityRegistrationRequestRepository repository;
+    private final ConfirmationMailer confirmationMailer;
+    private final Clock clock;
+
+    public ActivityRegistrationRequestService(ActivityRegistrationRequestRepository repository,
+            ConfirmationMailer confirmationMailer, Clock clock) {
+        this.repository = repository;
+        this.confirmationMailer = confirmationMailer;
+        this.clock = clock;
+    }
+
+    /**
+     * The date of today in the time zone of the platform, against which the planned start date is checked.
+     */
+    public LocalDate today() {
+        return LocalDate.now(clock.withZone(PLATFORM_ZONE));
+    }
+
+    /**
+     * UC-001 steps 3–5: stores a public request as unconfirmed after the Email Service accepted its
+     * confirmation email; A2 for invalid details, A4 when the email is not accepted, A5 at the limit.
+     * @throws InvalidPlannedDatesException A2, when the dates break UC-001 BR-002
+     */
+    @Transactional
+    public SubmitOutcome submitPublic(@Valid SubmitActivityRegistrationRequest details) {
+        SubmitActivityRegistrationRequest request = details.stripped();
+        // UC-001 BR-002: The start date is today or later, the end date on or after the start date.
+        if (request.plannedStartDate().isBefore(today())) {
+            throw new InvalidPlannedDatesException("The planned start date lies in the past");
+        }
+        if (request.plannedEndDate().isBefore(request.plannedStartDate())) {
+            throw new InvalidPlannedDatesException("The planned end date lies before the planned start date");
+        }
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        repository.lock(request.contactEmail());
+        // UC-001 BR-005: At most 3 unconfirmed requests per address; a further one shows the same thanks.
+        if (repository.countUnconfirmedSentAfter(request.contactEmail(), now.minus(CONFIRMATION_VALIDITY))
+                >= MAX_UNCONFIRMED_PER_ADDRESS) {
+            return SubmitOutcome.CONFIRMATION_SENT;
+        }
+        ConfirmationToken token = ConfirmationToken.generate();
+        // UC-001 BR-003: The link expires exactly 7 days after the hand-over, in whole seconds.
+        OffsetDateTime handoverAt = now.truncatedTo(ChronoUnit.SECONDS);
+        try {
+            confirmationMailer.sendConfirmation(request.contactEmail(), request.activityName(), token.token(),
+                    handoverAt.plus(CONFIRMATION_VALIDITY));
+        }
+        catch (MailException ex) {
+            // UC-001 A4: nothing is stored when the Email Service does not accept the email
+            LOG.warn("Confirmation email of an Activity Registration Request was not sent", ex);
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+            return SubmitOutcome.CONFIRMATION_NOT_SENT;
+        }
+        repository.insertUnconfirmedPublic(request, token.hash(), handoverAt, now);
+        return SubmitOutcome.CONFIRMATION_SENT;
+    }
+
+    /**
+     * UC-001 steps 6–7: confirms the contact email address through the link; A3 when the link is expired,
+     * used or unknown.
+     * @return whether the request is now pending
+     */
+    @Transactional
+    public boolean confirm(String token) {
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        // UC-001 BR-003: The link is single-use and valid only before its expiry moment.
+        return repository.confirm(ConfirmationToken.hash(token), now.minus(CONFIRMATION_VALIDITY), now);
+    }
+}
