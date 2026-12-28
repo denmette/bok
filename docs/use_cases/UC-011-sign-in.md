@@ -84,7 +84,7 @@
 **Flow:**
 
 1. System refuses the sign-in with the message "Te veel mislukte pogingen. Probeer opnieuw over 15 minuten." and records the Failed Sign-in in the Security Audit Log.
-2. When this attempt starts the block, System blocks password sign-in for the email address for 15 minutes (BR-002); when the address belongs to a User Account, System reports the block to every Platform Host with the acknowledgement-only Platform-Level Notification and the email of BR-008 (FR-100, C-012), and the notification stands also when the Email Service does not accept the email.
+2. When this attempt starts the block, System blocks password sign-in for the email address for 15 minutes (BR-002); when the address belongs to a User Account, System reports the block, after answering the attempt (BR-005), to every Platform Host with the acknowledgement-only Platform-Level Notification and the email of BR-008 (FR-100, C-012), and the notification stands also when the Email Service does not accept the email.
 3. Use case continues at step 2.
 
 ### A9: Activity To Choose
@@ -156,7 +156,7 @@ After sign-in, the Selected Activity is the Activity the Staff User selected las
 
 ### BR-005: No Hint Whether A User Account Exists
 
-A wrong password or second factor, a User Account that is not active, an email address without a User Account, and an identity without a linked User Account are refused with the same message and an email address without a User Account or with one that is not active is blocked in the same way as the address of an active User Account (BR-002), so the screen never reveals whether a User Account exists for an email address or identity, or which part was wrong. A password sign-in also takes the same time, within 100 ms, whether or not the email address belongs to an active User Account with a password, so the answer time reveals it neither: each of 20 password sign-ins is made for another email address, so that no block arises, and the median answer time of 20 sign-ins for addresses without a User Account, of 20 for User Accounts that are not active or have no password sign-in method, and of 20 with a wrong password for active User Accounts differ from each other by less than 100 ms.
+A wrong password or second factor, a User Account that is not active, an email address without a User Account, and an identity without a linked User Account are refused with the same message and an email address without a User Account or with one that is not active is blocked in the same way as the address of an active User Account (BR-002), so the screen never reveals whether a User Account exists for an email address or identity, or which part was wrong. A password sign-in also takes the same time, within 100 ms, whether or not the email address belongs to an active User Account with a password, so the answer time reveals it neither: each of 20 password sign-ins is made for another email address, so that no block arises, and the median answer time of 20 sign-ins for addresses without a User Account, of 20 for User Accounts that are not active or have no password sign-in method, and of 20 with a wrong password for active User Accounts differ from each other by less than 100 ms. The report of a block to the Platform Hosts (A7 step 2) is made after the answer to the attempt that starts the block, so that attempt answers in the same time as well: the median answer time of 20 attempts that start a block for addresses of User Accounts and of 20 for addresses without a User Account differ by less than 100 ms.
 
 ### BR-006: Known Device
 
