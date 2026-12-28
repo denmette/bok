@@ -14,7 +14,7 @@
 
 ## Preconditions
 
-- An Invitation was sent to the Staff User (UC-004, UC-008, UC-009 or UC-043).
+- An Invitation was sent to the Staff User (UC-004, UC-008, UC-009, UC-014 or UC-043).
 
 ## Main Success Scenario
 
@@ -23,7 +23,7 @@
 3. Staff User chooses to sign in through an Identity Provider.
 4. Identity Provider confirms the identity of the Staff User.
 5. System links the identity to the User Account, sets the User Account to active and marks the Invitation as used.
-6. System activates every Pending Assignment of the User Account, records the sign-in and the role changes in the Security Audit Log, and signs the Staff User in.
+6. System activates every Pending Assignment of the User Account, where a Pending Assignment as Primary Supervisor replaces the current Primary Supervisor of that Activity with the remaining access chosen at the appointment (UC-004 BR-003), records the sign-in and the role changes in the Security Audit Log, and signs the Staff User in.
 
 ## Alternative Flows
 
@@ -89,3 +89,7 @@ An Invitation can be used once, within 14 days of being sent. Resending it (UC-0
 ### BR-002: Second Factor For Passwords
 
 A User Account with password sign-in always has a second factor; a password alone never grants access.
+
+### BR-003: Pending Assignments Claimed On Completion
+
+Completing the Invitation turns every Pending Assignment of the email address into an active role, also one promoted to Primary Supervisor while the User Account was invited (UC-004 A7). A User Account that is already active claims no Primary Supervisor appointment here: it receives the role at once (UC-004 A8).

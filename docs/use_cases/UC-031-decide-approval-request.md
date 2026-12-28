@@ -13,11 +13,11 @@
 
 ## Preconditions
 
-- Supervisor is signed in and has a role in the Activity of the Approval Request.
+- Supervisor is signed in.
 
 ## Main Success Scenario
 
-1. Supervisor opens the notification of the Approval Request.
+1. Supervisor opens the notification of the Approval Request; when its Activity is not the Selected Activity, System first makes it the Selected Activity (UC-040 BR-005), and a Supervisor without a role in it can only acknowledge the notification (UC-040 A4).
 2. System shows the Participant, the Product, the quantity, the applicable rule, the amount, the explanation of the Member and the time left in the Bar Session.
 3. Supervisor approves the Approval Request and enters a reason.
 4. System checks that the Approval Request is still waiting for decision and that its Bar Session is open, and for an approval also that the Product is active in an active Category and that the Individual Wallet of the Participant is not negative (UC-028 BR-005).

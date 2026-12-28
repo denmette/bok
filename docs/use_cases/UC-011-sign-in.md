@@ -23,7 +23,7 @@
 3. Staff User chooses to sign in through an Identity Provider.
 4. Identity Provider confirms the identity of the Staff User.
 5. System checks that the User Account linked to the identity is active.
-6. System activates every Pending Assignment linked to the email address of the User Account and records the sign-in and any activated role in the Security Audit Log.
+6. System activates every Pending Assignment linked to the email address of the User Account, where a Pending Assignment as Primary Supervisor replaces the current Primary Supervisor of that Activity with the remaining access chosen at the appointment (UC-004 BR-003), and records the sign-in and any activated role in the Security Audit Log.
 7. System signs the Staff User in and shows the dashboard of the Selected Activity.
 
 ## Alternative Flows
@@ -51,7 +51,7 @@
 **Flow:**
 
 1. System refuses the sign-in without saying which part was wrong and records the failed attempt in the Security Audit Log.
-2. After repeated failed attempts for the User Account, System temporarily blocks further attempts and reports the repeated failures to the Platform Host.
+2. After repeated failed attempts for the User Account, System temporarily blocks further attempts and reports the repeated failures to every Platform Host as an acknowledgement-only Platform-Level Notification and an email (FR-100, NFR-014), because the block ends by itself and disabling stays a separate decision (UC-013).
 3. Use case continues at step 2.
 
 ### A4: User Account Not Active
@@ -75,14 +75,14 @@
 **Trigger:** The User Account has no role in any Activity that is not Anonymised (step 7)  
 **Flow:**
 
-1. System signs the Staff User in and states that no Activity is assigned yet; a Platform Host sees the platform functions.
+1. System signs the Staff User in and states that no Activity is assigned yet; the Staff User sees the account-wide Notification Centre (UC-040 BR-003), and a Platform Host also sees the platform functions.
 2. Use case ends.
 
 ## Postconditions
 
 ### Success Postconditions
 
-- The Staff User is signed in with the permissions of their role in the Selected Activity.
+- The Staff User is signed in with the permissions of their role in the Selected Activity, or, after A6, without a Selected Activity and with the account-wide Notification Centre.
 - Every Pending Assignment for the email address of the User Account is an active role.
 - The sign-in is recorded in the Security Audit Log.
 
@@ -103,7 +103,7 @@ Repeated failed password sign-ins for one User Account lead to rate limiting and
 
 ### BR-003: Claiming Pending Assignments
 
-At every successful sign-in, each Pending Assignment linked to the email address of the User Account (UC-008 BR-003) becomes an active role.
+At every successful sign-in, each Pending Assignment linked to the email address of the User Account (UC-008 BR-003) becomes an active role. A Primary Supervisor appointment of an active User Account does not wait for the sign-in: it replaces the Pending Assignment at once (UC-004 A8).
 
 ### BR-004: Selected Activity After Sign-in
 

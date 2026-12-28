@@ -107,6 +107,7 @@ The platform-wide account of a Staff User, one per email address, kept as an ano
 - failed_sign_in_count is 0 or more.
 - status becomes Disabled only through a Platform Host with a reason, never automatically (UC-013 BR-004).
 - At least one User Account with status Active has platform_host true (UC-013 BR-002).
+- A Disabled User Account has platform_host false and no ACTIVITY_ROLE; restoring it sets neither again (UC-013 BR-005, UC-014 BR-001).
 
 ### SIGN_IN_METHOD
 
@@ -203,7 +204,7 @@ A role a User Account holds in one Activity.
 - An Activity in status Active, Completed or Interrupted has exactly one role Primary Supervisor until it is Anonymised; the role is replaced in one operation, never removed first (UC-004 BR-003).
 - A role is held only by a User Account with status Active; disabling or deleting a User Account removes all its roles (UC-013 BR-005).
 - When a User Account that holds a Member or Assistant Supervisor role is appointed Primary Supervisor of the same Activity, its row changes to Primary Supervisor in one operation and the role change is logged (UC-004 A6, BR-005).
-- granted_by_id is empty only for a role created by claiming a Pending Assignment, whose creator is in the Security Audit Log.
+- granted_by_id is empty only for a role created by claiming a Pending Assignment, whose creator is in the Security Audit Log; a Primary Supervisor role assigned at once by the Platform Host (UC-004 A8) has the Platform Host as granted_by_id.
 
 ### PENDING_ASSIGNMENT
 
@@ -214,14 +215,15 @@ A role in an Activity recorded for an email address and not yet claimed.
 | id                          | Unique identifier                                                                           | Long      | 19               | Primary Key, Sequence                                              |
 | activity_id                 | Activity in which the role applies                                                          | Long      | 19               | Not Null, Foreign Key (ACTIVITY.id)                                |
 | email                       | Email address that claims the role, compared ignoring upper and lower case                  | String    | 254              | Not Null, Format: Email                                            |
-| role                        | Role the email address receives                                                             | String    | 30               | Not Null, Values: Primary Supervisor, Assistant Supervisor, Member |
+| role                        | Role the email address receives                                                             | String    | 30               | Not Null, Values: Primary Supervisor, Member                       |
 | former_primary_keeps_member | For a Primary Supervisor replacement: whether the former Primary Supervisor stays a Member | Boolean   | 1                | Optional                                                           |
 | created_at                  | Time the assignment was recorded                                                            | DateTime  | -                | Not Null                                                           |
 | created_by_id               | Staff User who recorded the assignment                                                      | Long      | 19               | Not Null, Foreign Key (USER_ACCOUNT.id)                            |
 
 #### Constraints
 
-- activity_id and email are unique together, ignoring upper and lower case.
+- activity_id and email are unique together, ignoring upper and lower case; appointing a Primary Supervisor for an email address that already has a Pending Assignment in the Activity changes its role to Primary Supervisor instead of adding a row, logs the change and sends a new Invitation to an invited User Account (UC-004 A7, BR-006); for an active User Account the row is replaced by the Primary Supervisor ACTIVITY_ROLE in one operation, without an Invitation (UC-004 A8).
+- role is never Assistant Supervisor: an Assistant Supervisor is appointed only from a claimed Member role (UC-019 A1).
 - former_primary_keeps_member is set exactly when role is Primary Supervisor and the Activity already has a Primary Supervisor; it is chosen explicitly, never by default (UC-004 BR-003).
 - A Pending Assignment has no foreign key to USER_ACCOUNT: it is matched by email address, so it never creates or reveals a User Account (UC-008 BR-002).
 - A Pending Assignment is removed in the same operation that creates the ACTIVITY_ROLE when it is claimed, or when it is withdrawn.
@@ -238,17 +240,27 @@ An entry in the Notification Centre of a Staff User.
 | approval_request_id | Approval Request the notification is about                           | Long      | 19               | Optional, Foreign Key (APPROVAL_REQUEST.id) |
 | notification_type   | Kind of event, for example Approval Request or Anonymisation Warning | String    | 50               | Not Null                                    |
 | message             | What happened, without Participant data                              | String    | 500              | Not Null                                    |
-| action_required     | Whether the Staff User has to act                                    | Boolean   | 1                | Not Null                                    |
+| action_required     | True when actionable, false when acknowledgement-only                | Boolean   | 1                | Not Null                                    |
+| platform_level      | Whether it was sent to the recipient as Platform Host                | Boolean   | 1                | Not Null                                    |
 | deadline            | Time by which the action is due                                      | DateTime  | -                | Optional                                    |
 | created_at          | Time the notification was added                                      | DateTime  | -                | Not Null                                    |
 | email_sent_at       | Time the matching email was handed to the Email Service              | DateTime  | -                | Optional                                    |
 | read_at             | Time the Staff User read it                                          | DateTime  | -                | Optional                                    |
-| handled_at          | Time the related task was handled                                    | DateTime  | -                | Optional                                    |
+| handled_at          | Time the related task was handled, declined or acknowledged          | DateTime  | -                | Optional                                    |
+| declined            | Whether an actionable notification was closed without acting (A5)    | Boolean   | 1                | Not Null                                    |
+| hidden_at           | Time it was hidden because the recipient lost the role it needs      | DateTime  | -                | Optional                                    |
 
 #### Constraints
 
 - message holds no Participant data; Participant details of an Approval Request are shown through approval_request_id, so they disappear with the link.
 - An actionable notification stays open while handled_at is empty (UC-040 BR-001).
+- action_required records whether the notification was actionable when it was created; whether the recipient can still act is judged from the current ACTIVITY_ROLE when it is listed or opened, and a notification whose task the recipient's current role does not allow is listed and handled as acknowledgement-only (UC-040 step 2, A4). action_required is true only when the recipient can perform a permitted action for the notification; technical notifications of a failed or delayed Anonymisation or an undeliverable warning, which the Scheduler retries, have action_required false (UC-040 BR-006).
+- Opening a notification with activity_id other than the recipient's Selected Activity sets the Selected Activity (USER_ACCOUNT.last_selected_activity_id) to activity_id first, and only when its task is an operation in that Activity for which the recipient has the ACTIVITY_ROLE it needs; a platform-level action never changes it (UC-040 BR-005).
+- platform_level is true only when the recipient has platform_host set; its message may contain the involved Staff User's name, the email address when it is needed to restore a disabled User Account, the names of the Activities involved, what happened, the deadline, the retention status and Extensions used, and the required platform-level action (UC-040 BR-004).
+- declined is true only when handled_at is set, and only when an actionable notification was declined or acknowledged without acting (UC-040 A5); acknowledging an acknowledgement-only notification leaves it false.
+- A notification with hidden_at set is never listed or opened. hidden_at is set on every platform_level notification of a User Account that loses platform_host, and on every notification that is not platform_level of an Activity whose ACTIVITY_ROLE the recipient loses, except the acknowledgement-only notification of the removal; Platform-Level Notifications do not follow Activity roles (UC-040 BR-003, BR-007).
+- No platform_level notification is created for a Disabled User Account; an open one of which no active Platform Host has a copy is added for every active Platform Host when its recipient loses platform_host (UC-040 BR-007).
+- Notifications are listed per recipient_id, whatever the Selected Activity; without an ACTIVITY_ROLE of the recipient in activity_id, opening one shows only its own fields and never data of the Activity (UC-040 BR-003).
 
 ### SECURITY_AUDIT_LOG_ENTRY
 
@@ -373,6 +385,7 @@ A record that a retention warning was sent for one Anonymisation date, so that n
 
 - activity_id, warning_type and anonymisation_date are unique together.
 - A 7 Days warning is sent only while the Activity has no Extension (UC-039 BR-002).
+- The row is inserted when the in-app warning is added, so that it is never added twice; the email of a warning is due again while the NOTIFICATION of that warning has no email_sent_at, and the next run sends only the email (UC-039 A2).
 - Warning moments are counted in calendar days in the Activity's time zone (UC-039 BR-003); a moment that was reached but whose warning was not sent stays due at the next run until the Anonymisation date (UC-039 step 2, A2).
 
 ### SCHEDULER_RUN
@@ -714,7 +727,7 @@ A financial entry that cancels, reverses or reduces an earlier Top-up or Sale, o
 - Exactly one of top_up_id, sale_id and refund_id is set, matching correction_type: every Correction refers to the original entry.
 - corrected_amount is set only for Top-up Amount, and then is greater than 0.00 with at most 2 decimals (UC-026 BR-006).
 - A Sale Reduction has at least one CORRECTION_LINE; the other types have none.
-- When the Participant of the corrected entry is removed or erased, explanation is replaced by a neutral text, so that it stays set (UC-023 A3).
+- When the Participant of the corrected entry is removed or erased, or a Correction on its Family Wallet was confirmed as referring to that Participant (UC-023 BR-008), explanation is replaced by a neutral text, so that it stays set (UC-023 A3).
 - A Correction is recorded only while its Activity is Active, Completed, Cancelled or Interrupted (UC-026 BR-004).
 
 ### CORRECTION_LINE
@@ -832,8 +845,8 @@ audit or prove a rule; no business decision is taken on them alone. **Derived** 
 | INVITATION                    | Supporting | FR-018, FR-019, FR-036, FR-112, FR-114                                                  | UC-004, UC-008, UC-009, UC-010, UC-014, UC-043                                         |
 | PASSWORD_RESET                | Supporting | FR-023                                                                                  | UC-012                                                                                 |
 | ACTIVITY_ROLE                 | Core       | FR-009, FR-010, FR-025, FR-027, FR-028, FR-033, FR-035, FR-037, FR-105, FR-115, NFR-015 | UC-004, UC-007, UC-008, UC-010, UC-011, UC-013, UC-015, UC-016, UC-019, UC-020, UC-042         |
-| PENDING_ASSIGNMENT            | Core       | FR-009, FR-035, FR-036, FR-113, FR-114, NFR-016, NFR-021                                | UC-004, UC-008, UC-010, UC-011, UC-014, UC-019, UC-042, UC-043                         |
-| NOTIFICATION                  | Supporting | FR-007, FR-075, FR-078, FR-092, FR-093, FR-094, FR-098, FR-100, FR-101, FR-113, NFR-009 | UC-002, UC-007, UC-008, UC-029, UC-030, UC-031, UC-033, UC-037, UC-038, UC-039, UC-040 |
+| PENDING_ASSIGNMENT            | Core       | FR-009, FR-035, FR-036, FR-113, FR-114, NFR-016, NFR-021                                | UC-004, UC-008, UC-010, UC-011, UC-014, UC-019, UC-020, UC-042, UC-043                 |
+| NOTIFICATION                  | Supporting | FR-007, FR-030, FR-075, FR-078, FR-092, FR-093, FR-094, FR-098, FR-100, FR-101, FR-113, NFR-009, NFR-015 | UC-002, UC-004, UC-006, UC-007, UC-008, UC-015, UC-019, UC-020, UC-029, UC-030, UC-031, UC-033, UC-037, UC-038, UC-039, UC-040 |
 | SECURITY_AUDIT_LOG_ENTRY      | Supporting | NFR-021, FR-018, FR-023, FR-025, FR-103, FR-111                                         | UC-004, UC-008, UC-009, UC-010, UC-011, UC-012, UC-013, UC-014, UC-015, UC-019, UC-020, UC-041, UC-042                 |
 | ACTIVITY_REGISTRATION_REQUEST | Core       | FR-001 to FR-007, FR-104, FR-116                                                        | UC-001, UC-002, UC-044                                                                 |
 | ACTIVITY                      | Core       | FR-008, FR-010 to FR-016, FR-089, FR-090, FR-102, FR-106, FR-107, FR-117, C-022         | UC-002, UC-003, UC-005, UC-006, UC-007, UC-016, UC-037, UC-038, UC-039                                 |
@@ -876,8 +889,8 @@ anonymisation decides the entity's end.
 | INVITATION                                        | USER_ACCOUNT              | UC-009, UC-004, UC-008, UC-014, UC-043          | Used, invalidated or expired; removed on deletion                                        |
 | PASSWORD_RESET                                    | USER_ACCOUNT              | UC-012                                          | Used or expired; removed on deletion                                                     |
 | ACTIVITY_ROLE                                     | ACTIVITY and USER_ACCOUNT | UC-004, UC-019, claim of a Pending Assignment   | UC-015, UC-020, replacement in UC-004, disabling, deletion                               |
-| PENDING_ASSIGNMENT                                | ACTIVITY                  | UC-004, UC-008, UC-019                          | Claimed (UC-010, UC-011) or withdrawn; removed on deletion of the matching account       |
-| NOTIFICATION                                      | USER_ACCOUNT              | The use case that notifies                      | Removed with its recipient or its Approval Request                                       |
+| PENDING_ASSIGNMENT                                | ACTIVITY                  | UC-004, UC-008                                  | Claimed (UC-010, UC-011, UC-004 A8) or withdrawn (UC-020 A2); removed on deletion of the matching account |
+| NOTIFICATION                                      | USER_ACCOUNT              | The use case that notifies                      | Hidden on role loss (UC-040 BR-007); removed on deletion of its recipient or with its Approval Request |
 | SECURITY_AUDIT_LOG_ENTRY                          | Platform                  | Every audited event                             | End of the documented retention period                                                   |
 | ACTIVITY_REGISTRATION_REQUEST                     | Platform                  | UC-001                                          | Removed by UC-044 when unconfirmed and expired; otherwise kept (Open point 2)            |
 | ACTIVITY                                          | Platform                  | UC-002, UC-003                                  | Status Anonymised; the row stays with its aggregated results                             |
@@ -946,9 +959,12 @@ passed; derived from expires_at, nothing is written). Used, Invalidated and Expi
 ### Pending Assignment States
 
 Pending (the row exists) → Claimed (the User Account with the same email address, not Disabled, signs in or completes
-its Invitation; the row is replaced by an ACTIVITY_ROLE in one operation) · Pending → Withdrawn (removed; logged as
+its Invitation; the row is replaced by an ACTIVITY_ROLE in one operation, and a claimed Primary Supervisor role
+replaces the current Primary Supervisor, applying former_primary_keeps_member) · Pending → Pending (role promoted
+to Primary Supervisor for an invited or disabled User Account, UC-004 A7) · Pending → Claimed at once (Primary
+Supervisor appointment of an active User Account, UC-004 A8) · Pending → Withdrawn (removed; logged as
 Assignment Withdrawn). A Pending Assignment for a disabled User Account stays Pending until the account is restored
-and signs in.
+and signs in, or, when it was never completed, completes its Invitation.
 
 ### User Account States
 
@@ -956,8 +972,8 @@ and signs in.
 |---------------------------|----------|--------------------------------------------------------------------------------------|
 | –                         | Invited  | Created by the Platform Host, or for a new email address by UC-004 or UC-008         |
 | Invited                   | Active   | Invitation completed (completed_at set)                                              |
-| Invited, Active           | Disabled | Platform Host with a reason; roles removed, sign-in methods disabled                 |
-| Disabled                  | Active   | Restored and completed_at set; sign-in methods enabled, roles not restored           |
+| Invited, Active           | Disabled | Platform Host with a reason; platform_host false, roles removed, sign-in methods disabled, Platform-Level Notifications hidden |
+| Disabled                  | Active   | Restored and completed_at set; sign-in methods enabled, platform_host and roles not restored |
 | Disabled                  | Invited  | Restored and never completed; the held Invitation is sent                            |
 | Invited, Active, Disabled | Deleted  | Self-deletion (UC-042) or erasure (UC-041), unless protected (see Roles And Access)  |
 
@@ -1020,8 +1036,9 @@ from the entries at any time; on a difference, the entries win and the differenc
 9. Every Correction refers to the original Top-up, Sale or Refund and carries an explanation; the original stays
    visible.
 10. Amounts, dates and Products of financial entries are never updated or deleted before Anonymisation; the only
-    permitted change is emptying participant_id and the wallet_id of the Individual Wallet, emptying notes and replacing
-    explanations and reasons linked to the Participant by a neutral text, when a Participant is removed or erased (NFR-017).
+    permitted change is emptying participant_id and the wallet_id of the Individual Wallet, and replacing notes,
+    explanations and reasons linked to the Participant, and Family Wallet notes and Correction explanations confirmed as referring to the
+    Participant (UC-023 BR-008), by a neutral text, without changing any balance, when a Participant is removed or erased (NFR-017).
     recorded_by_id, created_by_id and decided_by_id keep pointing to the User Account, which becomes an anonymous
     record when deleted.
 11. Purchase Limits count the units of completed Sales of the Bar Session after every Correction, without Exception
@@ -1038,7 +1055,7 @@ Personal data per field, and what each event does to it. "—" means the event d
 | Family WALLET name, FAMILY                                                                                  | Removed                       | Name replaced by a neutral name; kept while other members remain | —                                                   | —                                        | As Participant removal        |
 | participant_id of SALE, APPROVAL_REQUEST; wallet_id of TOP_UP, SALE_PAYMENT, REFUND, RESERVATION, CORRECTION_PAYMENT | Rows removed          | Emptied where they refer to the Participant or its Individual Wallet; Family Wallet links stay; amounts, dates and Products unchanged | —                                                  | —                                        | As Participant removal        |
 | SALE.participant_age                                                                                        | Removed after aggregation     | Kept, without link (Open point 1)             | —                                                   | —                                        | As Participant removal        |
-| Free text: TOP_UP.note, REFUND.note, CORRECTION.explanation, APPROVAL_REQUEST explanation and decision_reason | Removed                     | Notes emptied; explanations and reasons replaced by a neutral text (UC-023 BR-003) | —                                                   | —                                        | As Participant removal        |
+| Free text: TOP_UP.note, REFUND.note, CORRECTION.explanation, APPROVAL_REQUEST explanation and decision_reason | Removed                     | Replaced by a neutral text; Family Wallet notes only when confirmed after a whole-word first-name or surname match that ignores case and accents; other notes unchanged (UC-023 BR-003, BR-008) | —                                                   | —                                        | As Participant removal        |
 | USER_ACCOUNT email, name, disabled_reason, last_selected_activity_id                                        | —                             | —                                             | Emptied; the row stays as anonymous record, status Deleted | Kept                              | As account deletion           |
 | SIGN_IN_METHOD, KNOWN_DEVICE, INVITATION, PASSWORD_RESET, NOTIFICATION of the account                       | —                             | —                                             | Removed                                             | Sign-in methods disabled; others kept    | As account deletion           |
 | ACTIVITY_ROLE, PENDING_ASSIGNMENT of the account                                                            | Kept (Open point 7)           | —                                             | Removed                                             | Roles removed; Pending Assignments kept  | As account deletion           |
@@ -1131,7 +1148,7 @@ Recommendations for the migration layer; the unique keys among them are also con
 - **Anonymisation.** The aggregates are written once (ACTIVITY_TOTAL is unique per Activity, and its existence means
   the aggregates are stored); the removal runs in one transaction or in resumable steps that only delete; the status
   becomes Anonymised last. A repeated run after a failure gives the same result (NFR-019, UC-037 BR-006).
-- **Retention warnings.** A warning is sent only when its RETENTION_WARNING row can be inserted; an Extension changes
+- **Retention warnings.** An in-app warning is added only when its RETENTION_WARNING row can be inserted, and a missing email is sent again only while email_sent_at is empty; an Extension changes
   anonymisation_date and therefore the key of the next warning.
 - **Expired registration requests.** UC-044 deletes only Unconfirmed requests whose link expired; a second run finds
   nothing.
@@ -1147,24 +1164,15 @@ Recommendations for the migration layer; the unique keys among them are also con
 
 ## Open Points
 
-The specification does not settle these points, and the model does not decide them.
+The specification does not settle these points, and the model does not decide them. Each is tracked in
+docs/open_questions.md; none blocks the model.
 
-1. **Age-band counting after removal.** Sales of a removed Participant keep participant_age without a link; the
-   specification does not say whether they count toward the Age Band trends, nor how their distinct Participants
-   count toward the Minimum Group Size.
-2. **Registration request retention.** No retention is defined for the contact email address and proposed Supervisor
-   name of a confirmed, approved or rejected Activity Registration Request, and UC-041 does not cover a Requester
-   without a User Account.
-3. **Security Audit Log retention period.** NFR-021 requires a documented period but sets no length.
-4. **Several corrections of one entry.** Whether a Top-up can be corrected more than once, and whether
-   corrected_amount then relates to the original or to the last corrected amount, is not specified.
-5. **Several Family Wallets per Family.** A Participant has at most one Family Wallet, but whether one Family may have
-   more than one Family Wallet is not specified; the model allows it.
-6. **A Family with one member.** Whether a Family left with a single Participant after a removal or unlinking stays
-   is not specified.
-7. **Catalogue, roles and Pending Assignments after Anonymisation.** FR-097 lists what Anonymisation removes;
-   Categories, Products, Activity roles and Pending Assignments are not listed and are kept.
-8. **Granting the Platform Host role.** No use case grants USER_ACCOUNT.platform_host; only removing it is specified
-   (UC-015).
-9. **A second Primary Supervisor appointment while one is pending.** Whether it replaces an unclaimed Pending
-   Assignment for the Primary Supervisor role is not specified.
+1. **Age-band counting after removal** (OQ-083).
+2. **Registration request retention** (OQ-084).
+3. **Security Audit Log retention period** (OQ-085).
+4. **Several corrections of one entry** (OQ-086).
+5. **Several Family Wallets per Family** (OQ-087).
+6. **A Family with one member** (OQ-088).
+7. **Catalogue, roles and Pending Assignments after Anonymisation** (OQ-089).
+8. **Granting the Platform Host role** (OQ-090).
+9. **A second Primary Supervisor appointment for another email address while one is pending** (OQ-091).

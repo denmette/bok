@@ -49,7 +49,7 @@
 **Trigger:** A disabled User Account has the entered email address (step 5)  
 **Flow:**
 
-1. System sends no email and adds a notification to the Notification Centre of every Platform Host that names the Activity, the email address and the Pending Assignment.
+1. System sends no email and adds a notification to the Notification Centre of every Platform Host that names the Activity, the email address and the Pending Assignment (UC-040 BR-004).
 2. Use case continues at step 6.
 
 ### A4: Overlapping Activities
@@ -57,7 +57,7 @@
 **Trigger:** An active User Account uses the email address and its other activities share more than one calendar day with this Activity (step 5)  
 **Flow:**
 
-1. System adds an informational, non-blocking warning to the Notification Centre of every Platform Host, naming the person and the overlapping activities.
+1. System adds an informational, non-blocking warning to the Notification Centre of every Platform Host, naming the person and the overlapping activities (UC-040 BR-004).
 2. Use case continues at step 6.
 
 ### A5: Already Part Of The Team
@@ -80,7 +80,7 @@
 
 ### Success Postconditions
 
-- A Pending Assignment with the Member role in the Activity exists for the email address; it becomes an active role when the person signs in (UC-011) or completes the Invitation (UC-010) with that email address.
+- A Pending Assignment with the Member role in the Activity exists for the email address, unless the Platform Host promotes it or, for an active User Account, replaces it by the Primary Supervisor role (UC-004 A7, A8); it becomes an active role when the person signs in (UC-011) or completes the Invitation (UC-010) with that email address.
 - The Supervisor received the same confirmation whatever the state of a User Account with that address.
 - The Pending Assignment is recorded in the Security Audit Log.
 
@@ -103,7 +103,7 @@ The confirmation of step 6 is identical in content and timing, within 100 ms, wh
 
 ### BR-003: Pending Assignment By Email Address
 
-A Pending Assignment is linked to the entered email address, ignoring upper and lower case, and is claimed by the User Account with that email address at its next sign-in or when it completes its Invitation.
+A Pending Assignment is linked to the entered email address, ignoring upper and lower case, and is claimed by the User Account with that email address at its next sign-in or when it completes its Invitation. While unclaimed, the Platform Host can promote it to Primary Supervisor (UC-004 A7); it then stays the one Pending Assignment of that email address in the Activity. When the User Account is active, that appointment replaces it at once by the Primary Supervisor role (UC-004 A8).
 
 ### BR-004: Disabled User Account
 

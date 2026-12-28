@@ -23,7 +23,7 @@
 3. Platform Host chooses to restore it.
 4. System sets the User Account to active, or to invited when it was never completed, enables its stored sign-in methods and records the change in the Security Audit Log.
 5. Email Service delivers an access notification that names every Activity with a Pending Assignment, or an Invitation when the User Account was never completed.
-6. System states that former activity roles are not restored and are granted again through UC-004, UC-008 or UC-019.
+6. System states that the former Platform Host role and activity roles are not restored, and that activity roles are granted again through UC-004, UC-008 or UC-019.
 
 ## Alternative Flows
 
@@ -39,7 +39,7 @@
 
 ### Success Postconditions
 
-- The User Account is active with its stored sign-in methods working again, or invited when it was never completed, and its former activity roles are not restored.
+- The User Account is active with its stored sign-in methods working again, or invited when it was never completed, and neither its former Platform Host role nor its former activity roles are restored.
 - The person received the access notification or the Invitation for every Pending Assignment.
 
 ### Failure Postconditions
@@ -50,7 +50,7 @@
 
 ### BR-001: Roles Are Not Restored
 
-Restoring a User Account restores sign-in only; roles and access in activities are granted again explicitly by the Platform Host (UC-004), the Primary Supervisor (UC-019) or a Supervisor (UC-008). Pending Assignments recorded while the User Account was disabled are claimed at the next sign-in (UC-011 BR-003).
+Restoring a User Account restores sign-in only; the Platform Host role is not restored, and roles and access in activities are granted again explicitly by the Platform Host (UC-004), the Primary Supervisor (UC-019) or a Supervisor (UC-008). Pending Assignments recorded while the User Account was disabled are claimed at the next sign-in (UC-011 BR-003), or, for a User Account restored as invited, when it completes the Invitation (UC-010).
 
 ### BR-002: Message On Restore
 

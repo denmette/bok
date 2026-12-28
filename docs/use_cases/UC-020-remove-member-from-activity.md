@@ -20,7 +20,7 @@
 1. Supervisor opens the team of the Selected Activity.
 2. System lists the Members and Assistant Supervisors of the Activity and the Pending Assignments not yet claimed.
 3. Supervisor selects a Member or Assistant Supervisor, chooses to remove them and confirms.
-4. System removes their role in the Activity at once, records the access removal in the Security Audit Log and adds a notification to their Notification Centre.
+4. System removes their role in the Activity at once, records the access removal in the Security Audit Log and adds an acknowledgement-only notification to their Notification Centre that their access was removed, which they can still read without access to the Activity; their other notifications of the Activity are hidden, except Platform-Level Notifications (UC-040 BR-003, BR-007).
 
 ## Alternative Flows
 
@@ -34,10 +34,17 @@
 
 ### A2: Withdraw A Pending Assignment
 
-**Trigger:** Supervisor selects a Pending Assignment and withdraws it (step 3)  
+**Trigger:** Supervisor selects a Pending Assignment as Member and withdraws it (step 3)  
 **Flow:**
 
 1. System removes the Pending Assignment and records the withdrawal in the Security Audit Log; a later sign-in or Invitation with that email address grants no role in the Activity.
+2. Use case ends.
+### A3: Pending Assignment As Primary Supervisor
+
+**Trigger:** Supervisor selects a Pending Assignment as Primary Supervisor to withdraw (step 3)  
+**Flow:**
+
+1. System refuses the withdrawal and states that only the Platform Host can change the Primary Supervisor (UC-004).
 2. Use case ends.
 
 ## Postconditions

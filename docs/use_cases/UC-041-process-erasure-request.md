@@ -18,10 +18,10 @@
 ## Main Success Scenario
 
 1. Platform Host chooses to process an Erasure Request and enters the identifying details: the email address of a User Account, or the name and Activity of a Participant.
-2. System shows the matching User Account or Participants with the activities they belong to.
-3. Platform Host selects the records to erase, enters a reference of the request and confirms.
+2. System shows the matching User Account or Participants with the activities they belong to and, for each Participant, the possible Family Wallet note matches (UC-023 BR-008).
+3. Platform Host selects the records to erase, enters a reference of the request, marks which possible Family Wallet note matches of each selected Participant refer to that Participant (UC-023 BR-008), and confirms.
 4. System checks that each selected Participant can be removed (UC-023 BR-003, UC-023 BR-006) and that each selected User Account can be deleted (UC-042 BR-002).
-5. System erases the personal data of the selected records from the live data, the generated exports and the archives: a Participant is removed with the Individual Wallet, the Family relationship, the Family Wallet link, and the notes, explanations and reasons linked to the Participant as in UC-023 A3, and a User Account is deleted with its roles and access as in UC-042; the link to the person in financial entries is removed or anonymised, and their amounts, dates and Products stay unchanged (NFR-017).
+5. System erases the personal data of the selected records from the live data, the generated exports and the archives: a Participant is removed with the Individual Wallet, the Family relationship, the Family Wallet link, and the free text linked to the Participant, including the Family Wallet notes marked in step 3, as in UC-023 A3, UC-023 BR-003 and UC-023 BR-008, and a User Account is deleted with its roles and access as in UC-042; the link to the person in financial entries is removed or anonymised, and their amounts, dates and Products stay unchanged (NFR-017).
 6. System marks the erased records for exclusion when a backup is restored and records the erasure with the reference, the Platform Host and the time in the Security Audit Log, without the erased data.
 7. System shows a summary of what was erased and how the backups are handled.
 
@@ -48,7 +48,7 @@
 **Trigger:** A selected Participant has an Individual Wallet with a balance other than 0.00, an open Reservation or an open Approval Request, or is the last Participant linked to a Family Wallet that has a balance, an open Reservation or financial entries (step 4)  
 **Flow:**
 
-1. System erases nothing and shows what is resolved first: a positive balance refunded (UC-034) or otherwise resolved, a negative balance corrected (UC-026), every open Approval Request decided or cancelled, and a used Family Wallet whose last linked Participant is selected resolved first (UC-023 A5, UC-024 BR-002).
+1. System erases nothing and shows what is resolved first, by the removal rules of UC-023 BR-003 and UC-024 BR-002.
 2. Use case ends.
 
 ### A4: Protected User Account

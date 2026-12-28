@@ -9,7 +9,7 @@
 **Trigger:** Supervisor learns that money is brought for several Participants together.  
 **Status:** Draft  
 
-**Requirements:** [FR-054, FR-055](../requirements.md)
+**Requirements:** [FR-054, FR-055, FR-108, NFR-017](../requirements.md)
 
 ## Preconditions
 
@@ -124,3 +124,7 @@ Only a Supervisor links Participants to a Family Wallet or removes them; a Membe
 ### BR-005: Open Reservation Keeps The Link
 
 A Participant stays linked to a Family Wallet while an Approval Request of that Participant waits for decision with a Reservation on the Family Wallet (UC-030 A2), so that an approval never takes money from a Family Wallet the Participant no longer shares.
+
+### BR-006: Removed Participant In Family Wallet Notes
+
+When a linked Participant is removed or erased, the Family Wallet keeps its balance, and its free text and name are handled as UC-023 BR-003 and UC-023 BR-008 state: a note that may refer to the Participant is replaced only after confirmation.

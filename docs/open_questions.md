@@ -1047,3 +1047,227 @@ Removing a Participant anonymised only the links, while notes, explanations and 
 **Answer:** Free-text notes and explanations linked to the Participant are removed or anonymised: Top-up and Refund notes, Correction explanations, Approval Request explanations and the relevant Family Wallet names. Amounts, Products and dates stay, all identifiable Participant links are removed, and the financial totals are kept.  
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** UC-023 A3, UC-023 BR-003, UC-041 step 5, NFR-017, Entity: PARTICIPANT  
+
+## OQ-081: What happens to an existing Pending Assignment when its email address is appointed Primary Supervisor?
+
+**Element:** UC-004 A7  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+An email address has at most one Pending Assignment per Activity, but no flow covered an appointment while one was unclaimed.
+
+**Answer:** The existing Pending Assignment is promoted to Primary Supervisor and no second one is created; every earlier Invitation link is made invalid, a new Invitation for the Primary Supervisor role is sent, the change is recorded in the Security Audit Log, and an Activity keeps at most one Primary Supervisor.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-004 A7, UC-004 BR-006, UC-008 BR-003, UC-010 step 6, FR-009, Glossary: Pending Assignment, Entity: PENDING_ASSIGNMENT; refined by OQ-092 for an active User Account  
+
+## OQ-082: What happens to Family Wallet notes that name a removed or erased Participant?
+
+**Element:** UC-023 A3  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+Only notes on the Individual Wallet were covered; a Family Wallet note could still name the removed Participant.
+
+**Answer:** Family Wallet notes that identify the Participant are anonymised or replaced by a neutral text, as are Top-up and Refund notes, Correction explanations and Approval Request explanations or reasons linked to the Participant. Amounts, dates, Products and the Family Wallet balance stay unchanged, and notes or data of other Participants are not removed.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-023 A3, UC-023 BR-003, UC-024 BR-006, UC-041 step 5, NFR-017, Entity: WALLET; refined by OQ-093, which replaces a Family Wallet note only after confirmation  
+
+## OQ-083: Do Sales of a removed Participant count in the Age Band trends and the Minimum Group Size?
+
+**Element:** Entity: AGE_BAND_TREND  
+**Raised by:** /entity-model, 2026-12-28  
+**Blocking:** No  
+**Status:** Open  
+
+Sales of a removed Participant keep the age without a link to the Participant; the specification does not say whether they count toward the Age Band trends, nor how their distinct Participants count toward the Minimum Group Size.
+
+## OQ-084: How long are the contact details of a decided Activity Registration Request kept?
+
+**Element:** Entity: ACTIVITY_REGISTRATION_REQUEST  
+**Raised by:** /entity-model, 2026-12-28  
+**Blocking:** No  
+**Status:** Open  
+
+No retention is defined for the contact email address and proposed Supervisor name of a confirmed, approved or rejected request, and UC-041 does not cover a Requester without a User Account.
+
+## OQ-085: How long is the Security Audit Log kept?
+
+**Element:** NFR-021  
+**Raised by:** /entity-model, 2026-12-28  
+**Blocking:** No  
+**Status:** Open  
+
+NFR-021 requires a documented retention period but sets no length.
+
+## OQ-086: Can a Top-up be corrected more than once?
+
+**Element:** Entity: CORRECTION  
+**Raised by:** /entity-model, 2026-12-28  
+**Blocking:** No  
+**Status:** Open  
+
+Whether a Top-up can be corrected more than once, and whether a corrected amount then relates to the original or to the last corrected amount, is not specified.
+
+## OQ-087: Can one Family have more than one Family Wallet?
+
+**Element:** Entity: WALLET  
+**Raised by:** /entity-model, 2026-12-28  
+**Blocking:** No  
+**Status:** Open  
+
+A Participant is linked to at most one Family Wallet, but whether one Family may have several Family Wallets is not specified.
+
+## OQ-088: Does a Family with a single Participant remain?
+
+**Element:** Entity: FAMILY  
+**Raised by:** /entity-model, 2026-12-28  
+**Blocking:** No  
+**Status:** Open  
+
+Whether a Family left with one Participant after a removal or unlinking stays a Family is not specified.
+
+## OQ-089: What happens to the catalogue, roles and Pending Assignments at Anonymisation?
+
+**Element:** UC-037 step 3  
+**Raised by:** /entity-model, 2026-12-28  
+**Blocking:** No  
+**Status:** Open  
+
+FR-097 lists what Anonymisation removes; Categories, Products, Activity roles and Pending Assignments are not listed and are kept.
+
+## OQ-090: Who grants the Platform Host role?
+
+**Element:** Entity: USER_ACCOUNT.platform_host  
+**Raised by:** /entity-model, 2026-12-28  
+**Blocking:** No  
+**Status:** Open  
+
+No use case grants the Platform Host role; only removing it is specified (UC-015).
+
+## OQ-091: What happens when a Primary Supervisor is appointed for another email address while one is pending?
+
+**Element:** UC-004 A4  
+**Raised by:** /entity-model, 2026-12-28  
+**Blocking:** No  
+**Status:** Open  
+
+A Pending Assignment as Primary Supervisor can exist for one email address while the Platform Host appoints a different email address; whether the new appointment withdraws the unclaimed one is not specified, and two claims could conflict with UC-004 BR-001.
+
+## OQ-092: What happens when an active User Account with an unclaimed Pending Assignment is appointed Primary Supervisor?
+
+**Element:** UC-004 A8  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+UC-004 A7 covered invited and disabled User Accounts only; an active User Account can still hold an unclaimed Pending Assignment from UC-008.
+
+**Answer:** The Primary Supervisor role is assigned at once, replacing the Pending Assignment and any previous Activity role; no second User Account, Pending Assignment or Invitation is created; the person receives an in-app notification and an email; the role change is recorded in the Security Audit Log; and an Activity keeps at most one Primary Supervisor.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-004 A8, UC-004 BR-006, UC-008 BR-003, UC-010 BR-003, UC-011 BR-003, FR-009, Glossary: Pending Assignment, Entity: PENDING_ASSIGNMENT  
+
+## OQ-093: How is decided that a Family Wallet note refers to a removed or erased Participant?
+
+**Element:** UC-023 BR-008  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+The specification replaced Family Wallet notes that name the Participant without saying who or what decides that a note does.
+
+**Answer:** System suggests possible matches using the Participant's first name or surname; the match is a suggestion only, never proof. The Supervisor confirms which notes refer to the Participant, only confirmed notes are replaced by a neutral text, and no note is changed without confirmation. Unrelated notes, amounts, dates and Products stay unchanged.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-023 A3, UC-023 BR-008, UC-024 BR-006, UC-041 step 3, NFR-017, Glossary: Possible Note Match, Entity: CORRECTION  
+
+## OQ-094: How does the automatic Family Wallet note matching work?
+
+**Element:** UC-023 BR-008  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+"Contains the first name or surname" did not say whether case, accents and parts of words count, so two implementations would suggest different notes.
+
+**Answer:** Matching ignores upper and lower case and accents and matches whole words only, never a substring: "Jan" matches "Jan is mentioned" but not "January". A match is only a suggestion; the Supervisor confirms during a Participant removal and the Platform Host during an erasure, and only confirmed matches are replaced by a neutral text.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-023 BR-008, UC-041 step 3, NFR-017, Glossary: Possible Note Match, Entity: CORRECTION  
+
+## OQ-095: Which notifications does a Platform Host see outside the Selected Activity?
+
+**Element:** UC-040 step 2  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+Notifications were limited to the Selected Activity, while a Platform Host cannot select an Activity without an Activity role, which hid action-required notifications.
+
+**Answer:** Platform Host notifications are platform-level and not limited by the Selected Activity. Without an Activity role, the Platform Host may open them and sees only the Activity name, notification type, deadline, retention status, Extensions used and the required platform-level action; never Participant data, Wallets, Sales or other operational details. The Platform Host can acknowledge or handle the notification but cannot use Supervisor-only operations without the Activity role.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-040 step 2, UC-040 A3, UC-040 BR-003, FR-030, NFR-015, Glossary: Platform-Level Notification, Entity: NOTIFICATION; refined by OQ-096 and OQ-097  
+
+## OQ-096: Is the Notification Centre limited to the Selected Activity?
+
+**Element:** UC-040 step 2  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+Notifications were listed for the Selected Activity only, so a removed Member, a Requester with a rejected request and a Staff User without any Activity never saw theirs.
+
+**Answer:** The Notification Centre is account-wide. A Staff User sees the notifications of their account without a Selected Activity, after losing access to the Activity, after their role was removed and for a rejected Activity Registration Request. A notification may contain Activity context, but opening it never grants access to operational Activity data; without an Activity role it can be read and acknowledged only. Platform-Level Notifications stay visible to Platform Hosts whatever the Selected Activity.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-040 step 2, UC-040 A1, UC-040 BR-003, UC-011 A6, UC-016 BR-002, UC-020 step 4, FR-030, FR-098, NFR-009, NFR-015, Glossary: Notification Centre, Entity: NOTIFICATION; refined by OQ-099 for removed roles  
+
+## OQ-097: Which metadata may a Platform-Level Notification show?
+
+**Element:** UC-040 BR-004  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+The allowed metadata left out the email address and person that UC-008 A3, UC-008 A4 and UC-043 A2 name, so a Platform Host could not tell which account to restore.
+
+**Answer:** A Platform Host may see the staff-account and Activity metadata needed for platform administration: the involved Staff User's name, the email address when needed to restore a disabled account, the involved Activity names, what happened, deadlines and required platform-level actions; never Participant data, Wallets, Sales or other operational details without an Activity role. The action is either performable by the Platform Host or acknowledgement-only when the Platform Host cannot perform the Activity operation.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-040 A3, UC-040 BR-004, UC-008 A3, UC-008 A4, UC-039 A1, NFR-015, Glossary: Platform-Level Notification, Entity: NOTIFICATION  
+
+## OQ-098: What happens when an actionable notification of another Activity is opened?
+
+**Element:** UC-040 step 4  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+With an account-wide Notification Centre, a Staff User could open an actionable notification of Activity B while Activity A is selected, and acknowledgement-only notifications had no place in the notification model.
+
+**Answer:** The Selected Activity switches to Activity B before the task is shown or performed, Activity-B operational data is shown only then, and the action is allowed only with the required role in Activity B; the notification is handled by the existing rules. Without a suitable role, the notification is acknowledgement-only and does not switch the Activity. action_required is true for notifications that require a permitted action and false for acknowledgement-only ones; technical notifications follow whether the recipient can perform a meaningful action, and failed or delayed Anonymisation notifications state whether acknowledgement or action is required.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-040 step 4, UC-040 A1, UC-040 A4, UC-040 BR-005, UC-040 BR-006, UC-016 BR-003, UC-037 A1, UC-039 A2, FR-098, Glossary: Notification Centre, Glossary: Selected Activity, Entity: NOTIFICATION  
+
+## OQ-099: What happens to notifications when a User Account loses a role, is disabled or is deleted?
+
+**Element:** UC-040 BR-007  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+Platform-Level Notifications were tied to the Platform Host role while the Notification Centre stayed account-wide, so a former Platform Host would keep seeing staff email addresses and platform actions.
+
+**Answer:** A User Account that loses the Platform Host role no longer sees or acts on its Platform-Level Notifications and gets no platform metadata; the notifications are not deleted from the trail, and the remaining active Platform Hosts get them when needed. A disabled User Account cannot reach the Notification Centre and receives no new Platform-Level Notifications, while pending ones stay available to the active Platform Hosts. A deleted User Account loses its notification-recipient links; only the minimum for audit or legal obligations stays, without sensitive Platform-Level Notification content. Activity-level notifications follow the Activity roles; a former Member may still see an acknowledgement-only notification that the access was removed, without operational Activity data.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-040 BR-003, UC-040 BR-007, UC-015 step 4, UC-015 step 5, UC-013 step 4, UC-020 step 4, UC-042 step 4, FR-098, Glossary: Platform-Level Notification, Entity: NOTIFICATION  
+
+## OQ-100: Does disabling a User Account remove its Platform Host role?
+
+**Element:** UC-013 step 4  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+Disabling removed every Activity role but did not say whether the Platform Host role stays, so restoring could bring back platform rights and Platform-Level Notifications.
+
+**Answer:** Disabling removes the Platform Host role, every Activity role and all Activity access, and hides all Platform-Level Notifications; only the audit information NFR-021 requires is kept. Sign-in methods are enabled again only on restore, and neither the Platform Host role nor any Activity role is restored automatically. The last active Platform Host cannot be disabled or lose the role; a replacement Platform Host must exist first.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-013 step 4, UC-013 BR-002, UC-013 BR-005, UC-014 step 6, UC-014 BR-001, UC-015 A3, UC-042 BR-002, FR-025, FR-026, Glossary: User Account, Entity: USER_ACCOUNT  

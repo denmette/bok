@@ -19,9 +19,9 @@
 
 ## Main Success Scenario
 
-1. Scheduler starts the daily warning run.
+1. Scheduler starts the daily warning run for every Activity whose calendar day has just started in its own time zone (C-022).
 2. System selects every Activity whose Anonymisation date has not been reached and for which a warning moment of BR-002 has been reached, counted in the time zone of the Activity, while the warning for that moment and that Anonymisation date has not been sent yet.
-3. For each selected Activity in turn, System adds a warning with the Anonymisation date and the number of Extensions left to the Notification Centre of the Primary Supervisor of each selected Activity, and Email Service delivers it by email.
+3. For each selected Activity in turn, System adds a warning with the Anonymisation date and the number of Extensions left to the Notification Centre of the Primary Supervisor of each selected Activity, actionable while an Extension is left and acknowledgement-only otherwise (UC-040 BR-006), and Email Service delivers it by email.
 
 ## Alternative Flows
 
@@ -30,7 +30,7 @@
 **Trigger:** A selected Activity was Cancelled from Preparation, by a person or automatically (UC-006 A2), and has no Primary Supervisor (step 3)  
 **Flow:**
 
-1. System adds the warning to the Notification Centre of every Platform Host, and Email Service delivers it by email.
+1. System adds the warning as an acknowledgement-only Platform-Level Notification to the Notification Centre of every Platform Host, because only a Supervisor can use an Extension (UC-040 BR-004), and Email Service delivers it by email.
 2. Use case continues at step 3 with the next selected Activity.
 
 ### A2: Warning Cannot Be Sent
@@ -38,8 +38,8 @@
 **Trigger:** The warning for one selected Activity cannot be added or delivered (step 3)  
 **Flow:**
 
-1. System adds an action-required technical notification to the Notification Centre of every Platform Host, and Email Service delivers an email about the problem (FR-100).
-2. System keeps the warning of that Activity due, so that the next daily run sends it again.
+1. System adds an acknowledgement-only technical notification to the Notification Centre of every Platform Host, stating that the warning is sent again at the next daily run (UC-040 BR-006), and Email Service delivers an email about the problem (FR-100).
+2. System keeps the warning of that Activity due; the next daily run adds the in-app warning only when it was not added, and sends the email again only when it was not delivered, so that no duplicate warning is added.
 3. Use case continues at step 3 with the next selected Activity.
 
 ## Postconditions

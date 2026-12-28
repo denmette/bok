@@ -20,8 +20,8 @@
 1. Platform Host selects a User Account.
 2. System lists the platform role and every activity role of the User Account.
 3. Platform Host selects the role to remove and confirms.
-4. System removes the role at once and records the change in the Security Audit Log.
-5. System adds a notification to the Notification Centre of the Staff User that names the role and the Activity.
+4. System removes the role at once and records the change in the Security Audit Log; for the Platform Host role it hides every Platform-Level Notification of the User Account and adds any that no remaining active Platform Host has for each of them, and for an Activity role it hides the notifications of that Activity (UC-040 BR-007).
+5. System adds an acknowledgement-only notification, which is not a Platform-Level Notification, to the Notification Centre of the Staff User that names the role and, for an Activity role, the Activity, without operational data of the Activity.
 
 ## Alternative Flows
 
@@ -46,7 +46,7 @@
 **Trigger:** The selected role is the Platform Host role of the last active Platform Host (step 3)  
 **Flow:**
 
-1. System refuses the removal (UC-013 BR-002).
+1. System refuses the removal and states that another active Platform Host must exist first (UC-013 BR-002).
 2. Use case ends.
 
 ## Postconditions
@@ -65,7 +65,7 @@
 
 ### BR-001: Immediate Effect
 
-A removed role grants no access from the moment of removal.
+A removed role grants no access from the moment of removal, also not through notifications (UC-040 BR-007).
 
 ### BR-002: Primary Supervisor Kept Until Anonymisation
 

@@ -51,9 +51,9 @@
 **Flow:**
 
 1. System checks that the Individual Wallet has balance 0.00 and no open Reservation or waiting Approval Request, and that the Participant is not the last Participant linked to a Family Wallet that has a balance, an open Reservation or financial entries.
-2. System asks for confirmation and states that the personal and financial references of the Participant are anonymised first.
-3. Supervisor confirms.
-4. System removes or anonymises the link to the Participant in Sales, Top-ups, Refunds, Corrections, Approval Requests and Exceptions, and empties the notes and replaces the explanations and reasons linked to the Participant by a neutral text: the notes of Top-ups and Refunds on the Individual Wallet, the explanations of Corrections of the Participant's entries, and the explanations and reasons of the Participant's Approval Requests; their amounts, dates and Products stay unchanged and count in the totals and audit as before (NFR-017).
+2. System asks for confirmation, states that the personal and financial references of the Participant are anonymised first, and lists as possible matches the notes of Top-ups and Refunds and the explanations of Corrections on a Family Wallet the Participant is linked to that contain the first name or surname of the Participant (BR-008).
+3. Supervisor marks which possible matches refer to the Participant, if any, and confirms.
+4. System removes or anonymises the link to the Participant in Sales, Top-ups, Refunds, Corrections, Approval Requests and Exceptions, and replaces the free text linked to the Participant by a neutral text: the notes of Top-ups and Refunds on the Individual Wallet, the Family Wallet notes and explanations the Supervisor marked in step 3, the explanations of Corrections of the Participant's entries, and the explanations and reasons of the Participant's Approval Requests; unmarked possible matches, notes of other Participants and other Family Wallet notes stay unchanged, the Family Wallet balance does not change, and their amounts, dates and Products stay unchanged and count in the totals and audit as before (NFR-017).
 5. System removes the Participant, the Individual Wallet, the Family relationship and the link to a Family Wallet; a Family Wallet and its balance stay with the remaining linked Participants under a neutral name that does not identify the removed Participant, and an unused Family Wallet left without a linked Participant is removed (UC-024 A5).
 6. Use case ends.
 
@@ -156,7 +156,7 @@ A Participant without a date of birth cannot buy anything until a Supervisor com
 
 ### BR-003: Removal Anonymises First
 
-A Participant can be removed only while the Individual Wallet has balance 0.00 and no open Reservation or waiting Approval Request; a positive balance is refunded or otherwise resolved and a negative balance corrected or otherwise resolved first. After confirmation, the link to the Participant is removed or anonymised in every financial entry, the notes linked to the Participant are emptied and their explanations and reasons replaced by a neutral text, and the name of a Family Wallet the Participant was linked to is replaced by a neutral name, so that no identifiable financial history stays linked to the person; amounts, dates and Products stay unchanged (NFR-017). No money is moved into the totals of the Activity.
+A Participant can be removed only while the Individual Wallet has balance 0.00 and no open Reservation or waiting Approval Request; a positive balance is refunded or otherwise resolved and a negative balance corrected or otherwise resolved first. After confirmation, the link to the Participant is removed or anonymised in every financial entry, the notes, explanations and reasons linked to the Participant, and the Family Wallet notes confirmed as referring to the Participant (BR-008), are replaced by a neutral text, and the name of a Family Wallet the Participant was linked to is replaced by a neutral name, so that no identifiable financial history stays linked to the person; amounts, dates and Products stay unchanged (NFR-017). No money is moved into the totals of the Activity.
 
 ### BR-004: Duplicates
 
@@ -173,3 +173,7 @@ UC-024 BR-002 applies: a Participant cannot be removed while they are the last P
 ### BR-007: One Activity
 
 A Participant belongs to one Activity and is never linked to Participants of other activities.
+
+### BR-008: Possible Family Wallet Note Matches
+
+When a Participant is removed or erased, System suggests as possible matches the notes of Top-ups and Refunds and the explanations of Corrections on a Family Wallet the Participant is linked to that contain the first name or surname of the Participant as a whole word, ignoring upper and lower case and accents, never as part of a longer word: "Jan" matches "Jan is mentioned" but not "January". Letters and digits form words; spaces, hyphens, apostrophes and punctuation separate them, so "Jan" also matches "Jan-Pieter" and "Jan's". A first name or surname of several words, such as "Van den Berg", matches only as that whole sequence of words. A match is only a suggestion, never proof that a note refers to the Participant: System replaces a Family Wallet note by a neutral text only after the actor doing the removal confirmed it refers to the Participant (the Supervisor in A3, the Platform Host in an erasure, UC-041), and never changes an unconfirmed note, an amount, a date or a Product.

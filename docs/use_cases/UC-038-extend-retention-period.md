@@ -46,7 +46,7 @@
 
 ### A3: Anonymisation Date Reached
 
-**Trigger:** The Anonymisation date is today or has passed, also when the Anonymisation failed (step 4)  
+**Trigger:** The Anonymisation date is today or has passed in the time zone of the Activity, also when the Anonymisation failed (step 4)  
 **Flow:**
 
 1. System refuses the Extension and states that the Anonymisation is due or running.

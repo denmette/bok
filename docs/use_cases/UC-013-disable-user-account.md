@@ -21,7 +21,7 @@
 1. Platform Host selects the User Account and chooses to disable it.
 2. System shows every role the User Account has on the platform and in activities, and asks for the reason.
 3. Platform Host enters the reason and confirms.
-4. System removes every Activity role and all Activity access of the User Account, disables the User Account and its stored sign-in methods, signs the person out everywhere, and records the disabling with its reason and every removed role in the Security Audit Log.
+4. System removes the Platform Host role, every Activity role and all Activity access of the User Account, disables the User Account and its stored sign-in methods, signs the person out everywhere, closes its access to the Notification Centre, hides its Platform-Level Notifications and stops new ones to it, while its pending ones stay available to the active Platform Hosts (UC-040 BR-007), and records the disabling with its reason and every removed role in the Security Audit Log.
 5. Email Service delivers an email to the account holder stating that the User Account is disabled, with the reason.
 
 ## Alternative Flows
@@ -47,7 +47,7 @@
 **Trigger:** The User Account is the last active User Account with the Platform Host role (step 2)  
 **Flow:**
 
-1. System refuses to disable it.
+1. System refuses to disable it and states that another active Platform Host must exist first (BR-002).
 2. Use case ends.
 
 ### A4: Not Confirmed
@@ -70,8 +70,8 @@
 
 ### Success Postconditions
 
-- The User Account is disabled, has no Activity role and grants no access to any Activity or platform function.
-- The reason and every removed role are recorded in the Security Audit Log.
+- The User Account is disabled, has no Platform Host role and no Activity role, and grants no access to any Activity or platform function.
+- The reason and every removed role are recorded in the Security Audit Log, which keeps only what NFR-021 requires.
 - Its sign-in methods remain stored but cannot be used until the User Account is restored (UC-014).
 - Sales, Top-ups, Refunds and decisions the person recorded remain attributed to them.
 
@@ -89,7 +89,7 @@ Disabling ends every open session of the User Account at once; the stored sign-i
 
 ### BR-002: Keep One Platform Host
 
-The last active Platform Host cannot be disabled or lose the Platform Host role while no replacement exists.
+The last active Platform Host cannot be disabled or lose the Platform Host role; another active Platform Host must exist first. How a User Account is given the Platform Host role is not specified yet (OQ-090).
 
 ### BR-003: Primary Supervisor Kept Until Anonymisation
 
@@ -101,4 +101,4 @@ A Platform Host always enters a reason when disabling a User Account; only a Pla
 
 ### BR-005: Roles Removed
 
-Disabling removes every Activity role and all Activity access of the User Account; restoring it does not bring them back (UC-014 BR-001).
+Disabling removes the Platform Host role, every Activity role and all Activity access of the User Account and hides its Platform-Level Notifications (UC-040 BR-007); restoring it enables the sign-in methods only and brings none of the roles back (UC-014 BR-001).

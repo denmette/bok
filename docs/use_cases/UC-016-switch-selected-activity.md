@@ -13,7 +13,7 @@
 
 ## Preconditions
 
-- Staff User is signed in and has a role in more than one Activity.
+- Staff User is signed in and has a role in at least one Activity that is not Anonymised, also when it is the first role the Staff User received.
 
 ## Main Success Scenario
 
@@ -30,12 +30,12 @@ _None — the selector lists only activities the Staff User may open, so no step
 
 ### Success Postconditions
 
-- Every screen shows Participants, Wallets, Sales, Notifications and Approval Requests of the Selected Activity only.
+- Every screen shows Participants, Wallets, Sales and Approval Requests of the Selected Activity only; the Notification Centre stays account-wide (UC-040 BR-003).
 - The permissions in effect are those of the Staff User's role in the Selected Activity.
 
 ### Failure Postconditions
 
-- Data of one Activity is never shown or changed while another Activity is the Selected Activity.
+- Operational data of one Activity is never shown or changed while another Activity is the Selected Activity; a notification may name it (UC-040 BR-003).
 
 ## Business Rules
 
@@ -45,4 +45,8 @@ The permissions of a Staff User are evaluated for the Selected Activity; the sam
 
 ### BR-002: Activity Isolation
 
-No screen and no action reaches data of an Activity in which the Staff User has no role.
+No screen and no action reaches data of an Activity in which the Staff User has no role, except the content of a notification of the Staff User's own Notification Centre, which grants no access to the Activity (UC-040 BR-003, BR-004), and the Platform Host use cases named in NFR-015.
+
+### BR-003: Switch From A Notification
+
+Opening an actionable notification of another Activity in which the Staff User has the role its task needs makes that Activity the Selected Activity as in step 4 before any of its operational data is shown (UC-040 BR-005); otherwise the Selected Activity does not change.

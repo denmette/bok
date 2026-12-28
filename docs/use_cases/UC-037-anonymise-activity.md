@@ -7,7 +7,7 @@
 **Primary Actor:** Scheduler  
 **Secondary Actors:** Email Service, Platform Host  
 **Goal:** Remove all personal data of an Activity automatically and irreversibly, keeping only results that cannot be linked to a person.  
-**Trigger:** The Anonymisation date of an Activity is reached.  
+**Trigger:** The Anonymisation date of an Activity is reached in the time zone of the Activity.  
 **Status:** Draft  
 
 **Requirements:** [FR-089, FR-090, FR-117, FR-095, FR-096, FR-097, FR-100, NFR-019, C-017, C-019](../requirements.md)  
@@ -28,11 +28,11 @@
 
 ### A1: Anonymisation Fails Or Is Delayed
 
-**Trigger:** The removal cannot be completed (step 3)  
+**Trigger:** The removal cannot be completed, or is delayed: it has not completed when the next daily run of the Scheduler starts (step 3)  
 **Flow:**
 
 1. System keeps the Activity in its status and the stored aggregated results, so that the next attempt resumes the removal without calculating the results again.
-2. System adds an action-required notification to the Notification Centre of every Platform Host, and Email Service delivers an email about the problem to each Platform Host.
+2. System adds an acknowledgement-only notification to the Notification Centre of every Platform Host, stating that the Anonymisation failed or is delayed and that the Scheduler retries it at the next daily run (UC-040 BR-006), and Email Service delivers an email about the problem to each Platform Host.
 3. Scheduler starts the Anonymisation again at its next daily run.
 4. Use case ends.
 
@@ -70,7 +70,7 @@ Nothing kept after Anonymisation shows that a specific person took part in the A
 
 ### BR-005: Completion
 
-Anonymisation starts automatically on the Anonymisation date. Completion within 24 hours under normal circumstances is an expectation, not a pass/fail limit (NFR-019, OQ-020); what is tested is that the run starts on the date and that a failed or delayed run is reported.
+Anonymisation starts automatically on the Anonymisation date. Completion within 24 hours under normal circumstances is an expectation, not a pass/fail limit (NFR-019, OQ-020); what is tested is that the run starts on the date and that a failed or delayed run is reported. Delayed is an operational retry condition, a run not completed when the next daily run starts (A1), not a business deadline.
 
 ### BR-006: Safe Retry
 

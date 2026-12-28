@@ -138,7 +138,7 @@ The search finds only Participants of the Selected Activity.
 
 ### BR-002: Age On The Date Of The Sale
 
-The age of the Participant is calculated from the date of birth and the date of the Sale.
+The age of the Participant is calculated from the date of birth and the date of the Sale in the time zone of the Activity.
 
 ### BR-003: Units Counted For A Purchase Limit
 

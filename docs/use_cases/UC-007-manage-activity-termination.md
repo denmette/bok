@@ -57,7 +57,7 @@
 ### Success Postconditions
 
 - The Activity is Cancelled, or Interrupted when it was Active, with the Staff User who stopped it and the date recorded.
-- The Anonymisation date is 14 days after the cancellation or interruption date.
+- The Anonymisation date is 14 days after the cancellation or interruption date, plus 7 days for each Extension already used (UC-037 BR-001).
 - No Approval Request of the Activity is waiting for decision.
 - An Interrupted Activity keeps its Primary Supervisor.
 
