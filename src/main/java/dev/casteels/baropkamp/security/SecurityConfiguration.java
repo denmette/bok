@@ -22,6 +22,8 @@ class SecurityConfiguration {
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        // the fonts of the theme, which the sign-in view needs before anyone is signed in
+        http.authorizeHttpRequests(requests -> requests.requestMatchers("/css/**").permitAll());
         http.with(VaadinSecurityConfigurer.vaadin(), configurer -> configurer.loginView(SignInView.class));
         return http.build();
     }
