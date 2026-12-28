@@ -1810,3 +1810,30 @@ BR-005 covered only the screen; an address without a User Account can be refused
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** UC-011 BR-005  
 
+## OQ-142: Does a browser hold one known-device identifier or one per User Account?
+
+**Element:** UC-011 BR-006  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+With one identifier replaced at each sign-in, two Staff Users taking turns on a browser would each be a new device every time.
+
+**Answer:** One identifier per browser, shared by every User Account that signs in on it and known per User Account (KNOWN_DEVICE).  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-011 BR-006  
+
+
+## OQ-143: Which names does the sign-in notification use for the browser and operating system?
+
+**Element:** UC-011 BR-007  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+"The names the browser reports" gave no mapping a scenario could check, and a longer name had no rule.
+
+**Answer:** Edge, Chrome, Firefox or Safari, recognised in that order, and Windows, macOS, iOS, iPadOS, Android or Linux; anything else is "onbekende browser" or "onbekend besturingssysteem".  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-011 BR-007  
+

@@ -94,7 +94,7 @@
 
 1. System signs the Staff User in and asks the Staff User to choose one of these Activities; until the choice, the account-wide Notification Centre is available (UC-040 BR-003).
 2. Staff User chooses an Activity, or opens in the Notification Centre a notification that sets the Selected Activity by UC-040 BR-005, which chooses the Activity of that notification; a notification that does not set the Selected Activity, such as a platform-level action, leaves the choice open.
-3. System makes it the Selected Activity and remembers it as the Activity selected last (BR-004).
+3. System makes it the Selected Activity and remembers it as the Activity selected last (BR-004); for a choice by a notification, System opens the task of that notification instead of the dashboard (UC-040 step 4), and the use case ends there.
 4. Use case continues at step 7.
 
 ### A10: Sign-in Notification Not Sent
@@ -160,11 +160,11 @@ A wrong password or second factor, a User Account that is not active, an email a
 
 ### BR-006: Known Device
 
-A device or browser becomes known for a User Account when the User Account is completed on it (UC-010) and at every successful sign-in from it, except when the Email Service did not accept the sign-in notification of a new one (A10). A device or browser is recognised by an identifier that System stores in the browser for one year when it becomes known, and stores for another year at every successful sign-in from it (step 6), so it stays known while it is used at least once a year; a private window, a browser whose stored data was cleared, or another browser has no such identifier and is a new device. A sign-in from a known device sends no sign-in notification.
+A device or browser becomes known for a User Account when the User Account is completed on it (UC-010) and at every successful sign-in from it, except when the Email Service did not accept the sign-in notification of a new one (A10). A device or browser is recognised by one identifier per browser, which every User Account that signs in on it shares but knows separately, and which System stores in the browser for one year when it becomes known, and stores for another year at every successful sign-in from it (step 6), so it stays known while it is used at least once a year; a private window, a browser whose stored data was cleared, or another browser has no such identifier and is a new device. A sign-in from a known device sends no sign-in notification.
 
 ### BR-007: Sign-in Notification Text
 
-The sign-in notification is written in Dutch (C-012), with the subject "Nieuwe aanmelding bij Bar op Kamp" and the text "Dag <naam>, je gebruikersaccount is aangemeld op <moment> vanaf <browser en besturingssysteem>. Was jij dit niet? Neem dan contact op met een Platform Host." The moment is the moment of the sign-in, the last sign-in moment set in step 6 in whole seconds with any fraction dropped, written as in the Invitation (UC-009 BR-003), with its date, its time to the second and the time zone Europe/Brussels, for example "11 januari 2027 om 14:30:12 (Europe/Brussels)". The browser and operating system are written as "<browser> op <besturingssysteem>", with the names the browser reports, for example "Firefox op macOS", and at most 100 characters; a name the browser does not report is written as "onbekende browser" or "onbekend besturingssysteem".
+The sign-in notification is written in Dutch (C-012), with the subject "Nieuwe aanmelding bij Bar op Kamp" and the text "Dag <naam>, je gebruikersaccount is aangemeld op <moment> vanaf <browser en besturingssysteem>. Was jij dit niet? Neem dan contact op met een Platform Host." The moment is the moment of the sign-in, the last sign-in moment set in step 6 in whole seconds with any fraction dropped, written as in the Invitation (UC-009 BR-003), with its date, its time to the second and the time zone Europe/Brussels, for example "11 januari 2027 om 14:30:12 (Europe/Brussels)". The browser and operating system are written as "<browser> op <besturingssysteem>", for example "Firefox op macOS". The browser is Edge, Chrome, Firefox or Safari (C-008), recognised in that order from what the browser reports, because Edge also names Chrome and Chrome also names Safari; the operating system is Windows, macOS, iOS, iPadOS, Android or Linux. Any other browser or operating system is written as "onbekende browser" or "onbekend besturingssysteem".
 
 ### BR-008: Block Report Text
 
