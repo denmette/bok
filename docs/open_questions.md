@@ -1432,3 +1432,72 @@ C-012 requires the UI in Dutch and English, and UC-009 words every message in bo
 **Answer:** The language the browser prefers: Dutch when the browser prefers Dutch, otherwise English.  
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** C-012  
+
+## OQ-114: How does the Invitation email of UC-009 state until when its link is valid?
+
+**Element:** UC-009 step 6  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+Step 6 said the email states "the date until which the link is valid", while the Invitation expires at an exact moment, 14 days after it was sent, and the User Account belongs to no Activity whose time zone could apply. A person opening the link later on the stated date would be refused by UC-010.
+
+**Answer:** The Invitation is valid until exactly 14 days after it was sent. The email shows that exact moment, the one the system uses when it checks the link, with its date, its time and the time zone Europe/Brussels; never a calendar date alone.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-009 step 6, UC-009 BR-003  
+
+
+## OQ-115: Which Dutch words does UC-009 A1 use for the status of a User Account?
+
+**Element:** UC-009 A1  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+The Dutch message of A1 contains "status <status>", but no document gave Dutch words for the User Account statuses (C-012).
+
+**Answer:** Invited = Uitgenodigd, Active = Actief, Disabled = Uitgeschakeld, the same in the screens, the emails and the test scenarios.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-009 A1  
+
+
+## OQ-116: When is the Invitation of UC-009 recorded?
+
+**Element:** UC-009 A3  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+No step said when the Invitation is recorded, so a hand-over the Email Service refuses could leave an Invitation whose sent_at records an email that was never sent. Readings: (a) record the Invitation only after the Email Service accepted its email; (b) record it before the hand-over and record its failed status when the Email Service refuses it.
+
+**Answer:** Reading (a): the Invitation is recorded only after the Email Service accepted its email; a refused hand-over leaves the User Account in status invited without an Invitation.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-009 step 7, UC-009 A3, UC-009 BR-004  
+
+## OQ-117: Is an Invitation still valid at its expiry moment?
+
+**Element:** UC-009 BR-003  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+UC-009 BR-003 said UC-010 refuses the link at the stated moment, while UC-010 A3 refused only an Invitation "older than 14 days" and UC-010 BR-001 allowed it "within 14 days", so the two use cases disagreed at the expiry moment itself.
+
+**Answer:** An Invitation is valid strictly before its expiry moment (now < expires_at); at the expiry moment UC-010 refuses it.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-009 BR-003, UC-010 A3, UC-010 BR-001  
+
+
+## OQ-118: From which moment is the expiry of an Invitation calculated?
+
+**Element:** UC-009 BR-004  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+"At the moment of that hand-over" did not say whether the send time is when System starts the hand-over or when the Email Service accepts it, so the expiry in the email could differ from the recorded one.
+
+**Answer:** The application takes one hand-over moment (handover_at) when it hands the email to the Email Service, and expires_at = handover_at + 14 days; the email states that same expiry moment. The Invitation becomes usable only when the Email Service accepts the hand-over; a refused hand-over stores no Invitation. A later delivery moment of the provider never sets the expiry.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-009 step 6, UC-009 BR-003, UC-009 BR-004  
+

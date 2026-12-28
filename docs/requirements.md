@@ -346,3 +346,8 @@ them.
 | OQ-108   | Create User Account messages   | FR-018, C-012                                      |
 | OQ-109   | Platform Bootstrap             | FR-119, NFR-021                                    |
 | OQ-113   | Language of the screens        | C-012                                              |
+| OQ-114   | Invitation expiry in the email | FR-018, NFR-009                                    |
+| OQ-115   | Dutch User Account statuses    | C-012                                              |
+| OQ-116   | Invitation after hand-over     | FR-018                                             |
+| OQ-117   | Invitation valid before expiry | FR-018                                             |
+| OQ-118   | Invitation hand-over moment    | FR-018                                             |

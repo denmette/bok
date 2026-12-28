@@ -156,14 +156,16 @@ A single-use link, valid for 14 days, with which a person completes an invited U
 | id              | Unique identifier                              | Long      | 19               | Primary Key, Sequence                   |
 | user_account_id | Invited User Account                           | Long      | 19               | Not Null, Foreign Key (USER_ACCOUNT.id) |
 | token_hash      | Securely stored token of the link              | String    | 128              | Not Null, Unique                        |
-| sent_at         | Time the Invitation was sent                   | DateTime  | -                | Not Null                                |
-| expires_at      | End of validity, 14 days after sent_at         | DateTime  | -                | Not Null                                |
+| handover_at     | Moment the Invitation email was handed to the Email Service, in whole seconds | DateTime  | -                | Not Null                                |
+| expires_at      | Expiry moment, 14 days after handover_at; the Invitation is valid only before it | DateTime  | -                | Not Null                                |
 | used_at         | Time the Invitation was used                   | DateTime  | -                | Optional                                |
 | invalidated_at  | Time a resent Invitation made this one invalid | DateTime  | -                | Optional                                |
 
 #### Constraints
 
-- expires_at is exactly 14 days after sent_at.
+- expires_at is exactly 14 days after handover_at, and is the moment the Invitation email states (UC-009 BR-003).
+- An Invitation is valid only while the current moment is before expires_at; at expires_at and later it is refused (UC-010 BR-001).
+- An Invitation is recorded only after the Email Service accepted its email; handover_at is the moment the application handed it over, never a later delivery moment (UC-009 BR-004).
 - used_at and invalidated_at are never both set.
 - A User Account has at most one Invitation that is neither used, invalidated nor expired; sending a new one sets invalidated_at on every earlier one in the same operation (UC-043 BR-002).
 - No Invitation is sent while the User Account is Disabled; restoring a never-completed User Account sends a new Invitation and sets invalidated_at on every earlier one (UC-014 BR-002).

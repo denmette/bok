@@ -46,7 +46,7 @@
 
 ### A3: Invitation No Longer Valid
 
-**Trigger:** The Invitation is older than 14 days, already used, or replaced by a resent Invitation (step 2)  
+**Trigger:** The expiry moment of the Invitation has been reached, the Invitation is already used, or replaced by a resent Invitation (step 2)  
 **Flow:**
 
 1. System states that the Invitation is no longer valid and that the Supervisor or Platform Host who invited the Staff User can resend it (UC-043); for the Invitation of a Platform Bootstrap, that the Deployment Operator can start the Platform Bootstrap again (UC-000 A3).
@@ -84,7 +84,7 @@
 
 ### BR-001: Invitation Validity
 
-An Invitation can be used once, within 14 days of being sent. Resending it (UC-043) makes the earlier link invalid.
+An Invitation can be used once, and only before its expiry moment, 14 days after its hand-over moment (UC-009 BR-003, BR-004): at the expiry moment and later it is refused. Resending it (UC-043) makes the earlier link invalid.
 
 ### BR-002: Second Factor For Passwords
 
