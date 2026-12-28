@@ -78,6 +78,8 @@
         <dramafinder.version>2.4.0</dramafinder.version>
         <testcontainers-jooq-codegen.version>0.0.5</testcontainers-jooq-codegen.version>
         <cucumber.version>8.1.0</cucumber.version>
+        <!-- ADR-002: Argon2id for passwords through Spring Security -->
+        <bouncycastle.version>1.87</bouncycastle.version>
 
         <!-- jOOQ code generation from the Flyway migrations (needs Docker) -->
         <jooq.codegen.package>dev.casteels.baropkamp.db</jooq.codegen.package>
@@ -157,6 +159,12 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security-oauth2-client</artifactId>
+        </dependency>
+        <dependency>
+            <!-- ADR-002: Argon2PasswordEncoder needs Bouncy Castle -->
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcprov-jdk18on</artifactId>
+            <version>${bouncycastle.version}</version>
         </dependency>
 
         <!-- Email Service (C-009) -->
