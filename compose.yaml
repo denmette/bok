@@ -1,0 +1,19 @@
+# Local services; Spring Boot starts them on ./mvnw spring-boot:run (spring-boot-docker-compose) and connects
+# to PostgreSQL by itself. Test credentials only, never used outside a developer's machine.
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: baropkamp
+      POSTGRES_USER: baropkamp
+      POSTGRES_PASSWORD: baropkamp
+    ports:
+      - "5432"
+  # The Email Service: catches every email; read them at http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:latest
+    labels:
+      org.springframework.boot.ignore: "true"
+    ports:
+      - "1025:1025"
+      - "8025:8025"

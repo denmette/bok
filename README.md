@@ -46,7 +46,8 @@ under [`docs/`](docs):
 ### Prerequisites
 
 - JDK 25
-- Docker: jOOQ code generation and the integration tests start PostgreSQL in a container with Testcontainers
+- Docker: jOOQ code generation and the integration tests start PostgreSQL in a container with Testcontainers, and
+  a local run starts the services of `compose.yaml`
 
 No Maven installation is needed: `./mvnw` downloads the version the project uses.
 
@@ -63,11 +64,18 @@ No Maven installation is needed: `./mvnw` downloads the version the project uses
 ### Run
 
 ```bash
-./mvnw spring-boot:run
+./mvnw spring-boot:run        # empty database
+./mvnw spring-boot:test-run   # with the test data of src/test/resources/db/migration
 ```
 
-The application expects a PostgreSQL database; configure it with the standard `spring.datasource.*` properties, for
-example in an `application-local.properties` file that Git ignores.
+Spring Boot starts the services of `compose.yaml` itself and connects to them: PostgreSQL, and Mailpit as the Email
+Service, which catches every email at <http://localhost:8025>. This needs the `docker` command with Compose v2;
+with Podman, install the Docker CLI and the Compose plugin (`brew install docker docker-compose`) and point
+`DOCKER_HOST` at the Podman socket. Open the application at <http://localhost:8080>.
+
+With the test data, every test User Account signs in with the password and the second factor secret that
+`src/test/resources/db/migration/R__uc011_sign_in.sql` names; add the secret to an authenticator app to get the
+codes. `paula.host@example.test` is a Platform Host, `lena.leider@example.test` has two Activities to choose from.
 
 ## Project layout
 
