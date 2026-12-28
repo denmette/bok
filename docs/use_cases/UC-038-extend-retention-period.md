@@ -21,7 +21,7 @@
 1. Supervisor chooses to extend the Retention Period.
 2. System shows the current Anonymisation date and the number of Extensions used.
 3. Supervisor confirms the Extension.
-4. System checks that fewer than 2 Extensions were used and that the Anonymisation date has not passed.
+4. System checks that fewer than 2 Extensions were used and that the Anonymisation date has not been reached in the time zone of the Activity.
 5. System moves the Anonymisation date 7 days later and records the Supervisor and the time.
 6. System adds a confirmation with the new Anonymisation date to the Notification Centre of the Supervisor who used the Extension and, when that is an Assistant Supervisor, of the Primary Supervisor when the Activity has one, and Email Service delivers it by email.
 7. System adds the same confirmation to the Notification Centre of every Platform Host, and Email Service delivers it by email.

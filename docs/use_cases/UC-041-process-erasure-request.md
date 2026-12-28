@@ -21,7 +21,7 @@
 2. System shows the matching User Account or Participants with the activities they belong to.
 3. Platform Host selects the records to erase, enters a reference of the request and confirms.
 4. System checks that each selected Participant can be removed (UC-023 BR-003, UC-023 BR-006) and that each selected User Account can be deleted (UC-042 BR-002).
-5. System erases the personal data of the selected records from the live data, the generated exports and the archives: a Participant is removed with the Individual Wallet, the Family relationship and the Family Wallet link as in UC-023 A3, and a User Account is deleted with its roles and access as in UC-042; the link to the person in financial entries is removed or anonymised, and their amounts, dates and Products stay unchanged (NFR-017).
+5. System erases the personal data of the selected records from the live data, the generated exports and the archives: a Participant is removed with the Individual Wallet, the Family relationship, the Family Wallet link, and the notes, explanations and reasons linked to the Participant as in UC-023 A3, and a User Account is deleted with its roles and access as in UC-042; the link to the person in financial entries is removed or anonymised, and their amounts, dates and Products stay unchanged (NFR-017).
 6. System marks the erased records for exclusion when a backup is restored and records the erasure with the reference, the Platform Host and the time in the Security Audit Log, without the erased data.
 7. System shows a summary of what was erased and how the backups are handled.
 
@@ -48,7 +48,7 @@
 **Trigger:** A selected Participant has an Individual Wallet with a balance other than 0.00, an open Reservation or an open Approval Request, or is the last Participant linked to a Family Wallet that has a balance, an open Reservation or financial entries (step 4)  
 **Flow:**
 
-1. System erases nothing and shows what is resolved first: a positive balance refunded (UC-034) or otherwise resolved, a negative balance corrected (UC-026), every open Approval Request decided or cancelled, and the Family Wallet emptied (UC-023 A5, UC-023 A6).
+1. System erases nothing and shows what is resolved first: a positive balance refunded (UC-034) or otherwise resolved, a negative balance corrected (UC-026), every open Approval Request decided or cancelled, and a used Family Wallet whose last linked Participant is selected resolved first (UC-023 A5, UC-024 BR-002).
 2. Use case ends.
 
 ### A4: Protected User Account

@@ -20,7 +20,7 @@
 ## Main Success Scenario
 
 1. Scheduler starts the daily status run.
-2. System sets every Activity in status Preparation whose planned start date is today or earlier, whose planned end date is today or later and whose Primary Supervisor assignment is complete to status Active.
+2. System sets every Activity in status Preparation whose planned start date is today or earlier, whose planned end date is today or later and whose Primary Supervisor assignment is complete to status Active, and sets its Anonymisation date to 14 days after its planned end date (UC-037 BR-001).
 3. System sets every Activity in status Active whose planned end date lies before today to status Completed.
 4. System rejects every Approval Request still waiting for decision in an Activity that became Completed and releases its Reservation.
 5. System adds a notification with the reason "Activity ended" to the Notification Centre of the Member who created each rejected Approval Request, and marks the related Supervisor notifications as handled.

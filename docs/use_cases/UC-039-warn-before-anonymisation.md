@@ -20,7 +20,7 @@
 ## Main Success Scenario
 
 1. Scheduler starts the daily warning run.
-2. System selects every Activity without Extension whose Anonymisation date is 7 days or 2 days away, and every Activity with an Extension whose Anonymisation date is 2 days away.
+2. System selects every Activity whose Anonymisation date has not been reached and for which a warning moment of BR-002 has been reached, counted in the time zone of the Activity, while the warning for that moment and that Anonymisation date has not been sent yet.
 3. For each selected Activity in turn, System adds a warning with the Anonymisation date and the number of Extensions left to the Notification Centre of the Primary Supervisor of each selected Activity, and Email Service delivers it by email.
 
 ## Alternative Flows

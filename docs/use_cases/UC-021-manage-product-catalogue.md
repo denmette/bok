@@ -41,13 +41,13 @@
 **Trigger:** Supervisor chooses to remove a Category or Product (step 3)  
 **Flow:**
 
-1. System checks that no Sale contains the Product, or any Product of the Category.
+1. System checks that no Sale and no Approval Request contains the Product, or any Product of the Category.
 2. System removes the Category or Product.
 3. Use case ends.
 
-### A3: Removal Of A Sold Product
+### A3: Removal Of A Sold Or Requested Product
 
-**Trigger:** A Sale contains the Product, or a Product of the Category (step 3)  
+**Trigger:** A Sale or an Approval Request contains the Product, or a Product of the Category (step 3)  
 **Flow:**
 
 1. System refuses the removal and offers to set the Product or the Category to inactive instead.
@@ -55,7 +55,7 @@
 
 ### A4: Invalid Details
 
-**Trigger:** A name is missing, a price is negative or has more than 2 decimals, or a limit or minimum age is not a whole number greater than zero (step 5)  
+**Trigger:** A name is missing, a price is negative or has more than 2 decimals, or a Purchase Limit, Sale Quantity Maximum or minimum age is not a whole number greater than zero (step 5)  
 **Flow:**
 
 1. System marks each invalid detail with the reason.
@@ -71,7 +71,7 @@
 ### Failure Postconditions
 
 - Completed Sales keep the Products and prices they were recorded with.
-- No Product that appears in a Sale is removed.
+- No Category or Product that a Sale or an Approval Request refers to is removed.
 
 ## Business Rules
 
@@ -97,7 +97,7 @@ A changed price applies only to Sales recorded after the change.
 
 ### BR-006: Removal
 
-A Category or Product that a historical Sale refers to, directly or through one of its Products, is never removed; it can only be set to inactive. A Category or Product that no Sale refers to can be removed.
+A Category or Product that a historical Sale or an Approval Request refers to, directly or through one of its Products, is never removed; it can only be set to inactive, so that every Sale and Exception keeps its Product (FR-084). A Category or Product that no Sale and no Approval Request refers to can be removed.
 
 ### BR-007: Inactive Category
 

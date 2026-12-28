@@ -32,7 +32,7 @@
 **Trigger:** No User Account has the entered email address (step 5)  
 **Flow:**
 
-1. System creates a User Account in status invited for the email address.
+1. System creates a User Account in status invited for the email address and records the creation in the Security Audit Log.
 2. Email Service delivers an Invitation that names the Activity.
 3. Use case continues at step 6.
 

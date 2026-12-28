@@ -63,8 +63,9 @@
 **Trigger:** Supervisor removes a Participant from a Family Wallet to which at least one other Participant stays linked (step 3)  
 **Flow:**
 
-1. System removes the link of that Participant; the Family Wallet and its balance stay with the remaining linked Participants.
-2. Use case ends.
+1. System checks that the Participant has no Approval Request waiting for decision with a Reservation on the Family Wallet.
+2. System removes the link of that Participant; the Family Wallet and its balance stay with the remaining linked Participants.
+3. Use case ends.
 
 ### A5: Remove The Last Participant Or The Family Wallet
 
@@ -81,6 +82,13 @@
 **Flow:**
 
 1. System refuses the removal and names the reason.
+2. Use case ends.
+### A8: Reservation Still Open
+
+**Trigger:** The Participant to remove from the Family Wallet has an Approval Request waiting for decision with a Reservation on it (step 3)  
+**Flow:**
+
+1. System refuses the removal and names the Approval Request, which is decided (UC-031) or cancelled (UC-033) first.
 2. Use case ends.
 
 ## Postconditions
@@ -112,3 +120,7 @@ A Family Wallet exists only when Participants share money brought for several fa
 ### BR-004: Only Supervisors Link
 
 Only a Supervisor links Participants to a Family Wallet or removes them; a Member cannot.
+
+### BR-005: Open Reservation Keeps The Link
+
+A Participant stays linked to a Family Wallet while an Approval Request of that Participant waits for decision with a Reservation on the Family Wallet (UC-030 A2), so that an approval never takes money from a Family Wallet the Participant no longer shares.

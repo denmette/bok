@@ -85,7 +85,7 @@ A row is valid when it has a first name, a surname, and either no date of birth 
 
 ### BR-003: Duplicates
 
-A row is an exact duplicate when its first name, surname and date of birth are identical, ignoring upper and lower case, to those of an existing Participant of the Activity or of an earlier row of the file; an exact duplicate is refused and never imported. A row is a possible duplicate when its first name and surname match an existing Participant or another row but the date of birth differs or is missing; it is marked for the Supervisor's review and imported only after the Supervisor confirmed it is a different person. Participants are never merged.
+A row is an exact duplicate when its first name, surname and date of birth are present and identical, ignoring upper and lower case, to those of an existing Participant of the Activity or of an earlier row of the file; an exact duplicate is refused and never imported. A row is a possible duplicate when its first name and surname match an existing Participant or another row but the date of birth differs or is missing; it is marked for the Supervisor's review and imported only after the Supervisor confirmed it is a different person. Participants are never merged.
 
 ### BR-004: Individual Wallet
 

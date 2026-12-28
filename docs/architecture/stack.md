@@ -1,0 +1,70 @@
+# Stack
+
+**For the agent:** read before writing code. This file is the AI Unified Process record of the technical layers,
+independent of how the team documents its architecture. The Layers table says which layer skill builds and tests
+each technical layer: `/use-case-implement` runs the Skill column bottom-up, `/use-case-test` runs the Test skill
+column from the integration layer up, and `/use-case-coverage` searches for the markers in the last table.
+
+**Last updated:** 2026-12-28
+
+## Layers
+
+| Layer       | Technology                       | Skill              | Test skill              | Location                                   |
+|-------------|----------------------------------|--------------------|-------------------------|--------------------------------------------|
+| Migration   | Flyway, PostgreSQL               | `flyway-schema`    | –                       | `src/main/resources/db/migration`          |
+| Persistence | jOOQ                             | `jooq-persistence` | `jooq-persistence-test` | `dev.casteels.baropkamp.<feature>`         |
+| Client      | –                                | –                  | –                       | –                                          |
+| Service     | Spring Boot                      | `spring-service`   | `spring-service-test`   | `dev.casteels.baropkamp.<feature>`         |
+| API         | –                                | –                  | –                       | –                                          |
+| UI          | Vaadin Flow                      | `vaadin-flow-ui`   | `vaadin-flow-ui-test`   | `dev.casteels.baropkamp.<feature>.ui`      |
+| E2E         | Playwright for Java (Vaadin)     | –                  | `vaadin-e2e-test`       | `src/test/java/dev/casteels/baropkamp/e2e` |
+
+The technologies follow the constraints of `docs/requirements.md`: Java 25 (C-001), Spring Boot (C-002), Vaadin Flow
+(C-003), jOOQ (C-004), Flyway (C-005) and PostgreSQL (C-006). Vaadin Flow calls the service layer directly and is
+the only entry point for people (C-007: no native app), so the project has no API layer. The Email Service and the
+Identity Provider of the use cases are reached through Spring Boot's mail support and Spring Security's sign-in
+configuration, not through an adapter of a provider contract, so the project has no Client layer.
+
+**Integration layer:**
+
+| Use case offered through | Tested in | Test skill            |
+|--------------------------|-----------|-----------------------|
+| UI                       | UI        | `vaadin-flow-ui-test` |
+| Service                  | Service   | `spring-service-test` |
+
+A use case is tested in the first row its `**Layers:**` line names, or in the first row when it has no such line. The
+time-triggered use cases of the Scheduler (UC-006, UC-029, UC-037, UC-039 and UC-044) are offered through the
+service alone and name `Service` on their `**Layers:**` line. That layer's tests run in process
+against the real database and exercise every layer below it, so `/use-case-test` runs its test skill and the ones
+above it and writes no tests of their own for the layers below unless a run names them
+(`/use-case-test UC-001 persistence`).
+
+**E2E scope:** Test cases only
+
+`Test cases only`: browser tests are written for the TC-* journeys alone, and a use case is tested in its
+integration layer.
+
+## Module layout
+
+Flat single Maven module with root package `dev.casteels.baropkamp`, one package per business area (for example
+`account`, `activity`, `catalogue`, `participant`, `wallet`, `bar`, `anonymisation`). Each feature package holds its
+service and repository classes, and its Vaadin Flow views in a `ui` subpackage. Flyway migrations live in
+`src/main/resources/db/migration`; tests mirror the main packages under `src/test/java`.
+
+## Commands
+
+| Purpose            | Command                       |
+|--------------------|-------------------------------|
+| Build              | `./mvnw verify`               |
+| Unit tests         | `./mvnw test`                 |
+| Integration tests  | `./mvnw verify`               |
+| End-to-end tests   | `./mvnw verify -Pe2e`         |
+
+## Markers
+
+Each layer skill keeps its own rows here: on every run it checks that the rows for its layer match its marker
+reference and corrects them. Do not edit the rows by hand; rerun the layer skill instead.
+
+| Layer | Skill | Kind | Marker to grep for |
+|-------|-------|------|--------------------|
+| All   | –     | Code | `// UC-XXX BR-YYY:` directly above the method, query condition, or validator that enforces the rule |

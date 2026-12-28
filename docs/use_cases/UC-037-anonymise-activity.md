@@ -21,7 +21,7 @@
 
 1. Scheduler starts the Anonymisation of the Activity.
 2. System calculates and stores the aggregated results: totals of Top-ups, Sales, Refunds and remaining balance, units and revenue per Product, and Product trends per Age Band for every Age Band with Sales to at least 10 distinct Participants, each Sale counted in the Age Band of the Participant's age on the date of the Sale, unless a previous attempt already stored them.
-3. System removes every Participant and all Participant-level financial history of the Activity: Individual Wallets and Family Wallets with their Participant links, Top-ups, Sales and their lines, Refunds, Reservations, Approval Requests, Exceptions and Corrections, with their notes and explanations.
+3. System removes every Participant and all Participant-level financial history of the Activity: Families, Individual Wallets and Family Wallets with their Participant links, Bar Sessions, the notifications about Approval Requests, Top-ups, Sales and their lines, Refunds, Reservations, Approval Requests, Exceptions and Corrections, with their notes and explanations.
 4. System sets the Activity to status Anonymised, records the date, and keeps only the aggregated results.
 
 ## Alternative Flows

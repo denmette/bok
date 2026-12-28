@@ -33,7 +33,7 @@
 **Trigger:** No User Account has the entered email address (step 4)  
 **Flow:**
 
-1. System creates a User Account in status invited for the person and records a Pending Assignment as Primary Supervisor.
+1. System creates a User Account in status invited for the person, records a Pending Assignment as Primary Supervisor, and records the creation and the Pending Assignment in the Security Audit Log.
 2. Email Service delivers an Invitation that names the Activity.
 3. Use case ends.
 
@@ -42,7 +42,7 @@
 **Trigger:** A User Account in status invited has the entered email address (step 4)  
 **Flow:**
 
-1. System records a Pending Assignment as Primary Supervisor for that User Account.
+1. System records a Pending Assignment as Primary Supervisor for that User Account and records it in the Security Audit Log.
 2. Email Service delivers a new single-use Invitation that names the Activity and is valid for 14 days, and System makes every earlier Invitation link of that User Account invalid at once (UC-043 BR-002).
 3. Use case ends.
 
@@ -51,7 +51,7 @@
 **Trigger:** A disabled User Account has the entered email address (step 4)  
 **Flow:**
 
-1. System records a Pending Assignment as Primary Supervisor for that User Account, sends no email, and states that the User Account is disabled and that restoring it (UC-014) sends the notification.
+1. System records a Pending Assignment as Primary Supervisor for that User Account and in the Security Audit Log, sends no email, and states that the User Account is disabled and that restoring it (UC-014) sends the notification.
 2. Use case ends.
 
 ### A4: Replace The Current Primary Supervisor
@@ -70,6 +70,13 @@
 
 1. System refuses the entry and marks the email address.
 2. Use case continues at step 3.
+### A6: Existing Role In The Activity
+
+**Trigger:** The active User Account already has a Member or Assistant Supervisor role in the Activity (step 4)  
+**Flow:**
+
+1. System replaces that role with the Primary Supervisor role in one operation, so that the User Account keeps one role in the Activity, and records the role change in the Security Audit Log.
+2. Use case continues at step 6.
 
 ## Postconditions
 
@@ -78,6 +85,7 @@
 - The Activity has exactly one Primary Supervisor and is available to that person.
 - A replaced Primary Supervisor no longer has that role and has exactly the remaining access the Platform Host chose.
 - The role change is recorded in the Security Audit Log.
+- A User Account that had a Member or Assistant Supervisor role in the Activity has only the Primary Supervisor role there (A6).
 - After A1, A2 or A3, a Pending Assignment as Primary Supervisor exists instead; it becomes the role when the person completes the Invitation (UC-010), signs in (UC-011) or, for a disabled User Account, is restored (UC-014) and signs in.
 
 ### Failure Postconditions
@@ -104,3 +112,7 @@ The former Primary Supervisor loses that role when the replacement assignment is
 ### BR-004: Pending Assignment
 
 An appointment of a User Account in status invited or disabled is a Pending Assignment. It becomes the active role when the person completes the Invitation (UC-010) or signs in (UC-011); for a disabled User Account no email is sent until it is restored (UC-014).
+
+### BR-005: Existing Role Replaced
+
+A User Account has one role per Activity. When the appointed User Account already is a Member or Assistant Supervisor of the Activity, that role is replaced by the Primary Supervisor role and the old role is removed; BR-001 still applies.

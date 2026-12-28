@@ -41,7 +41,7 @@
 **Flow:**
 
 1. Supervisor selects the Participants that belong to one Family, or unlinks a Participant from its Family.
-2. System checks that a Participant to unlink is not linked to a Family Wallet.
+2. System checks that a Participant to link is not a member of another Family, and that a Participant to unlink is not linked to a Family Wallet.
 3. System stores the Family relationship; no Wallet changes.
 4. Use case ends.
 
@@ -53,8 +53,8 @@
 1. System checks that the Individual Wallet has balance 0.00 and no open Reservation or waiting Approval Request, and that the Participant is not the last Participant linked to a Family Wallet that has a balance, an open Reservation or financial entries.
 2. System asks for confirmation and states that the personal and financial references of the Participant are anonymised first.
 3. Supervisor confirms.
-4. System removes or anonymises the link to the Participant in Sales, Top-ups, Refunds, Corrections, Approval Requests and Exceptions; their amounts, dates and Products stay unchanged and count in the totals and audit as before (NFR-017).
-5. System removes the Participant, the Individual Wallet, the Family relationship and the link to a Family Wallet; a Family Wallet and its balance stay with the remaining linked Participants, and an unused Family Wallet left without a linked Participant is removed (UC-024 A5).
+4. System removes or anonymises the link to the Participant in Sales, Top-ups, Refunds, Corrections, Approval Requests and Exceptions, and empties the notes and replaces the explanations and reasons linked to the Participant by a neutral text: the notes of Top-ups and Refunds on the Individual Wallet, the explanations of Corrections of the Participant's entries, and the explanations and reasons of the Participant's Approval Requests; their amounts, dates and Products stay unchanged and count in the totals and audit as before (NFR-017).
+5. System removes the Participant, the Individual Wallet, the Family relationship and the link to a Family Wallet; a Family Wallet and its balance stay with the remaining linked Participants under a neutral name that does not identify the removed Participant, and an unused Family Wallet left without a linked Participant is removed (UC-024 A5).
 6. Use case ends.
 
 ### A4: Participant Still In A Family Wallet
@@ -121,6 +121,13 @@
 
 1. System marks each invalid detail with the reason.
 2. Use case continues at step 3.
+### A12: Member Of Another Family
+
+**Trigger:** A Participant to link is already a member of another Family (step 3)  
+**Flow:**
+
+1. System refuses the link, names the other Family, and states that the Participant is unlinked from it first.
+2. Use case ends.
 
 ## Postconditions
 
@@ -149,7 +156,7 @@ A Participant without a date of birth cannot buy anything until a Supervisor com
 
 ### BR-003: Removal Anonymises First
 
-A Participant can be removed only while the Individual Wallet has balance 0.00 and no open Reservation or waiting Approval Request; a positive balance is refunded or otherwise resolved and a negative balance corrected or otherwise resolved first. After confirmation, the link to the Participant is removed or anonymised in every financial entry, so that no identifiable financial history stays linked to the person; amounts, dates and Products stay unchanged (NFR-017). No money is moved into the totals of the Activity.
+A Participant can be removed only while the Individual Wallet has balance 0.00 and no open Reservation or waiting Approval Request; a positive balance is refunded or otherwise resolved and a negative balance corrected or otherwise resolved first. After confirmation, the link to the Participant is removed or anonymised in every financial entry, the notes linked to the Participant are emptied and their explanations and reasons replaced by a neutral text, and the name of a Family Wallet the Participant was linked to is replaced by a neutral name, so that no identifiable financial history stays linked to the person; amounts, dates and Products stay unchanged (NFR-017). No money is moved into the totals of the Activity.
 
 ### BR-004: Duplicates
 
@@ -157,7 +164,7 @@ The duplicate definitions of UC-022 BR-003 apply to manual entry too. An exact d
 
 ### BR-005: Family Relationship
 
-Participants can be linked as Family members without sharing a Family Wallet; a Family relationship moves no money. The Family relationship of a Participant cannot be removed while the Participant is linked to a Family Wallet (UC-024 BR-003).
+Participants can be linked as Family members without sharing a Family Wallet; a Family relationship moves no money. A Participant is a member of at most one Family; a member of another Family is unlinked from it first. The Family relationship of a Participant cannot be removed while the Participant is linked to a Family Wallet (UC-024 BR-003).
 
 ### BR-006: Last Participant Of A Family Wallet
 

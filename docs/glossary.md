@@ -48,7 +48,7 @@
 | Sale | The recorded purchase of one or more Products by a Participant, paid from a Wallet, with quantities, prices, total, time and the Staff User who recorded it. | Order, Consumption |
 | Sale Quantity Maximum | The maximum number of units of one Product in a single Sale, set by the Activity's multiple-units setting or per Product; separate from a Purchase Limit. |  |
 | Scheduler | The platform's clock that starts the time-triggered use cases: daily status runs, removal of expired Activity Registration Requests, Bar Session closing, warnings and Anonymisation. |  |
-| Security Audit Log | The record of sign-ins, failed sign-ins, role changes, Pending Assignments, account disabling, restoring and deletion, and access removals, kept only as long as necessary for security, incident investigation and legal obligations. | Audit Trail |
+| Security Audit Log | The record of sign-ins, failed sign-ins, User Account creation, password changes, role changes, Pending Assignments, account disabling, restoring and deletion, and access removals, kept only as long as necessary for security, incident investigation and legal obligations. | Audit Trail |
 | Selected Activity | The Activity a Staff User has chosen in the activity selector; every screen shows data of this Activity only. | Current Activity |
 | Staff User | A person with a User Account who holds a role on the platform or in an Activity: Platform Host, Supervisor or Member. |  |
 | Supervisor | A Staff User responsible for an Activity, either the Primary Supervisor or an Assistant Supervisor; manages Participants, catalogue, Wallets, Refunds, Corrections and Exceptions. | Leader |

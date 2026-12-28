@@ -19,7 +19,7 @@
 ## Main Success Scenario
 
 1. Staff User opens the link of the Invitation.
-2. System checks that the Invitation is valid and unused, shows the name and email address of the User Account, and offers the sign-in methods: Identity Provider, Passkey, or password with a second factor.
+2. System checks that the Invitation is valid, unused and not replaced by a resent Invitation, and that the User Account is not disabled, shows the name and email address of the User Account, and offers the sign-in methods: Identity Provider, Passkey, or password with a second factor.
 3. Staff User chooses to sign in through an Identity Provider.
 4. Identity Provider confirms the identity of the Staff User.
 5. System links the identity to the User Account, sets the User Account to active and marks the Invitation as used.
@@ -44,9 +44,9 @@
 2. System stores the password securely and confirms the second factor.
 3. Use case continues at step 5.
 
-### A3: Invitation Expired Or Used
+### A3: Invitation No Longer Valid
 
-**Trigger:** The Invitation is older than 14 days or already used (step 2)  
+**Trigger:** The Invitation is older than 14 days, already used, or replaced by a resent Invitation (step 2)  
 **Flow:**
 
 1. System states that the Invitation is no longer valid and that the Supervisor or Platform Host who invited the Staff User can resend it (UC-043).
@@ -59,6 +59,13 @@
 
 1. System keeps the Invitation unused.
 2. Use case continues at step 3.
+### A5: Disabled User Account
+
+**Trigger:** The User Account of the Invitation is disabled (step 2)  
+**Flow:**
+
+1. System refuses the Invitation, keeps it unused and the User Account disabled, and states that a Platform Host decides whether the User Account is restored (UC-014).
+2. Use case ends.
 
 ## Postconditions
 

@@ -1021,3 +1021,29 @@ FR-101 sends general Activity emails to the Primary Supervisor only.
 **Answer:** The Supervisor who used the Extension, the Primary Supervisor when an Assistant Supervisor used it, and every Platform Host. This is an explicit exception to FR-101.  
 **Answered by:** Maarten Casteels, 2026-12-27  
 **Resolved in:** UC-038 BR-004, FR-093, FR-094, FR-101  
+
+## OQ-079: What happens to an existing role when its User Account is appointed Primary Supervisor?
+
+**Element:** UC-004 A6  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+A User Account holds one role per Activity, but appointing a Member or Assistant Supervisor of the same Activity as Primary Supervisor had no flow.
+
+**Answer:** The existing Member or Assistant Supervisor role is replaced by the Primary Supervisor role, the old role is removed, and the role change is recorded in the Security Audit Log; an Activity keeps at most one Primary Supervisor.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-004 A6, UC-004 BR-005, Entity: ACTIVITY_ROLE  
+
+## OQ-080: What happens to free text linked to a removed or erased Participant?
+
+**Element:** UC-023 A3  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+Removing a Participant anonymised only the links, while notes, explanations and a Family Wallet name could still name the Participant.
+
+**Answer:** Free-text notes and explanations linked to the Participant are removed or anonymised: Top-up and Refund notes, Correction explanations, Approval Request explanations and the relevant Family Wallet names. Amounts, Products and dates stay, all identifiable Participant links are removed, and the financial totals are kept.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-023 A3, UC-023 BR-003, UC-041 step 5, NFR-017, Entity: PARTICIPANT  

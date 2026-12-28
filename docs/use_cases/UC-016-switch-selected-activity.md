@@ -20,7 +20,7 @@
 1. Staff User opens the activity selector, which is visible on every screen.
 2. System lists every Activity that is not Anonymised in which the Staff User has a role, with that role.
 3. Staff User selects an Activity.
-4. System makes it the Selected Activity, applies the permissions of the Staff User's role in it, and shows its dashboard.
+4. System makes it the Selected Activity, remembers it as the Activity the Staff User selected last (UC-011 BR-004), applies the permissions of the Staff User's role in it, and shows its dashboard.
 
 ## Alternative Flows
 
