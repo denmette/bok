@@ -25,7 +25,7 @@ actor "Email Service" as email
 rectangle "Bar op Kamp" {
     usecase "UC-001\nSubmit Activity Registration Request" as UC001 #PaleTurquoise
     usecase "UC-002\nDecide Activity Registration Request" as UC002 #PaleTurquoise
-    usecase "UC-003\nCreate Activity" as UC003 #LightBlue
+    usecase "UC-003\nCreate Activity" as UC003 #PaleTurquoise
     usecase "UC-004\nAppoint Primary Supervisor" as UC004
     usecase "UC-005\nConfigure Activity Settings" as UC005
     usecase "UC-006\nAdvance Activity Status" as UC006
