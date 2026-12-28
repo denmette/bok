@@ -10,7 +10,7 @@
 **Trigger:** Platform Host decides that a new person needs access to the platform.  
 **Status:** Approved  
 
-**Requirements:** [FR-018, FR-099, NFR-009, NFR-021, C-012, C-018](../requirements.md)
+**Requirements:** [FR-018, FR-099, NFR-009, NFR-021, C-012](../requirements.md)
 
 ## Preconditions
 
@@ -33,7 +33,7 @@
 **Trigger:** A User Account with that email address exists (step 4)  
 **Flow:**
 
-1. System shows the message "A User Account already exists for this email address: <name> (<email address>), status <status>." ("Er bestaat al een gebruikersaccount voor dit e-mailadres: <naam> (<e-mailadres>), status <status>."), and offers to resend the Invitation of an invited User Account (UC-043) or to restore a disabled one (UC-014).
+1. System shows the message "A User Account already exists for this email address: <name> (<email address>), status <status>." ("Er bestaat al een gebruikersaccount voor dit e-mailadres: <naam> (<e-mailadres>), status <status>."), and marks the email address with the message "This email address is already used" ("Dit e-mailadres wordt al gebruikt").
 2. Use case ends.
 
 ### A2: Invalid Email Address
