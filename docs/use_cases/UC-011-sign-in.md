@@ -23,7 +23,7 @@
 3. Staff User chooses to sign in through an Identity Provider.
 4. Identity Provider confirms the identity of the Staff User.
 5. System checks that a User Account is linked to the identity, the Passkey or the verified password and that it is active.
-6. System activates every Pending Assignment (BR-003) linked to the email address of the User Account, where a Pending Assignment as Primary Supervisor replaces the current Primary Supervisor of that Activity with the remaining access chosen at the appointment (UC-004 BR-003) and closes the open notification group that the Activity has no Primary Supervisor as Completed Elsewhere (UC-040 BR-008), and records in the Security Audit Log the sign-in, every activated role, and for a replaced Primary Supervisor the role change to Member or the removal of their access (NFR-021), sets the moment of the last sign-in of the User Account, and sets the count of failed password sign-ins for the email address of the User Account back to zero (BR-002).
+6. System activates every Pending Assignment (BR-003) linked to the email address of the User Account, where a Pending Assignment as Primary Supervisor replaces the current Primary Supervisor of that Activity with the remaining access chosen at the appointment (UC-004 BR-003) and closes the open notification group that the Activity has no Primary Supervisor as Completed Elsewhere (UC-040 BR-008). System then records in the Security Audit Log the sign-in, every activated role, and for a replaced Primary Supervisor the role change to Member or the removal of their access (NFR-021), sets the moment of the last sign-in of the User Account, and sets the count of failed password sign-ins for the email address of the User Account back to zero (BR-002), and, when the device or browser is known, keeps it known for another year (BR-006).
 7. System signs the Staff User in and shows the dashboard of the Selected Activity (BR-004).
 
 ## Alternative Flows
@@ -93,7 +93,7 @@
 **Flow:**
 
 1. System signs the Staff User in and asks the Staff User to choose one of these Activities; until the choice, the account-wide Notification Centre is available (UC-040 BR-003).
-2. Staff User chooses an Activity.
+2. Staff User chooses an Activity, or opens an actionable notification of one of these Activities in the Notification Centre, which chooses the Activity of that notification (UC-040 BR-005).
 3. System makes it the Selected Activity and remembers it as the Activity selected last (BR-004).
 4. Use case continues at step 7.
 
@@ -156,11 +156,11 @@ After sign-in, the Selected Activity is the Activity the Staff User selected las
 
 ### BR-005: No Hint Whether A User Account Exists
 
-A wrong password or second factor, a User Account that is not active, an email address without a User Account, and an identity without a linked User Account are refused with the same message and an email address without a User Account or with one that is not active is blocked in the same way as the address of an active User Account (BR-002), so the screen never reveals whether a User Account exists for an email address or identity, or which part was wrong.
+A wrong password or second factor, a User Account that is not active, an email address without a User Account, and an identity without a linked User Account are refused with the same message and an email address without a User Account or with one that is not active is blocked in the same way as the address of an active User Account (BR-002), so the screen never reveals whether a User Account exists for an email address or identity, or which part was wrong. A password sign-in also takes the same time, within 100 ms, whether or not the email address belongs to an active User Account with a password, so the answer time reveals it neither.
 
 ### BR-006: Known Device
 
-A device or browser becomes known for a User Account when the User Account is completed on it (UC-010) and at every successful sign-in from it, except when the Email Service did not accept the sign-in notification of a new one (A10). A device or browser is recognised by an identifier that System stores in the browser for one year when it becomes known; a private window, a browser whose stored data was cleared, or another browser has no such identifier and is a new device. A sign-in from a known device sends no sign-in notification.
+A device or browser becomes known for a User Account when the User Account is completed on it (UC-010) and at every successful sign-in from it, except when the Email Service did not accept the sign-in notification of a new one (A10). A device or browser is recognised by an identifier that System stores in the browser for one year when it becomes known, and stores for another year at every successful sign-in from it (step 6), so it stays known while it is used at least once a year; a private window, a browser whose stored data was cleared, or another browser has no such identifier and is a new device. A sign-in from a known device sends no sign-in notification.
 
 ### BR-007: Sign-in Notification Text
 

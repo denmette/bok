@@ -139,11 +139,13 @@ A device or browser from which a User Account has signed in before, used to dete
 | user_account_id    | User Account that signed in on the device | Long      | 19               | Not Null, Foreign Key (USER_ACCOUNT.id) |
 | device_fingerprint | Hash of the identifier stored in the browser for one year (UC-011 BR-006) | String    | 255              | Not Null                                |
 | first_seen_at      | Time of the first sign-in from the device | DateTime  | -                | Not Null                                |
+| last_seen_at       | Time of the last successful sign-in from the device; the identifier in the browser is valid for one year after it (UC-011 BR-006) | DateTime  | -                | Not Null                                |
 | device_description | Browser and operating system as the sign-in notification names them, such as Firefox op macOS (UC-011 BR-007) | String    | 100              | Not Null                                |
 
 #### Constraints
 
 - user_account_id and device_fingerprint are unique together.
+- last_seen_at is not before first_seen_at; a device whose last_seen_at is one year old or older is no longer known (UC-011 BR-006).
 
 ### PASSWORD_SIGN_IN_FAILURE
 

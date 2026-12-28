@@ -1769,3 +1769,44 @@ BR-006 said when a device becomes known but not how it is recognised; browser an
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** UC-011 BR-006, Entity: KNOWN_DEVICE  
 
+## OQ-139: Is the identifier of a known device renewed at every sign-in?
+
+**Element:** UC-011 BR-006  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+The identifier was stored for one year when the device became known, but no step said whether a later sign-in renews it.
+
+**Answer:** Yes: every successful sign-in from a known device stores it for another year and records the moment as KNOWN_DEVICE.last_seen_at.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-011 step 6, UC-011 BR-006, Entity: KNOWN_DEVICE  
+
+
+## OQ-140: Does opening a notification during the Activity choice count as the choice?
+
+**Element:** UC-011 A9  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+While A9 waits for the choice, the Notification Centre is available, and opening an actionable notification switches the Selected Activity (UC-040 BR-005).
+
+**Answer:** Yes: it chooses the Activity of the notification, which is remembered as selected last (BR-004), and A9 continues at step 7.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-011 A9  
+
+
+## OQ-141: Does non-disclosure at sign-in also cover the answer time?
+
+**Element:** UC-011 BR-005  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+BR-005 covered only the screen; an address without a User Account can be refused without checking a password and so answer faster.
+
+**Answer:** Yes: a password sign-in takes the same time within 100 ms whether or not the address belongs to an active User Account with a password.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-011 BR-005  
+
