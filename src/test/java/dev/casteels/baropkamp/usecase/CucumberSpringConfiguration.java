@@ -1,0 +1,40 @@
+package dev.casteels.baropkamp.usecase;
+
+import com.vaadin.browserless.SecuredBrowserlessApplicationContext;
+import com.vaadin.browserless.SpringBrowserlessApplicationContext;
+import dev.casteels.baropkamp.BarOpKampApplication;
+import dev.casteels.baropkamp.TestcontainersConfiguration;
+import io.cucumber.spring.CucumberContextConfiguration;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.springframework.mail.javamail.JavaMailSenderImpl;
+import org.springframework.security.core.Authentication;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+
+/**
+ * The application the scenarios run against: the real services and a PostgreSQL container, with the
+ * views driven in the JVM by Vaadin Browserless. Only the Email Service is replaced.
+ */
+@CucumberContextConfiguration
+@SpringBootTest
+@Import({ TestcontainersConfiguration.class, CucumberSpringConfiguration.Browserless.class })
+class CucumberSpringConfiguration {
+
+    // The Email Service: replaced so that no scenario reaches a mail server.
+    @MockitoBean
+    private JavaMailSenderImpl mailSender;
+
+    @TestConfiguration(proxyBeanMethods = false)
+    static class Browserless {
+
+        @Bean
+        SecuredBrowserlessApplicationContext<Authentication> browserlessApplicationContext(
+                ApplicationContext applicationContext) {
+            return SpringBrowserlessApplicationContext.createSecured(applicationContext,
+                    BarOpKampApplication.class);
+        }
+    }
+}

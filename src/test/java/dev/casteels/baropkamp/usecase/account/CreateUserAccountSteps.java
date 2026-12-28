@@ -1,0 +1,234 @@
+package dev.casteels.baropkamp.usecase.account;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+
+import com.vaadin.browserless.BrowserlessUIContext;
+import com.vaadin.flow.component.HasValidation;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.textfield.EmailField;
+import com.vaadin.flow.component.textfield.TextField;
+import dev.casteels.baropkamp.account.ui.CreateUserAccountView;
+import dev.casteels.baropkamp.usecase.ActorSteps;
+import io.cucumber.java.After;
+import io.cucumber.java.en.Given;
+import io.cucumber.java.en.Then;
+import io.cucumber.java.en.When;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.LinkedHashSet;
+import java.util.Locale;
+import java.util.Set;
+import org.mockito.ArgumentCaptor;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.mail.SimpleMailMessage;
+
+/**
+ * Steps of UC-009 Create User Account ({@code features/UC-009-create-user-account.feature}).
+ */
+public class CreateUserAccountSteps {
+
+    private final ActorSteps actor;
+    private final JdbcClient jdbcClient;
+
+    private final Set<String> enteredEmails = new LinkedHashSet<>();
+    private String lastEmail;
+
+    public CreateUserAccountSteps(ActorSteps actor, JdbcClient jdbcClient) {
+        this.actor = actor;
+        this.jdbcClient = jdbcClient;
+    }
+
+    @After
+    public void removeCreatedUserAccounts() {
+        for (String email : enteredEmails) {
+            String ofAccount = "user_account_id in (select id from user_account where lower(email) = lower(:email)"
+                    + " and id < 900000)";
+            jdbcClient.sql("delete from security_audit_log_entry where " + ofAccount).param("email", email).update();
+            jdbcClient.sql("delete from invitation where " + ofAccount).param("email", email).update();
+            jdbcClient.sql("delete from user_account where lower(email) = lower(:email) and id < 900000")
+                    .param("email", email).update();
+        }
+    }
+
+    @Given("a User Account of {string} with email address {string} exists in status invited")
+    public void userAccountExists(String name, String email) {
+        assertThat(jdbcClient.sql("select name || '|' || status from user_account where email = :email")
+                .param("email", email).query(String.class).optional()).contains(name + "|Invited");
+    }
+
+    @When("the Platform Host opens Create User Account")
+    public void platformHostOpensCreateUserAccount() {
+        openCreateUserAccount();
+    }
+
+    @When("they open Create User Account")
+    public void openCreateUserAccount() {
+        actor.window().getUI().navigate("user-accounts/new");
+    }
+
+    @When("the Platform Host creates a User Account for {string} with email address {string}")
+    public void createUserAccount(String name, String email) {
+        BrowserlessUIContext window = actor.window();
+        window.navigate(CreateUserAccountView.class);
+        lastEmail = email;
+        enteredEmails.add(email);
+        window.test(window.find(TextField.class).single()).setValue(name);
+        window.test(window.find(EmailField.class).single()).setValue(email);
+        window.test(window.find(Button.class).single()).click();
+    }
+
+    @When("the Platform Host creates a User Account for {string} with an email address of {int} characters")
+    public void createUserAccountWithEmailLength(String name, int length) {
+        createUserAccount(name, emailAddressOfLength(length));
+    }
+
+    @When("the Platform Host creates a User Account with a name of {int} characters and email address {string}")
+    public void createUserAccountWithNameLength(int length, String email) {
+        createUserAccount("N".repeat(length), email);
+    }
+
+    @Then("Create User Account is shown")
+    public void createUserAccountIsShown() {
+        assertThat(actor.window().find(CreateUserAccountView.class).exists()).isTrue();
+    }
+
+    @Then("Create User Account is not shown")
+    public void createUserAccountIsNotShown() {
+        assertThat(actor.window().find(CreateUserAccountView.class).exists()).isFalse();
+    }
+
+    @Then("the confirmation {string} is shown")
+    public void confirmationIsShown(String message) {
+        BrowserlessUIContext window = actor.window();
+        assertThat(window.test(window.find(Notification.class).single()).getText()).isEqualTo(message);
+    }
+
+    @Then("the message {string} is shown")
+    public void messageIsShown(String message) {
+        assertThat(actor.window().find(Paragraph.class).id("create-user-account-result").getText())
+                .isEqualTo(message);
+    }
+
+    @Then("the email address is refused with the message {string}")
+    public void emailAddressIsRefused(String message) {
+        assertRefused(actor.window().find(EmailField.class).single(), message);
+    }
+
+    @Then("the name is refused with the message {string}")
+    public void nameIsRefused(String message) {
+        assertRefused(actor.window().find(TextField.class).single(), message);
+    }
+
+    @Then("a User Account for {string} exists in status invited without the Platform Host role")
+    public void userAccountIsInvited(String email) {
+        assertThat(jdbcClient.sql("select status || '|' || platform_host from user_account where email = :email")
+                .param("email", email).query(String.class).single()).isEqualTo("Invited|false");
+    }
+
+    @Then("a User Account for that email address exists in status invited")
+    public void lastUserAccountIsInvited() {
+        assertThat(jdbcClient.sql("select status from user_account where email = :email")
+                .param("email", lastEmail).query(String.class).single()).isEqualTo("Invited");
+    }
+
+    @Then("no User Account is created for that email address")
+    public void noUserAccountIsCreated() {
+        assertThat(countUserAccounts(lastEmail)).isZero();
+    }
+
+    @Then("there is exactly one User Account for {string}")
+    public void exactlyOneUserAccount(String email) {
+        assertThat(countUserAccounts(email)).isEqualTo(1);
+    }
+
+    @Then("the User Account of {string} has one Invitation that is not used")
+    public void oneOpenInvitation(String email) {
+        assertThat(jdbcClient.sql("""
+                select count(*) from invitation i join user_account u on u.id = i.user_account_id
+                where u.email = :email and i.used_at is null and i.invalidated_at is null""")
+                .param("email", email).query(Integer.class).single()).isEqualTo(1);
+    }
+
+    @Then("the Security Audit Log records that {string} created the User Account of {string}")
+    public void auditLogRecordsCreation(String platformHostEmail, String email) {
+        assertThat(jdbcClient.sql("""
+                select actor.email from security_audit_log_entry a
+                join user_account u on u.id = a.user_account_id
+                join user_account actor on actor.id = a.actor_id
+                where u.email = :email and a.event_type = 'Account Created'""")
+                .param("email", email).query(String.class).single()).isEqualTo(platformHostEmail);
+    }
+
+    @Then("an Invitation email is sent to {string}")
+    public void invitationEmailIsSent(String email) {
+        assertThat(sentEmail().getTo()).containsExactly(email);
+    }
+
+    @Then("the Invitation email states the valid-until date in Dutch before it states it in English")
+    public void invitationStatesDateInDutchThenEnglish() {
+        var expiry = invitationTime("expires_at").atZoneSameInstant(ZoneId.of("Europe/Brussels"));
+        String dutchDate = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.of("nl")).format(expiry);
+        String englishDate = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH).format(expiry);
+        String text = sentEmail().getText();
+        assertThat(text.indexOf(dutchDate)).isNotNegative().isLessThan(text.indexOf(englishDate));
+    }
+
+    @Then("the Invitation is valid until {int} days after it was sent")
+    public void invitationIsValidFor(int days) {
+        assertThat(invitationTime("expires_at")).isEqualTo(invitationTime("sent_at").plusDays(days));
+    }
+
+    @Then("no Invitation email is sent")
+    public void noInvitationEmailIsSent() {
+        verify(actor.emailService(), never()).send(any(SimpleMailMessage.class));
+    }
+
+    private SimpleMailMessage sentEmail() {
+        ArgumentCaptor<SimpleMailMessage> sent = ArgumentCaptor.forClass(SimpleMailMessage.class);
+        verify(actor.emailService()).send(sent.capture());
+        return sent.getValue();
+    }
+
+    private OffsetDateTime invitationTime(String column) {
+        return jdbcClient.sql("select i." + column
+                + " from invitation i join user_account u on u.id = i.user_account_id where u.email = :email")
+                .param("email", lastEmail).query(OffsetDateTime.class).single();
+    }
+
+    private int countUserAccounts(String email) {
+        return jdbcClient.sql("select count(*) from user_account where lower(email) = lower(:email)")
+                .param("email", email).query(Integer.class).single();
+    }
+
+    private static void assertRefused(HasValidation field, String message) {
+        assertThat(field.isInvalid()).isTrue();
+        assertThat(field.getErrorMessage()).isEqualTo(message);
+    }
+
+    /** A valid email address of exactly the given length, with labels of at most 61 characters. */
+    private static String emailAddressOfLength(int length) {
+        String prefix = "nora@";
+        String suffix = ".example.test";
+        int labelsLength = length - prefix.length() - suffix.length();
+        StringBuilder labels = new StringBuilder();
+        while (labels.length() < labelsLength) {
+            int room = labelsLength - labels.length();
+            if (!labels.isEmpty()) {
+                if (room < 2) {
+                    labels.append('x');
+                    continue;
+                }
+                labels.append('.');
+                room--;
+            }
+            labels.append("x".repeat(Math.min(room, 60)));
+        }
+        return prefix + labels + suffix;
+    }
+}
