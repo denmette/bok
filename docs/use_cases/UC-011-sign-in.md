@@ -42,7 +42,7 @@
 **Flow:**
 
 1. Staff User enters email address and password, then the second factor (BR-001).
-2. System verifies the password and the second factor against the enabled password sign-in method of the User Account with that email address; for an address without a User Account, of a User Account that is not active, or of a User Account without a password sign-in method, the check fails (BR-002).
+2. System checks that password sign-in for the email address is not blocked (A7); only then does it verify the password and the second factor against the enabled password sign-in method of the User Account with that email address; for an address without a User Account, of a User Account that is not active, or of a User Account without a password sign-in method, the check fails (BR-002). During a block, System checks no password.
 3. Use case continues at step 5.
 
 ### A3: Wrong Password Or Second Factor
@@ -107,7 +107,7 @@
 
 ### A11: Invalid Email Address For Password Sign-in
 
-**Trigger:** The email address entered for password sign-in is not a valid email address, as UC-009 A2 checks it (step 3)  
+**Trigger:** The email address entered for password sign-in is missing, not a valid email address as UC-009 A2 checks it, or longer than 254 characters (step 3)  
 **Flow:**
 
 1. System marks the email address with the message "Enter a valid email address" ("Geef een geldig e-mailadres in"), checks no password, records nothing, and does not count the attempt toward a block (BR-002).

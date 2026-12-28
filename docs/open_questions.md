@@ -1651,3 +1651,16 @@ The email address entered for password sign-in was never checked for format, whi
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** UC-011 A11  
 
+## OQ-130: Which messages does UC-011 show for a missing or too long email address at password sign-in?
+
+**Element:** UC-011 A11  
+**Raised by:** /spec-review, 2026-12-28  
+**Blocking:** No  
+**Status:** Resolved  
+
+A11 checked the address "as UC-009 A2 checks it", which also refuses a missing address and one longer than 254 characters with messages of their own, while A11 named only one message.
+
+**Answer:** A missing, invalid or too long address all get "Enter a valid email address" ("Geef een geldig e-mailadres in"); no password is checked, nothing is recorded and nothing counts toward a block.  
+**Answered by:** Maarten Casteels, 2026-12-28  
+**Resolved in:** UC-011 A11  
+
