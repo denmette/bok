@@ -1,0 +1,32 @@
+# Maven
+target/
+.mvn/wrapper/maven-wrapper.jar
+
+# Vaadin generated frontend files
+node_modules/
+src/main/frontend/generated/
+src/main/bundles/
+vite.generated.ts
+vite.config.ts
+tsconfig.json
+types.d.ts
+package.json
+package-lock.json
+.npmrc
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.factorypath
+
+# OS
+.DS_Store
+
+# Local configuration and secrets
+.env
+application-local.properties
+.claude/settings.local.json
