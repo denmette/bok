@@ -2344,3 +2344,50 @@ NFR-007 named only the operational application, while UC-047 linked it for the p
 **Answer:** NFR-007 covers every screen of the platform, the public website included. It is a property of all screens, so no single use case links it.  
 **Answered by:** Maarten Casteels, 2026-12-29  
 **Resolved in:** NFR-007, UC-047
+
+## OQ-186: Can a Staff User manage their own User Account?
+
+**Element:** FR-124  
+**Raised by:** /use-case-spec, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+No requirement or use case let a signed-in Staff User change the password, replace or remove the Second Factor, manage Passkeys, link an Identity Provider, or change the name or email address.
+
+**Answer:** Yes, in one use case: the password, replacing and removing the Second Factor, Passkeys and Identity Providers, and the name and email address, the email address confirmed through a link to the new address. The last sign-in method cannot be removed, and every change needs a sign-in less than 10 minutes ago or a confirmation with a current method. Every change of a sign-in method or email address sends an email and is recorded in the Security Audit Log.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** FR-124, FR-125, UC-048
+
+## OQ-187: Which rule does a new password meet?
+
+**Element:** UC-048 BR-004  
+**Raised by:** /use-case-spec, 2026-12-29  
+**Blocking:** No  
+**Status:** Open  
+
+No requirement or use case states a password rule; UC-010 and UC-012 choose a password without one.
+
+Recommended: at least 12 characters and different from the current password, the same rule for UC-010 and UC-012.
+
+## OQ-188: How long is the confirmation link of a new email address valid, and who is told?
+
+**Element:** UC-048 BR-005  
+**Raised by:** /use-case-spec, 2026-12-29  
+**Blocking:** No  
+**Status:** Open  
+
+The answer of OQ-186 confirms a new email address through a link, but gives no validity and does not say who hears of the change.
+
+Recommended: single-use, valid for 24 hours; once opened, the change notification goes to the previous address.
+
+## OQ-189: Which Dutch texts does UC-048 show?
+
+**Element:** UC-048 step 2  
+**Raised by:** /use-case-spec, 2026-12-29  
+**Blocking:** No  
+**Status:** Open  
+
+Only the menu entry "Mijn account" is given; the labels, messages and the change notification email have no text yet.
+
+Recommended: the texts follow UC-046 and UC-011 BR-007, and are proposed with the implementation for approval.
+

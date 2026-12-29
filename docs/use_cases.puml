@@ -72,6 +72,7 @@ rectangle "Bar op Kamp" {
     usecase "UC-045\nSign Out" as UC045 #PaleTurquoise
     usecase "UC-046\nSet Up Second Factor" as UC046 #Khaki
     usecase "UC-047\nVisit Public Website" as UC047 #Khaki
+    usecase "UC-048\nManage Own User Account" as UC048
 }
 
 ' ---------- Activity registration and setup ----------
@@ -85,6 +86,7 @@ scheduler --> UC006
 scheduler --> UC044
 staff --> UC045
 staff --> UC046
+staff --> UC048
 host --> UC007
 primary --> UC007
 
@@ -149,6 +151,8 @@ UC004 --> email
 UC008 --> email
 UC000 --> email
 UC009 --> email
+UC048 --> email
+UC048 --> idp
 UC011 --> email
 UC012 --> email
 UC013 --> email

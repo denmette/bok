@@ -84,6 +84,8 @@ Groups, Rooms, Name Badges and Stock Management, and online Top-ups, are outside
 | FR-121 | Sign Out | As a Staff User, I want to sign out of the operational application so that nobody else continues in my session on a shared device. | High | Open |
 | FR-122 | Learn About The Platform              | As a Requester, I want a public home page that explains what the platform does for the Supervisors and Members of an Activity and leads to the Activity Registration and the sign-in so that I know whether the platform suits my Activity before I submit a request. | High     | Verified   |
 | FR-123 | Contact The Platform                  | As a Requester or Staff User, I want a contact email address of the platform on the public website so that I can ask the Platform Host about the platform and about my data. | Medium   | Verified|
+| FR-124 | Manage Own Sign-In Methods | As a Staff User, I want to change my password, replace or remove my Second Factor, add or remove a Passkey and link or unlink an Identity Provider so that I keep control over how I sign in. | Medium | Open |
+| FR-125 | Change Own Name And Email Address | As a Staff User, I want to change my own name and email address so that the platform reaches me at the right address. | Medium | Open |
 | FR-040 | Category Purchase Limit       | As a Supervisor, I want to set a Purchase Limit on a Category that caps the units of its Products a Participant buys during one Bar Session, not counting units sold through an approved Exception, so that I control how much a Participant buys per Bar Session. | High     | Open   |
 | FR-041 | Product Purchase Limit        | As a Supervisor, I want to set a Purchase Limit per Bar Session on a single Product that is stricter than its Category limit so that individual Products can be limited further. | High     | Open   |
 | FR-042 | Product Maximum Per Sale      | As a Supervisor, I want to set a Sale Quantity Maximum for a Product, separate from its Purchase Limit, so that a Product can deviate from the Activity's multiple-units setting within one Sale. | Medium   | Open   |
@@ -413,3 +415,4 @@ them.
 | OQ-179   | Contacting the Platform Host   | FR-123                                             |
 | OQ-180   | Cookies and analytics          | C-025, FR-088                                      |
 | OQ-185   | Responsive public website      | NFR-007                                            |
+| OQ-186   | Managing one's own account     | FR-124, FR-125                                     |
