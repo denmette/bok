@@ -8,7 +8,7 @@
 **Secondary Actors:** Email Service  
 **Goal:** Create a User Account in status invited for a new person and invite them to complete it; roles on the platform are granted to it in other use cases.  
 **Trigger:** Platform Host decides that a new person needs access to the platform.  
-**Status:** Implemented  
+**Status:** Tested  
 
 **Requirements:** [FR-018, FR-099, NFR-009, NFR-021, C-012](../requirements.md)
 
