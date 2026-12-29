@@ -8,7 +8,7 @@
 **Secondary Actors:** Platform Host, Email Service  
 **Goal:** Keep the status of every Activity in line with its planned dates, without a manual step.  
 **Trigger:** A new calendar day starts in the time zone of an Activity.  
-**Status:** Draft  
+**Status:** Reviewed  
 
 **Requirements:** [FR-015, FR-083, FR-084, FR-100, FR-115, FR-117, NFR-009, NFR-015, C-012, C-017, C-022](../requirements.md)  
 **Layers:** Service
