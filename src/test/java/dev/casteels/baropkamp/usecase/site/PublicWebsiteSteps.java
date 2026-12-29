@@ -56,14 +56,14 @@ public class PublicWebsiteSteps {
             window().test(buttons.getFirst()).click();
             return;
         }
-        RouterLink link = window().find(RouterLink.class).withText(choice).first();
+        RouterLink link = window().find(RouterLink.class).withText(choice).all().getFirst();
         window().getUI().navigate(link.getHref());
     }
 
     @When("the Staff User chooses {string} in the navigation of the operational application")
     public void choosesInNavigation(String item) {
         window().getUI().navigate("app");
-        RouterLink link = window().find(RouterLink.class).withText(item).first();
+        RouterLink link = window().find(RouterLink.class).withText(item).all().getFirst();
         window().getUI().navigate(link.getHref());
     }
 
@@ -158,13 +158,13 @@ public class PublicWebsiteSteps {
 
     @Then("{string} writes an email to {string}")
     public void writesEmail(String text, String address) {
-        Anchor link = window().find(Anchor.class).withText(text).first();
+        Anchor link = window().find(Anchor.class).withText(text).all().getFirst();
         assertThat(link.getHref()).isEqualTo("mailto:" + address);
     }
 
     @Then("{string} opens the Privacy Information")
     public void opensPrivacy(String text) {
-        RouterLink link = window().find(RouterLink.class).withText(text).first();
+        RouterLink link = window().find(RouterLink.class).withText(text).all().getFirst();
         window().getUI().navigate(link.getHref());
         privacyInformationIsShown();
     }

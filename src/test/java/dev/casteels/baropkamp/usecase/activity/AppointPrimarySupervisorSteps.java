@@ -71,7 +71,7 @@ public class AppointPrimarySupervisorSteps {
     @Given("the Platform Host opens {string}")
     public void opens(String item) {
         window().getUI().navigate("app");
-        RouterLink link = window().find(RouterLink.class).withText(item).first();
+        RouterLink link = window().find(RouterLink.class).withText(item).all().getFirst();
         window().getUI().navigate(link.getHref());
         assertThat(window().find(AppointPrimarySupervisorView.class).exists()).isTrue();
     }
