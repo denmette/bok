@@ -35,7 +35,7 @@ import java.util.Locale;
 
 /**
  * UC-002 Decide Activity Registration Request: the Platform Host approves or rejects a pending request with an
- * explanation the Requester receives. Texts of OQ-169 and OQ-172, until answered.
+ * explanation the Requester receives.
  */
 @Menu(title = "platform.activity-registration-requests", order = 1, icon = "vaadin:inbox")
 @Route(value = "activity-registration-requests", layout = MainLayout.class)
@@ -159,7 +159,7 @@ public class DecideActivityRegistrationRequestsView extends VerticalLayout imple
             Notification.show(decision.approved()
                     ? getTranslation("decide-request.approved", decision.activityName())
                     : getTranslation("decide-request.rejected")).addThemeVariants(NotificationVariant.SUCCESS);
-            // OQ-172, until answered: the decision stays when the email is not accepted
+            // UC-002 A4: the decision stays when the email is not accepted, and the Platform Host is told
             show(result, decision.emailSent() ? ""
                     : getTranslation("decide-request.email-not-sent", decision.contactEmail()));
             // UC-002 step 8: the offer to appoint the Primary Supervisor of the new Activity (UC-004)
