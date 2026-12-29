@@ -7,7 +7,7 @@
 **Primary Actor:** Supervisor  
 **Goal:** Turn cash received for a Participant or Family into balance on their Wallet.  
 **Trigger:** Supervisor has received and checked cash for a Participant or Family.  
-**Status:** Reviewed  
+**Status:** Approved  
 
 **Requirements:** [FR-056, NFR-015, NFR-017, NFR-022, C-010, C-011](../requirements.md)
 
