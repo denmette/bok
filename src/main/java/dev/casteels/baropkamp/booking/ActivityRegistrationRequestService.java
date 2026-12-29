@@ -1,6 +1,8 @@
 package dev.casteels.baropkamp.booking;
 
 import dev.casteels.baropkamp.Platform;
+import dev.casteels.baropkamp.account.UserAccountRepository;
+import dev.casteels.baropkamp.account.UserAccountStatus;
 import dev.casteels.baropkamp.activity.ActivityService;
 import dev.casteels.baropkamp.notification.NotificationRepository;
 import dev.casteels.baropkamp.notification.NotificationType;
@@ -40,16 +42,18 @@ public class ActivityRegistrationRequestService {
     private final DecisionMailer decisionMailer;
     private final ActivityService activityService;
     private final NotificationRepository notificationRepository;
+    private final UserAccountRepository userAccountRepository;
     private final Clock clock;
 
     public ActivityRegistrationRequestService(ActivityRegistrationRequestRepository repository,
             ConfirmationMailer confirmationMailer, DecisionMailer decisionMailer, ActivityService activityService,
-            NotificationRepository notificationRepository, Clock clock) {
+            NotificationRepository notificationRepository, UserAccountRepository userAccountRepository, Clock clock) {
         this.repository = repository;
         this.confirmationMailer = confirmationMailer;
         this.decisionMailer = decisionMailer;
         this.activityService = activityService;
         this.notificationRepository = notificationRepository;
+        this.userAccountRepository = userAccountRepository;
         this.clock = clock;
     }
 
@@ -186,8 +190,11 @@ public class ActivityRegistrationRequestService {
                     request.plannedStartDate(), request.plannedEndDate(), now).id();
         }
         Long notificationId = null;
-        // UC-002 step 7: a Requester with a User Account also gets the decision as notification (OQ-171)
-        if (request.requesterId() != null) {
+        // UC-002 BR-005: Only a request submitted in the application, with its Requester's User Account, leads to
+        // a notification; a public request never does.
+        // UC-002 step 7: no notification for a Requester whose User Account is Deleted (UC-042).
+        if (request.requesterId() != null && userAccountRepository.findById(request.requesterId())
+                .filter(account -> account.status() != UserAccountStatus.DELETED).isPresent()) {
             notificationId = notificationRepository.insertAcknowledgement(request.requesterId(),
                     NotificationType.REGISTRATION_DECISION,
                     decisionMailer.notification(request.activityName(), approve, reason),
@@ -199,7 +206,7 @@ public class ActivityRegistrationRequestService {
             emailSent = true;
         }
         catch (MailException ex) {
-            // OQ-172, until answered: the decision and the Activity stay when the email is not accepted
+            // UC-002 A4: the decision, the Activity and the notification stay when the email is not accepted
             LOG.warn("Decision email of an Activity Registration Request was not sent", ex);
             emailSent = false;
         }
