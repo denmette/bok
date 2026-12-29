@@ -2231,3 +2231,55 @@ UC-036 was Draft and no text of the Privacy Information existed.
 **Answer:** The Dutch text is drafted from what the specifications already decide, and the product owner approves UC-036 and the text before the page goes live.  
 **Answered by:** Maarten Casteels, 2026-12-29  
 **Resolved in:** FR-088, UC-036 BR-001
+
+## OQ-177: Which part of a Participant's surname does a Member see?
+
+**Element:** C-026  
+**Raised by:** Maarten Casteels, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+Reading the Privacy Information, the product owner asked that leaders see only what they need; a Member at the bar does not need the full surname.
+
+**Answer:** The full surname is stored, and Supervisors see it; a Member who is not a Supervisor sees only the first name and the first letter of the surname ("Lotte V."), and searches by first name only, so a search reveals no surname.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** C-026, UC-028 BR-011, UC-036 BR-003
+
+## OQ-178: Does a Member see a Participant's date of birth or age?
+
+**Element:** C-026  
+**Raised by:** Maarten Casteels, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+The date of birth drives the Age Restrictions and the Age Band trends, but a Member does not need to know how old a Participant is.
+
+**Answer:** The date of birth is always collected. Only Supervisors see it. A Member never sees the date of birth or the age: at a Sale a Product an Age Restriction blocks shows only "Nog geen <minimum age>", and without Age Restrictions the Member sees nothing about age.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** C-026, UC-028 BR-011, UC-036 BR-003
+
+## OQ-179: How does someone contact the Platform Host from the public website?
+
+**Element:** FR-123  
+**Raised by:** Maarten Casteels, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+The Privacy Information told the reader to contact the Platform Host without saying how.
+
+**Answer:** One contact email address of the platform, set in the server settings, shown as a "Contact" link in the footer of the public website and in the questions section of the Privacy Information. No personal address of a Platform Host is published.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** FR-123, UC-047 BR-001, UC-036 BR-003
+
+## OQ-180: Does the platform use cookies or analytics, and does it ask for consent?
+
+**Element:** C-025  
+**Raised by:** Maarten Casteels, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+The product owner runs a consent banner on another site and asked whether the platform needs one.
+
+**Answer:** Now the platform sets only the cookies it needs and measures nothing, so it asks for no consent; the Privacy Information lists these cookies with purpose and lifetime. Analytics will come later, with its own use case, and only with the visitor's consent.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** C-025, UC-036 BR-003

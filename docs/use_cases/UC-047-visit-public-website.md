@@ -9,7 +9,7 @@
 **Trigger:** A person wants to know what the platform offers before requesting an Activity or signing in.  
 **Status:** Approved  
 
-**Requirements:** [FR-122, FR-001, C-012, NFR-007](../requirements.md)
+**Requirements:** [FR-122, FR-123, FR-001, C-012, NFR-007](../requirements.md)
 
 ## Preconditions
 
@@ -60,7 +60,8 @@ The home page addresses the Supervisors and Members of an Activity and never men
 - under "Zo werkt het", three steps: "Vraag je activiteit aan" with "Vul het formulier in met de naam, de data en de locatie van je activiteit. We vragen geen gegevens over deelnemers."; "Wij keuren goed" with "De Platform Host bekijkt je aanvraag en antwoordt per e-mail. Na goedkeuring krijgt de verantwoordelijke toegang."; and "Draai je bar zonder cash" with "De leiding registreert het geld dat binnenkomt als tegoed per deelnemer en verkoopt aan de bar zonder kleingeld.";
 - under "Voor de leiding": "Snel verkopen: deelnemer zoeken, product kiezen, bevestigen.", "Altijd zicht op het tegoed van elke deelnemer." and "Een duidelijk overzicht bij het afsluiten van de activiteit.";
 - under "Privacy": "Bij een aanvraag vragen we geen gegevens over deelnemers. Na afloop van een activiteit worden alle persoonsgegevens automatisch en onomkeerbaar verwijderd; alleen samengevatte cijfers die niet naar een persoon te herleiden zijn blijven over.", with the link "Lees hoe we met gegevens omgaan";
-- under "Veelgestelde vragen": "Hebben de deelnemers een account nodig?" with "Nee. Alleen de leiding meldt zich aan; deelnemers hebben geen account."; "Welke gegevens vragen jullie bij een aanvraag?" with "Alleen de naam van de activiteit, de geplande data, de locatie, de voorgestelde verantwoordelijke en een e-mailadres voor contact."; and "Wat gebeurt er met het tegoed dat overblijft?" with "De verantwoordelijke kiest of het resterende tegoed wordt terugbetaald of op de activiteit nog mag worden opgemaakt.".
+- under "Veelgestelde vragen": "Hebben de deelnemers een account nodig?" with "Nee. Alleen de leiding meldt zich aan; deelnemers hebben geen account."; "Welke gegevens vragen jullie bij een aanvraag?" with "Alleen de naam van de activiteit, de geplande data, de locatie, de voorgestelde verantwoordelijke en een e-mailadres voor contact."; and "Wat gebeurt er met het tegoed dat overblijft?" with "De verantwoordelijke kiest of het resterende tegoed wordt terugbetaald of op de activiteit nog mag worden opgemaakt.";
+- in the footer, the links "Privacy" and "Contact"; "Contact" writes an email to the contact address of the platform from the server settings (FR-123).
 
 ### BR-002: Choices
 

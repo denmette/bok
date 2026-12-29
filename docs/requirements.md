@@ -83,6 +83,7 @@ Groups, Rooms, Name Badges and Stock Management, and online Top-ups, are outside
 | FR-120 | Set Up Second Factor | As a Staff User who signs in with a password, I want to set up a second factor at any time so that nobody can sign in with my password alone. | Medium | Open |
 | FR-121 | Sign Out | As a Staff User, I want to sign out of the operational application so that nobody else continues in my session on a shared device. | High | Open |
 | FR-122 | Learn About The Platform              | As a Requester, I want a public home page that explains what the platform does for the Supervisors and Members of an Activity and leads to the Activity Registration and the sign-in so that I know whether the platform suits my Activity before I submit a request. | High     | Open   |
+| FR-123 | Contact The Platform                  | As a Requester or Staff User, I want a contact email address of the platform on the public website so that I can ask the Platform Host about the platform and about my data. | Medium   | Open   |
 | FR-040 | Category Purchase Limit       | As a Supervisor, I want to set a Purchase Limit on a Category that caps the units of its Products a Participant buys during one Bar Session, not counting units sold through an approved Exception, so that I control how much a Participant buys per Bar Session. | High     | Open   |
 | FR-041 | Product Purchase Limit        | As a Supervisor, I want to set a Purchase Limit per Bar Session on a single Product that is stricter than its Category limit so that individual Products can be limited further. | High     | Open   |
 | FR-042 | Product Maximum Per Sale      | As a Supervisor, I want to set a Sale Quantity Maximum for a Product, separate from its Purchase Limit, so that a Product can deviate from the Activity's multiple-units setting within one Sale. | Medium   | Open   |
@@ -243,6 +244,8 @@ Groups, Rooms, Name Badges and Stock Management, and online Top-ups, are outside
 | C-022 | Activity Time Zone             | Every Activity has a time zone in which its dates are evaluated; it is Europe/Brussels by default in the MVP and stays configurable per Activity for future activities.            | Technical   |                                 | Medium   | Open   |
 | C-023 | Readable Use Case Tests        | The tests of a use case are scenarios in plain language that a person can read without knowing the code, that name the use case, alternative flow and business rule they check, and that run in every build. | Technical   |                                 | Medium   | Open   |
 | C-024 | Encrypted Second Factor Secrets | The secret of a Second Factor is stored only encrypted with AES-256-GCM under a key that is read from the server settings, never from code, the database or backups; a copy of the database without the key reveals no secret. | Technical | | High | Open |
+| C-025 | Consent Before Measuring       | The product sets only the cookies it needs to work and measures no visit; any analytics or other measuring comes with its own use case and starts only after the visitor agreed, and the Privacy Information lists every cookie with its purpose and lifetime. | Regulatory  | Cookie rules (legal review pending) | High     | Open   |
+| C-026 | Participant Data For Members   | A Member who is not a Supervisor of the Activity sees a Participant only by first name and the first letter of the surname, and never sees the date of birth or the age; only Supervisors see the full surname and the date of birth. | Regulatory  | Vision §13 (legal review pending) | High     | Open   |
 
 ## Decision Traceability
 
@@ -404,3 +407,7 @@ them.
 | OQ-084   | Request contact data retention | FR-088, C-020                                      |
 | OQ-085   | Security Audit Log retention   | NFR-021                                            |
 | OQ-146   | Access removal notification    | FR-009, C-012                                      |
+| OQ-177   | Participant surname for Members | C-026                                             |
+| OQ-178   | Participant age for Members    | C-026                                              |
+| OQ-179   | Contacting the Platform Host   | FR-123                                             |
+| OQ-180   | Cookies and analytics          | C-025, FR-088                                      |

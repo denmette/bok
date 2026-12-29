@@ -9,7 +9,7 @@
 **Trigger:** A Participant asks at the bar to buy one or more Products.  
 **Status:** Draft  
 
-**Requirements:** [FR-059, FR-060, FR-061, FR-062, FR-063, FR-064, FR-065, FR-066, FR-067, FR-069, FR-071, FR-118, NFR-017, NFR-018, NFR-022](../requirements.md)
+**Requirements:** [FR-059, FR-060, FR-061, FR-062, FR-063, FR-064, FR-065, FR-066, FR-067, FR-069, FR-071, FR-118, NFR-017, NFR-018, NFR-022, C-026](../requirements.md)
 
 ## Preconditions
 
@@ -18,8 +18,8 @@
 
 ## Main Success Scenario
 
-1. Member searches for the Participant by first name or surname.
-2. System shows the matching Participants of the Selected Activity.
+1. Member searches for the Participant by first name, or by surname when the Member is a Supervisor (BR-011).
+2. System shows the matching Participants of the Selected Activity, named as BR-011 says.
 3. Member selects the Participant.
 4. System checks that the Activity is in status Active and that the Individual Wallet is not negative, and shows the Participant with the Available Balance of the Individual Wallet and, when the Participant is linked to a Family Wallet, the Available Balance of the Family Wallet.
 5. System shows the active Products of the active Categories with price and Purchase Rules.
@@ -171,3 +171,7 @@ A Sale keeps the unit prices that applied when it was recorded.
 ### BR-010: Only Active Products Of Active Categories
 
 UC-021 BR-007 applies: only an active Product of an active Category is shown and sold.
+
+### BR-011: What A Member Sees Of A Participant
+
+A Member who is not a Supervisor of the Activity sees a Participant as the first name and the first letter of the surname with a full stop ("Lotte V."), finds Participants by first name only, and never sees the date of birth or the age (C-026); a Product an Age Restriction blocks shows only "Nog geen <minimum age>" ("Nog geen 16"). A Supervisor sees the full name and finds Participants by first name or surname.
