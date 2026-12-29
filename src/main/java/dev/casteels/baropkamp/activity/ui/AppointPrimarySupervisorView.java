@@ -92,7 +92,8 @@ public class AppointPrimarySupervisorView extends VerticalLayout
         search.setValueChangeTimeout(300);
         search.addValueChangeListener(event -> refreshResults());
         results.setId("account-results");
-        results.addColumn(UserAccountSummary::name).setHeader(getTranslation("appoint-primary.column-name"));
+        results.addColumn(UserAccountSummary::name).setHeader(getTranslation("appoint-primary.column-name"))
+                .setPartNameGenerator(account -> "bok-strong");
         results.addColumn(UserAccountSummary::email).setHeader(getTranslation("appoint-primary.column-email"));
         results.addColumn(account -> getTranslation("appoint-primary.status." + account.status().value()))
                 .setHeader(getTranslation("appoint-primary.column-status"));

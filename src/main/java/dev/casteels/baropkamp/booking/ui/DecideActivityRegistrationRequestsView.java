@@ -67,7 +67,7 @@ public class DecideActivityRegistrationRequestsView extends VerticalLayout imple
         grid.addColumn(request -> format(request.submittedAt().atZoneSameInstant(Platform.ZONE).toLocalDate()))
                 .setHeader(getTranslation("decide-request.submitted-at")).setAutoWidth(true).setFlexGrow(0);
         grid.addColumn(PendingActivityRegistrationRequest::activityName)
-                .setHeader(getTranslation("decide-request.activity"));
+                .setHeader(getTranslation("decide-request.activity")).setPartNameGenerator(request -> "bok-strong");
         grid.addColumn(request -> period(request.plannedStartDate(), request.plannedEndDate()))
                 .setHeader(getTranslation("decide-request.period")).setAutoWidth(true).setFlexGrow(0);
         grid.addColumn(PendingActivityRegistrationRequest::location)

@@ -1313,3 +1313,33 @@ vaadin-button {
     margin-top: 16px;
   }
 }
+
+/* Grids: calm tables in the site colours; a row is chosen by clicking it */
+vaadin-grid {
+  --vaadin-grid-background: var(--bok-white);
+  --vaadin-grid-border-color: var(--bok-border-subtle);
+  --vaadin-grid-border-radius: var(--bok-radius-md);
+  --vaadin-grid-row-background-color: var(--bok-white);
+  --vaadin-grid-row-hover-background-color: var(--bok-cream);
+  --vaadin-grid-row-selected-background-color: var(--bok-yellow-soft);
+  --vaadin-grid-header-font-size: 0.8125rem;
+  --vaadin-grid-header-font-weight: 800;
+  --vaadin-grid-header-text-color: var(--bok-ink-muted);
+  --vaadin-grid-cell-padding: 14px 18px;
+  color: var(--bok-ink);
+}
+/* Inside a card the card is the frame; a second border would double it */
+.bok-card vaadin-grid {
+  --vaadin-grid-border-width: 0;
+}
+vaadin-grid::part(header-cell) {
+  background: var(--bok-cream);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+vaadin-grid::part(body-cell) {
+  cursor: pointer;
+}
+vaadin-grid::part(bok-strong) {
+  font-weight: 700;
+}
