@@ -12,7 +12,6 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 import com.vaadin.flow.component.textfield.EmailField;
 import com.vaadin.flow.component.textfield.TextField;
-import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.router.HasDynamicTitle;
 import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.Route;
@@ -75,7 +74,7 @@ public class AppointPrimarySupervisorView extends VerticalLayout implements HasD
         search.setLabel(getTranslation("appoint-primary.search"));
         search.setId("account-search");
         search.setClearButtonVisible(true);
-        search.setValueChangeMode(ValueChangeMode.LAZY);
+        // UC-045 BR-001: typing in a field that is not left yet is no action, so the search runs once it is left
         search.addValueChangeListener(event -> refreshResults());
         results.setId("account-results");
         results.addColumn(UserAccountSummary::name).setHeader(getTranslation("appoint-primary.column-name"));
