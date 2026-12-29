@@ -163,3 +163,50 @@ VALUES (900320, 900201, 900120, 'Member', TIMESTAMP WITH TIME ZONE '2026-03-03 1
        (900322, 900201, 900122, 'Assistant Supervisor', TIMESTAMP WITH TIME ZONE '2026-03-03 10:00:00+01'),
        (900323, 900202, 900122, 'Member', TIMESTAMP WITH TIME ZONE '2026-03-03 10:00:00+01')
 ON CONFLICT DO NOTHING;
+
+-- A Platform Host who also has a role in two Activities, none selected last (UC-016 BR-002, NFR-015)
+INSERT INTO user_account (id, email, name, status, platform_host, completed_at, created_at)
+VALUES (900130, 'hugo.host@example.test', 'Hugo Host', 'Active', TRUE,
+        TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01', TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO sign_in_method (id, user_account_id, method_type, credential, second_factor_credential, enabled, created_at)
+VALUES (900130, 900130, 'Password',
+        '$argon2id$v=19$m=19456,t=2,p=1$JFRv0dxpQvGWjVMAUmb1Iw$eFuEjAruPHLWeJafi5ND+2nM9bD4MEgwotxfJceyuVg',
+        'v1:/ta+COA0YOi0wwG87HgygnjrtOjMB8MI+yPAeX4H662af/YQyZ0lv4xKn2fj/x8vzE5hxMTF/EvV+ley', TRUE,
+        TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO activity_role (id, activity_id, user_account_id, role, granted_at)
+VALUES (900330, 900201, 900130, 'Member', TIMESTAMP WITH TIME ZONE '2026-03-03 10:00:00+01'),
+       (900331, 900202, 900130, 'Assistant Supervisor', TIMESTAMP WITH TIME ZONE '2026-03-03 10:00:00+01')
+ON CONFLICT DO NOTHING;
+
+-- UC-011 BR-004: a Staff User whose Activity selected last is Anonymised, with a role in one other Activity
+INSERT INTO user_account (id, email, name, status, platform_host, completed_at, last_selected_activity_id, created_at)
+VALUES (900131, 'anouk.anoniem@example.test', 'Anouk Anoniem', 'Active', FALSE,
+        TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01', 900203, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO sign_in_method (id, user_account_id, method_type, credential, second_factor_credential, enabled, created_at)
+VALUES (900131, 900131, 'Password',
+        '$argon2id$v=19$m=19456,t=2,p=1$JFRv0dxpQvGWjVMAUmb1Iw$eFuEjAruPHLWeJafi5ND+2nM9bD4MEgwotxfJceyuVg',
+        'v1:/ta+COA0YOi0wwG87HgygnjrtOjMB8MI+yPAeX4H662af/YQyZ0lv4xKn2fj/x8vzE5hxMTF/EvV+ley', TRUE,
+        TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO activity_role (id, activity_id, user_account_id, role, granted_at)
+VALUES (900332, 900203, 900131, 'Member', TIMESTAMP WITH TIME ZONE '2025-03-03 10:00:00+01'),
+       (900333, 900201, 900131, 'Member', TIMESTAMP WITH TIME ZONE '2026-03-03 10:00:00+01')
+ON CONFLICT DO NOTHING;
+
+-- UC-011 A3: an active User Account that signs in only through an Identity Provider, without a password
+INSERT INTO user_account (id, email, name, status, platform_host, completed_at, created_at)
+VALUES (900132, 'iris.idp@example.test', 'Iris Idp', 'Active', FALSE,
+        TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01', TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO sign_in_method (id, user_account_id, method_type, provider_name, external_subject, enabled, created_at)
+VALUES (900132, 900132, 'Identity Provider', 'Google', 'test-subject-iris', TRUE,
+        TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01')
+ON CONFLICT DO NOTHING;

@@ -104,6 +104,13 @@ Feature: UC-011 Sign In
     And 1 failed password sign-in counts for "niemand@example.test"
 
   @A3 @BR-002 @BR-005
+  Scenario: A User Account without a password sign-in method is refused with the same message and counted
+    When the Staff User signs in as "iris.idp@example.test" with the right password and second factor
+    Then the sign-in is refused with the message "Aanmelden mislukt. Controleer je gegevens en probeer opnieuw."
+    And the Security Audit Log records a Failed Sign-in for "iris.idp@example.test"
+    And 1 failed password sign-in counts for "iris.idp@example.test"
+
+  @A3 @BR-002 @BR-005
   Scenario: A User Account that is not active is refused with the same message, counted, and keeps its status
     When the Staff User signs in as "dora.disabled@example.test" with the right password and second factor
     Then the sign-in is refused with the message "Aanmelden mislukt. Controleer je gegevens en probeer opnieuw."
@@ -312,6 +319,12 @@ Feature: UC-011 Sign In
     When the Staff User signs in as "paula.host@example.test" with the right password and second factor
     Then the Staff User is signed in and sees the message "Er is je nog geen activiteit toegewezen."
     And the platform functions are offered
+
+  @BR-004
+  Scenario: An Anonymised Activity selected last is not selected again; the only other Activity is
+    When the Staff User signs in as "anouk.anoniem@example.test" with the right password and second factor
+    Then the dashboard of "Zomerkamp 2027" is shown
+    And "Zomerkamp 2027" is remembered as the Activity selected last of "anouk.anoniem@example.test"
 
   @A9 @BR-004
   Scenario: A Staff User with several Activities and none selected last chooses one

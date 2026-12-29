@@ -31,6 +31,18 @@ Feature: UC-016 Switch Selected Activity
     Then the dashboard of "Winterkamp 2027" is shown
     And the role in effect is "Member" in "Winterkamp 2027"
 
+  @BR-001 @BR-002 @NFR-015
+  Scenario: A Platform Host switches between the Activities of their roles and keeps the platform functions
+    Given "hugo.host@example.test" has signed in
+    Then the Activities to switch between, under "Activiteit", are "Zomerkamp 2027 (Leiding)" and "Winterkamp 2027 (Assistent)"
+    When the Staff User switches to "Winterkamp 2027 (Assistent)"
+    Then the dashboard of "Winterkamp 2027" is shown
+    And the role in effect is "Assistant Supervisor" in "Winterkamp 2027"
+    And the platform functions are offered
+    When the Staff User switches to "Zomerkamp 2027 (Leiding)"
+    Then the role in effect is "Member" in "Zomerkamp 2027"
+    And the platform functions are offered
+
   Scenario: A role that becomes active at sign-in is offered at once, also when it is the first role
     Given "pim.pending@example.test" has signed in
     Then the only Activity to switch to, under "Activiteit", is "Winterkamp 2027 (Leiding)"

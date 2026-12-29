@@ -43,6 +43,7 @@ public class SelectedActivityService {
                 .orElseThrow(() -> new IllegalArgumentException("No role in Activity " + activityId));
         // UC-011 BR-004: The selected Activity is remembered as the Activity selected last.
         userAccountRepository.setLastSelectedActivity(userAccountId, activityId);
+        // UC-016 BR-001: the role in the Selected Activity, not in another, decides the permissions
         return selected;
     }
 }
