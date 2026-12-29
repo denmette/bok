@@ -82,6 +82,7 @@ Groups, Rooms, Name Badges and Stock Management, and online Top-ups, are outside
 | FR-119 | Bootstrap Platform Host | As a Deployment Operator, I want to name the first Platform Host of a new installation once, before any Platform Host exists, so that the platform can be managed without any way in the application to create a Platform Host. | High | Open |
 | FR-120 | Set Up Second Factor | As a Staff User who signs in with a password, I want to set up a second factor at any time so that nobody can sign in with my password alone. | Medium | Open |
 | FR-121 | Sign Out | As a Staff User, I want to sign out of the operational application so that nobody else continues in my session on a shared device. | High | Open |
+| FR-122 | Learn About The Platform              | As a Requester, I want a public home page that explains what the platform does for the Supervisors and Members of an Activity and leads to the Activity Registration and the sign-in so that I know whether the platform suits my Activity before I submit a request. | High     | Open   |
 | FR-040 | Category Purchase Limit       | As a Supervisor, I want to set a Purchase Limit on a Category that caps the units of its Products a Participant buys during one Bar Session, not counting units sold through an approved Exception, so that I control how much a Participant buys per Bar Session. | High     | Open   |
 | FR-041 | Product Purchase Limit        | As a Supervisor, I want to set a Purchase Limit per Bar Session on a single Product that is stricter than its Category limit so that individual Products can be limited further. | High     | Open   |
 | FR-042 | Product Maximum Per Sale      | As a Supervisor, I want to set a Sale Quantity Maximum for a Product, separate from its Purchase Limit, so that a Product can deviate from the Activity's multiple-units setting within one Sale. | Medium   | Open   |
@@ -396,3 +397,7 @@ them.
 | OQ-159   | Encrypted Second Factor secrets | C-024                                             |
 | OQ-160   | Dutch role names and labels    | FR-029, C-012                                      |
 | OQ-161   | Dutch word for User Account    | FR-018, FR-020, C-012                              |
+| OQ-173   | Public website addresses       | FR-122, FR-001, FR-088                             |
+| OQ-174   | Home page sections             | FR-122                                             |
+| OQ-175   | Home page tagline              | FR-122, C-012                                      |
+| OQ-176   | Drafting the Privacy Information | FR-088                                           |

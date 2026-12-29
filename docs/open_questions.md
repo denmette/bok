@@ -2167,3 +2167,55 @@ Step 7 adds the decision to the Notification Centre "when the Requester has a Us
 **Status:** Open  
 
 UC-002 has no flow for a decision email that is not accepted, while UC-001 A4 and UC-009 A3 have one for their emails. Recommended, and built until answered: the decision and the Activity stay, because the Activity may already be needed, and the Platform Host sees "De beslissing is opgeslagen, maar de e-mail aan <e-mailadres> kon niet verstuurd worden. Laat het de aanvrager zelf weten."
+
+## OQ-173: At which addresses do the public website and the operational application live?
+
+**Element:** FR-122  
+**Raised by:** Maarten Casteels, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+The operational application used the root address for its dashboard, so the public website had no place of its own.
+
+**Answer:** The public website lives at the root address: the home page at "/", the public Activity Registration form at "/aanvragen" and the Privacy Information at "/privacy". The operational application moves to "/app", with its dashboard there; the sign-in stays at "/sign-in".  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** FR-122, UC-047 step 1
+
+## OQ-174: Which sections does the home page of the public website have?
+
+**Element:** FR-122  
+**Raised by:** Maarten Casteels, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+The vision says that the public website explains what the product does, but not how.
+
+**Answer:** A hero with the choices "Activiteit aanvragen" and "Aanmelden", how it works in three steps, what the platform offers the Supervisors and Members, a short privacy promise with a link to the Privacy Information, and a few frequently asked questions. The website addresses the Supervisors and Members of an Activity only: it says nothing about families or parents, because they are no part of the platform.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** FR-122, UC-047 step 2, UC-047 BR-001
+
+## OQ-175: With which line does the home page lead?
+
+**Element:** FR-122  
+**Raised by:** Maarten Casteels, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+The home page needs a short line that says what the platform is.
+
+**Answer:** "Jij draait het kamp, wij de bar", with a sub-line that speaks to the Supervisors and Members only and does not mention parents.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-047 BR-001
+
+## OQ-176: How is the Privacy Information written for the first version?
+
+**Element:** FR-088  
+**Raised by:** Maarten Casteels, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+UC-036 was Draft and no text of the Privacy Information existed.
+
+**Answer:** The Dutch text is drafted from what the specifications already decide, and the product owner approves UC-036 and the text before the page goes live.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** FR-088, UC-036 BR-001
