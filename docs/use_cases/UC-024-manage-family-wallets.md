@@ -7,7 +7,7 @@
 **Primary Actor:** Supervisor  
 **Goal:** Decide which Participants share one Family Wallet, so that money brought for several family members need not be divided per child.  
 **Trigger:** Supervisor learns that money is brought for several Participants together, or that a Family Wallet, its name or its links must change.  
-**Status:** Draft  
+**Status:** Reviewed  
 
 **Requirements:** [FR-054, FR-055](../requirements.md)
 
