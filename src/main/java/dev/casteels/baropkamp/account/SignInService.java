@@ -2,33 +2,19 @@ package dev.casteels.baropkamp.account;
 
 import dev.casteels.baropkamp.activity.ActivityOfStaffUser;
 import dev.casteels.baropkamp.activity.ActivityRoleRepository;
-import dev.casteels.baropkamp.activity.ActivityRoleType;
-import dev.casteels.baropkamp.activity.PendingAssignment;
-import dev.casteels.baropkamp.activity.PendingAssignmentRepository;
-import dev.casteels.baropkamp.activity.PrimarySupervisorReplacement;
+import dev.casteels.baropkamp.activity.PendingAssignmentClaim;
 import dev.casteels.baropkamp.audit.SecurityAuditEventType;
 import dev.casteels.baropkamp.audit.SecurityAuditLogEntry;
 import dev.casteels.baropkamp.audit.SecurityAuditLogRepository;
-import dev.casteels.baropkamp.notification.NotificationRepository;
-import dev.casteels.baropkamp.notification.NotificationType;
 import jakarta.validation.Valid;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
-import java.util.Base64;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.mail.MailException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -37,57 +23,46 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.validation.annotation.Validated;
 
 /**
- * UC-011 Sign In with a password, and with the code of a Second Factor when the password has one.
+ * UC-011 Sign In with a password, and with the code of a Second Factor when the password has one. Claiming the
+ * Pending Assignments and recognising the device are left to {@link PendingAssignmentClaim} and
+ * {@link KnownDevices}.
  */
 @Service
 @Validated
 @Transactional(readOnly = true)
 public class SignInService {
 
-    private static final Logger LOG = LoggerFactory.getLogger(SignInService.class);
-
     private static final Duration FAILURE_WINDOW = Duration.ofMinutes(15);
     private static final Duration BLOCK = Duration.ofMinutes(15);
     private static final int FAILURES_BEFORE_BLOCK = 4;
-    private static final Duration DEVICE_VALIDITY = Duration.ofDays(365);
-    private static final String DEVICE_IDENTIFIER = "[A-Za-z0-9_-]{43}";
 
     private final UserAccountRepository userAccountRepository;
     private final SignInMethodRepository signInMethodRepository;
     private final PasswordSignInGuardRepository guardRepository;
-    private final KnownDeviceRepository knownDeviceRepository;
     private final ActivityRoleRepository activityRoleRepository;
-    private final PendingAssignmentRepository pendingAssignmentRepository;
-    private final PrimarySupervisorReplacement primarySupervisorReplacement;
-    private final NotificationRepository notificationRepository;
+    private final PendingAssignmentClaim pendingAssignmentClaim;
+    private final KnownDevices knownDevices;
     private final SecurityAuditLogRepository securityAuditLogRepository;
-    private final SignInMailer signInMailer;
     private final BlockReporter blockReporter;
     private final SecondFactorSecrets secondFactorSecrets;
     private final PasswordEncoder passwordEncoder;
     private final TransactionTemplate transactionTemplate;
     private final Clock clock;
-    private final SecureRandom random = new SecureRandom();
     private final String standInPasswordHash;
 
     public SignInService(UserAccountRepository userAccountRepository, SignInMethodRepository signInMethodRepository,
-            PasswordSignInGuardRepository guardRepository, KnownDeviceRepository knownDeviceRepository,
-            ActivityRoleRepository activityRoleRepository, PendingAssignmentRepository pendingAssignmentRepository,
-            PrimarySupervisorReplacement primarySupervisorReplacement,
-            NotificationRepository notificationRepository, SecurityAuditLogRepository securityAuditLogRepository,
-            SignInMailer signInMailer, BlockReporter blockReporter, SecondFactorSecrets secondFactorSecrets,
-            PasswordEncoder passwordEncoder,
+            PasswordSignInGuardRepository guardRepository, ActivityRoleRepository activityRoleRepository,
+            PendingAssignmentClaim pendingAssignmentClaim, KnownDevices knownDevices,
+            SecurityAuditLogRepository securityAuditLogRepository, BlockReporter blockReporter,
+            SecondFactorSecrets secondFactorSecrets, PasswordEncoder passwordEncoder,
             TransactionTemplate transactionTemplate, Clock clock) {
         this.userAccountRepository = userAccountRepository;
         this.signInMethodRepository = signInMethodRepository;
         this.guardRepository = guardRepository;
-        this.knownDeviceRepository = knownDeviceRepository;
         this.activityRoleRepository = activityRoleRepository;
-        this.pendingAssignmentRepository = pendingAssignmentRepository;
-        this.primarySupervisorReplacement = primarySupervisorReplacement;
-        this.notificationRepository = notificationRepository;
+        this.pendingAssignmentClaim = pendingAssignmentClaim;
+        this.knownDevices = knownDevices;
         this.securityAuditLogRepository = securityAuditLogRepository;
-        this.signInMailer = signInMailer;
         this.blockReporter = blockReporter;
         this.secondFactorSecrets = secondFactorSecrets;
         this.passwordEncoder = passwordEncoder;
@@ -95,6 +70,7 @@ public class SignInService {
         this.clock = clock;
         this.standInPasswordHash = passwordEncoder.encode(UUID.randomUUID().toString());
     }
+
 
     private sealed interface Attempt {
     }
@@ -218,13 +194,10 @@ public class SignInService {
     private SignInOutcome signIn(PasswordSignInMethod method, String browserIdentifier, String userAgent,
             OffsetDateTime now) {
         OffsetDateTime signedInAt = now.truncatedTo(ChronoUnit.SECONDS);
-        String deviceIdentifier = browserIdentifier != null && browserIdentifier.matches(DEVICE_IDENTIFIER)
-                ? browserIdentifier : newDeviceIdentifier();
-        String fingerprint = fingerprint(deviceIdentifier);
-        String device = signInMailer.deviceDescription(userAgent);
+        String deviceIdentifier = knownDevices.identifier(browserIdentifier);
         SignInOutcome.SignedIn signedIn = transactionTemplate.execute(status -> {
             long id = method.userAccountId();
-            activatePendingAssignments(id, method.email(), now);
+            pendingAssignmentClaim.claim(id, method.email(), now);
             securityAuditLogRepository.insert(new SecurityAuditLogEntry(SecurityAuditEventType.SIGN_IN, id, id,
                     null, null, null, null, now));
             userAccountRepository.setLastSignIn(id, signedInAt);
@@ -235,67 +208,8 @@ public class SignInService {
             // UC-011 BR-009: A password sign-in without Second Factor is followed by the reminder (A12).
             return selectActivity(staffUser, deviceIdentifier, !method.hasSecondFactor());
         });
-        boolean known = Boolean.TRUE.equals(transactionTemplate.execute(status -> {
-            if (!knownDeviceRepository.isKnown(method.userAccountId(), fingerprint, now.minus(DEVICE_VALIDITY))) {
-                return false;
-            }
-            // UC-011 BR-006: A sign-in from a known device keeps it known for another year.
-            knownDeviceRepository.recordSeen(method.userAccountId(), fingerprint, device, signedInAt);
-            return true;
-        }));
-        if (!known) {
-            notifyNewDevice(method, fingerprint, device, signedInAt);
-        }
+        knownDevices.recognise(method, deviceIdentifier, userAgent, now);
         return signedIn;
-    }
-
-    // UC-011 A5: A new device gets the sign-in notification, and is known once the Email Service accepted it.
-    private void notifyNewDevice(PasswordSignInMethod method, String fingerprint, String device,
-            OffsetDateTime signedInAt) {
-        try {
-            signInMailer.sendSignInNotification(method.name(), method.email(), signedInAt, device);
-        }
-        catch (MailException ex) {
-            // UC-011 A10: the device stays unknown, so the next sign-in from it sends the notification again
-            LOG.warn("Sign-in notification for User Account {} was not sent", method.userAccountId(), ex);
-            return;
-        }
-        transactionTemplate.executeWithoutResult(status ->
-                knownDeviceRepository.recordSeen(method.userAccountId(), fingerprint, device, signedInAt));
-    }
-
-    // UC-011 BR-003: Each Pending Assignment of the email address becomes an active role at sign-in.
-    private void activatePendingAssignments(long userAccountId, String email, OffsetDateTime now) {
-        for (PendingAssignment assignment : pendingAssignmentRepository.findByEmail(email)) {
-            long activityId = assignment.activityId();
-            Optional<ActivityRoleType> current = activityRoleRepository.findRole(activityId, userAccountId);
-            if (assignment.role() == ActivityRoleType.PRIMARY_SUPERVISOR) {
-                activityRoleRepository.findPrimarySupervisor(activityId)
-                        .filter(former -> former != userAccountId)
-                        .ifPresent(former -> primarySupervisorReplacement.replace(activityId, former,
-                                assignment.formerPrimaryKeepsMember(), assignment.createdById(), now));
-                if (current.isPresent()) {
-                    activityRoleRepository.changeRole(activityId, userAccountId, ActivityRoleType.PRIMARY_SUPERVISOR);
-                }
-                else {
-                    activityRoleRepository.insert(activityId, userAccountId, ActivityRoleType.PRIMARY_SUPERVISOR, now);
-                }
-                auditRoleChange(userAccountId, assignment, ActivityRoleType.PRIMARY_SUPERVISOR.value(), now);
-                // UC-040 BR-008: The open group that the Activity has no Primary Supervisor is completed elsewhere.
-                notificationRepository.closeOpen(activityId, NotificationType.NO_PRIMARY_SUPERVISOR,
-                        NotificationType.COMPLETED_ELSEWHERE, now);
-            }
-            else if (current.isEmpty()) {
-                activityRoleRepository.insert(activityId, userAccountId, assignment.role(), now);
-                auditRoleChange(userAccountId, assignment, assignment.role().value(), now);
-            }
-            pendingAssignmentRepository.delete(assignment.id());
-        }
-    }
-
-    private void auditRoleChange(long userAccountId, PendingAssignment assignment, String role, OffsetDateTime now) {
-        securityAuditLogRepository.insert(new SecurityAuditLogEntry(SecurityAuditEventType.ROLE_CHANGE,
-                userAccountId, assignment.createdById(), assignment.activityId(), null, null, role, now));
     }
 
     // UC-011 BR-004: The Activity selected last, else the only one; with several, the Staff User chooses (A9).
@@ -313,22 +227,5 @@ public class SignInService {
         }
         List<ActivityOfStaffUser> toChoose = selected.isEmpty() && activities.size() > 1 ? activities : List.of();
         return new SignInOutcome.SignedIn(staffUser, selected, toChoose, deviceIdentifier, secondFactorReminder);
-    }
-
-    private String newDeviceIdentifier() {
-        byte[] bytes = new byte[32];
-        random.nextBytes(bytes);
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-    }
-
-    // UC-011 BR-006: Only a hash of the identifier in the browser is kept.
-    private static String fingerprint(String deviceIdentifier) {
-        try {
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
-                    .digest(deviceIdentifier.getBytes(StandardCharsets.US_ASCII)));
-        }
-        catch (NoSuchAlgorithmException ex) {
-            throw new IllegalStateException("SHA-256 is not available", ex);
-        }
     }
 }
