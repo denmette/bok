@@ -214,7 +214,7 @@ public class SignInSteps {
 
     @When("a visitor who is not signed in opens the operational application")
     public void visitorOpensApplication() {
-        openWindow().getUI().navigate("");
+        openWindow().getUI().navigate("app");
     }
 
     @When("the Staff User signs in as {string} with the right password and second factor")

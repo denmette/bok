@@ -21,7 +21,7 @@ import java.util.Optional;
 /**
  * UC-011 step 7: the dashboard of the Selected Activity, or A6 when no Activity is assigned yet.
  */
-@Route(value = "", layout = MainLayout.class)
+@Route(value = "app", layout = MainLayout.class)
 @PermitAll
 public class DashboardView extends VerticalLayout implements HasDynamicTitle, BeforeEnterObserver {
 

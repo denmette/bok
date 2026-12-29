@@ -25,7 +25,7 @@ import dev.casteels.baropkamp.booking.SubmitOutcome;
 /**
  * UC-001 Submit Activity Registration Request, on the public website.
  */
-@Route("activity-registration-request")
+@Route("aanvragen")
 @AnonymousAllowed
 public class ActivityRegistrationRequestView extends VerticalLayout implements HasDynamicTitle {
 

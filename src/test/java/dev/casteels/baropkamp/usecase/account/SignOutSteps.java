@@ -75,7 +75,7 @@ public class SignOutSteps {
 
     @When("the Staff User opens the operational application again in the same browser")
     public void openAgain() {
-        signIn.openWindow().getUI().navigate("");
+        signIn.openWindow().getUI().navigate("app");
     }
 
     @Then("the screen offers {string}")
@@ -93,7 +93,7 @@ public class SignOutSteps {
     @Then("no screen of the operational application opens in this browser any more")
     public void noScreenOpens() {
         BrowserlessUIContext window = signIn.window();
-        window.getUI().navigate("");
+        window.getUI().navigate("app");
         assertThat(window.find(DashboardView.class).exists()).isFalse();
         assertThat(window.find(SignInView.class).exists()).isTrue();
     }

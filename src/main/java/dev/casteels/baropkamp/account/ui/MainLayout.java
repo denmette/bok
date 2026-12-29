@@ -18,6 +18,7 @@ import dev.casteels.baropkamp.activity.ActivityOfStaffUser;
 import dev.casteels.baropkamp.activity.ui.CreateActivityView;
 import dev.casteels.baropkamp.booking.ui.DecideActivityRegistrationRequestsView;
 import dev.casteels.baropkamp.security.StaffUserSession;
+import dev.casteels.baropkamp.site.ui.PrivacyView;
 import dev.casteels.baropkamp.ui.Bok;
 import jakarta.annotation.security.PermitAll;
 import java.util.List;
@@ -102,6 +103,8 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver {
             navigation.add(item(getTranslation("platform.create-user-account"), CreateUserAccountView.class,
                     VaadinIcon.USER_CARD));
         }
+        // UC-036 step 1: the Privacy Information is also reached from the operational application
+        navigation.add(item(getTranslation("navigation.privacy"), PrivacyView.class, VaadinIcon.SHIELD));
         // design system Navigation: the current item is marked
         String path = event.getLocation().getPath();
         navigation.getChildren().map(RouterLink.class::cast).forEach(link -> {
