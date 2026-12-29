@@ -67,6 +67,27 @@ public class ActivityRegistrationRequestService {
      */
     @Transactional
     public SubmitOutcome submitPublic(@Valid SubmitActivityRegistrationRequest details) {
+        return submitWithConfirmation(checked(details), null);
+    }
+
+    /**
+     * UC-001 A1: stores a request of a signed-in Staff User, its Requester; pending at once when the contact
+     * email address is that of the User Account, otherwise as in steps 5–7.
+     * @throws InvalidPlannedDatesException A2, when the dates break UC-001 BR-002
+     */
+    @Transactional
+    public SubmitOutcome submitInApplication(long requesterId, String accountEmail,
+            @Valid SubmitActivityRegistrationRequest details) {
+        SubmitActivityRegistrationRequest request = checked(details);
+        // UC-001 BR-006: The address of the User Account is already confirmed: pending at once.
+        if (request.contactEmail().equalsIgnoreCase(accountEmail)) {
+            repository.insertPendingInApplication(request, requesterId, OffsetDateTime.now(clock));
+            return SubmitOutcome.SUBMITTED;
+        }
+        return submitWithConfirmation(request, requesterId);
+    }
+
+    private SubmitActivityRegistrationRequest checked(SubmitActivityRegistrationRequest details) {
         SubmitActivityRegistrationRequest request = details.stripped();
         // UC-001 BR-002: The start date is today or later, the end date on or after the start date.
         if (request.plannedStartDate().isBefore(today())) {
@@ -75,6 +96,11 @@ public class ActivityRegistrationRequestService {
         if (request.plannedEndDate().isBefore(request.plannedStartDate())) {
             throw new InvalidPlannedDatesException("The planned end date lies before the planned start date");
         }
+        return request;
+    }
+
+    /** UC-001 step 5, A4 and A5, for a public request (requesterId null) and one from the application. */
+    private SubmitOutcome submitWithConfirmation(SubmitActivityRegistrationRequest request, Long requesterId) {
         OffsetDateTime now = OffsetDateTime.now(clock);
         repository.lock(request.contactEmail());
         // UC-001 BR-005: At most 3 unconfirmed requests per address; a further one shows the same thanks.
@@ -95,7 +121,7 @@ public class ActivityRegistrationRequestService {
             TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return SubmitOutcome.CONFIRMATION_NOT_SENT;
         }
-        repository.insertUnconfirmedPublic(request, token.hash(), handoverAt, now);
+        repository.insertUnconfirmed(request, requesterId, token.hash(), handoverAt, now);
         return SubmitOutcome.CONFIRMATION_SENT;
     }
 

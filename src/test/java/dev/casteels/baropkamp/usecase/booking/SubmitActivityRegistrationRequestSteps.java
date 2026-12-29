@@ -1,8 +1,7 @@
 package dev.casteels.baropkamp.usecase.booking;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.atLeast;
 import static org.mockito.Mockito.verify;
 
 import com.vaadin.browserless.BrowserlessUIContext;
@@ -16,7 +15,9 @@ import com.vaadin.flow.component.textfield.EmailField;
 import com.vaadin.flow.component.textfield.TextField;
 import dev.casteels.baropkamp.booking.ui.ActivityRegistrationRequestView;
 import dev.casteels.baropkamp.booking.ui.ConfirmActivityRegistrationRequestView;
+import dev.casteels.baropkamp.booking.ui.SubmitActivityRegistrationRequestInApplicationView;
 import dev.casteels.baropkamp.usecase.ActorSteps;
+import dev.casteels.baropkamp.usecase.account.SignInSteps;
 import io.cucumber.java.After;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -49,6 +50,7 @@ public class SubmitActivityRegistrationRequestSteps {
     private static final Pattern LINK = Pattern.compile("https?://\\S+/activity-registration-request/confirm/(\\S+)");
 
     private final ActorSteps actor;
+    private final SignInSteps signIn;
     private final JdbcClient jdbcClient;
 
     private final Set<String> enteredEmails = new LinkedHashSet<>();
@@ -61,8 +63,11 @@ public class SubmitActivityRegistrationRequestSteps {
     private String confirmationToken;
     private OffsetDateTime confirmedAt;
 
-    public SubmitActivityRegistrationRequestSteps(ActorSteps actor, JdbcClient jdbcClient) {
+    private boolean inApplication;
+
+    public SubmitActivityRegistrationRequestSteps(ActorSteps actor, SignInSteps signIn, JdbcClient jdbcClient) {
         this.actor = actor;
+        this.signIn = signIn;
         this.jdbcClient = jdbcClient;
         plannedStartDate = today().plusDays(30);
         plannedEndDate = today().plusDays(35);
@@ -74,6 +79,57 @@ public class SubmitActivityRegistrationRequestSteps {
             jdbcClient.sql("delete from activity_registration_request where lower(contact_email) = lower(:email)"
                     + " and id < 900000").param("email", email).update();
         }
+    }
+
+    // --- A1: in the operational application ---
+
+    @When("the Staff User opens the request form in the application")
+    public void openFormInApplication() {
+        inApplication = true;
+        openForm();
+    }
+
+    @Then("the proposed Supervisor is {string} and the contact email address is {string}")
+    public void prefilled(String name, String email) {
+        assertThat(field(TextField.class, "Voorgestelde verantwoordelijke").getValue()).isEqualTo(name);
+        assertThat(field(EmailField.class, "E-mailadres voor contact").getValue()).isEqualTo(email);
+    }
+
+    @When("the Staff User submits an Activity Registration Request in the application with contact email address {string}")
+    public void submitInApplication(String email) {
+        inApplication = true;
+        contactEmail = email;
+        submit();
+    }
+
+    @When("the Staff User submits an Activity Registration Request in the application without an activity name")
+    public void submitInApplicationWithoutName() {
+        inApplication = true;
+        activityName = "";
+        submit();
+    }
+
+    @Then("the Staff User sees {string}")
+    public void staffUserSees(String message) {
+        requesterSees(message);
+    }
+
+    @Then("the Activity Registration Request is pending, submitted in the application by {string}, without a confirmation link")
+    public void pendingInApplication(String requesterEmail) {
+        assertThat(requestInApplication()).isEqualTo("Pending|Application|" + requesterEmail + "|true");
+    }
+
+    @Then("the Activity Registration Request is unconfirmed, submitted in the application by {string}, with a confirmation link")
+    public void unconfirmedInApplication(String requesterEmail) {
+        assertThat(requestInApplication()).isEqualTo("Unconfirmed|Application|" + requesterEmail + "|false");
+    }
+
+    private String requestInApplication() {
+        return jdbcClient.sql("""
+                select r.status || '|' || r.source || '|' || u.email || '|' || (r.confirmation_token_hash is null)
+                from activity_registration_request r join user_account u on u.id = r.requester_id
+                where r.contact_email = :email and r.id < 900000""")
+                .param("email", contactEmail).query(String.class).single();
     }
 
     // --- Given ---
@@ -161,7 +217,7 @@ public class SubmitActivityRegistrationRequestSteps {
     @When("the Requester submits an Activity Registration Request without any details")
     public void submitEmpty() {
         BrowserlessUIContext window = openForm();
-        window.test(window.find(Button.class).single()).click();
+        window.test(window.find(Button.class).withText("Aanvraag indienen").single()).click();
     }
 
     @When("the Requester opens the confirmation link")
@@ -169,7 +225,7 @@ public class SubmitActivityRegistrationRequestSteps {
         if (confirmationToken == null) {
             confirmationToken = tokenFromEmail();
         }
-        actor.window().navigate(ConfirmActivityRegistrationRequestView.class, confirmationToken);
+        window().navigate(ConfirmActivityRegistrationRequestView.class, confirmationToken);
     }
 
     @When("the Requester opens the confirmation link again")
@@ -180,7 +236,7 @@ public class SubmitActivityRegistrationRequestSteps {
 
     @When("the Requester opens a confirmation link that belongs to no request")
     public void openUnknownLink() {
-        actor.window().navigate(ConfirmActivityRegistrationRequestView.class, "no-such-confirmation-link");
+        window().navigate(ConfirmActivityRegistrationRequestView.class, "no-such-confirmation-link");
     }
 
     // --- Then ---
@@ -195,7 +251,7 @@ public class SubmitActivityRegistrationRequestSteps {
 
     @Then("the Requester sees {string}")
     public void requesterSees(String message) {
-        BrowserlessUIContext window = actor.window();
+        BrowserlessUIContext window = window();
         String id = window.find(ConfirmActivityRegistrationRequestView.class).exists()
                 ? "confirm-activity-registration-request-result"
                 : "activity-registration-request-result";
@@ -267,7 +323,7 @@ public class SubmitActivityRegistrationRequestSteps {
 
     @Then("every detail is refused with the message {string}")
     public void everyDetailRefused(String message) {
-        BrowserlessUIContext window = actor.window();
+        BrowserlessUIContext window = window();
         window.find(FormLayout.class).single().getChildren().forEach(component -> {
             assertThat(((HasValidation) component).isInvalid()).as(((HasLabel) component).getLabel()).isTrue();
             assertThat(((HasValidation) component).getErrorMessage()).as(((HasLabel) component).getLabel())
@@ -294,7 +350,7 @@ public class SubmitActivityRegistrationRequestSteps {
 
     @Then("no confirmation email is sent")
     public void noConfirmationEmail() {
-        verify(actor.emailService(), never()).send(any(SimpleMailMessage.class));
+        assertThat(confirmationEmails()).isEmpty();
     }
 
     @Then("a confirmation email is sent")
@@ -310,9 +366,19 @@ public class SubmitActivityRegistrationRequestSteps {
     // --- helpers ---
 
     private BrowserlessUIContext openForm() {
-        BrowserlessUIContext window = actor.window();
-        window.navigate(ActivityRegistrationRequestView.class);
+        BrowserlessUIContext window = window();
+        if (inApplication) {
+            window.navigate(SubmitActivityRegistrationRequestInApplicationView.class);
+        }
+        else {
+            window.navigate(ActivityRegistrationRequestView.class);
+        }
         return window;
+    }
+
+    /** The window of the Requester on the public website, or of the signed-in Staff User in the application (A1). */
+    private BrowserlessUIContext window() {
+        return inApplication ? signIn.window() : actor.window();
     }
 
     private void submit() {
@@ -324,15 +390,15 @@ public class SubmitActivityRegistrationRequestSteps {
         window.test(field(TextField.class, "Locatie")).setValue(location);
         window.test(field(TextField.class, "Voorgestelde verantwoordelijke")).setValue(proposedSupervisorName);
         window.test(field(EmailField.class, "E-mailadres voor contact")).setValue(contactEmail);
-        window.test(window.find(Button.class).single()).click();
+        window.test(window.find(Button.class).withText("Aanvraag indienen").single()).click();
     }
 
     private <T extends com.vaadin.flow.component.Component> T field(Class<T> type, String label) {
-        return actor.window().find(type).withCaption(label).single();
+        return window().find(type).withCaption(label).single();
     }
 
     private HasValidation field(String label) {
-        return (HasValidation) actor.window().find(FormLayout.class).single().getChildren()
+        return (HasValidation) window().find(FormLayout.class).single().getChildren()
                 .filter(component -> label.equals(((HasLabel) component).getLabel()))
                 .findFirst().orElseThrow();
     }
@@ -362,9 +428,16 @@ public class SubmitActivityRegistrationRequestSteps {
     }
 
     private SimpleMailMessage sentEmail() {
+        assertThat(confirmationEmails()).hasSize(1);
+        return confirmationEmails().getFirst();
+    }
+
+    /** The confirmation emails sent; a sign-in in A1 may send an email of its own (UC-011). */
+    private List<SimpleMailMessage> confirmationEmails() {
         ArgumentCaptor<SimpleMailMessage> sent = ArgumentCaptor.forClass(SimpleMailMessage.class);
-        verify(actor.emailService()).send(sent.capture());
-        return sent.getValue();
+        verify(actor.emailService(), atLeast(0)).send(sent.capture());
+        return sent.getAllValues().stream()
+                .filter(mail -> "Bevestig je aanvraag bij Bar op Kamp".equals(mail.getSubject())).toList();
     }
 
     private static LocalDate today() {

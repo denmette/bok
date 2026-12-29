@@ -21,6 +21,7 @@ public class ActivityRegistrationRequestRepository {
 
     private static final String UNCONFIRMED = "Unconfirmed";
     private static final String PENDING = "Pending";
+    private static final String APPLICATION = "Application";
     static final String APPROVED = "Approved";
     static final String REJECTED = "Rejected";
 
@@ -53,10 +54,11 @@ public class ActivityRegistrationRequestRepository {
     }
 
     /**
-     * Inserts a public request as unconfirmed, with the hash of its confirmation link.
+     * Inserts a request as unconfirmed, with the hash of its confirmation link; requesterId is null for a
+     * public request and the Requester for a request submitted in the application.
      * @return the id of the new request
      */
-    public long insertUnconfirmedPublic(SubmitActivityRegistrationRequest request, String tokenHash,
+    public long insertUnconfirmed(SubmitActivityRegistrationRequest request, Long requesterId, String tokenHash,
             OffsetDateTime confirmationSentAt, OffsetDateTime submittedAt) {
         return ctx.insertInto(ACTIVITY_REGISTRATION_REQUEST)
                 .set(ACTIVITY_REGISTRATION_REQUEST.ACTIVITY_NAME, request.activityName())
@@ -65,13 +67,40 @@ public class ActivityRegistrationRequestRepository {
                 .set(ACTIVITY_REGISTRATION_REQUEST.LOCATION, request.location())
                 .set(ACTIVITY_REGISTRATION_REQUEST.PROPOSED_SUPERVISOR_NAME, request.proposedSupervisorName())
                 .set(ACTIVITY_REGISTRATION_REQUEST.CONTACT_EMAIL, request.contactEmail())
-                .set(ACTIVITY_REGISTRATION_REQUEST.SOURCE, "Public")
+                .set(ACTIVITY_REGISTRATION_REQUEST.SOURCE, source(requesterId))
+                .set(ACTIVITY_REGISTRATION_REQUEST.REQUESTER_ID, requesterId)
                 .set(ACTIVITY_REGISTRATION_REQUEST.STATUS, UNCONFIRMED)
                 .set(ACTIVITY_REGISTRATION_REQUEST.CONFIRMATION_TOKEN_HASH, tokenHash)
                 .set(ACTIVITY_REGISTRATION_REQUEST.CONFIRMATION_SENT_AT, confirmationSentAt)
                 .set(ACTIVITY_REGISTRATION_REQUEST.SUBMITTED_AT, submittedAt)
                 .returning(ACTIVITY_REGISTRATION_REQUEST.ID)
                 .fetchSingle(ACTIVITY_REGISTRATION_REQUEST.ID);
+    }
+
+    /**
+     * Stores a request submitted in the application as pending at once, without a confirmation link.
+     * @return the id of the new request
+     */
+    public long insertPendingInApplication(SubmitActivityRegistrationRequest request, long requesterId,
+            OffsetDateTime submittedAt) {
+        return ctx.insertInto(ACTIVITY_REGISTRATION_REQUEST)
+                .set(ACTIVITY_REGISTRATION_REQUEST.ACTIVITY_NAME, request.activityName())
+                .set(ACTIVITY_REGISTRATION_REQUEST.PLANNED_START_DATE, request.plannedStartDate())
+                .set(ACTIVITY_REGISTRATION_REQUEST.PLANNED_END_DATE, request.plannedEndDate())
+                .set(ACTIVITY_REGISTRATION_REQUEST.LOCATION, request.location())
+                .set(ACTIVITY_REGISTRATION_REQUEST.PROPOSED_SUPERVISOR_NAME, request.proposedSupervisorName())
+                .set(ACTIVITY_REGISTRATION_REQUEST.CONTACT_EMAIL, request.contactEmail())
+                .set(ACTIVITY_REGISTRATION_REQUEST.SOURCE, APPLICATION)
+                .set(ACTIVITY_REGISTRATION_REQUEST.REQUESTER_ID, requesterId)
+                .set(ACTIVITY_REGISTRATION_REQUEST.STATUS, PENDING)
+                .set(ACTIVITY_REGISTRATION_REQUEST.SUBMITTED_AT, submittedAt)
+                .returning(ACTIVITY_REGISTRATION_REQUEST.ID)
+                .fetchSingle(ACTIVITY_REGISTRATION_REQUEST.ID);
+    }
+
+    /** A request with a Requester was submitted in the application, one without on the public website. */
+    private static String source(Long requesterId) {
+        return requesterId == null ? "Public" : APPLICATION;
     }
 
     /**
