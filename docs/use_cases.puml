@@ -40,7 +40,7 @@ rectangle "Bar op Kamp" {
     usecase "UC-013\nDisable User Account" as UC013
     usecase "UC-014\nRestore User Account" as UC014
     usecase "UC-015\nRemove Activity Access" as UC015
-    usecase "UC-016\nSwitch Selected Activity" as UC016 #PaleTurquoise
+    usecase "UC-016\nSwitch Selected Activity" as UC016 #Thistle
     usecase "UC-017\nKeep User Account" as UC017 #LightGray
     usecase "UC-018\nCheck Account Inactivity" as UC018 #LightGray
     usecase "UC-019\nAppoint Assistant Supervisor" as UC019
