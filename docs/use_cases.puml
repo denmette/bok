@@ -60,7 +60,7 @@ rectangle "Bar op Kamp" {
     usecase "UC-033\nCancel Approval Request" as UC033
     usecase "UC-034\nRecord Refund" as UC034
     usecase "UC-035\nReview Closing Overview" as UC035
-    usecase "UC-036\nRead Privacy Information" as UC036 #PaleTurquoise
+    usecase "UC-036\nRead Privacy Information" as UC036 #Khaki
     usecase "UC-037\nAnonymise Activity" as UC037
     usecase "UC-038\nExtend Retention Period" as UC038
     usecase "UC-039\nWarn Before Anonymisation" as UC039
@@ -179,6 +179,7 @@ end note
 legend right
   |<#LightBlue>| Status: Reviewed |
   |<#PaleTurquoise>| Status: Approved |
+  |<#Khaki>| Status: Tested |
   |<#LightGray>| Status: Obsolete |
 endlegend
 
