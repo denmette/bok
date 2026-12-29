@@ -71,7 +71,7 @@ rectangle "Bar op Kamp" {
     usecase "UC-044\nRemove Expired Registration Requests" as UC044
     usecase "UC-045\nSign Out" as UC045 #PaleTurquoise
     usecase "UC-046\nSet Up Second Factor" as UC046 #Khaki
-    usecase "UC-047\nVisit Public Website" as UC047 #Khaki
+    usecase "UC-047\nVisit Public Website" as UC047 #PaleTurquoise
     usecase "UC-048\nManage Own User Account" as UC048
 }
 
