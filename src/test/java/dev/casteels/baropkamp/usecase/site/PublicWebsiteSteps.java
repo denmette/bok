@@ -6,6 +6,7 @@ import com.vaadin.browserless.BrowserlessUIContext;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HasValue;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.H3;
@@ -142,7 +143,7 @@ public class PublicWebsiteSteps {
         List<String> texts = descendants(window().find(PrivacyView.class).single())
             .filter(component -> component instanceof Paragraph
                     || component instanceof ListItem)
-            .map(component -> component.getElement().getText())
+            .map(component -> component.getElement().getTextRecursively())
             .toList();
         assertThat(texts).contains(text);
     }
@@ -150,6 +151,19 @@ public class PublicWebsiteSteps {
     @Then("the Privacy Information shows these sections, one after the other:")
     public void privacyInformationShowsSections(List<String> sections) {
         assertThat(window().find(H2.class).all().stream().map(H2::getText)).containsExactlyElementsOf(sections);
+    }
+
+    @Then("{string} writes an email to {string}")
+    public void writesEmail(String text, String address) {
+        Anchor link = window().find(Anchor.class).withText(text).first();
+        assertThat(link.getHref()).isEqualTo("mailto:" + address);
+    }
+
+    @Then("{string} opens the Privacy Information")
+    public void opensPrivacy(String text) {
+        RouterLink link = window().find(RouterLink.class).withText(text).first();
+        window().getUI().navigate(link.getHref());
+        privacyInformationIsShown();
     }
 
     private List<String> paragraphs() {

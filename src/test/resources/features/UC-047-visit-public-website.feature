@@ -1,7 +1,8 @@
 # Scenarios of docs/use_cases/UC-047-visit-public-website.md.
 # Tags: @UC-XXX for the use case, @A1 ... for an alternative flow, @BR-XXX for a business rule of this
 # use case, @NFR-XXX and @C-XXX for a requirement whose limit the scenario checks.
-# The home page shows no data, so these scenarios need no test data.
+# The home page shows no data, so these scenarios need no test data. The contact address of the platform is the
+# default of application.properties, contact@localhost.
 @UC-047
 Feature: UC-047 Visit Public Website
   As a Requester or Staff User, I learn what the platform does and go on to request an Activity, to sign in or to
@@ -38,6 +39,13 @@ Feature: UC-047 Visit Public Website
       | Hebben de deelnemers een account nodig?        | Nee. Alleen de leiding meldt zich aan; deelnemers hebben geen account.                                                   |
       | Welke gegevens vragen jullie bij een aanvraag? | Alleen de naam van de activiteit, de geplande data, de locatie, de voorgestelde verantwoordelijke en een e-mailadres voor contact. |
       | Wat gebeurt er met het tegoed dat overblijft?  | De verantwoordelijke kiest of het resterende tegoed wordt terugbetaald of op de activiteit nog mag worden opgemaakt.     |
+
+  @BR-001
+  Scenario: The footer links the Privacy Information and the contact address of the platform
+    Given a Requester who is not signed in opens the public website
+    When the Requester opens the home page
+    Then "Privacy" opens the Privacy Information
+    And "Contact" writes an email to "contact@localhost"
 
   @BR-001
   Scenario: The home page never mentions families or parents
