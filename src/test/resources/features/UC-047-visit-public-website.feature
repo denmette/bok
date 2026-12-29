@@ -8,7 +8,7 @@ Feature: UC-047 Visit Public Website
   As a Requester or Staff User, I learn what the platform does and go on to request an Activity, to sign in or to
   read the Privacy Information.
 
-  @BR-001 @C-012
+  @BR-001 @BR-002 @C-012
   Scenario: The home page shows the line, the three steps and the choices in Dutch
     Given a Requester who is not signed in opens the public website
     When the Requester opens the home page
@@ -24,7 +24,7 @@ Feature: UC-047 Visit Public Website
       | Vraag je activiteit aan  | Vul het formulier in met de naam, de data en de locatie van je activiteit. We vragen geen gegevens over deelnemers. |
       | Wij keuren goed          | De Platform Host bekijkt je aanvraag en antwoordt per e-mail. Na goedkeuring krijgt de verantwoordelijke toegang. |
       | Draai je bar zonder cash | De leiding registreert het geld dat binnenkomt als tegoed per deelnemer en verkoopt aan de bar zonder kleingeld.  |
-    And the home page offers "Activiteit aanvragen" and "Aanmelden"
+    And the home page offers "Activiteit aanvragen" as the main choice and "Aanmelden"
 
   @BR-001
   Scenario: The home page tells the leaders what they get, the privacy promise and the frequently asked questions

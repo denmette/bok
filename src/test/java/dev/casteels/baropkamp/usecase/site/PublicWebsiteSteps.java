@@ -100,10 +100,13 @@ public class PublicWebsiteSteps {
         }
     }
 
-    @Then("the home page offers {string} and {string}")
+    @Then("the home page offers {string} as the main choice and {string}")
     public void homePageOffers(String first, String second) {
         assertThat(window().find(Button.class).id("home-request").getText()).isEqualTo(first);
         assertThat(window().find(Button.class).id("home-sign-in").getText()).isEqualTo(second);
+        // UC-047 BR-002: the request is the main choice, the sign-in is not
+        assertThat(window().find(Button.class).id("home-request").getThemeNames()).contains("primary");
+        assertThat(window().find(Button.class).id("home-sign-in").getThemeNames()).doesNotContain("primary");
     }
 
     @Then("no text of the home page contains {string}, {string} or {string}")
