@@ -403,6 +403,8 @@ them.
 | OQ-159   | Encrypted Second Factor secrets | C-024                                             |
 | OQ-160   | Dutch role names and labels    | FR-029, C-012                                      |
 | OQ-161   | Dutch word for User Account    | FR-018, FR-020, C-012                              |
+| OQ-166   | Units per Sale of a new Activity | FR-008                                           |
+| OQ-167   | Policy of a new Activity       | FR-008                                             |
 | OQ-173   | Public website addresses       | FR-122, FR-001, FR-088                             |
 | OQ-174   | Home page sections             | FR-122                                             |
 | OQ-175   | Home page tagline              | FR-122, C-012                                      |

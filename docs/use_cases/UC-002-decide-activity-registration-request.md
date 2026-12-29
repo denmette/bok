@@ -10,7 +10,7 @@
 **Trigger:** Platform Host decides to review the Activity Registration Requests.  
 **Status:** Approved  
 
-**Requirements:** [FR-004, FR-005, FR-006, FR-007](../requirements.md)
+**Requirements:** [FR-004, FR-005, FR-006, FR-007, FR-012, C-022](../requirements.md)
 
 ## Preconditions
 
@@ -23,7 +23,7 @@
 3. Platform Host selects a request.
 4. System displays the details of the request.
 5. Platform Host approves the request and enters an explanation.
-6. System creates the Activity in status Preparation from the request details and marks the request as approved.
+6. System creates the Activity in status Preparation from the request details, with the settings of UC-003 BR-003, and marks the request as approved.
 7. Email Service delivers the decision and its explanation to the contact email address of the request; when the Requester has a User Account, System also adds the decision to the Requester's Notification Centre.
 8. System offers the Platform Host to appoint the Primary Supervisor of the new Activity (UC-004).
 

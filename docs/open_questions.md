@@ -2126,18 +2126,26 @@ Migration V003 carries the marker "UC-011 BR-001: A password always comes with a
 **Element:** Entity: ACTIVITY.multiple_units_allowed  
 **Raised by:** /use-case-implement, 2026-12-29  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Resolved  
 
 UC-002 step 6 and UC-003 step 5 create an Activity, which needs a value for the multiple-units setting, but neither the entity model nor UC-005 gives the value a new Activity starts with (UC-005 BR-001 gives one only for the Bar Session duration). Recommended: off, so that a Sale holds one unit of each Product until a Supervisor allows more (UC-005); built that way until answered.
+
+**Answer:** A new Activity allows one unit of each Product per Sale, until a Supervisor allows more (UC-005).  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-003 BR-003, UC-002
 
 ## OQ-167: Which End-of-Activity Policy does a new Activity start with?
 
 **Element:** Entity: ACTIVITY.end_of_activity_policy  
 **Raised by:** /use-case-implement, 2026-12-29  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Resolved  
 
 UC-002 step 6 and UC-003 step 5 create an Activity, which needs an End-of-Activity Policy, but no specification gives the policy a new Activity starts with. Recommended: Refund, so that remaining balance goes back to the families unless a Supervisor chooses otherwise (UC-005); built that way until answered.
+
+**Answer:** A new Activity starts with the End-of-Activity Policy Refund, until a Supervisor chooses otherwise (UC-005).  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-003 BR-003, UC-002
 
 ## OQ-168: Which Dutch texts does UC-003 show?
 

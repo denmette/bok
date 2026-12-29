@@ -403,6 +403,7 @@ A camp, course or similar period with a bar, run on the platform; the unit to wh
 - planned_end_date is on or after planned_start_date.
 - bar_session_duration_minutes is 90 for a new Activity; the only check is that it is a whole number of minutes greater than 0 (UC-005 BR-001).
 - time_zone is Europe/Brussels for a new Activity and can be changed only while status is Preparation (UC-005 BR-005; C-022).
+- multiple_units_allowed is false and end_of_activity_policy is Refund for a new Activity (UC-003 BR-003).
 - stopped_at is set exactly when the Activity was Cancelled or Interrupted (also after it became Anonymised); stopped_by_id is empty only when stopped_automatically is true; stopped_automatically is true only for an Activity Cancelled by UC-006 A2.
 - anonymisation_date is empty in Preparation and set when the Activity becomes Active or Cancelled: 14 days plus 7 days per Extension after planned_end_date (Active, Completed, or Cancelled automatically), or after the date of stopped_at in time_zone (Cancelled or Interrupted by a person; recalculated on interruption) (UC-037 BR-001). It is therefore known before Extensions and warnings are evaluated (UC-038, UC-039).
 - Anonymisation starts only for an Activity in status Completed, Cancelled or Interrupted whose anonymisation_date is today or earlier in time_zone; an Active Activity is never anonymised.
