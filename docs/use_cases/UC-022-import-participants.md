@@ -7,7 +7,7 @@
 **Primary Actor:** Supervisor  
 **Goal:** Add the Participants of the Selected Activity from an Excel or CSV file, with only valid rows becoming Participants.  
 **Trigger:** Supervisor receives the participant list of the Activity as a file.  
-**Status:** Draft  
+**Status:** Reviewed  
 
 **Requirements:** [FR-046, FR-047, FR-048, FR-049, FR-053, C-016, C-019, C-022, C-026](../requirements.md)
 
