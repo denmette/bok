@@ -53,7 +53,7 @@ rectangle "Bar op Kamp" {
     usecase "UC-026\nCorrect Financial Entry" as UC026
     usecase "UC-027\nView Wallet History" as UC027
     usecase "UC-028\nRegister Sale" as UC028
-    usecase "UC-029\nClose Bar Session" as UC029
+    usecase "UC-029\nClose Bar Session" as UC029 #LightBlue
     usecase "UC-030\nRequest Purchase Exception" as UC030
     usecase "UC-031\nDecide Approval Request" as UC031
     usecase "UC-032\nReview Approval Request Queue" as UC032

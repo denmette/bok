@@ -8,7 +8,7 @@
 **Secondary Actors:** Platform Host, Email Service  
 **Goal:** End a Bar Session after its duration, so that open Approval Requests do not linger and Purchase Limits start anew with the next Bar Session.  
 **Trigger:** The duration of an open Bar Session has passed since it started.  
-**Status:** Draft  
+**Status:** Reviewed  
 
 **Requirements:** [FR-068, FR-082, FR-084, FR-100, NFR-009, NFR-015](../requirements.md)  
 **Layers:** Service
