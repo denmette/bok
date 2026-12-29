@@ -23,7 +23,7 @@ Feature: UC-036 Read Privacy Information
       | Cookies                              |
       | Vragen                               |
 
-  @BR-001 @BR-003 @C-013 @C-016 @C-019
+  @BR-001 @BR-003 @C-013 @C-016 @C-019 @C-026
   Scenario: The Privacy Information says which data is processed, when Participants are added and who sees it
     Given a Requester who is not signed in opens the public website
     When the Requester opens the Privacy Information
