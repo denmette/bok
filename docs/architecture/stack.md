@@ -88,3 +88,7 @@ reference and corrects them. Do not edit the rows by hand; rerun the layer skill
 | UI    | vaadin-flow-ui | Name | `@Route` view class `<Name>View` named after the use case (`ManagePersonsView` for "Manage Persons")    |
 | UI    | cucumber-use-case-test | Test | Gherkin tags: `@UC-XXX` on the Feature; on a scenario `@A1` … for an alternative flow, `@BR-YYY` for a business rule of the use case, `@NFR-XXX`/`@C-XXX` for a requirement whose limit it checks; a scenario without a flow tag covers the Main Success Scenario |
 | UI    | cucumber-use-case-test | Name | `src/test/resources/features/UC-XXX-<use-case-name>.feature` with `Feature: UC-XXX <Use Case Name>`; steps in `dev.casteels.baropkamp.usecase.<area>.<UseCaseName>Steps`, run by `UseCaseScenariosTest` |
+
+Known wrong label: `V003__create_sign_in_role_and_notification_tables.sql` marks the index
+`activity_role_primary_supervisor_uk` as `UC-004 BR-003`; it enforces UC-004 BR-001. The migration is committed and
+stays as it is.

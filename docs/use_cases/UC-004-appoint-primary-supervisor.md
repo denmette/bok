@@ -135,7 +135,7 @@ A User Account has one role per Activity. When the appointed User Account alread
 
 ### BR-006: Existing Pending Assignment Promoted
 
-An email address has at most one Pending Assignment per Activity. When the appointed email address already has an unclaimed Pending Assignment in the Activity, that Pending Assignment becomes the Pending Assignment as Primary Supervisor; no second one is recorded, and an invited User Account receives a new Invitation for the Primary Supervisor role that makes every earlier Invitation link invalid; a disabled User Account receives nothing until it is restored (BR-004). BR-001 and BR-003 still apply when it is claimed. For an active User Account the Pending Assignment is not promoted but replaced at once by the Primary Supervisor role, without an Invitation, with the notification and email of step 6 (A8).
+An email address has at most one Pending Assignment per Activity. When the appointed email address already has an unclaimed Pending Assignment in the Activity, that Pending Assignment becomes the Pending Assignment as Primary Supervisor; no second one is recorded, and an invited User Account receives a new Invitation for the Primary Supervisor role that makes every earlier Invitation link invalid; a disabled User Account receives nothing until it is restored (BR-004). BR-001 and BR-003 still apply when it is claimed. For an active User Account the Pending Assignment is not promoted but replaced at once by the Primary Supervisor role, without an Invitation, with the notification and email of step 6 (A8). Every unclaimed Pending Assignment as Primary Supervisor of the Activity for another email address is withdrawn: the latest appointment counts.
 
 ### BR-007: Search All User Accounts
 

@@ -1159,9 +1159,13 @@ No use case grants the Platform Host role; only removing it is specified (UC-015
 **Element:** UC-004 A4  
 **Raised by:** /entity-model, 2026-12-28  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Resolved  
 
 A Pending Assignment as Primary Supervisor can exist for one email address while the Platform Host appoints a different email address; whether the new appointment withdraws the unclaimed one is not specified, and two claims could conflict with UC-004 BR-001.
+
+**Answer:** The latest appointment counts: appointing a Primary Supervisor withdraws every unclaimed Pending Assignment as Primary Supervisor of the Activity for another email address. A later claim of the withdrawn one therefore never replaces the Primary Supervisor without a choice of the remaining access (BR-003).  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-004 BR-006
 
 ## OQ-092: What happens when an active User Account with an unclaimed Pending Assignment is appointed Primary Supervisor?
 

@@ -336,6 +336,7 @@ them.
 | OQ-080   | Free text on Participant removal | FR-108, FR-103, NFR-017                          |
 | OQ-081   | Existing Pending Assignment promoted | FR-009, FR-035, FR-115, NFR-021              |
 | OQ-082   | Family Wallet free text        | FR-108, FR-103, NFR-017                            |
+| OQ-091   | Two pending Primary Supervisors | FR-009, FR-105                                     |
 | OQ-092   | Pending Assignment of an active account | FR-009, FR-035, FR-105, NFR-021           |
 | OQ-093   | Family Wallet note matching    | FR-108, FR-103, NFR-017                            |
 | OQ-094   | Note matching method           | FR-108, FR-103, NFR-017                            |
