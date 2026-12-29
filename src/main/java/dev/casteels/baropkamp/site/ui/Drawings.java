@@ -22,9 +22,13 @@ final class Drawings {
             <path d="M0 340Q160 270 320 330T520 320V372Q520 400 492 400H28Q0 400 0 372Z" fill="#17324d"/>
             <path d="M120 330L200 196 280 330Z" fill="#b94f2c"/><path d="M180 330L200 270 220 330Z" fill="#fff8ee"/>
             <path d="M200 196V182" stroke="#17324d" stroke-width="3"/><path d="M200 182l18 6-18 6z" fill="#f2c14e"/>
-            <rect x="356" y="262" width="58" height="70" rx="8" fill="#fff" stroke="#17324d" stroke-width="3"/>
-            <rect x="362" y="282" width="46" height="44" rx="5" fill="#f2c14e"/>
-            <path d="M414 280q20 6 0 30" fill="none" stroke="#17324d" stroke-width="3"/>
+            <path d="M394 276l14-38" stroke="#b94f2c" stroke-width="6" stroke-linecap="round"/>
+            <path d="M358 262h56l-7 70h-42z" fill="#fff" stroke="#17324d" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M362 280h48l-5 48h-38z" fill="#fcefc9"/>
+            <circle cx="376" cy="300" r="3.5" fill="#fff"/><circle cx="392" cy="314" r="3" fill="#fff"/>
+            <circle cx="397" cy="292" r="2.5" fill="#fff"/>
+            <circle cx="364" cy="264" r="13" fill="#f2c14e" stroke="#17324d" stroke-width="3"/>
+            <path d="M364 252v24M352 264h24" stroke="#17324d" stroke-width="1.5"/>
             </svg>""";
 
     private static final String SHIELD = """
@@ -65,9 +69,12 @@ final class Drawings {
             <rect x="130" y="58" width="50" height="8" rx="4" fill="#52677b"/>
             <rect x="130" y="74" width="70" height="16" rx="5" fill="#17324d"/>
             <rect x="130" y="150" width="70" height="30" rx="8" fill="#b94f2c"/>
-            <g class="bok-float"><rect x="250" y="110" width="64" height="80" rx="8" fill="#fff" stroke="#17324d"
-            stroke-width="3"/><rect x="257" y="130" width="50" height="54" rx="5" fill="#f2c14e"/>
-            <path d="M314 128q22 8 0 34" fill="none" stroke="#17324d" stroke-width="3"/></g>
+            <g class="bok-float"><path d="M290 126l14-38" stroke="#b94f2c" stroke-width="6" stroke-linecap="round"/>
+            <path d="M250 110h64l-8 80h-48z" fill="#fff" stroke="#17324d" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M255 130h54l-6 55h-42z" fill="#fcefc9"/><circle cx="270" cy="155" r="3.5" fill="#fff"/>
+            <circle cx="288" cy="170" r="3" fill="#fff"/><circle cx="293" cy="145" r="2.5" fill="#fff"/>
+            <circle cx="254" cy="112" r="14" fill="#f2c14e" stroke="#17324d" stroke-width="3"/>
+            <path d="M254 99v26M241 112h26" stroke="#17324d" stroke-width="1.5"/></g>
             <circle cx="300" cy="70" r="20" fill="#f2c14e" stroke="#17324d" stroke-width="3"/>
             <circle cx="334" cy="86" r="14" fill="#f2c14e" stroke="#17324d" stroke-width="3"/></svg>""", """
             <svg viewBox="0 0 400 240" width="400" height="240" class="bok-drawing" aria-hidden="true">
