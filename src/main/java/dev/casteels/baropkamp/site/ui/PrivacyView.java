@@ -23,7 +23,7 @@ import org.springframework.beans.factory.annotation.Value;
 @AnonymousAllowed
 public class PrivacyView extends VerticalLayout implements HasDynamicTitle {
 
-    /** UC-036 BR-003: the sections of the text and the number of paragraphs in each. */
+    // UC-036 BR-003: the sections of the text and the number of paragraphs in each
     private static final String[][] SECTIONS = { { "collected", "3" }, { "participants", "1" }, { "access", "1" },
             { "retention", "7" }, { "location", "1" }, { "cookies", "5" } };
 
