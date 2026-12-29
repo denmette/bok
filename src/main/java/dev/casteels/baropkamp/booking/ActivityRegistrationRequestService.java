@@ -1,5 +1,6 @@
 package dev.casteels.baropkamp.booking;
 
+import dev.casteels.baropkamp.Platform;
 import dev.casteels.baropkamp.activity.ActivityService;
 import dev.casteels.baropkamp.notification.NotificationRepository;
 import dev.casteels.baropkamp.notification.NotificationType;
@@ -34,8 +35,6 @@ public class ActivityRegistrationRequestService {
 
     static final Duration CONFIRMATION_VALIDITY = Duration.ofDays(7);
     static final int MAX_UNCONFIRMED_PER_ADDRESS = 3;
-    private static final ZoneId PLATFORM_ZONE = ZoneId.of("Europe/Brussels");
-
     private final ActivityRegistrationRequestRepository repository;
     private final ConfirmationMailer confirmationMailer;
     private final DecisionMailer decisionMailer;
@@ -58,7 +57,7 @@ public class ActivityRegistrationRequestService {
      * The date of today in the time zone of the platform, against which the planned start date is checked.
      */
     public LocalDate today() {
-        return LocalDate.now(clock.withZone(PLATFORM_ZONE));
+        return LocalDate.now(clock.withZone(Platform.ZONE));
     }
 
     /**

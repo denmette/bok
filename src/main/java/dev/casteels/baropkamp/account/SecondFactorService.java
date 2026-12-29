@@ -60,7 +60,6 @@ public class SecondFactorService {
         if (!signInMethodRepository.setSecondFactor(userAccountId, secondFactorSecrets.encrypt(secret))) {
             throw new IllegalStateException("User Account " + userAccountId + " cannot set up a Second Factor");
         }
-        securityAuditLogRepository.insert(new SecurityAuditLogEntry(SecurityAuditEventType.SECOND_FACTOR_SET_UP,
-                userAccountId, userAccountId, null, null, null, null, now));
+        securityAuditLogRepository.insert(SecurityAuditLogEntry.of(SecurityAuditEventType.SECOND_FACTOR_SET_UP, userAccountId, userAccountId, null, null, now));
     }
 }

@@ -1,6 +1,7 @@
 package dev.casteels.baropkamp.activity;
 
 import com.vaadin.flow.i18n.I18NProvider;
+import dev.casteels.baropkamp.Platform;
 import dev.casteels.baropkamp.audit.SecurityAuditEventType;
 import dev.casteels.baropkamp.audit.SecurityAuditLogEntry;
 import dev.casteels.baropkamp.audit.SecurityAuditLogRepository;
@@ -17,8 +18,6 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class PrimarySupervisorReplacement {
-
-    private static final Locale DUTCH = Locale.of("nl");
 
     private final ActivityRoleRepository activityRoleRepository;
     private final ActivityRepository activityRepository;
@@ -40,18 +39,16 @@ public class PrimarySupervisorReplacement {
     public void replace(long activityId, long former, boolean keepsMember, long actorId, OffsetDateTime now) {
         if (keepsMember) {
             activityRoleRepository.changeRole(activityId, former, ActivityRoleType.MEMBER);
-            securityAuditLogRepository.insert(new SecurityAuditLogEntry(SecurityAuditEventType.ROLE_CHANGE,
-                    former, actorId, activityId, null, null, ActivityRoleType.MEMBER.value(), now));
+            securityAuditLogRepository.insert(SecurityAuditLogEntry.of(SecurityAuditEventType.ROLE_CHANGE, former, actorId, activityId, ActivityRoleType.MEMBER.value(), now));
             return;
         }
         activityRoleRepository.delete(activityId, former);
-        securityAuditLogRepository.insert(new SecurityAuditLogEntry(SecurityAuditEventType.ACCESS_REMOVED,
-                former, actorId, activityId, null, null, null, now));
+        securityAuditLogRepository.insert(SecurityAuditLogEntry.of(SecurityAuditEventType.ACCESS_REMOVED, former, actorId, activityId, null, now));
         notificationRepository.hideActivityNotifications(former, activityId, now);
         // UC-004 BR-003: an acknowledgement-only notice without operational data, outside the hidden ones
         String activityName = activityRepository.findName(activityId).orElseThrow();
         notificationRepository.insertAcknowledgement(former, NotificationType.ACCESS_REMOVED,
-                translations.getTranslation("appoint-primary.access-removed", DUTCH, activityName),
+                translations.getTranslation("appoint-primary.access-removed", Platform.LOCALE, activityName),
                 notificationRepository.nextGroup(), now);
     }
 }

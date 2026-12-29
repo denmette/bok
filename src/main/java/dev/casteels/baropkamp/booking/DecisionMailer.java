@@ -1,11 +1,10 @@
 package dev.casteels.baropkamp.booking;
 
 import com.vaadin.flow.i18n.I18NProvider;
+import dev.casteels.baropkamp.Platform;
+import dev.casteels.baropkamp.email.EmailSender;
 import java.util.Locale;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.MailException;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Component;
 
 /**
@@ -17,17 +16,12 @@ class DecisionMailer {
     /** Entity: NOTIFICATION.message holds at most 500 characters. */
     static final int NOTIFICATION_LENGTH = 500;
 
-    private static final Locale DUTCH = Locale.of("nl");
-
-    private final JavaMailSender mailSender;
+    private final EmailSender emailSender;
     private final I18NProvider translations;
-    private final String from;
 
-    DecisionMailer(JavaMailSender mailSender, I18NProvider translations,
-            @Value("${baropkamp.mail.from}") String from) {
-        this.mailSender = mailSender;
+    DecisionMailer(EmailSender emailSender, I18NProvider translations) {
+        this.emailSender = emailSender;
         this.translations = translations;
-        this.from = from;
     }
 
     /**
@@ -36,12 +30,7 @@ class DecisionMailer {
      */
     // UC-002 BR-001: The Requester receives the explanation with the decision; text of OQ-170.
     void sendDecision(String contactEmail, String activityName, boolean approved, String explanation) {
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom(from);
-        message.setTo(contactEmail);
-        message.setSubject(text("decision-email.subject", approved, activityName));
-        message.setText(text("decision-email.text", approved, activityName, explanation));
-        mailSender.send(message);
+        emailSender.send(contactEmail, text("decision-email.subject", approved, activityName), text("decision-email.text", approved, activityName, explanation));
     }
 
     /**
@@ -54,6 +43,6 @@ class DecisionMailer {
     }
 
     private String text(String key, boolean approved, Object... parameters) {
-        return translations.getTranslation(key + (approved ? ".approved" : ".rejected"), DUTCH, parameters);
+        return translations.getTranslation(key + (approved ? ".approved" : ".rejected"), Platform.LOCALE, parameters);
     }
 }

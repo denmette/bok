@@ -1,6 +1,7 @@
 package dev.casteels.baropkamp.account;
 
 import com.vaadin.flow.i18n.I18NProvider;
+import dev.casteels.baropkamp.Platform;
 import dev.casteels.baropkamp.account.PrimarySupervisorAppointment.Outcome;
 import dev.casteels.baropkamp.activity.ActivityOption;
 import dev.casteels.baropkamp.activity.ActivityRepository;
@@ -36,8 +37,6 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 @Transactional(readOnly = true)
 public class PrimarySupervisorService {
-
-    private static final Locale DUTCH = Locale.of("nl");
 
     private final ActivityRepository activityRepository;
     private final ActivityRoleRepository activityRoleRepository;
@@ -182,23 +181,21 @@ public class PrimarySupervisorService {
         else {
             activityRoleRepository.insert(activityId, account.id(), ActivityRoleType.PRIMARY_SUPERVISOR, now);
         }
-        securityAuditLogRepository.insert(new SecurityAuditLogEntry(SecurityAuditEventType.ROLE_CHANGE,
-                account.id(), platformHostId, activityId, null, null, ActivityRoleType.PRIMARY_SUPERVISOR.value(),
-                now));
+        securityAuditLogRepository.insert(SecurityAuditLogEntry.of(SecurityAuditEventType.ROLE_CHANGE, account.id(), platformHostId, activityId, ActivityRoleType.PRIMARY_SUPERVISOR.value(), now));
         // UC-040 BR-008: The open group that the Activity has no Primary Supervisor is completed elsewhere.
         notificationRepository.closeOpen(activityId, NotificationType.NO_PRIMARY_SUPERVISOR,
                 NotificationType.COMPLETED_ELSEWHERE, now);
         String activityName = activityRepository.findName(activityId).orElseThrow();
         return notificationRepository.insertActivityAcknowledgement(account.id(), activityId,
                 NotificationType.PRIMARY_SUPERVISOR_APPOINTED,
-                translations.getTranslation("appoint-primary.notification", DUTCH, activityName),
+                translations.getTranslation("appoint-primary.notification", Platform.LOCALE, activityName),
                 notificationRepository.nextGroup(), now);
     }
 
     // UC-004 A3, FR-113: every Platform Host gets a Platform-Level Notification, the person no email.
     private void notifyPlatformHosts(UserAccountSummary account, String activityName, OffsetDateTime now) {
         long group = notificationRepository.nextGroup();
-        String message = translations.getTranslation("appoint-primary.disabled-notification", DUTCH,
+        String message = translations.getTranslation("appoint-primary.disabled-notification", Platform.LOCALE,
                 account.name(), activityName);
         for (UserAccountSummary host : userAccountRepository.findActivePlatformHosts()) {
             notificationRepository.insertPlatformLevelAcknowledgement(host.id(),
@@ -208,8 +205,7 @@ public class PrimarySupervisorService {
 
     private void audit(SecurityAuditEventType type, long userAccountId, long platformHostId, Long activityId,
             OffsetDateTime now) {
-        securityAuditLogRepository.insert(new SecurityAuditLogEntry(type, userAccountId, platformHostId, activityId,
-                null, null, type == SecurityAuditEventType.PENDING_ASSIGNMENT
+        securityAuditLogRepository.insert(SecurityAuditLogEntry.of(type, userAccountId, platformHostId, activityId, type == SecurityAuditEventType.PENDING_ASSIGNMENT
                         ? ActivityRoleType.PRIMARY_SUPERVISOR.value() : null, now));
     }
 }

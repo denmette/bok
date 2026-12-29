@@ -198,8 +198,7 @@ public class SignInService {
         SignInOutcome.SignedIn signedIn = transactionTemplate.execute(status -> {
             long id = method.userAccountId();
             pendingAssignmentClaim.claim(id, method.email(), now);
-            securityAuditLogRepository.insert(new SecurityAuditLogEntry(SecurityAuditEventType.SIGN_IN, id, id,
-                    null, null, null, null, now));
+            securityAuditLogRepository.insert(SecurityAuditLogEntry.of(SecurityAuditEventType.SIGN_IN, id, id, null, null, now));
             userAccountRepository.setLastSignIn(id, signedInAt);
             // UC-011 BR-002: Every successful sign-in sets the count of its email address back to zero.
             guardRepository.removeFailures(method.email().toLowerCase(Locale.ROOT));

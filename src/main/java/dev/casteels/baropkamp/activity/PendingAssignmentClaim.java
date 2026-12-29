@@ -62,7 +62,6 @@ public class PendingAssignmentClaim {
     }
 
     private void auditRoleChange(long userAccountId, PendingAssignment assignment, String role, OffsetDateTime now) {
-        securityAuditLogRepository.insert(new SecurityAuditLogEntry(SecurityAuditEventType.ROLE_CHANGE,
-                userAccountId, assignment.createdById(), assignment.activityId(), null, null, role, now));
+        securityAuditLogRepository.insert(SecurityAuditLogEntry.of(SecurityAuditEventType.ROLE_CHANGE, userAccountId, assignment.createdById(), assignment.activityId(), role, now));
     }
 }

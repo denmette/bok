@@ -16,9 +16,9 @@ import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.router.HasDynamicTitle;
 import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.Route;
-import com.vaadin.flow.spring.security.AuthenticationContext;
-import dev.casteels.baropkamp.account.UserAccountService;
+import dev.casteels.baropkamp.Platform;
 import dev.casteels.baropkamp.account.ui.MainLayout;
+import dev.casteels.baropkamp.account.ui.SignedInPlatformHost;
 import dev.casteels.baropkamp.booking.ActivityRegistrationRequestService;
 import dev.casteels.baropkamp.booking.PendingActivityRegistrationRequest;
 import dev.casteels.baropkamp.booking.RegistrationDecision;
@@ -42,10 +42,8 @@ public class DecideActivityRegistrationRequestsView extends VerticalLayout imple
 
     static final int EXPLANATION_LENGTH = 1000;
 
-    private static final ZoneId PLATFORM_ZONE = ZoneId.of("Europe/Brussels");
-
     private final ActivityRegistrationRequestService service;
-    private final UserAccountService userAccountService;
+    private final SignedInPlatformHost signedInPlatformHost;
 
     private final Grid<PendingActivityRegistrationRequest> grid = new Grid<>();
     private final Paragraph none = new Paragraph();
@@ -55,14 +53,14 @@ public class DecideActivityRegistrationRequestsView extends VerticalLayout imple
     private final DateTimeFormatter dateFormat;
 
     public DecideActivityRegistrationRequestsView(ActivityRegistrationRequestService service,
-            UserAccountService userAccountService) {
+            SignedInPlatformHost signedInPlatformHost) {
         this.service = service;
-        this.userAccountService = userAccountService;
-        dateFormat = DateTimeFormatter.ofPattern(getTranslation("decide-request.date"), Locale.of("nl"));
+        this.signedInPlatformHost = signedInPlatformHost;
+        dateFormat = DateTimeFormatter.ofPattern(getTranslation("decide-request.date"), Platform.LOCALE);
 
         // UC-002 step 2: every pending request with its submission date
         grid.setId("pending-requests");
-        grid.addColumn(request -> format(request.submittedAt().atZoneSameInstant(PLATFORM_ZONE).toLocalDate()))
+        grid.addColumn(request -> format(request.submittedAt().atZoneSameInstant(Platform.ZONE).toLocalDate()))
                 .setHeader(getTranslation("decide-request.submitted-at")).setAutoWidth(true).setFlexGrow(0);
         grid.addColumn(PendingActivityRegistrationRequest::activityName)
                 .setHeader(getTranslation("decide-request.activity"));
@@ -113,7 +111,7 @@ public class DecideActivityRegistrationRequestsView extends VerticalLayout imple
                 field("activity-registration-request.proposed-supervisor", request.proposedSupervisorName()),
                 field("activity-registration-request.contact-email", request.contactEmail()),
                 field("decide-request.submitted-at",
-                        format(request.submittedAt().atZoneSameInstant(PLATFORM_ZONE).toLocalDate())));
+                        format(request.submittedAt().atZoneSameInstant(Platform.ZONE).toLocalDate())));
         explanation.clear();
         explanation.setInvalid(false);
         Button approve = new Button(getTranslation("decide-request.approve"), event -> decide(request, true));
@@ -146,7 +144,7 @@ public class DecideActivityRegistrationRequestsView extends VerticalLayout imple
             return;
         }
         try {
-            long platformHostId = signedInPlatformHostId();
+            long platformHostId = signedInPlatformHost.id();
             RegistrationDecision decision = approve ? service.approve(request.id(), text, platformHostId)
                     : service.reject(request.id(), text, platformHostId);
             Notification.show(decision.approved()
@@ -174,14 +172,6 @@ public class DecideActivityRegistrationRequestsView extends VerticalLayout imple
 
     private String format(LocalDate date) {
         return dateFormat.format(date);
-    }
-
-    private long signedInPlatformHostId() {
-        String principal = new AuthenticationContext().getPrincipalName()
-                .orElseThrow(() -> new IllegalStateException("No signed-in Platform Host"));
-        return userAccountService.findByEmail(principal)
-                .orElseThrow(() -> new IllegalStateException("No User Account for the signed-in Platform Host"))
-                .id();
     }
 
     @Override

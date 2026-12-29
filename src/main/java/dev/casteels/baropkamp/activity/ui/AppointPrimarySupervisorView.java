@@ -16,14 +16,13 @@ import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.router.HasDynamicTitle;
 import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.Route;
-import com.vaadin.flow.spring.security.AuthenticationContext;
 import dev.casteels.baropkamp.account.AppointPrimarySupervisor;
 import dev.casteels.baropkamp.account.PrimarySupervisorAppointment;
 import dev.casteels.baropkamp.account.PrimarySupervisorService;
 import dev.casteels.baropkamp.account.ReplacementChoiceRequiredException;
-import dev.casteels.baropkamp.account.UserAccountService;
 import dev.casteels.baropkamp.account.UserAccountSummary;
 import dev.casteels.baropkamp.account.ui.MainLayout;
+import dev.casteels.baropkamp.account.ui.SignedInPlatformHost;
 import dev.casteels.baropkamp.activity.ActivityOption;
 import dev.casteels.baropkamp.ui.Bok;
 import jakarta.annotation.security.RolesAllowed;
@@ -42,7 +41,7 @@ public class AppointPrimarySupervisorView extends VerticalLayout implements HasD
     private static final int MAX_EMAIL = 254;
 
     private final PrimarySupervisorService service;
-    private final UserAccountService userAccountService;
+    private final SignedInPlatformHost signedInPlatformHost;
 
     private final ComboBox<ActivityOption> activity = new ComboBox<>();
     private final Paragraph current = new Paragraph();
@@ -53,9 +52,9 @@ public class AppointPrimarySupervisorView extends VerticalLayout implements HasD
     private final EmailField email = new EmailField();
     private final Paragraph result = new Paragraph();
 
-    public AppointPrimarySupervisorView(PrimarySupervisorService service, UserAccountService userAccountService) {
+    public AppointPrimarySupervisorView(PrimarySupervisorService service, SignedInPlatformHost signedInPlatformHost) {
         this.service = service;
-        this.userAccountService = userAccountService;
+        this.signedInPlatformHost = signedInPlatformHost;
 
         // UC-004 step 1, precondition: Activities in status Preparation, Active, Completed or Interrupted
         activity.setLabel(getTranslation("appoint-primary.activity"));
@@ -149,7 +148,7 @@ public class AppointPrimarySupervisorView extends VerticalLayout implements HasD
         PrimarySupervisorAppointment appointment;
         try {
             appointment = service.appoint(new AppointPrimarySupervisor(activity.getValue().id(), name.getValue(),
-                    email.getValue(), keepsMember), signedInPlatformHostId());
+                    email.getValue(), keepsMember), signedInPlatformHost.id());
         }
         catch (ReplacementChoiceRequiredException ex) {
             // UC-004 BR-003: never by default
@@ -205,14 +204,6 @@ public class AppointPrimarySupervisorView extends VerticalLayout implements HasD
             email.setInvalid(false);
         }
         return valid;
-    }
-
-    private long signedInPlatformHostId() {
-        String principal = new AuthenticationContext().getPrincipalName()
-                .orElseThrow(() -> new IllegalStateException("No signed-in Platform Host"));
-        return userAccountService.findByEmail(principal)
-                .orElseThrow(() -> new IllegalStateException("No User Account for the signed-in Platform Host"))
-                .id();
     }
 
     @Override

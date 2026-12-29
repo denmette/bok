@@ -18,7 +18,6 @@ import com.vaadin.flow.data.validator.StringLengthValidator;
 import com.vaadin.flow.router.HasDynamicTitle;
 import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.Route;
-import com.vaadin.flow.spring.security.AuthenticationContext;
 import dev.casteels.baropkamp.account.CreateUserAccount;
 import dev.casteels.baropkamp.account.CreatedUserAccount;
 import dev.casteels.baropkamp.account.EmailAddressAlreadyUsedException;
@@ -36,14 +35,16 @@ import jakarta.annotation.security.RolesAllowed;
 public class CreateUserAccountView extends VerticalLayout implements HasDynamicTitle {
 
     private final UserAccountService userAccountService;
+    private final SignedInPlatformHost signedInPlatformHost;
 
     private final TextField name = new TextField();
     private final EmailField email = new EmailField();
     private final Paragraph result = new Paragraph();
     private final Binder<CreateUserAccount> binder = new Binder<>(CreateUserAccount.class);
 
-    public CreateUserAccountView(UserAccountService userAccountService) {
+    public CreateUserAccountView(UserAccountService userAccountService, SignedInPlatformHost signedInPlatformHost) {
         this.userAccountService = userAccountService;
+        this.signedInPlatformHost = signedInPlatformHost;
 
         name.setLabel(getTranslation("create-user-account.name"));
         email.setLabel(getTranslation("create-user-account.email"));
@@ -85,7 +86,7 @@ public class CreateUserAccountView extends VerticalLayout implements HasDynamicT
             return;
         }
         try {
-            CreatedUserAccount created = userAccountService.create(command, signedInPlatformHostId());
+            CreatedUserAccount created = userAccountService.create(command, signedInPlatformHost.id());
             binder.readRecord(new CreateUserAccount("", ""));
             if (created.invitationSent()) {
                 result.setText("");
@@ -105,15 +106,6 @@ public class CreateUserAccountView extends VerticalLayout implements HasDynamicT
             email.setInvalid(true);
             email.setErrorMessage(getTranslation("create-user-account.email-used-field"));
         }
-    }
-
-    private long signedInPlatformHostId() {
-        // until sign-in (UC-011) defines its principal, the principal name is the email address
-        String principal = new AuthenticationContext().getPrincipalName()
-                .orElseThrow(() -> new IllegalStateException("No signed-in Platform Host"));
-        return userAccountService.findByEmail(principal)
-                .orElseThrow(() -> new IllegalStateException("No User Account for the signed-in Platform Host"))
-                .id();
     }
 
     @Override

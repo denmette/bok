@@ -1,14 +1,14 @@
 package dev.casteels.baropkamp.account;
 
 import com.vaadin.flow.i18n.I18NProvider;
+import dev.casteels.baropkamp.Platform;
+import dev.casteels.baropkamp.email.EmailSender;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.MailException;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Component;
 
 /**
@@ -18,19 +18,13 @@ import org.springframework.stereotype.Component;
 @Component
 class InvitationMailer {
 
-    private static final ZoneId PLATFORM_ZONE = ZoneId.of("Europe/Brussels");
-    private static final Locale DUTCH = Locale.of("nl");
-
-    private final JavaMailSender mailSender;
+    private final EmailSender emailSender;
     private final I18NProvider translations;
-    private final String from;
     private final String baseUrl;
 
-    InvitationMailer(JavaMailSender mailSender, I18NProvider translations,
-            @Value("${baropkamp.mail.from}") String from, @Value("${baropkamp.base-url}") String baseUrl) {
-        this.mailSender = mailSender;
+    InvitationMailer(EmailSender emailSender, I18NProvider translations, @Value("${baropkamp.base-url}") String baseUrl) {
+        this.emailSender = emailSender;
         this.translations = translations;
-        this.from = from;
         this.baseUrl = baseUrl;
     }
 
@@ -43,14 +37,9 @@ class InvitationMailer {
     void sendInvitation(String name, String email, String token, OffsetDateTime expiresAt) {
         String link = baseUrl + "/invitation/" + token;
         // UC-009 BR-003: The email states the exact expiry moment, never a date alone.
-        String moment = DateTimeFormatter.ofPattern(translations.getTranslation("invitation-email.moment", DUTCH), DUTCH)
-                .format(expiresAt.atZoneSameInstant(PLATFORM_ZONE));
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom(from);
-        message.setTo(email);
-        message.setSubject(translations.getTranslation("invitation-email.subject", DUTCH));
-        message.setText(translations.getTranslation("invitation-email.text", DUTCH, name, link, moment));
-        mailSender.send(message);
+        String moment = DateTimeFormatter.ofPattern(translations.getTranslation("invitation-email.moment", Platform.LOCALE), Platform.LOCALE)
+                .format(expiresAt.atZoneSameInstant(Platform.ZONE));
+        emailSender.send(email, translations.getTranslation("invitation-email.subject", Platform.LOCALE), translations.getTranslation("invitation-email.text", Platform.LOCALE, name, link, moment));
     }
 
     /**
@@ -60,15 +49,10 @@ class InvitationMailer {
     void sendPrimarySupervisorInvitation(String name, String email, String token, OffsetDateTime expiresAt,
             String activityName) {
         String link = baseUrl + "/invitation/" + token;
-        String moment = DateTimeFormatter.ofPattern(translations.getTranslation("invitation-email.moment", DUTCH), DUTCH)
-                .format(expiresAt.atZoneSameInstant(PLATFORM_ZONE));
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom(from);
-        message.setTo(email);
-        message.setSubject(translations.getTranslation("appoint-primary.invitation-subject", DUTCH, activityName));
-        message.setText(translations.getTranslation("appoint-primary.invitation-text", DUTCH, name, link, moment,
+        String moment = DateTimeFormatter.ofPattern(translations.getTranslation("invitation-email.moment", Platform.LOCALE), Platform.LOCALE)
+                .format(expiresAt.atZoneSameInstant(Platform.ZONE));
+        emailSender.send(email, translations.getTranslation("appoint-primary.invitation-subject", Platform.LOCALE, activityName), translations.getTranslation("appoint-primary.invitation-text", Platform.LOCALE, name, link, moment,
                 activityName));
-        mailSender.send(message);
     }
 
     /**
@@ -76,12 +60,7 @@ class InvitationMailer {
      * @throws MailException when the Email Service does not accept the email (OQ-183)
      */
     void sendAppointed(String name, String email, String activityName) {
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom(from);
-        message.setTo(email);
-        message.setSubject(translations.getTranslation("appoint-primary.email-subject", DUTCH, activityName));
-        message.setText(translations.getTranslation("appoint-primary.email-text", DUTCH, name, activityName,
+        emailSender.send(email, translations.getTranslation("appoint-primary.email-subject", Platform.LOCALE, activityName), translations.getTranslation("appoint-primary.email-text", Platform.LOCALE, name, activityName,
                 baseUrl + "/sign-in"));
-        mailSender.send(message);
     }
 }

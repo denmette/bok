@@ -1,5 +1,6 @@
 package dev.casteels.baropkamp.activity;
 
+import dev.casteels.baropkamp.Platform;
 import jakarta.validation.Valid;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -18,8 +19,6 @@ import org.springframework.validation.annotation.Validated;
 @Transactional(readOnly = true)
 public class ActivityService {
 
-    private static final ZoneId PLATFORM_ZONE = ZoneId.of("Europe/Brussels");
-
     private final ActivityRepository repository;
     private final Clock clock;
 
@@ -32,7 +31,7 @@ public class ActivityService {
      * The date of today in the time zone of the platform, against which the planned start date is checked.
      */
     public LocalDate today() {
-        return LocalDate.now(clock.withZone(PLATFORM_ZONE));
+        return LocalDate.now(clock.withZone(Platform.ZONE));
     }
 
     /**

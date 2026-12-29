@@ -7,4 +7,11 @@ import java.time.OffsetDateTime;
  */
 public record SecurityAuditLogEntry(SecurityAuditEventType eventType, Long userAccountId, Long actorId,
         Long activityId, String subjectEmail, String reason, String details, OffsetDateTime occurredAt) {
+
+    /** An event of a User Account, caused by an actor, in an Activity when it has one, with its details if any. */
+    public static SecurityAuditLogEntry of(SecurityAuditEventType eventType, long userAccountId, Long actorId,
+            Long activityId, String details, OffsetDateTime occurredAt) {
+        return new SecurityAuditLogEntry(eventType, userAccountId, actorId, activityId, null, null, details,
+                occurredAt);
+    }
 }
