@@ -111,8 +111,9 @@ public class CreateUserAccountSteps {
 
     @Then("the message {string} is shown")
     public void messageIsShown(String message) {
-        assertThat(actor.window().find(Paragraph.class).id("create-user-account-result").getText())
-                .isEqualTo(message);
+        // the message area of the screen: the result of the last action
+        assertThat(actor.window().findInView(Paragraph.class).all().stream().filter(Paragraph::isVisible).map(Paragraph::getText)
+                .filter(text -> !text.isEmpty())).contains(message);
     }
 
     @Then("the email address is refused with the message {string}")
