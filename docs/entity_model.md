@@ -371,6 +371,7 @@ A request to run an Activity on the platform, without Participant data.
 - A Public request starts Unconfirmed with confirmation_token_hash and confirmation_sent_at. An Application request has requester_id; it starts Pending without them when contact_email is the email address of the Requester's User Account, and otherwise Unconfirmed with them (UC-001 BR-006).
 - An Unconfirmed request whose confirmation link expired, 7 days after confirmation_sent_at, is removed (UC-044).
 - decided_at, decided_by_id and decision_explanation are set exactly when status is Approved or Rejected; a decided request is never decided again (UC-002 BR-003).
+- 12 months after decided_at, contact_email and proposed_supervisor_name of a decided request are removed; activity_name, the dates and the decision remain (OQ-084).
 
 ### ACTIVITY
 

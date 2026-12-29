@@ -1088,18 +1088,26 @@ Sales of a removed Participant keep the age without a link to the Participant; t
 **Element:** Entity: ACTIVITY_REGISTRATION_REQUEST  
 **Raised by:** /entity-model, 2026-12-28  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Resolved  
 
 No retention is defined for the contact email address and proposed Supervisor name of a confirmed, approved or rejected request, and UC-041 does not cover a Requester without a User Account.
+
+**Answer:** The contact email address and the proposed Supervisor name of an approved or rejected request are kept 12 months after the decision and then removed; the activity name, the dates and the decision remain.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** Entity: ACTIVITY_REGISTRATION_REQUEST, UC-036 BR-003
 
 ## OQ-085: How long is the Security Audit Log kept?
 
 **Element:** NFR-021  
 **Raised by:** /entity-model, 2026-12-28  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Resolved  
 
 NFR-021 requires a documented retention period but sets no length.
+
+**Answer:** Entries of the Security Audit Log are kept 12 months; older entries are removed every day.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** NFR-021, UC-036 BR-003
 
 ## OQ-086: Can a Top-up be corrected more than once?
 
@@ -1870,9 +1878,13 @@ Browsers on iOS report other names, other Chromium browsers also report Chrome, 
 **Element:** UC-004 BR-003  
 **Raised by:** /use-case-implement, 2026-12-28  
 **Blocking:** Yes  
-**Status:** Open  
+**Status:** Resolved  
 
 UC-004 BR-003 gives a former Primary Supervisor who loses all access an acknowledgement-only notification that the access was removed, and UC-011 step 6 makes that replacement at sign-in, but no specification gives the text of that notification (C-012 asks for a Dutch text). Sign-in removes the access and hides the former Primary Supervisor's other notifications of the Activity, and sends no such notification until its text is given.
+
+**Answer:** "Je bent niet langer hoofdleiding van <activiteit> en hebt geen toegang meer. Is dit een vergissing? Neem contact op met de Platform Host."  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-004 BR-003
 
 ## OQ-147: Which Dutch texts does UC-001 show on the screen?
 

@@ -123,7 +123,7 @@ An Activity is available to Supervisors only once its Primary Supervisor assignm
 
 ### BR-003: Replacement
 
-The former Primary Supervisor loses that role when the replacement assignment is complete; until then the former Primary Supervisor stays in place. Whether they remain a Member or lose all access to the Activity is chosen explicitly during the replacement, never by default. A former Primary Supervisor who loses all access receives an acknowledgement-only notification that the access was removed, without operational data, and their other notifications of the Activity are hidden (UC-040 BR-007).
+The former Primary Supervisor loses that role when the replacement assignment is complete; until then the former Primary Supervisor stays in place. Whether they remain a Member or lose all access to the Activity is chosen explicitly during the replacement, never by default. A former Primary Supervisor who loses all access receives the acknowledgement-only notification "Je bent niet langer hoofdleiding van <activiteit> en hebt geen toegang meer. Is dit een vergissing? Neem contact op met de Platform Host.", without operational data, and their other notifications of the Activity are hidden (UC-040 BR-007).
 
 ### BR-004: Pending Assignment
 
