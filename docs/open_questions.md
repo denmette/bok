@@ -2424,3 +2424,16 @@ The pages of the public website had no icon, no preview for social media and no 
 **Answer:** Every page has the icon of Bar op Kamp, a title and a description of its own, its own address as the canonical one, a preview image for social media, and linked data that names the page as part of the website Bar op Kamp, published by Maarten Casteels as the same person his website casteels.dev describes; the questions page adds its questions and answers.  
 **Answered by:** Maarten Casteels, 2026-12-29  
 **Resolved in:** UC-047
+
+## OQ-192: Does typing in a search field that shows its results while typing count as an action?
+
+**Element:** UC-045 BR-001  
+**Raised by:** /use-case-implement, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+UC-045 BR-001 counted typing in a field that has not been left as no action, so the account search of UC-004 ran only once the field was left, which felt slow to the Platform Host.
+
+**Answer:** Typing in a search field that shows its results while the Staff User types counts as an action; typing in any other field that has not been left still does not.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-045 BR-001

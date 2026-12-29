@@ -420,3 +420,4 @@ them.
 | OQ-186   | Managing one's own account     | FR-124, FR-125                                     |
 | OQ-190   | Public website pages           | FR-122                                             |
 | OQ-191   | Public website for search      | FR-122                                             |
+| OQ-192   | Typing in a live search        | NFR-025                                            |

@@ -47,4 +47,4 @@
 
 ### BR-001: Sign-out After Inactivity
 
-A session ends 30 minutes after the last action of the Staff User that reaches the platform: opening a screen, a value entered in a field and left, or a chosen action. Scrolling, moving the pointer and typing in a field that has not been left do not count; an action 30 minutes after the last one or later finds the session ended. What an open screen sends by itself, without an action of the Staff User, does not count, so an open screen left alone on a shared device is signed out too (NFR-025).
+A session ends 30 minutes after the last action of the Staff User that reaches the platform: opening a screen, a value entered in a field and left, a chosen action, or typing in a search field that shows its results while the Staff User types. Scrolling, moving the pointer and typing in any other field that has not been left do not count; an action 30 minutes after the last one or later finds the session ended. What an open screen sends by itself, without an action of the Staff User, does not count, so an open screen left alone on a shared device is signed out too (NFR-025).
