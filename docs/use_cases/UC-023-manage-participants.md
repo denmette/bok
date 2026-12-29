@@ -7,7 +7,7 @@
 **Primary Actor:** Supervisor  
 **Goal:** Keep the Participants of the Selected Activity complete and correct by adding, changing, linking as Family and removing them by hand.  
 **Trigger:** Supervisor learns of a late registration, a wrong or missing detail of a Participant, a Family relationship between Participants, or a Participant who must be removed.  
-**Status:** Reviewed  
+**Status:** Approved  
 
 **Requirements:** [FR-046, FR-050, FR-051, FR-052, FR-053, FR-108, FR-109, NFR-017, C-012, C-016, C-019, C-026](../requirements.md)
 
