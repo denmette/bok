@@ -58,6 +58,14 @@ Always use `./mvnw`, never a locally installed Maven.
 
 - Follow the layers of `docs/architecture/stack.md`: Flyway migration, jOOQ repository, Spring service, Vaadin Flow
   view. Vaadin views call the services directly; there is no REST API.
+- Give every class one job, changed for one use case and one actor; split a class by job when a second one
+  arrives, never by line count.
+- Keep dependencies pointing one way: views on services, services on repositories and components, never back;
+  no cycle between packages. Shared screens (the layout, the menu) know no feature: a view declares its own
+  menu entry with `@Menu`.
+- Make code open for extension only where a second variant exists or the specification names one; otherwise keep
+  it closed and concrete. An interface needs a second implementation (a test fake counts) or an outside
+  boundary, and holds only the methods every caller needs.
 - Mark every business rule directly above the code that enforces it: `// UC-XXX BR-YYY: <short description>`.
 - New schema changes are new migrations; never edit a migration that was committed.
 - Query with the generated jOOQ classes; no SQL strings for what the DSL can express.
