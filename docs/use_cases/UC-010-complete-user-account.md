@@ -8,7 +8,7 @@
 **Secondary Actors:** Identity Provider  
 **Goal:** Turn an Invitation into an active User Account with a sign-in method, and get the access the Invitation grants.  
 **Trigger:** Staff User receives an Invitation and decides to accept it.  
-**Status:** Reviewed  
+**Status:** Approved  
 
 **Requirements:** [FR-019, FR-020, FR-021, FR-022, FR-035, FR-119, FR-120, NFR-012, NFR-013, NFR-021, C-012, C-024](../requirements.md)
 
