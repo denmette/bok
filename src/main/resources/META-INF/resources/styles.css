@@ -92,6 +92,12 @@ h3 { font-size: 18px; line-height: 24px; }
   outline-offset: 2px;
 }
 
+/* A Vaadin field shows its own focus ring; the input inside it gets no second one */
+[slot="input"]:focus-visible,
+[slot="textarea"]:focus-visible {
+  outline: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     transition-duration: 0.01ms !important;
