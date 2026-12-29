@@ -2283,3 +2283,47 @@ The product owner runs a consent banner on another site and asked whether the pl
 **Answer:** Now the platform sets only the cookies it needs and measures nothing, so it asks for no consent; the Privacy Information lists these cookies with purpose and lifetime. Analytics will come later, with its own use case, and only with the visitor's consent.  
 **Answered by:** Maarten Casteels, 2026-12-29  
 **Resolved in:** C-025, UC-036 BR-003
+
+## OQ-181: Which texts does the screen of UC-004 show?
+
+**Element:** UC-004 step 2  
+**Raised by:** /use-case-implement, 2026-12-29  
+**Blocking:** No  
+**Status:** Open  
+
+The use case names what the Platform Host chooses and what happens, but no labels or result messages.
+
+Recommended: the navigation item and title "Hoofdleiding aanstellen"; the field "Activiteit" with the Activities in status Preparation, Active, Completed or Interrupted; for A4 "Huidige hoofdleiding: <naam> (<e-mailadres>)" and the required choice "Wat blijft <naam>?" with "Leiding van de activiteit" and "Geen toegang meer tot de activiteit", without a default; the search field "Zoek een account op naam of e-mailadres" with the columns Naam, E-mailadres and Status (Uitgenodigd, Actief, Uitgeschakeld), where choosing a row fills "Naam" and "E-mailadres"; the button "Aanstellen"; A5 "Geef een geldig e-mailadres."; and as result "<naam> is nu hoofdleiding van <activiteit>." (step 5, A6, A8), "<naam> heeft een uitnodiging gekregen en wordt hoofdleiding van <activiteit> zodra het account klaar is." (A1, A2, A7 invited), and "Het account van <naam> is uitgeschakeld. <naam> wordt hoofdleiding van <activiteit> zodra het account hersteld is; dan krijgt <naam> bericht." (A3, A7 disabled).
+
+## OQ-182: What do the email and notification of UC-004 say?
+
+**Element:** UC-004 step 6  
+**Raised by:** /use-case-implement, 2026-12-29  
+**Blocking:** No  
+**Status:** Open  
+
+Step 6, the Invitations of A1, A2 and A7, and the Platform-Level Notification of A3 must name the Activity, but their texts are not given.
+
+Recommended: the notification "Je bent nu hoofdleiding van <activiteit>."; the email with subject "Je bent hoofdleiding van <activiteit>" and text "Dag <naam>, je bent nu hoofdleiding van <activiteit> op Bar op Kamp. Meld je aan via <link> om de activiteit voor te bereiden."; the Invitation with subject "Uitnodiging: hoofdleiding van <activiteit>" and the text of the UC-009 Invitation with "Je wordt hoofdleiding van <activiteit>." after its first sentence; and the Platform-Level Notification "<naam> wordt hoofdleiding van <activiteit> zodra het uitgeschakelde account hersteld is.".
+
+## OQ-183: What happens when the Email Service refuses an email of UC-004?
+
+**Element:** UC-004 step 6  
+**Raised by:** /use-case-implement, 2026-12-29  
+**Blocking:** No  
+**Status:** Open  
+
+The use case has no flow for a refused email in step 6, A1, A2 or A7.
+
+Recommended: as in UC-009 A3 and OQ-172, the appointment or Pending Assignment is kept; a refused Invitation is not recorded and the earlier Invitation links stay as they were, so the Platform Host can resend it (UC-043); the result message adds "De e-mail kon niet verstuurd worden; probeer het later opnieuw.".
+
+## OQ-184: What happens when the Platform Host appoints the person who already is the Primary Supervisor?
+
+**Element:** UC-004 step 4  
+**Raised by:** /use-case-implement, 2026-12-29  
+**Blocking:** No  
+**Status:** Open  
+
+A4 replaces the current Primary Supervisor, but the use case does not say what happens when the same User Account is chosen again.
+
+Recommended: nothing changes, no email is sent, and the screen states "<naam> is al hoofdleiding van <activiteit>.".
