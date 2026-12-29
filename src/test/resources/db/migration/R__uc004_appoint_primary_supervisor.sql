@@ -1,0 +1,69 @@
+-- Test data of UC-004 Appoint Primary Supervisor: Activities without and with a Primary Supervisor, User Accounts
+-- in every status, existing roles and unclaimed Pending Assignments. The steps delete what the scenarios change
+-- and run this file again. Fixed ids from 900500; email addresses end in @uc004.example.test; safe to run again.
+
+-- The signed-in Platform Host, as in R__uc009_create_user_account.sql, which runs after this file.
+INSERT INTO user_account (id, email, name, status, platform_host, completed_at, created_at)
+VALUES (900001, 'paula.host@example.test', 'Paula Host', 'Active', TRUE, TIMESTAMP WITH TIME ZONE '2026-01-05 10:00:00+01',
+        TIMESTAMP WITH TIME ZONE '2026-01-01 10:00:00+01')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO activity (id, name, location, planned_start_date, planned_end_date, time_zone, status,
+                      bar_session_duration_minutes, multiple_units_allowed, end_of_activity_policy,
+                      stopped_automatically, extensions_used, anonymised_at, created_at)
+VALUES (900501, 'Sinterklaaskamp 2027', 'Jeugdherberg De Linde', DATE '2027-12-20', DATE '2027-12-23', 'Europe/Brussels',
+        'Preparation', 90, FALSE, 'Refund', FALSE, 0, NULL, TIMESTAMP WITH TIME ZONE '2026-11-01 10:00:00+01'),
+       (900502, 'Pinksterkamp 2027', 'Kampterrein Het Ven', DATE '2027-05-15', DATE '2027-05-17', 'Europe/Brussels',
+        'Active', 90, FALSE, 'Refund', FALSE, 0, NULL, TIMESTAMP WITH TIME ZONE '2026-11-01 10:00:00+01'),
+       (900503, 'Allerheiligenkamp 2027', 'Kampterrein Het Ven', DATE '2027-10-25', DATE '2027-10-29', 'Europe/Brussels',
+        'Preparation', 90, FALSE, 'Refund', FALSE, 0, NULL, TIMESTAMP WITH TIME ZONE '2026-11-01 10:00:00+01'),
+       (900504, 'Voorjaarskamp 2024', 'Kampterrein Het Ven', DATE '2024-04-01', DATE '2024-04-05', 'Europe/Brussels',
+        'Anonymised', 90, FALSE, 'Refund', FALSE, 0, TIMESTAMP WITH TIME ZONE '2024-05-01 10:00:00+02',
+        TIMESTAMP WITH TIME ZONE '2024-01-01 10:00:00+01')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO user_account (id, email, name, status, platform_host, completed_at, disabled_reason, disabled_at,
+                          created_at)
+VALUES (900511, 'ali.actief@uc004.example.test', 'Ali Actief', 'Active', FALSE, TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01', NULL, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
+       (900512, 'iris.invited@uc004.example.test', 'Iris Invited', 'Invited', FALSE, NULL, NULL, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
+       (900513, 'dirk.disabled@uc004.example.test', 'Dirk Disabled', 'Disabled', FALSE, TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01', 'Test data: left the youth movement.',
+        TIMESTAMP WITH TIME ZONE '2026-06-01 10:00:00+02', TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
+       (900514, 'pia.primair@uc004.example.test', 'Pia Primair', 'Active', FALSE, TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01', NULL, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
+       (900515, 'mo.member@uc004.example.test', 'Mo Member', 'Active', FALSE, TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01', NULL, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
+       (900516, 'anouk.assistent@uc004.example.test', 'Anouk Assistent', 'Active', FALSE, TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01', NULL, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
+       (900517, 'ivo.invited@uc004.example.test', 'Ivo Invited', 'Invited', FALSE, NULL, NULL, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
+       (900518, 'daan.disabled@uc004.example.test', 'Daan Disabled', 'Disabled', FALSE, TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01', 'Test data: asked for a break.',
+        TIMESTAMP WITH TIME ZONE '2026-06-01 10:00:00+02', TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
+       (900519, 'aaron.actief@uc004.example.test', 'Aaron Actief', 'Active', FALSE, TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01', NULL, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO activity_role (id, activity_id, user_account_id, role, granted_at)
+VALUES (900521, 900502, 900514, 'Primary Supervisor', TIMESTAMP WITH TIME ZONE '2026-11-02 10:00:00+01'),
+       (900522, 900502, 900515, 'Member', TIMESTAMP WITH TIME ZONE '2026-11-02 10:00:00+01'),
+       (900523, 900503, 900516, 'Assistant Supervisor', TIMESTAMP WITH TIME ZONE '2026-11-02 10:00:00+01')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO pending_assignment (id, activity_id, email, role, former_primary_keeps_member, created_at, created_by_id)
+VALUES (900531, 900503, 'ivo.invited@uc004.example.test', 'Member', NULL,
+        TIMESTAMP WITH TIME ZONE '2026-11-03 10:00:00+01', 900001),
+       (900532, 900503, 'daan.disabled@uc004.example.test', 'Member', NULL,
+        TIMESTAMP WITH TIME ZONE '2026-11-03 10:00:00+01', 900001),
+       (900533, 900503, 'aaron.actief@uc004.example.test', 'Member', NULL,
+        TIMESTAMP WITH TIME ZONE '2026-11-03 10:00:00+01', 900001)
+ON CONFLICT DO NOTHING;
+
+-- An earlier Invitation of Iris Invited, still valid, that a new Invitation makes invalid (UC-043 BR-002).
+INSERT INTO invitation (id, user_account_id, token_hash, handover_at, expires_at)
+VALUES (900541, 900512, 'uc004-iris-earlier', TIMESTAMP WITH TIME ZONE '2026-12-20 10:00:00+01',
+        TIMESTAMP WITH TIME ZONE '2027-01-03 10:00:00+01')
+ON CONFLICT DO NOTHING;
+
+-- A notification of Pia Primair about Pinksterkamp 2027, hidden when she loses all access (UC-004 BR-003), and
+-- the open notification group that Sinterklaaskamp 2027 has no Primary Supervisor (UC-006 A1, UC-040 BR-008).
+INSERT INTO notification (id, recipient_id, activity_id, notification_type, message, action_required, platform_level,
+                          notification_group, created_at, declined)
+VALUES (900551, 900514, 900502, 'Activity Notice', 'Test data: a notice about Pinksterkamp 2027.', FALSE, FALSE,
+        900551, TIMESTAMP WITH TIME ZONE '2026-12-01 10:00:00+01', FALSE),
+       (900552, 900001, 900501, 'No Primary Supervisor', 'Test data: Sinterklaaskamp 2027 has no Primary Supervisor.',
+        TRUE, TRUE, 900552, TIMESTAMP WITH TIME ZONE '2026-12-01 10:00:00+01', FALSE)
+ON CONFLICT DO NOTHING;

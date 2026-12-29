@@ -1,0 +1,412 @@
+package dev.casteels.baropkamp.usecase.activity;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.atLeast;
+import static org.mockito.Mockito.mockingDetails;
+import static org.mockito.Mockito.verify;
+
+import com.vaadin.browserless.BrowserlessUIContext;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
+import com.vaadin.flow.component.textfield.EmailField;
+import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.router.RouterLink;
+import dev.casteels.baropkamp.account.UserAccountSummary;
+import dev.casteels.baropkamp.activity.ActivityOption;
+import dev.casteels.baropkamp.activity.ui.AppointPrimarySupervisorView;
+import dev.casteels.baropkamp.usecase.ActorSteps;
+import io.cucumber.datatable.DataTable;
+import io.cucumber.java.After;
+import io.cucumber.java.en.Given;
+import io.cucumber.java.en.Then;
+import io.cucumber.java.en.When;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import javax.sql.DataSource;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
+import org.springframework.mail.SimpleMailMessage;
+
+/**
+ * Steps of UC-004 Appoint Primary Supervisor: they drive the screen of the Platform Host and read back the roles,
+ * Pending Assignments, Invitations, notifications and Security Audit Log entries. After every scenario the UC-004
+ * test data is deleted and loaded again.
+ */
+public class AppointPrimarySupervisorSteps {
+
+    private static final String ACTIVITIES = "(900501, 900502, 900503, 900504)";
+    private static final String ACCOUNTS = "(select id from user_account where email like '%@uc004.example.test')";
+
+    private final ActorSteps actor;
+    private final JdbcClient jdbcClient;
+    private final DataSource dataSource;
+
+    public AppointPrimarySupervisorSteps(ActorSteps actor, JdbcClient jdbcClient, DataSource dataSource) {
+        this.actor = actor;
+        this.jdbcClient = jdbcClient;
+        this.dataSource = dataSource;
+    }
+
+    @After("@UC-004")
+    public void restoreTestData() {
+        jdbcClient.sql("delete from notification where activity_id in " + ACTIVITIES + " or recipient_id in "
+                + ACCOUNTS + " or notification_type = 'Assignment To Disabled Account'").update();
+        jdbcClient.sql("delete from security_audit_log_entry where activity_id in " + ACTIVITIES
+                + " or user_account_id in " + ACCOUNTS).update();
+        jdbcClient.sql("delete from invitation where user_account_id in " + ACCOUNTS).update();
+        jdbcClient.sql("delete from pending_assignment where activity_id in " + ACTIVITIES).update();
+        jdbcClient.sql("delete from activity_role where activity_id in " + ACTIVITIES).update();
+        jdbcClient.sql("delete from user_account where email like '%@uc004.example.test'").update();
+        new ResourceDatabasePopulator(new ClassPathResource("db/migration/R__uc004_appoint_primary_supervisor.sql"))
+                .execute(dataSource);
+    }
+
+    @Given("the Platform Host opens {string}")
+    public void opens(String item) {
+        window().getUI().navigate("app");
+        RouterLink link = window().find(RouterLink.class).withText(item).first();
+        window().getUI().navigate(link.getHref());
+        assertThat(window().find(AppointPrimarySupervisorView.class).exists()).isTrue();
+    }
+
+    @When("the Platform Host chooses the Activity {string}")
+    public void choosesActivity(String name) {
+        window().test(activity()).selectItem(name);
+    }
+
+    @When("the Platform Host searches for {string}")
+    public void searches(String term) {
+        window().test(window().find(TextField.class).id("account-search")).setValue(term);
+    }
+
+    @When("the Platform Host chooses {string} from the search results")
+    public void choosesResult(String name) {
+        Grid<UserAccountSummary> grid = results();
+        var tester = window().test(grid);
+        for (int row = 0; row < tester.size(); row++) {
+            if (tester.getCellText(row, 0).equals(name)) {
+                tester.select(row);
+                return;
+            }
+        }
+        throw new AssertionError("No search result " + name);
+    }
+
+    @When("the Platform Host chooses {string}")
+    public void choosesButton(String text) {
+        window().test(window().find(Button.class).withText(text).single()).click();
+    }
+
+    @When("the Platform Host appoints {string} with email address {string} for {string}")
+    public void appoints(String name, String email, String activityName) {
+        enter(name, email, activityName);
+        choosesButton("Aanstellen");
+    }
+
+    @When("the Platform Host appoints {string} with email address {string} for {string}, the current one keeping {string}")
+    public void appointsReplacing(String name, String email, String activityName, String access) {
+        enter(name, email, activityName);
+        window().test(formerAccess()).selectItem(access);
+        choosesButton("Aanstellen");
+    }
+
+    private void enter(String name, String email, String activityName) {
+        choosesActivity(activityName);
+        window().test(window().find(TextField.class).id("appoint-name")).setValue(name);
+        window().test(window().find(EmailField.class).id("appoint-email")).setValue(email);
+    }
+
+    @Then("the Activities offered include {string}, {string} and {string}")
+    public void activitiesInclude(String first, String second, String third) {
+        assertThat(offered()).contains(first, second, third);
+    }
+
+    @Then("the Activities offered do not include {string}")
+    public void activitiesDoNotInclude(String name) {
+        assertThat(offered()).doesNotContain(name);
+    }
+
+    @Then("{string} holds {string} and {string} holds {string}")
+    public void fieldsHold(String nameLabel, String name, String emailLabel, String email) {
+        TextField nameField = window().find(TextField.class).id("appoint-name");
+        EmailField emailField = window().find(EmailField.class).id("appoint-email");
+        assertThat(nameField.getLabel()).isEqualTo(nameLabel);
+        assertThat(nameField.getValue()).isEqualTo(name);
+        assertThat(emailField.getLabel()).isEqualTo(emailLabel);
+        assertThat(emailField.getValue()).isEqualTo(email);
+    }
+
+    @Then("the screen states {string}")
+    public void screenStates(String text) {
+        Paragraph result = window().find(Paragraph.class).id("appoint-result");
+        assertThat(result.isVisible()).isTrue();
+        assertThat(result.getText()).isEqualTo(text);
+    }
+
+    @Then("the screen shows {string}")
+    public void screenShows(String text) {
+        Paragraph current = window().find(Paragraph.class).id("current-primary");
+        assertThat(current.isVisible()).isTrue();
+        assertThat(current.getText()).isEqualTo(text);
+    }
+
+    @Then("the screen asks {string} with {string} and {string}, none chosen")
+    public void screenAsks(String question, String member, String none) {
+        RadioButtonGroup<Boolean> group = formerAccess();
+        assertThat(group.isVisible()).isTrue();
+        assertThat(group.getLabel()).isEqualTo(question);
+        assertThat(List.of(group.getItemLabelGenerator().apply(true), group.getItemLabelGenerator().apply(false)))
+                .containsExactly(member, none);
+        assertThat(group.getValue()).isNull();
+    }
+
+    @Then("the choice of the remaining access is marked with {string}")
+    public void choiceMarked(String message) {
+        assertThat(formerAccess().isInvalid()).isTrue();
+        assertThat(formerAccess().getErrorMessage()).isEqualTo(message);
+    }
+
+    @Then("the email address is marked with {string}")
+    public void emailMarked(String message) {
+        EmailField email = window().find(EmailField.class).id("appoint-email");
+        assertThat(email.isInvalid()).isTrue();
+        assertThat(email.getErrorMessage()).isEqualTo(message);
+    }
+
+    @Then("the search results include:")
+    public void searchResultsInclude(DataTable expected) {
+        var tester = window().test(results());
+        List<List<String>> rows = new java.util.ArrayList<>();
+        for (int row = 0; row < tester.size(); row++) {
+            rows.add(List.of(tester.getCellText(row, 0), tester.getCellText(row, 1), tester.getCellText(row, 2)));
+        }
+        for (Map<String, String> row : expected.asMaps()) {
+            assertThat(rows).contains(List.of(row.get("Naam"), row.get("E-mailadres"), row.get("Status")));
+        }
+    }
+
+    @Then("{string} is the Primary Supervisor of {string}")
+    public void isPrimarySupervisor(String name, String activityName) {
+        assertThat(jdbcClient.sql("""
+                select u.name from activity_role r join user_account u on u.id = r.user_account_id
+                join activity a on a.id = r.activity_id where a.name = :activity and r.role = 'Primary Supervisor'
+                """).param("activity", activityName).query(String.class).list()).containsExactly(name);
+    }
+
+    @Then("{string} has no Primary Supervisor")
+    public void hasNoPrimarySupervisor(String activityName) {
+        assertThat(jdbcClient.sql("""
+                select count(*) from activity_role r join activity a on a.id = r.activity_id
+                where a.name = :activity and r.role = 'Primary Supervisor'
+                """).param("activity", activityName).query(Integer.class).single()).isZero();
+    }
+
+    @Then("{string} is available to {string}")
+    public void isAvailable(String activityName, String name) {
+        assertThat(roles(name, activityName)).isNotEmpty();
+    }
+
+    @Then("{string} is a {string} of {string}")
+    public void hasRole(String name, String role, String activityName) {
+        assertThat(roles(name, activityName)).containsExactly(role);
+    }
+
+    @Then("{string} has no role in {string}")
+    public void hasNoRole(String name, String activityName) {
+        assertThat(roles(name, activityName)).isEmpty();
+    }
+
+    @Then("{string} has exactly one role in {string}")
+    public void hasOneRole(String name, String activityName) {
+        assertThat(roles(name, activityName)).containsExactly("Primary Supervisor");
+    }
+
+    @Then("{string} has one Pending Assignment as {string} in {string}")
+    public void hasPending(String email, String role, String activityName) {
+        assertThat(pendingRoles(email, activityName)).containsExactly(role);
+    }
+
+    @Then("{string} has one Pending Assignment as {string} in {string} in which the current one stays a Member")
+    public void hasPendingKeepingMember(String email, String role, String activityName) {
+        hasPending(email, role, activityName);
+        assertThat(jdbcClient.sql("""
+                select p.former_primary_keeps_member from pending_assignment p join activity a on a.id = p.activity_id
+                where a.name = :activity and lower(p.email) = lower(:email)
+                """).param("activity", activityName).param("email", email).query(Boolean.class).single()).isTrue();
+    }
+
+    @Then("{string} has no Pending Assignment in {string}")
+    public void hasNoPending(String email, String activityName) {
+        assertThat(pendingRoles(email, activityName)).isEmpty();
+    }
+
+    @Then("a User Account {string} with email address {string} exists in status {string}")
+    public void userAccountExists(String name, String email, String status) {
+        assertThat(jdbcClient.sql("select name || '|' || status from user_account where email = :email")
+                .param("email", email).query(String.class).list()).containsExactly(name + "|" + status);
+    }
+
+    @Then("no User Account with email address {string} exists")
+    public void noUserAccount(String email) {
+        assertThat(jdbcClient.sql("select count(*) from user_account where lower(email) = lower(:email)")
+                .param("email", email).query(Integer.class).single()).isZero();
+    }
+
+    @Then("the Security Audit Log records a {string} to {string} of {string} in {string} by {string}")
+    public void auditRoleChange(String type, String role, String name, String activityName, String actor) {
+        assertThat(audit(type, name, activityName, actor)).contains(role);
+    }
+
+    @Then("the Security Audit Log records {string} of {string} in {string} by {string}")
+    public void auditEvent(String type, String name, String activityName, String actor) {
+        assertThat(audit(type, name, activityName, actor)).isNotEmpty();
+    }
+
+    @Then("the Security Audit Log records {string} and {string} for {string} by {string}")
+    public void auditTwo(String first, String second, String name, String actor) {
+        List<String> types = jdbcClient.sql("""
+                select e.event_type from security_audit_log_entry e join user_account u on u.id = e.user_account_id
+                join user_account a on a.id = e.actor_id where u.name = :name and a.name = :actor
+                """).param("name", name).param("actor", actor).query(String.class).list();
+        assertThat(types).contains(first, second);
+    }
+
+    @Then("the Notification Centre of {string} holds {string}")
+    public void notificationHolds(String name, String message) {
+        assertThat(jdbcClient.sql("""
+                select n.message from notification n join user_account u on u.id = n.recipient_id
+                where u.name = :name and n.hidden_at is null
+                """).param("name", name).query(String.class).list()).contains(message);
+    }
+
+    @Then("the notification {string} of {string} is hidden")
+    public void notificationHidden(String message, String name) {
+        assertThat(jdbcClient.sql("""
+                select n.hidden_at is not null from notification n join user_account u on u.id = n.recipient_id
+                where u.name = :name and n.message = :message
+                """).param("name", name).param("message", message).query(Boolean.class).single()).isTrue();
+    }
+
+    @Then("the notification {string} is closed as {string}")
+    public void notificationClosed(String message, String outcome) {
+        assertThat(jdbcClient.sql("select outcome from notification where message = :message")
+                .param("message", message).query(String.class).single()).isEqualTo(outcome);
+    }
+
+    @Then("every active Platform Host has the Platform-Level Notification {string}")
+    public void platformHostsNotified(String message) {
+        assertThat(jdbcClient.sql("""
+                select count(*) from user_account u where u.platform_host and u.status = 'Active'
+                and not exists (select 1 from notification n where n.recipient_id = u.id and n.platform_level
+                                and n.message = :message)
+                """).param("message", message).query(Integer.class).single()).isZero();
+    }
+
+    @Then("{string} has one valid Invitation")
+    public void oneValidInvitation(String name) {
+        assertThat(invitations(name, "used_at is null and invalidated_at is null")).isEqualTo(1);
+    }
+
+    @Then("{string} has no Invitation")
+    public void noInvitation(String name) {
+        assertThat(invitations(name, "true")).isZero();
+    }
+
+    @Then("the earlier Invitation {string} is no longer valid")
+    public void earlierInvalid(String tokenHash) {
+        assertThat(jdbcClient.sql("select invalidated_at is not null from invitation where token_hash = :hash")
+                .param("hash", tokenHash).query(Boolean.class).single()).isTrue();
+    }
+
+    @Then("the Email Service delivered to {string} the email {string}:")
+    public void emailDelivered(String to, String subject, String text) {
+        SimpleMailMessage email = emailTo(to);
+        assertThat(email.getSubject()).isEqualTo(subject);
+        assertThat(email.getText()).isEqualTo(text);
+    }
+
+    @Then("the Email Service delivered to {string} an email {string} that starts with {string}")
+    public void emailStartsWith(String to, String subject, String start) {
+        SimpleMailMessage email = emailTo(to);
+        assertThat(email.getSubject()).isEqualTo(subject);
+        assertThat(email.getText()).startsWith(start);
+    }
+
+    @Then("the Email Service delivered no email to {string}")
+    public void noEmail(String to) {
+        assertThat(sentEmails()).noneMatch(email -> List.of(Objects.requireNonNull(email.getTo())).contains(to));
+    }
+
+    private SimpleMailMessage emailTo(String to) {
+        verify(actor.emailService(), atLeast(1)).send(any(SimpleMailMessage.class));
+        return sentEmails().stream().filter(email -> List.of(Objects.requireNonNull(email.getTo())).contains(to))
+                .reduce((first, second) -> second).orElseThrow(() -> new AssertionError("No email to " + to));
+    }
+
+    private List<SimpleMailMessage> sentEmails() {
+        return mockingDetails(actor.emailService()).getInvocations().stream()
+                .filter(invocation -> invocation.getMethod().getName().equals("send"))
+                .map(invocation -> invocation.getArgument(0))
+                .filter(SimpleMailMessage.class::isInstance)
+                .map(SimpleMailMessage.class::cast)
+                .toList();
+    }
+
+    private List<String> roles(String name, String activityName) {
+        return jdbcClient.sql("""
+                select r.role from activity_role r join user_account u on u.id = r.user_account_id
+                join activity a on a.id = r.activity_id where u.name = :name and a.name = :activity
+                """).param("name", name).param("activity", activityName).query(String.class).list();
+    }
+
+    private List<String> pendingRoles(String email, String activityName) {
+        return jdbcClient.sql("""
+                select p.role from pending_assignment p join activity a on a.id = p.activity_id
+                where a.name = :activity and lower(p.email) = lower(:email)
+                """).param("activity", activityName).param("email", email).query(String.class).list();
+    }
+
+    private List<String> audit(String type, String name, String activityName, String actorName) {
+        return jdbcClient.sql("""
+                select coalesce(e.details, '') from security_audit_log_entry e
+                join user_account u on u.id = e.user_account_id join user_account a on a.id = e.actor_id
+                join activity act on act.id = e.activity_id
+                where e.event_type = :type and u.name = :name and act.name = :activity and a.name = :actor
+                """).param("type", type).param("name", name).param("activity", activityName)
+                .param("actor", actorName).query(String.class).list();
+    }
+
+    private int invitations(String name, String condition) {
+        return jdbcClient.sql("select count(*) from invitation i join user_account u on u.id = i.user_account_id "
+                + "where u.name = :name and " + condition).param("name", name).query(Integer.class).single();
+    }
+
+    private List<String> offered() {
+        return activity().getListDataView().getItems().map(ActivityOption::name).toList();
+    }
+
+    @SuppressWarnings("unchecked")
+    private ComboBox<ActivityOption> activity() {
+        return window().find(ComboBox.class).id("appoint-activity");
+    }
+
+    @SuppressWarnings("unchecked")
+    private RadioButtonGroup<Boolean> formerAccess() {
+        return window().find(RadioButtonGroup.class).id("former-access");
+    }
+
+    @SuppressWarnings("unchecked")
+    private Grid<UserAccountSummary> results() {
+        return window().find(Grid.class).id("account-results");
+    }
+
+    private BrowserlessUIContext window() {
+        return actor.window();
+    }
+}
