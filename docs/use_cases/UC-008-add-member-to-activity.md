@@ -8,7 +8,7 @@
 **Secondary Actors:** Email Service, Platform Host  
 **Goal:** Give a person Member access to the Selected Activity without revealing anything about other User Accounts.  
 **Trigger:** Supervisor chooses to add a Member to the Selected Activity.  
-**Status:** Draft  
+**Status:** Reviewed  
 
 **Requirements:** [FR-017, FR-034, FR-035, FR-036, FR-113, NFR-009, NFR-015, NFR-016, NFR-021, C-012](../requirements.md)
 
