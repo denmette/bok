@@ -8,7 +8,7 @@
 **Secondary Actors:** Platform Host, Email Service  
 **Goal:** Sell Products to a Participant at the bar, paid from their Wallet, within the Purchase Rules and the Available Balance.  
 **Trigger:** A Participant asks at the bar to buy one or more Products.  
-**Status:** Reviewed  
+**Status:** Approved  
 
 **Requirements:** [FR-059, FR-060, FR-061, FR-062, FR-063, FR-064, FR-065, FR-066, FR-067, FR-069, FR-071, FR-118, NFR-006, NFR-017, NFR-018, NFR-022, C-012, C-022, C-026](../requirements.md)
 

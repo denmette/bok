@@ -52,7 +52,7 @@ rectangle "Bar op Kamp" {
     usecase "UC-025\nRecord Top-up" as UC025 #PaleTurquoise
     usecase "UC-026\nCorrect Financial Entry" as UC026
     usecase "UC-027\nView Wallet History" as UC027
-    usecase "UC-028\nRegister Sale" as UC028 #LightBlue
+    usecase "UC-028\nRegister Sale" as UC028 #PaleTurquoise
     usecase "UC-029\nClose Bar Session" as UC029 #PaleTurquoise
     usecase "UC-030\nRequest Purchase Exception" as UC030
     usecase "UC-031\nDecide Approval Request" as UC031
