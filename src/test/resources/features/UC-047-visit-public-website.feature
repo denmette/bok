@@ -60,6 +60,13 @@ Feature: UC-047 Visit Public Website
       | Vragen          | Vragen          |
 
   @BR-003
+  Scenario: The name "Bar op Kamp" in the menu leads to the home page
+    Given a Requester who is not signed in opens the public website
+    When the Requester opens the page "Vragen"
+    And the Requester chooses the name "Bar op Kamp" in the menu
+    Then the home page is shown
+
+  @BR-003
   Scenario: The footer links the Privacy Information and the contact address of the platform
     Given a Requester who is not signed in opens the public website
     When the Requester opens the page "Vragen"
@@ -125,6 +132,7 @@ Feature: UC-047 Visit Public Website
     And the Requester chooses step <step>
     Then step <step> shows the title "<title>" and the short line "<short>"
     And step <step> is chosen with "Stap <step> van 5", "<title>" and "<text>"
+    And the drawing of step <step> is shown
 
     Examples:
       | step | title            | short                                | text                                                                                                                                                                         |
@@ -189,6 +197,19 @@ Feature: UC-047 Visit Public Website
     When the Requester sells "Chips" 1 times in the demo
     Then the demo shows a balance of "€ 0,50" and the message "Niet genoeg tegoed. Laad eerst op."
     And the newest movement of the demo is "Verkocht: chips" for "− € 1,00"
+
+  @A4 @BR-005
+  Scenario: The demo shows only the last five movements, newest first
+    Given a Requester who is not signed in opens the public website
+    When the Requester opens the page "Voor de leiding"
+    And the Requester sells "Chips" 8 times in the demo
+    Then the demo shows these movements:
+      | movement        | amount   |
+      | Verkocht: chips | − € 1,00 |
+      | Verkocht: chips | − € 1,00 |
+      | Verkocht: chips | − € 1,00 |
+      | Verkocht: chips | − € 1,00 |
+      | Verkocht: chips | − € 1,00 |
 
   @A4 @BR-005
   Scenario Outline: The Hoofdleiding and an Assistent top up in the demo

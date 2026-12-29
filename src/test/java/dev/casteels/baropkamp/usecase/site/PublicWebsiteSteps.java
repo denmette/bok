@@ -9,7 +9,9 @@ import com.vaadin.flow.component.HasValue;
 import com.vaadin.flow.component.accordion.Accordion;
 import com.vaadin.flow.component.accordion.AccordionPanel;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.Html;
 import com.vaadin.flow.component.html.Anchor;
+import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.H3;
@@ -27,6 +29,7 @@ import dev.casteels.baropkamp.usecase.ActorSteps;
 import io.cucumber.datatable.DataTable;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -79,6 +82,13 @@ public class PublicWebsiteSteps {
         Button button = window().find(Button.class).id(choice.equals("Aanmelden") ? "site-sign-in" : "site-request");
         assertThat(button.getText()).isEqualTo(choice);
         window().test(button).click();
+    }
+
+    @When("the Requester chooses the name {string} in the menu")
+    public void choosesBrand(String name) {
+        RouterLink brand = window().find(RouterLink.class).withClassName("bok-site-brand").single();
+        assertThat(brand.getElement().getTextRecursively()).isEqualTo(name);
+        window().getUI().navigate(brand.getHref());
     }
 
     @When("the Staff User chooses {string} in the navigation of the operational application")
@@ -313,6 +323,23 @@ public class PublicWebsiteSteps {
         assertThat(window().find(ActivityRegistrationRequestView.class).exists()).isTrue();
     }
 
+    @Then("the home page is shown")
+    public void homePageIsShown() {
+        assertThat(window().find(HomeView.class).exists()).as("home page").isTrue();
+    }
+
+    @Then("the drawing of step {int} is shown")
+    public void drawingOfStepIsShown(int step) throws ReflectiveOperationException {
+        Div drawing = window().find(Div.class).withClassName("bok-site-step-drawing").single();
+        assertThat(drawing.getChildren().map(child -> ((Html) child).getInnerHtml()))
+            .containsExactly(stepDrawing(step));
+        for (int other = 1; other <= 5; other++) {
+            if (other != step) {
+                assertThat(stepDrawing(other)).as("drawing of step " + other).isNotEqualTo(stepDrawing(step));
+            }
+        }
+    }
+
     @Then("the sign-in of the operational application is shown")
     public void signInIsShown() {
         assertThat(window().find(SignInView.class).exists()).isTrue();
@@ -361,6 +388,13 @@ public class PublicWebsiteSteps {
             assertThat(titles).contains(row.get(titleColumn));
             assertThat(texts()).contains(row.get(textColumn));
         }
+    }
+
+    // Drawings is package-private in site.ui; the test reads the drawing the view is meant to swap in
+    private static String stepDrawing(int step) throws ReflectiveOperationException {
+        Method method = Class.forName("dev.casteels.baropkamp.site.ui.Drawings").getDeclaredMethod("step", int.class);
+        method.setAccessible(true);
+        return ((Html) method.invoke(null, step)).getInnerHtml();
     }
 
     private RouterLink menuLink(String text) {
