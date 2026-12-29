@@ -937,13 +937,21 @@ vaadin-button {
 }
 
 /* For the Staff Users and the Wallet demo (UC-047 BR-005) */
+/* the icon of a block on "Voor de leiding" sits in the top left corner, like the number of a step */
+.bok-site-features > .bok-card {
+  position: relative;
+  padding-top: 72px;
+}
 .bok-site-feature-icon {
+  position: absolute;
+  top: -1px;
+  left: -1px;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: var(--bok-radius-md);
+  width: 56px;
+  height: 56px;
+  border-radius: var(--bok-radius-lg) 0 var(--bok-radius-lg) 0;
 }
 .bok-site-feature-icon-1 { background: var(--bok-orange-soft); }
 .bok-site-feature-icon-2 { background: var(--bok-yellow-soft); }
