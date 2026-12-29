@@ -7,7 +7,7 @@
 **Primary Actor:** Primary Supervisor  
 **Goal:** Give a Member of the team the rights of a Supervisor, so that the Activity can be run when the Primary Supervisor is away.  
 **Trigger:** Primary Supervisor chooses to appoint an Assistant Supervisor.  
-**Status:** Draft  
+**Status:** Reviewed  
 
 **Requirements:** [FR-033, FR-101, NFR-009, NFR-021, C-012](../requirements.md)
 
