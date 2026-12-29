@@ -1,11 +1,13 @@
 package dev.casteels.baropkamp.activity;
 
-import static dev.casteels.baropkamp.db.Tables.ACTIVITY;
-
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.Optional;
 import org.jooq.DSLContext;
+import org.jooq.Records;
 import org.springframework.stereotype.Repository;
+import static dev.casteels.baropkamp.db.Tables.ACTIVITY;
 
 /**
  * Creates Activities.
@@ -21,6 +23,9 @@ public class ActivityRepository {
     static final boolean DEFAULT_MULTIPLE_UNITS_ALLOWED = false;
     /** OQ-167, until answered: remaining balance is refunded. */
     static final String DEFAULT_END_OF_ACTIVITY_POLICY = "Refund";
+
+    private static final List<String> APPOINTABLE = List.of(ActivityStatus.PREPARATION, ActivityStatus.ACTIVE,
+            ActivityStatus.COMPLETED, ActivityStatus.INTERRUPTED);
 
     private final DSLContext ctx;
 
@@ -51,5 +56,26 @@ public class ActivityRepository {
                 .set(ACTIVITY.CREATED_AT, createdAt)
                 .returning(ACTIVITY.ID)
                 .fetchSingle(ACTIVITY.ID);
+    }
+
+    /** UC-004 precondition: the Activities in status Preparation, Active, Completed or Interrupted, by name. */
+    public List<ActivityOption> findAppointable() {
+        return ctx.select(ACTIVITY.ID, ACTIVITY.NAME, ACTIVITY.STATUS)
+                .from(ACTIVITY)
+                .where(ACTIVITY.STATUS.in(APPOINTABLE))
+                .orderBy(ACTIVITY.NAME, ACTIVITY.ID)
+                .fetch(Records.mapping(ActivityOption::new));
+    }
+
+    public Optional<ActivityOption> findAppointable(long id) {
+        return ctx.select(ACTIVITY.ID, ACTIVITY.NAME, ACTIVITY.STATUS)
+                .from(ACTIVITY)
+                .where(ACTIVITY.ID.eq(id))
+                .and(ACTIVITY.STATUS.in(APPOINTABLE))
+                .fetchOptional(Records.mapping(ActivityOption::new));
+    }
+
+    public Optional<String> findName(long id) {
+        return ctx.select(ACTIVITY.NAME).from(ACTIVITY).where(ACTIVITY.ID.eq(id)).fetchOptional(ACTIVITY.NAME);
     }
 }

@@ -88,4 +88,24 @@ public class NotificationRepository {
                 .and(NOTIFICATION.HIDDEN_AT.isNull())
                 .execute();
     }
+
+    /**
+     * Adds an acknowledgement-only notification about an Activity, which is not platform-level.
+     * @return the id of the notification
+     */
+    public long insertActivityAcknowledgement(long recipientId, long activityId, String type, String message,
+            long group, OffsetDateTime createdAt) {
+        return ctx.insertInto(NOTIFICATION)
+                .set(NOTIFICATION.RECIPIENT_ID, recipientId)
+                .set(NOTIFICATION.ACTIVITY_ID, activityId)
+                .set(NOTIFICATION.NOTIFICATION_TYPE, type)
+                .set(NOTIFICATION.MESSAGE, message)
+                .set(NOTIFICATION.ACTION_REQUIRED, false)
+                .set(NOTIFICATION.PLATFORM_LEVEL, false)
+                .set(NOTIFICATION.NOTIFICATION_GROUP, group)
+                .set(NOTIFICATION.DECLINED, false)
+                .set(NOTIFICATION.CREATED_AT, createdAt)
+                .returning(NOTIFICATION.ID)
+                .fetchSingle(NOTIFICATION.ID);
+    }
 }

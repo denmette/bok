@@ -31,4 +31,15 @@ public class InvitationRepository {
                 .returning(INVITATION.ID)
                 .fetchSingle(INVITATION.ID);
     }
+
+    /** Makes every valid Invitation of the User Account invalid. */
+    public void invalidateValid(long userAccountId, OffsetDateTime invalidatedAt) {
+        // UC-043 BR-002: A new Invitation makes every earlier Invitation link invalid at once.
+        ctx.update(INVITATION)
+                .set(INVITATION.INVALIDATED_AT, invalidatedAt)
+                .where(INVITATION.USER_ACCOUNT_ID.eq(userAccountId))
+                .and(INVITATION.USED_AT.isNull())
+                .and(INVITATION.INVALIDATED_AT.isNull())
+                .execute();
+    }
 }

@@ -5,6 +5,7 @@ import dev.casteels.baropkamp.activity.ActivityRoleRepository;
 import dev.casteels.baropkamp.activity.ActivityRoleType;
 import dev.casteels.baropkamp.activity.PendingAssignment;
 import dev.casteels.baropkamp.activity.PendingAssignmentRepository;
+import dev.casteels.baropkamp.activity.PrimarySupervisorReplacement;
 import dev.casteels.baropkamp.audit.SecurityAuditEventType;
 import dev.casteels.baropkamp.audit.SecurityAuditLogEntry;
 import dev.casteels.baropkamp.audit.SecurityAuditLogRepository;
@@ -57,6 +58,7 @@ public class SignInService {
     private final KnownDeviceRepository knownDeviceRepository;
     private final ActivityRoleRepository activityRoleRepository;
     private final PendingAssignmentRepository pendingAssignmentRepository;
+    private final PrimarySupervisorReplacement primarySupervisorReplacement;
     private final NotificationRepository notificationRepository;
     private final SecurityAuditLogRepository securityAuditLogRepository;
     private final SignInMailer signInMailer;
@@ -71,6 +73,7 @@ public class SignInService {
     public SignInService(UserAccountRepository userAccountRepository, SignInMethodRepository signInMethodRepository,
             PasswordSignInGuardRepository guardRepository, KnownDeviceRepository knownDeviceRepository,
             ActivityRoleRepository activityRoleRepository, PendingAssignmentRepository pendingAssignmentRepository,
+            PrimarySupervisorReplacement primarySupervisorReplacement,
             NotificationRepository notificationRepository, SecurityAuditLogRepository securityAuditLogRepository,
             SignInMailer signInMailer, BlockReporter blockReporter, SecondFactorSecrets secondFactorSecrets,
             PasswordEncoder passwordEncoder,
@@ -81,6 +84,7 @@ public class SignInService {
         this.knownDeviceRepository = knownDeviceRepository;
         this.activityRoleRepository = activityRoleRepository;
         this.pendingAssignmentRepository = pendingAssignmentRepository;
+        this.primarySupervisorReplacement = primarySupervisorReplacement;
         this.notificationRepository = notificationRepository;
         this.securityAuditLogRepository = securityAuditLogRepository;
         this.signInMailer = signInMailer;
@@ -268,7 +272,8 @@ public class SignInService {
             if (assignment.role() == ActivityRoleType.PRIMARY_SUPERVISOR) {
                 activityRoleRepository.findPrimarySupervisor(activityId)
                         .filter(former -> former != userAccountId)
-                        .ifPresent(former -> replacePrimarySupervisor(assignment, former, now));
+                        .ifPresent(former -> primarySupervisorReplacement.replace(activityId, former,
+                                assignment.formerPrimaryKeepsMember(), assignment.createdById(), now));
                 if (current.isPresent()) {
                     activityRoleRepository.changeRole(activityId, userAccountId, ActivityRoleType.PRIMARY_SUPERVISOR);
                 }
@@ -285,21 +290,6 @@ public class SignInService {
                 auditRoleChange(userAccountId, assignment, assignment.role().value(), now);
             }
             pendingAssignmentRepository.delete(assignment.id());
-        }
-    }
-
-    // UC-004 BR-003: The former Primary Supervisor stays a Member or loses all access, as chosen.
-    private void replacePrimarySupervisor(PendingAssignment assignment, long former, OffsetDateTime now) {
-        long activityId = assignment.activityId();
-        if (assignment.formerPrimaryKeepsMember()) {
-            activityRoleRepository.changeRole(activityId, former, ActivityRoleType.MEMBER);
-            auditRoleChange(former, assignment, ActivityRoleType.MEMBER.value(), now);
-        }
-        else {
-            activityRoleRepository.delete(activityId, former);
-            securityAuditLogRepository.insert(new SecurityAuditLogEntry(SecurityAuditEventType.ACCESS_REMOVED,
-                    former, assignment.createdById(), activityId, null, null, null, now));
-            notificationRepository.hideActivityNotifications(former, activityId, now);
         }
     }
 

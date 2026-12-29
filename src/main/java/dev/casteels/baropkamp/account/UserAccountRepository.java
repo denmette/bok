@@ -1,12 +1,12 @@
 package dev.casteels.baropkamp.account;
 
-import static dev.casteels.baropkamp.db.Tables.USER_ACCOUNT;
-
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
+import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
+import static dev.casteels.baropkamp.db.Tables.USER_ACCOUNT;
 
 /**
  * Reads and writes User Accounts.
@@ -76,5 +76,38 @@ public class UserAccountRepository {
                 .orderBy(USER_ACCOUNT.ID)
                 .fetch(record -> new UserAccountSummary(record.value1(), record.value2(), record.value3(),
                         UserAccountStatus.of(record.value4())));
+    }
+
+    public Optional<UserAccountSummary> findById(long id) {
+        return ctx.select(USER_ACCOUNT.ID, USER_ACCOUNT.NAME, USER_ACCOUNT.EMAIL, USER_ACCOUNT.STATUS)
+                .from(USER_ACCOUNT)
+                .where(USER_ACCOUNT.ID.eq(id))
+                .fetchOptional(record -> new UserAccountSummary(record.value1(), record.value2(),
+                        record.value3(), UserAccountStatus.of(record.value4())));
+    }
+
+    /**
+     * The User Accounts whose name or email address contains the search term, ignoring upper and lower case.
+     */
+    public List<UserAccountSummary> search(String term, int offset, int limit) {
+        return ctx.select(USER_ACCOUNT.ID, USER_ACCOUNT.NAME, USER_ACCOUNT.EMAIL, USER_ACCOUNT.STATUS)
+                .from(USER_ACCOUNT)
+                .where(matches(term))
+                .orderBy(USER_ACCOUNT.NAME, USER_ACCOUNT.ID)
+                .offset(offset)
+                .limit(limit)
+                .fetch(record -> new UserAccountSummary(record.value1(), record.value2(), record.value3(),
+                        UserAccountStatus.of(record.value4())));
+    }
+
+    public int count(String term) {
+        return ctx.fetchCount(USER_ACCOUNT, matches(term));
+    }
+
+    private static Condition matches(String term) {
+        // UC-004 BR-007: Every User Account is found by name or email address, whatever its status; a deleted
+        // one has neither and is not found.
+        return USER_ACCOUNT.STATUS.ne(UserAccountStatus.DELETED.value())
+                .and(USER_ACCOUNT.NAME.containsIgnoreCase(term).or(USER_ACCOUNT.EMAIL.containsIgnoreCase(term)));
     }
 }

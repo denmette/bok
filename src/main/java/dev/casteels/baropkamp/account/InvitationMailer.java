@@ -52,4 +52,36 @@ class InvitationMailer {
         message.setText(translations.getTranslation("invitation-email.text", DUTCH, name, link, moment));
         mailSender.send(message);
     }
+
+    /**
+     * UC-004 A1, A2, A7: the Invitation that names the Activity the person becomes Primary Supervisor of (OQ-182).
+     * @throws MailException when the Email Service does not accept the email (OQ-183)
+     */
+    void sendPrimarySupervisorInvitation(String name, String email, String token, OffsetDateTime expiresAt,
+            String activityName) {
+        String link = baseUrl + "/invitation/" + token;
+        String moment = DateTimeFormatter.ofPattern(translations.getTranslation("invitation-email.moment", DUTCH), DUTCH)
+                .format(expiresAt.atZoneSameInstant(PLATFORM_ZONE));
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom(from);
+        message.setTo(email);
+        message.setSubject(translations.getTranslation("appoint-primary.invitation-subject", DUTCH, activityName));
+        message.setText(translations.getTranslation("appoint-primary.invitation-text", DUTCH, name, link, moment,
+                activityName));
+        mailSender.send(message);
+    }
+
+    /**
+     * UC-004 step 6: tells the new Primary Supervisor which Activity they lead now (OQ-182).
+     * @throws MailException when the Email Service does not accept the email (OQ-183)
+     */
+    void sendAppointed(String name, String email, String activityName) {
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom(from);
+        message.setTo(email);
+        message.setSubject(translations.getTranslation("appoint-primary.email-subject", DUTCH, activityName));
+        message.setText(translations.getTranslation("appoint-primary.email-text", DUTCH, name, activityName,
+                baseUrl + "/sign-in"));
+        mailSender.send(message);
+    }
 }

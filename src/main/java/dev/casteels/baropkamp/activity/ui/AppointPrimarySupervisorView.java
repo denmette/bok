@@ -1,0 +1,220 @@
+package dev.casteels.baropkamp.activity.ui;
+
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.formlayout.FormLayout;
+import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.H1;
+import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
+import com.vaadin.flow.component.textfield.EmailField;
+import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.data.value.ValueChangeMode;
+import com.vaadin.flow.router.HasDynamicTitle;
+import com.vaadin.flow.router.Route;
+import com.vaadin.flow.spring.security.AuthenticationContext;
+import dev.casteels.baropkamp.account.AppointPrimarySupervisor;
+import dev.casteels.baropkamp.account.PrimarySupervisorAppointment;
+import dev.casteels.baropkamp.account.PrimarySupervisorService;
+import dev.casteels.baropkamp.account.ReplacementChoiceRequiredException;
+import dev.casteels.baropkamp.account.UserAccountService;
+import dev.casteels.baropkamp.account.UserAccountSummary;
+import dev.casteels.baropkamp.account.ui.MainLayout;
+import dev.casteels.baropkamp.activity.ActivityOption;
+import dev.casteels.baropkamp.ui.Bok;
+import jakarta.annotation.security.RolesAllowed;
+import java.util.Optional;
+
+/**
+ * UC-004 Appoint Primary Supervisor: the Platform Host chooses an Activity and appoints its Primary Supervisor,
+ * from a search of all User Accounts or by name and email address. Texts of OQ-181, until answered.
+ */
+@Route(value = "activities/primary-supervisor", layout = MainLayout.class)
+@RolesAllowed("PLATFORM_HOST")
+public class AppointPrimarySupervisorView extends VerticalLayout implements HasDynamicTitle {
+
+    private static final int MAX_NAME = 100;
+    private static final int MAX_EMAIL = 254;
+
+    private final PrimarySupervisorService service;
+    private final UserAccountService userAccountService;
+
+    private final ComboBox<ActivityOption> activity = new ComboBox<>();
+    private final Paragraph current = new Paragraph();
+    private final RadioButtonGroup<Boolean> formerAccess = new RadioButtonGroup<>();
+    private final TextField search = new TextField();
+    private final Grid<UserAccountSummary> results = new Grid<>();
+    private final TextField name = new TextField();
+    private final EmailField email = new EmailField();
+    private final Paragraph result = new Paragraph();
+
+    public AppointPrimarySupervisorView(PrimarySupervisorService service, UserAccountService userAccountService) {
+        this.service = service;
+        this.userAccountService = userAccountService;
+
+        // UC-004 step 1, precondition: Activities in status Preparation, Active, Completed or Interrupted
+        activity.setLabel(getTranslation("appoint-primary.activity"));
+        activity.setId("appoint-activity");
+        activity.setItems(service.activities());
+        activity.setItemLabelGenerator(ActivityOption::name);
+        activity.addValueChangeListener(event -> showCurrent());
+
+        current.setId("current-primary");
+        current.setVisible(false);
+        formerAccess.setId("former-access");
+        formerAccess.setItems(true, false);
+        formerAccess.setItemLabelGenerator(member -> getTranslation(
+                member ? "appoint-primary.former-member" : "appoint-primary.former-none"));
+        formerAccess.setVisible(false);
+
+        // UC-004 BR-007: every User Account of the platform is found by name or email address
+        search.setLabel(getTranslation("appoint-primary.search"));
+        search.setId("account-search");
+        search.setClearButtonVisible(true);
+        search.setValueChangeMode(ValueChangeMode.LAZY);
+        search.addValueChangeListener(event -> refreshResults());
+        results.setId("account-results");
+        results.addColumn(UserAccountSummary::name).setHeader(getTranslation("appoint-primary.column-name"));
+        results.addColumn(UserAccountSummary::email).setHeader(getTranslation("appoint-primary.column-email"));
+        results.addColumn(account -> getTranslation("appoint-primary.status." + account.status().value()))
+                .setHeader(getTranslation("appoint-primary.column-status"));
+        results.setAllRowsVisible(true);
+        results.setVisible(false);
+        results.asSingleSelect().addValueChangeListener(event -> {
+            // UC-004 step 3: choosing a User Account fills in its name and email address
+            if (event.getValue() != null) {
+                name.setValue(event.getValue().name());
+                email.setValue(event.getValue().email());
+            }
+        });
+
+        name.setLabel(getTranslation("create-user-account.name"));
+        name.setId("appoint-name");
+        name.setMaxLength(MAX_NAME);
+        email.setLabel(getTranslation("create-user-account.email"));
+        email.setId("appoint-email");
+        email.setMaxLength(MAX_EMAIL);
+
+        Button appoint = new Button(getTranslation("appoint-primary.appoint"), event -> appoint());
+        appoint.setId("appoint");
+        appoint.addThemeVariants(ButtonVariant.PRIMARY);
+
+        result.setId("appoint-result");
+        result.setVisible(false);
+
+        Paragraph lead = new Paragraph(getTranslation("appoint-primary.lead"));
+        lead.addClassName("bok-lead");
+        setPadding(false);
+        setSpacing(false);
+        addClassName("bok-page");
+        Div card = Bok.card(activity, current, formerAccess, search, results, new FormLayout(name, email),
+                Bok.actions(appoint), result);
+        card.getStyle().set("max-width", "720px");
+        add(new H1(getTranslation("appoint-primary.title")), lead, card);
+    }
+
+    // UC-004 A4: the current Primary Supervisor is shown, with the choice of the remaining access
+    private void showCurrent() {
+        formerAccess.clear();
+        formerAccess.setInvalid(false);
+        Optional<UserAccountSummary> primary = Optional.ofNullable(activity.getValue())
+                .flatMap(option -> service.currentPrimarySupervisor(option.id()));
+        primary.ifPresent(person -> {
+            current.setText(getTranslation("appoint-primary.current", person.name(), person.email()));
+            formerAccess.setLabel(getTranslation("appoint-primary.former-access", person.name()));
+        });
+        current.setVisible(primary.isPresent());
+        formerAccess.setVisible(primary.isPresent());
+    }
+
+    private void refreshResults() {
+        String term = search.getValue().strip();
+        results.setVisible(!term.isEmpty());
+        if (!term.isEmpty()) {
+            results.setItems(query -> service.search(term, query.getOffset(), query.getLimit()).stream(),
+                    query -> service.count(term));
+        }
+    }
+
+    private void appoint() {
+        if (!valid()) {
+            return;
+        }
+        Boolean keepsMember = formerAccess.isVisible() ? formerAccess.getValue() : null;
+        PrimarySupervisorAppointment appointment;
+        try {
+            appointment = service.appoint(new AppointPrimarySupervisor(activity.getValue().id(), name.getValue(),
+                    email.getValue(), keepsMember), signedInPlatformHostId());
+        }
+        catch (ReplacementChoiceRequiredException ex) {
+            // UC-004 BR-003: never by default
+            formerAccess.setErrorMessage(getTranslation("appoint-primary.former-access-missing"));
+            formerAccess.setInvalid(true);
+            return;
+        }
+        String text = getTranslation(switch (appointment.outcome()) {
+            case APPOINTED -> "appoint-primary.appointed";
+            case INVITED -> "appoint-primary.invited";
+            case DISABLED -> "appoint-primary.disabled";
+            case ALREADY_PRIMARY -> "appoint-primary.already";
+        }, appointment.name(), appointment.activityName());
+        boolean emailExpected = appointment.outcome() == PrimarySupervisorAppointment.Outcome.APPOINTED
+                || appointment.outcome() == PrimarySupervisorAppointment.Outcome.INVITED;
+        if (emailExpected && !appointment.emailSent()) {
+            // OQ-183: the appointment is kept, the email can be sent again later
+            text += " " + getTranslation("appoint-primary.not-sent");
+        }
+        result.setText(text);
+        result.setVisible(true);
+        showCurrent();
+    }
+
+    private boolean valid() {
+        boolean valid = true;
+        if (activity.getValue() == null) {
+            activity.setErrorMessage(getTranslation("activity-registration-request.missing"));
+            activity.setInvalid(true);
+            valid = false;
+        }
+        String nameValue = name.getValue().strip();
+        if (nameValue.isEmpty() || nameValue.length() > MAX_NAME) {
+            name.setErrorMessage(getTranslation(nameValue.isEmpty() ? "create-user-account.name-missing"
+                    : "create-user-account.name-too-long"));
+            name.setInvalid(true);
+            valid = false;
+        }
+        else {
+            name.setInvalid(false);
+        }
+        String emailValue = email.getValue().strip();
+        // UC-004 A5: An invalid email address is refused and marked.
+        String emailError = emailValue.isEmpty() ? "create-user-account.email-missing"
+                : emailValue.length() > MAX_EMAIL ? "create-user-account.email-too-long"
+                : !emailValue.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$") ? "create-user-account.email-invalid" : null;
+        if (emailError != null) {
+            email.setErrorMessage(getTranslation(emailError));
+            email.setInvalid(true);
+            valid = false;
+        }
+        else {
+            email.setInvalid(false);
+        }
+        return valid;
+    }
+
+    private long signedInPlatformHostId() {
+        String principal = new AuthenticationContext().getPrincipalName()
+                .orElseThrow(() -> new IllegalStateException("No signed-in Platform Host"));
+        return userAccountService.findByEmail(principal)
+                .orElseThrow(() -> new IllegalStateException("No User Account for the signed-in Platform Host"))
+                .id();
+    }
+
+    @Override
+    public String getPageTitle() {
+        return getTranslation("appoint-primary.title");
+    }
+}

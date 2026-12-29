@@ -15,6 +15,7 @@ import com.vaadin.flow.spring.security.AuthenticationContext;
 import dev.casteels.baropkamp.account.SelectedActivityService;
 import dev.casteels.baropkamp.account.SignedInStaffUser;
 import dev.casteels.baropkamp.activity.ActivityOfStaffUser;
+import dev.casteels.baropkamp.activity.ui.AppointPrimarySupervisorView;
 import dev.casteels.baropkamp.activity.ui.CreateActivityView;
 import dev.casteels.baropkamp.booking.ui.DecideActivityRegistrationRequestsView;
 import dev.casteels.baropkamp.security.StaffUserSession;
@@ -100,6 +101,8 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver {
                     DecideActivityRegistrationRequestsView.class, VaadinIcon.INBOX));
             navigation.add(item(getTranslation("platform.create-activity"), CreateActivityView.class,
                     VaadinIcon.PLUS_CIRCLE_O));
+            navigation.add(item(getTranslation("platform.appoint-primary"), AppointPrimarySupervisorView.class,
+                    VaadinIcon.USER_STAR));
             navigation.add(item(getTranslation("platform.create-user-account"), CreateUserAccountView.class,
                     VaadinIcon.USER_CARD));
         }
