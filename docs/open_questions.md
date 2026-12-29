@@ -2391,3 +2391,16 @@ Only the menu entry "Mijn account" is given; the labels, messages and the change
 
 Recommended: the texts follow UC-046 and UC-011 BR-007, and are proposed with the implementation for approval.
 
+## OQ-190: Which pages, drawings and interactions does the public website have, and who tops up in its demo?
+
+**Element:** UC-047  
+**Raised by:** /use-case-spec, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+The public website was one page with text only; the product owner asked for a fuller website with visuals and interactions.
+
+**Answer:** Four pages, Home, Hoe het werkt, Voor de leiding and Vragen, with a menu that stays at the top and folds on a phone, drawings in the house colours without people, gentle motion on scroll that stops for reduced motion, clickable steps, a Wallet demo and questions that open and close, as in the approved design. In the demo and the texts, a Top-up is made by a Supervisor of any role, the Hoofdleiding or an Assistent; every Staff User sells.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-047
+

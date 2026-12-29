@@ -9,7 +9,7 @@
 **Trigger:** A person wants to know what the platform offers before requesting an Activity or signing in.  
 **Status:** Tested  
 
-**Requirements:** [FR-122, FR-123, FR-001, C-012](../requirements.md)
+**Requirements:** [FR-122, FR-123, FR-001, NFR-007, C-012](../requirements.md)
 
 ## Preconditions
 
@@ -18,7 +18,7 @@ _None — the public website is open to everyone, without a User Account._
 ## Main Success Scenario
 
 1. Requester opens the home page of the public website.
-2. System shows the home page in Dutch: the line and sub-line, how it works in three steps, what the platform offers the Supervisors and Members, the privacy promise and the frequently asked questions (BR-001), with the choices "Activiteit aanvragen" and "Aanmelden" (BR-002).
+2. System shows the menu of the public website (BR-003) and the home page in Dutch (BR-001), with "Activiteit aanvragen" as the main choice (BR-002).
 3. Requester chooses "Activiteit aanvragen".
 4. System shows the public form of the Activity Registration Request (UC-001).
 
@@ -26,7 +26,7 @@ _None — the public website is open to everyone, without a User Account._
 
 ### A1: Sign In
 
-**Trigger:** A Staff User chooses "Aanmelden" instead (step 3)  
+**Trigger:** A Staff User chooses "Aanmelden" in the menu instead (step 3)  
 **Flow:**
 
 1. System shows the sign-in of the operational application (UC-011).
@@ -34,11 +34,40 @@ _None — the public website is open to everyone, without a User Account._
 
 ### A2: Read The Privacy Information
 
-**Trigger:** The person chooses the link of the privacy promise instead (step 3)  
+**Trigger:** The person chooses the link of the privacy promise or "Privacy" in the footer instead (step 3)  
 **Flow:**
 
 1. System shows the Privacy Information (UC-036).
 2. Use case ends.
+
+### A3: How It Works
+
+**Trigger:** The person chooses "Hoe het werkt" in the menu or "Bekijk alle stappen" on the home page instead (step 3)  
+**Flow:**
+
+1. System shows the page "Hoe het werkt" with its first step chosen (BR-004).
+2. The person chooses another step, or "Vorige" or "Volgende".
+3. System shows the drawing and the text of that step.
+4. Use case continues at step 3.
+
+### A4: For The Leaders
+
+**Trigger:** The person chooses "Voor de leiding" in the menu or "Probeer de tegoed-demo" on the home page instead (step 3)  
+**Flow:**
+
+1. System shows the page "Voor de leiding" with the demo of a Wallet (BR-005).
+2. The person chooses a role, a product, a sale or a Top-up in the demo.
+3. System shows the result in the demo and keeps nothing.
+4. Use case continues at step 3.
+
+### A5: Frequently Asked Questions
+
+**Trigger:** The person chooses "Vragen" in the menu instead (step 3)  
+**Flow:**
+
+1. System shows the page "Veelgestelde vragen" with the first question open (BR-006).
+2. The person opens another question; System closes the one that was open.
+3. Use case continues at step 3.
 
 ## Postconditions
 
@@ -54,15 +83,57 @@ _None — the use case changes no data._
 
 ### BR-001: Content
 
-The home page addresses the Supervisors and Members of an Activity and never mentions families or parents. It shows, in Dutch (C-012):
+The public website addresses the Supervisors and Members of an Activity and never mentions families or parents. Its drawings show a camp, a bar, a Wallet and a phone, never people or faces. The home page shows, in Dutch (C-012):
 
-- the line "Jij draait het kamp, wij de bar" with the sub-line "Verkoop aan de bar zonder kassa of kleingeld. De leiding ziet altijd wat elke deelnemer nog heeft.";
-- under "Zo werkt het", three steps: "Vraag je activiteit aan" with "Vul het formulier in met de naam, de data en de locatie van je activiteit. We vragen geen gegevens over deelnemers."; "Wij keuren goed" with "De Platform Host bekijkt je aanvraag en antwoordt per e-mail. Na goedkeuring krijgt de verantwoordelijke toegang."; and "Draai je bar zonder cash" with "De leiding registreert het geld dat binnenkomt als tegoed per deelnemer en verkoopt aan de bar zonder kleingeld.";
-- under "Voor de leiding": "Snel verkopen: deelnemer zoeken, product kiezen, bevestigen.", "Altijd zicht op het tegoed van elke deelnemer." and "Een duidelijk overzicht bij het afsluiten van de activiteit.";
+- the label "Voor jeugdkampen en activiteiten", the line "Jij draait het kamp, wij de bar" with the sub-line "Verkoop aan de bar zonder kassa of kleingeld. De leiding ziet altijd wat elke deelnemer nog heeft.", the choices "Activiteit aanvragen" and "Hoe werkt het?", and a drawing of a camp with the example "Verkocht: frisdrank" and "Nog € 8,50 tegoed";
+- under "Zo werkt het", three steps: "Vraag je activiteit aan" with "Vul het formulier in met de naam, de data en de locatie van je activiteit. We vragen geen gegevens over deelnemers."; "Wij keuren goed" with "De Platform Host bekijkt je aanvraag en antwoordt per e-mail. Na goedkeuring krijgt de verantwoordelijke toegang."; and "Draai je bar zonder cash" with "De hoofdleiding of een assistent registreert het geld dat binnenkomt als tegoed per deelnemer. Alle leiding verkoopt aan de bar zonder kleingeld."; and the link "Bekijk alle stappen";
+- under "Voor de leiding": "Snel verkopen: deelnemer zoeken, product kiezen, bevestigen.", "Altijd zicht op het tegoed van elke deelnemer." and "Een duidelijk overzicht bij het afsluiten van de activiteit.", the tiles "Kassa of kleingeld" with "Niet nodig" and "Deelnemer zoeken, product kiezen, bevestigen" with "3 stappen", and the choice "Probeer de tegoed-demo";
 - under "Privacy": "Bij een aanvraag vragen we geen gegevens over deelnemers. Na afloop van een activiteit worden alle persoonsgegevens automatisch en onomkeerbaar verwijderd; alleen samengevatte cijfers die niet naar een persoon te herleiden zijn blijven over.", with the link "Lees hoe we met gegevens omgaan";
-- under "Veelgestelde vragen": "Hebben de deelnemers een account nodig?" with "Nee. Alleen de leiding meldt zich aan; deelnemers hebben geen account."; "Welke gegevens vragen jullie bij een aanvraag?" with "Alleen de naam van de activiteit, de geplande data, de locatie, de voorgestelde verantwoordelijke en een e-mailadres voor contact."; and "Wat gebeurt er met het tegoed dat overblijft?" with "De verantwoordelijke kiest of het resterende tegoed wordt terugbetaald of op de activiteit nog mag worden opgemaakt.";
-- in the footer, the links "Privacy" and "Contact"; "Contact" writes an email to the contact address of the platform from the server settings (FR-123).
+- under "Klaar voor je volgende kamp?": "Een aanvraag vraagt alleen de gegevens van je activiteit, geen gegevens over deelnemers.", with the choice "Activiteit aanvragen".
 
 ### BR-002: Choices
 
-"Activiteit aanvragen" is the main choice of the page; "Aanmelden" leads to the sign-in and asks no User Account to view the page. The home page asks for no data at all.
+"Activiteit aanvragen" is the main choice of every page of the public website; "Aanmelden" leads to the sign-in and asks no User Account to view the pages. No page of the public website asks for data; the demo of BR-005 keeps nothing.
+
+### BR-003: Menu And Footer
+
+Every page of the public website has the same menu at the top, which stays visible while the page scrolls: the name "Bar op Kamp", which leads to the home page, the pages "Home", "Hoe het werkt", "Voor de leiding" and "Vragen", with the page shown marked, and the choices "Aanmelden" and "Activiteit aanvragen". On a screen narrower than 860 pixels the menu folds into the button "Menu", which opens and closes it (NFR-007). Every page ends with the footer, with the links "Privacy" and "Contact"; "Contact" writes an email to the contact address of the platform from the server settings (FR-123). Sections appear gently as they scroll into view and the drawings move slightly; nothing moves when the device of the person asks for reduced motion.
+
+### BR-004: How It Works
+
+The page "Hoe het werkt" shows the title "Van aanvraag tot afsluiten" with "Vijf stappen, van het eerste formulier tot het overzicht na het kamp. Kies een stap.", and five steps, each with a number, a title and a short line; the chosen step is marked and shows its drawing, "Stap <n> van 5", its title and its text:
+
+| Step | Title            | Short line                           | Text |
+|------|------------------|--------------------------------------|------|
+| 1    | Aanvragen        | Vul het formulier in.                | Vul het formulier in met de naam, de data en de locatie van je activiteit en wie de verantwoordelijke wordt. We vragen geen gegevens over deelnemers. |
+| 2    | Goedkeuring      | Je krijgt antwoord per e-mail.       | De Platform Host bekijkt je aanvraag en antwoordt per e-mail. Na goedkeuring krijgt de verantwoordelijke toegang. |
+| 3    | Voorbereiden     | Zet je activiteit klaar.             | De hoofdleiding nodigt de rest van de leiding uit en zet de activiteit klaar, zodat de bar vanaf de eerste dag kan draaien. |
+| 4    | Tijdens het kamp | Tegoed opladen, verkopen aan de bar. | De hoofdleiding of een assistent registreert het geld dat binnenkomt als tegoed per deelnemer. Alle leiding verkoopt aan de bar zonder kleingeld: deelnemer zoeken, product kiezen, bevestigen. |
+| 5    | Afsluiten        | Overzicht en resterend tegoed.       | Bij het afsluiten krijg je een duidelijk overzicht. De verantwoordelijke kiest of het resterende tegoed wordt terugbetaald of nog mag worden opgemaakt. Daarna worden de persoonsgegevens verwijderd. |
+
+"Vorige" and "Volgende" choose the step before and after; "Vorige" cannot be chosen at step 1, "Volgende" not at step 5.
+
+### BR-005: For The Leaders And The Wallet Demo
+
+The page "Voor de leiding" shows the title "Gemaakt voor de leiding" with "Minder tellen en rekenen, meer tijd voor het kamp. Alleen de leiding meldt zich aan; deelnemers hebben geen account.", and four blocks: "Snel verkopen" with "Deelnemer zoeken, product kiezen, bevestigen. Ook als er een rij aan de bar staat."; "Tegoed in zicht" with "Altijd zicht op het tegoed van elke deelnemer, zonder kassa of kleingeld."; "Afsluiten zonder rekenwerk" with "Een duidelijk overzicht bij het afsluiten van de activiteit, en een keuze voor het resterende tegoed."; and "Privacy vanzelf" with "Na afloop worden de persoonsgegevens automatisch en onomkeerbaar verwijderd.".
+
+Under "Probeer het zelf", with "Een voorbeeld met verzonnen prijzen; er wordt niets bewaard.", the demo shows the Participant "Noor (voorbeeld)" with a balance of € 8,50, and the last five movements, newest first, starting with "Opgeladen door de hoofdleiding" + € 10,00 and "Verkocht: frisdrank" − € 1,50:
+
+- under "Je bent", the roles "Hoofdleiding", "Assistent" and "Leiding", with "Hoofdleiding" chosen;
+- under "1. Kies een product", the products "Frisdrank" € 1,50, "Chips" € 1,00 and "IJsje" € 1,20;
+- under "2. Bevestig de verkoop", the choice "Kies eerst een product", which cannot be chosen before a product is, and then reads "Verkoop <product> voor <price>". A sale lowers the balance, adds "Verkocht: <product>" and shows "Verkocht. Nog <balance> tegoed."; a sale above the balance changes nothing and shows "Niet genoeg tegoed. Laad eerst op."; every role can sell;
+- under "Tegoed opladen", with "Alleen de hoofdleiding en een assistent laden tegoed op.", the choices "+ € 5" and "+ € 10": a Top-up raises the balance and adds "Opgeladen door de hoofdleiding" or "Opgeladen door een assistent"; for the role "Leiding" they cannot be chosen, as a Top-up is made by a Supervisor;
+- "Opnieuw beginnen" sets the demo back to its start.
+
+### BR-006: Frequently Asked Questions
+
+The page "Veelgestelde vragen" shows "Staat je vraag er niet bij? Schrijf ons via Contact onderaan de pagina." and these questions, of which one at a time is open:
+
+| Question | Answer |
+|----------|--------|
+| Hebben de deelnemers een account nodig? | Nee. Alleen de leiding meldt zich aan; deelnemers hebben geen account. |
+| Welke gegevens vragen jullie bij een aanvraag? | Alleen de naam van de activiteit, de geplande data, de locatie, de voorgestelde verantwoordelijke en een e-mailadres voor contact. |
+| Wat gebeurt er met het tegoed dat overblijft? | De verantwoordelijke kiest of het resterende tegoed wordt terugbetaald of op de activiteit nog mag worden opgemaakt. |
+| Wat gebeurt er met de persoonsgegevens na afloop? | Na afloop van een activiteit worden alle persoonsgegevens automatisch en onomkeerbaar verwijderd; alleen samengevatte cijfers die niet naar een persoon te herleiden zijn blijven over. |
+| Kan ik met één account meerdere activiteiten volgen? | Ja. Je hebt één account voor alle activiteiten en rollen waarvoor je toegang kreeg. |
+| Hoe neem ik contact op? | Via de link Contact onderaan elke pagina schrijf je ons een e-mail. |

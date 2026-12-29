@@ -416,3 +416,4 @@ them.
 | OQ-180   | Cookies and analytics          | C-025, FR-088                                      |
 | OQ-185   | Responsive public website      | NFR-007                                            |
 | OQ-186   | Managing one's own account     | FR-124, FR-125                                     |
+| OQ-190   | Public website pages           | FR-122                                             |
