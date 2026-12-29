@@ -6,20 +6,19 @@ import com.vaadin.flow.component.applayout.DrawerToggle;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.router.AfterNavigationEvent;
 import com.vaadin.flow.router.AfterNavigationObserver;
 import com.vaadin.flow.router.RouterLink;
+import com.vaadin.flow.server.menu.MenuConfiguration;
+import com.vaadin.flow.server.menu.MenuEntry;
 import com.vaadin.flow.spring.security.AuthenticationContext;
 import dev.casteels.baropkamp.account.SelectedActivityService;
 import dev.casteels.baropkamp.account.SignedInStaffUser;
 import dev.casteels.baropkamp.activity.ActivityOfStaffUser;
-import dev.casteels.baropkamp.activity.ui.AppointPrimarySupervisorView;
-import dev.casteels.baropkamp.activity.ui.CreateActivityView;
-import dev.casteels.baropkamp.booking.ui.DecideActivityRegistrationRequestsView;
 import dev.casteels.baropkamp.security.StaffUserSession;
-import dev.casteels.baropkamp.site.ui.PrivacyView;
 import dev.casteels.baropkamp.ui.Bok;
 import jakarta.annotation.security.PermitAll;
 import java.util.List;
@@ -33,7 +32,7 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver {
 
     private final SelectedActivityService selectedActivityService;
     private final AuthenticationContext authenticationContext;
-    private final Browser browser;
+    private final SignInMarker signInMarker;
 
     private final Select<ActivityOfStaffUser> activitySelector = new Select<>();
     private final Div navigation = new Div();
@@ -41,10 +40,10 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver {
     private boolean updating;
 
     public MainLayout(SelectedActivityService selectedActivityService, AuthenticationContext authenticationContext,
-            Browser browser) {
+            SignInMarker signInMarker) {
         this.selectedActivityService = selectedActivityService;
         this.authenticationContext = authenticationContext;
-        this.browser = browser;
+        this.signInMarker = signInMarker;
 
         activitySelector.setLabel(getTranslation("activity-selector.label"));
         activitySelector.setId("activity-selector");
@@ -95,19 +94,10 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver {
         activitySelector.setVisible(!activities.isEmpty());
 
         navigation.removeAll();
-        navigation.add(item(getTranslation("navigation.overview"), DashboardView.class, VaadinIcon.HOME_O));
-        if (authenticationContext.hasRole("PLATFORM_HOST")) {
-            navigation.add(item(getTranslation("platform.activity-registration-requests"),
-                    DecideActivityRegistrationRequestsView.class, VaadinIcon.INBOX));
-            navigation.add(item(getTranslation("platform.create-activity"), CreateActivityView.class,
-                    VaadinIcon.PLUS_CIRCLE_O));
-            navigation.add(item(getTranslation("platform.appoint-primary"), AppointPrimarySupervisorView.class,
-                    VaadinIcon.USER_STAR));
-            navigation.add(item(getTranslation("platform.create-user-account"), CreateUserAccountView.class,
-                    VaadinIcon.USER_CARD));
+        // each view declares its own menu entry (@Menu); only the views the Staff User may open are listed
+        for (MenuEntry entry : MenuConfiguration.getMenuEntries()) {
+            navigation.add(item(getTranslation(entry.title()), entry.menuClass(), entry.icon()));
         }
-        // UC-036 step 1: the Privacy Information is also reached from the operational application
-        navigation.add(item(getTranslation("navigation.privacy"), PrivacyView.class, VaadinIcon.SHIELD));
         // design system Navigation: the current item is marked
         String path = event.getLocation().getPath();
         navigation.getChildren().map(RouterLink.class::cast).forEach(link -> {
@@ -126,9 +116,9 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver {
     }
 
     private static RouterLink item(String label, Class<? extends com.vaadin.flow.component.Component> view,
-            VaadinIcon icon) {
+            String icon) {
         RouterLink item = new RouterLink(label, view);
-        item.getElement().insertChild(0, icon.create().getElement());
+        item.getElement().insertChild(0, new Icon(icon).getElement());
         item.addClassName("bok-nav-item");
         return item;
     }
@@ -148,7 +138,7 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver {
 
     // UC-045 step 2: ends the session in this browser; the Activity selected last stays remembered
     private void signOut() {
-        browser.forgetSignedIn();
+        signInMarker.forgetSignedIn();
         authenticationContext.logout();
     }
 }

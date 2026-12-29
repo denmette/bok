@@ -1,6 +1,5 @@
 package dev.casteels.baropkamp.account.ui;
 
-import dev.casteels.baropkamp.ui.Bok;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -22,6 +21,7 @@ import dev.casteels.baropkamp.account.PendingSecondFactor;
 import dev.casteels.baropkamp.account.SignInOutcome;
 import dev.casteels.baropkamp.account.SignInService;
 import dev.casteels.baropkamp.security.StaffUserSession;
+import dev.casteels.baropkamp.ui.Bok;
 
 /**
  * UC-011 Sign In with a password, and then the code of the Second Factor when the password has one; also the
@@ -35,7 +35,8 @@ public class SignInView extends VerticalLayout implements HasDynamicTitle, Befor
     public static final String SIGNED_OUT = "signed-out";
 
     private final SignInService signInService;
-    private final Browser browser;
+    private final BrowserDevice device;
+    private final SignInMarker signInMarker;
 
     private final EmailField email = new EmailField();
     private final PasswordField password = new PasswordField();
@@ -45,9 +46,10 @@ public class SignInView extends VerticalLayout implements HasDynamicTitle, Befor
     private final Div step = new Div();
     private PendingSecondFactor pending;
 
-    public SignInView(SignInService signInService, Browser browser) {
+    public SignInView(SignInService signInService, BrowserDevice device, SignInMarker signInMarker) {
         this.signInService = signInService;
-        this.browser = browser;
+        this.device = device;
+        this.signInMarker = signInMarker;
 
         email.setLabel(getTranslation("sign-in.email"));
         email.setI18n(new EmailField.EmailFieldI18n()
@@ -73,10 +75,10 @@ public class SignInView extends VerticalLayout implements HasDynamicTitle, Befor
             // UC-045 step 3
             signedOut.setText(getTranslation("sign-out.signed-out"));
         }
-        else if (browser.signedInHere() && StaffUserSession.staffUser().isEmpty()) {
+        else if (signInMarker.signedInHere() && StaffUserSession.staffUser().isEmpty()) {
             // UC-045 A1: the session ended after 30 minutes without an action
             signedOut.setText(getTranslation("sign-out.inactive"));
-            browser.forgetSignedIn();
+            signInMarker.forgetSignedIn();
         }
     }
 
@@ -115,14 +117,14 @@ public class SignInView extends VerticalLayout implements HasDynamicTitle, Befor
         }
         email.setInvalid(false);
         SignInOutcome outcome = signInService.signInWithPassword(new PasswordSignIn(entered, password.getValue(),
-                browser.deviceIdentifier().orElse(null), browser.userAgent()));
+                device.deviceIdentifier().orElse(null), device.userAgent()));
         password.clear();
         handle(outcome);
     }
 
     private void confirmCode() {
         SignInOutcome outcome = signInService.signInWithSecondFactor(pending, code.getValue(),
-                browser.deviceIdentifier().orElse(null), browser.userAgent());
+                device.deviceIdentifier().orElse(null), device.userAgent());
         code.clear();
         handle(outcome);
     }
@@ -150,8 +152,8 @@ public class SignInView extends VerticalLayout implements HasDynamicTitle, Befor
     private void signedIn(SignInOutcome.SignedIn signedIn) {
         StaffUserSession.signIn(signedIn.staffUser());
         // UC-011 BR-006: The browser keeps its identifier for another year.
-        browser.storeDeviceIdentifier(signedIn.deviceIdentifier());
-        browser.markSignedIn();
+        device.storeDeviceIdentifier(signedIn.deviceIdentifier());
+        signInMarker.markSignedIn();
         if (signedIn.selectedActivity().isPresent()) {
             StaffUserSession.select(signedIn.selectedActivity().get());
         }

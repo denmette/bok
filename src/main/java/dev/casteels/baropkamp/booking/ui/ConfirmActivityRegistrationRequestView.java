@@ -1,6 +1,5 @@
 package dev.casteels.baropkamp.booking.ui;
 
-import dev.casteels.baropkamp.ui.Bok;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -10,6 +9,7 @@ import com.vaadin.flow.router.HasUrlParameter;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 import dev.casteels.baropkamp.booking.ActivityRegistrationRequestService;
+import dev.casteels.baropkamp.ui.Bok;
 
 /**
  * UC-001 steps 6–7 and A3: the confirmation link of an Activity Registration Request.

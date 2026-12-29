@@ -14,6 +14,7 @@ import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.router.HasDynamicTitle;
+import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.spring.security.AuthenticationContext;
 import dev.casteels.baropkamp.account.UserAccountService;
@@ -34,6 +35,7 @@ import java.util.Locale;
  * UC-002 Decide Activity Registration Request: the Platform Host approves or rejects a pending request with an
  * explanation the Requester receives. Texts of OQ-169 and OQ-172, until answered.
  */
+@Menu(title = "platform.activity-registration-requests", order = 1, icon = "vaadin:inbox")
 @Route(value = "activity-registration-requests", layout = MainLayout.class)
 @RolesAllowed("PLATFORM_HOST")
 public class DecideActivityRegistrationRequestsView extends VerticalLayout implements HasDynamicTitle {

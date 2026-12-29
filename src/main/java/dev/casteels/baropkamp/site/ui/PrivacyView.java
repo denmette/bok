@@ -10,6 +10,7 @@ import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.UnorderedList;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.HasDynamicTitle;
+import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.RouterLink;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
@@ -19,6 +20,8 @@ import org.springframework.beans.factory.annotation.Value;
 /**
  * UC-036 Read Privacy Information: the Privacy Information in Dutch, open to everyone.
  */
+// UC-036 step 1: the Privacy Information is also reached from the operational application
+@Menu(title = "navigation.privacy", order = 9, icon = "vaadin:shield")
 @Route("privacy")
 @AnonymousAllowed
 public class PrivacyView extends VerticalLayout implements HasDynamicTitle {

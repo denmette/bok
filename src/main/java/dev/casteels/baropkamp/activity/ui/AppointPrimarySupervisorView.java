@@ -14,6 +14,7 @@ import com.vaadin.flow.component.textfield.EmailField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.router.HasDynamicTitle;
+import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.spring.security.AuthenticationContext;
 import dev.casteels.baropkamp.account.AppointPrimarySupervisor;
@@ -32,6 +33,7 @@ import java.util.Optional;
  * UC-004 Appoint Primary Supervisor: the Platform Host chooses an Activity and appoints its Primary Supervisor,
  * from a search of all User Accounts or by name and email address. Texts of OQ-181, until answered.
  */
+@Menu(title = "platform.appoint-primary", order = 3, icon = "vaadin:user-star")
 @Route(value = "activities/primary-supervisor", layout = MainLayout.class)
 @RolesAllowed("PLATFORM_HOST")
 public class AppointPrimarySupervisorView extends VerticalLayout implements HasDynamicTitle {

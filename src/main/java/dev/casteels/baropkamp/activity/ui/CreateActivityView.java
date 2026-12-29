@@ -14,6 +14,7 @@ import com.vaadin.flow.data.binder.Binder;
 import com.vaadin.flow.data.binder.ValidationException;
 import com.vaadin.flow.data.validator.StringLengthValidator;
 import com.vaadin.flow.router.HasDynamicTitle;
+import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.Route;
 import dev.casteels.baropkamp.account.ui.MainLayout;
 import dev.casteels.baropkamp.activity.ActivityService;
@@ -27,6 +28,7 @@ import jakarta.annotation.security.RolesAllowed;
  * UC-003 Create Activity: the Platform Host creates an Activity directly, without an Activity Registration
  * Request. Texts of OQ-168, until answered.
  */
+@Menu(title = "platform.create-activity", order = 2, icon = "vaadin:plus-circle-o")
 @Route(value = "activities/new", layout = MainLayout.class)
 @RolesAllowed("PLATFORM_HOST")
 public class CreateActivityView extends VerticalLayout implements HasDynamicTitle {

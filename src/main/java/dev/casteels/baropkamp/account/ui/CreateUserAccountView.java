@@ -1,6 +1,5 @@
 package dev.casteels.baropkamp.account.ui;
 
-import dev.casteels.baropkamp.ui.Bok;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.formlayout.FormLayout;
@@ -17,6 +16,7 @@ import com.vaadin.flow.data.binder.ValidationException;
 import com.vaadin.flow.data.validator.EmailValidator;
 import com.vaadin.flow.data.validator.StringLengthValidator;
 import com.vaadin.flow.router.HasDynamicTitle;
+import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.spring.security.AuthenticationContext;
 import dev.casteels.baropkamp.account.CreateUserAccount;
@@ -24,11 +24,13 @@ import dev.casteels.baropkamp.account.CreatedUserAccount;
 import dev.casteels.baropkamp.account.EmailAddressAlreadyUsedException;
 import dev.casteels.baropkamp.account.UserAccountService;
 import dev.casteels.baropkamp.account.UserAccountSummary;
+import dev.casteels.baropkamp.ui.Bok;
 import jakarta.annotation.security.RolesAllowed;
 
 /**
  * UC-009 Create User Account.
  */
+@Menu(title = "platform.create-user-account", order = 4, icon = "vaadin:user-card")
 @Route(value = "user-accounts/new", layout = MainLayout.class)
 @RolesAllowed("PLATFORM_HOST")
 public class CreateUserAccountView extends VerticalLayout implements HasDynamicTitle {

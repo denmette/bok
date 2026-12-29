@@ -1,6 +1,5 @@
 package dev.casteels.baropkamp.booking.ui;
 
-import dev.casteels.baropkamp.ui.Bok;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.datepicker.DatePicker;
@@ -21,6 +20,7 @@ import dev.casteels.baropkamp.booking.ActivityRegistrationRequestService;
 import dev.casteels.baropkamp.booking.InvalidPlannedDatesException;
 import dev.casteels.baropkamp.booking.SubmitActivityRegistrationRequest;
 import dev.casteels.baropkamp.booking.SubmitOutcome;
+import dev.casteels.baropkamp.ui.Bok;
 
 /**
  * UC-001 Submit Activity Registration Request, on the public website.
