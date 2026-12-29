@@ -23,7 +23,7 @@ Feature: UC-004 Appoint Primary Supervisor
     And the Platform Host searches for "ali"
     And the Platform Host chooses "Ali Actief" from the search results
     Then "Naam" holds "Ali Actief" and "E-mailadres" holds "ali.actief@uc004.example.test"
-    When the Platform Host chooses "Aanstellen"
+    When the Platform Host confirms the appointment
     Then the screen states "Ali Actief is nu hoofdleiding van Sinterklaaskamp 2027."
     And "Ali Actief" is the Primary Supervisor of "Sinterklaaskamp 2027"
     And "Sinterklaaskamp 2027" is available to "Ali Actief"
@@ -40,7 +40,8 @@ Feature: UC-004 Appoint Primary Supervisor
 
   @BR-007
   Scenario: The search finds User Accounts of every status by name or email address
-    When the Platform Host searches for "uc004.example.test"
+    When the Platform Host chooses the Activity "Sinterklaaskamp 2027"
+    And the Platform Host searches for "uc004.example.test"
     Then the search results include:
       | Naam          | E-mailadres                      | Status        |
       | Ali Actief    | ali.actief@uc004.example.test    | Actief        |
@@ -53,7 +54,8 @@ Feature: UC-004 Appoint Primary Supervisor
 
   @BR-007
   Scenario: A deleted User Account is never found
-    When the Platform Host searches for "a"
+    When the Platform Host chooses the Activity "Sinterklaaskamp 2027"
+    And the Platform Host searches for "a"
     Then the search results include no deleted User Account
 
   @BR-006 @NFR-021
@@ -195,7 +197,7 @@ Feature: UC-004 Appoint Primary Supervisor
 
   @BR-001
   Scenario: Appointing the current Primary Supervisor again changes nothing
-    When the Platform Host appoints "Pia Primair" with email address "pia.primair@uc004.example.test" for "Pinksterkamp 2027"
+    When the Platform Host appoints "Pia Primair" with email address "pia.primair@uc004.example.test" for "Pinksterkamp 2027", the current one keeping "Leiding van de activiteit"
     Then the screen states "Pia Primair is al hoofdleiding van Pinksterkamp 2027."
     And "Pia Primair" is the Primary Supervisor of "Pinksterkamp 2027"
     And the Email Service delivered no email to "pia.primair@uc004.example.test"

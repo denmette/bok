@@ -83,7 +83,16 @@ public class AppointPrimarySupervisorSteps {
 
     @When("the Platform Host searches for {string}")
     public void searches(String term) {
+        if (!onStep("account-search")) {
+            next();
+        }
         window().test(window().find(TextField.class).id("account-search")).setValue(term);
+    }
+
+    @When("the Platform Host confirms the appointment")
+    public void confirmsAppointment() {
+        next();
+        choosesButton("Aanstellen");
     }
 
     @When("the Platform Host chooses {string} from the search results")
@@ -106,21 +115,43 @@ public class AppointPrimarySupervisorSteps {
 
     @When("the Platform Host appoints {string} with email address {string} for {string}")
     public void appoints(String name, String email, String activityName) {
-        enter(name, email, activityName);
-        choosesButton("Aanstellen");
+        appoint(name, email, activityName, null);
     }
 
     @When("the Platform Host appoints {string} with email address {string} for {string}, the current one keeping {string}")
     public void appointsReplacing(String name, String email, String activityName, String access) {
-        enter(name, email, activityName);
-        window().test(formerAccess()).selectItem(access);
-        choosesButton("Aanstellen");
+        appoint(name, email, activityName, access);
     }
 
-    private void enter(String name, String email, String activityName) {
+    /** Goes through the steps of the screen; stops at a step that marks what is missing or refused. */
+    private void appoint(String name, String email, String activityName, String access) {
+        // a second appointment in the same visit starts over at the first step
+        while (!onStep("appoint-activity")) {
+            choosesButton("Terug");
+        }
         choosesActivity(activityName);
+        if (access != null) {
+            window().test(formerAccess()).selectItem(access);
+        }
+        next();
+        if (!onStep("appoint-name")) {
+            return;
+        }
         window().test(window().find(TextField.class).id("appoint-name")).setValue(name);
         window().test(window().find(EmailField.class).id("appoint-email")).setValue(email);
+        next();
+        if (onStep("appoint")) {
+            choosesButton("Aanstellen");
+        }
+    }
+
+    private void next() {
+        choosesButton("Volgende");
+    }
+
+    /** Whether the step of the screen that holds the component with this id is shown. */
+    private boolean onStep(String id) {
+        return window().find(com.vaadin.flow.component.Component.class).withId(id).exists();
     }
 
     @Then("the Activities offered include {string}, {string} and {string}")

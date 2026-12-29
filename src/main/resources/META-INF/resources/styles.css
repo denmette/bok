@@ -309,6 +309,65 @@ vaadin-app-layout:not([overlay])::part(navbar) {
   color: var(--bok-ink-muted);
 }
 
+.bok-muted {
+  margin: 0;
+  color: var(--bok-ink-muted);
+}
+
+/* A form in steps (UC-004): the numbers of the steps, the current one in orange. */
+.bok-stepper {
+  display: flex;
+  gap: 8px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--bok-border-subtle);
+}
+
+.bok-stepper > span {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--bok-ink-muted);
+  font-weight: 600;
+}
+
+.bok-stepper > span > span:first-child {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--bok-cream-deep);
+  color: var(--bok-ink);
+  font-family: var(--bok-font-display);
+}
+
+.bok-stepper > span[data-state="current"] {
+  color: var(--bok-ink);
+}
+
+.bok-stepper > span[data-state="current"] > span:first-child {
+  background: var(--bok-orange);
+  color: var(--bok-white);
+}
+
+.bok-stepper > span[data-state="done"] > span:first-child {
+  background: var(--bok-green-soft);
+  color: var(--bok-green);
+}
+
+.bok-stepper ~ div {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bok-stepper ~ div[hidden] {
+  display: none;
+}
+
 .bok-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
