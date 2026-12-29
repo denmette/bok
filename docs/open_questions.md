@@ -2327,3 +2327,16 @@ Recommended: as in UC-009 A3 and OQ-172, the appointment or Pending Assignment i
 A4 replaces the current Primary Supervisor, but the use case does not say what happens when the same User Account is chosen again.
 
 Recommended: nothing changes, no email is sent, and the screen states "<naam> is al hoofdleiding van <activiteit>.".
+
+## OQ-185: Does the responsive layout of NFR-007 cover the public website?
+
+**Element:** NFR-007  
+**Raised by:** /use-case-coverage, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+NFR-007 named only the operational application, while UC-047 linked it for the public website, which OQ-173 keeps apart from that application.
+
+**Answer:** NFR-007 covers every screen of the platform, the public website included. It is a property of all screens, so no single use case links it.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** NFR-007, UC-047
