@@ -1,5 +1,7 @@
 package dev.casteels.baropkamp.site.ui;
 
+import com.vaadin.flow.component.Text;
+import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
@@ -12,6 +14,7 @@ import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.RouterLink;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 import dev.casteels.baropkamp.ui.Bok;
+import org.springframework.beans.factory.annotation.Value;
 
 /**
  * UC-036 Read Privacy Information: the Privacy Information in Dutch, open to everyone.
@@ -22,9 +25,9 @@ public class PrivacyView extends VerticalLayout implements HasDynamicTitle {
 
     /** UC-036 BR-003: the sections of the text and the number of paragraphs in each. */
     private static final String[][] SECTIONS = { { "collected", "3" }, { "participants", "1" }, { "access", "1" },
-            { "retention", "7" }, { "location", "1" }, { "questions", "1" } };
+            { "retention", "7" }, { "location", "1" }, { "cookies", "5" } };
 
-    public PrivacyView() {
+    public PrivacyView(@Value("${baropkamp.platform.contact-email}") String contactEmail) {
         setPadding(false);
         setSpacing(false);
         addClassName("bok-site");
@@ -54,7 +57,13 @@ public class PrivacyView extends VerticalLayout implements HasDynamicTitle {
                 card.add(list);
             }
         }
-        Div content = new Div(card, HomeView.footer(getTranslation("privacy.title")));
+        // FR-123: the reader can write to the Platform Host at the contact address of the platform
+        card.add(new H2(getTranslation("privacy.questions.title")));
+        Anchor address = new Anchor("mailto:" + contactEmail, contactEmail);
+        address.setId("privacy-contact");
+        card.add(new Paragraph(new Text(getTranslation("privacy.questions.1") + " "), address, new Text(".")));
+        Div content = new Div(card, HomeView.footer(getTranslation("privacy.title"), getTranslation("footer.contact"),
+                contactEmail));
         content.addClassName("bok-site-content");
         add(header, content);
     }

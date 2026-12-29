@@ -3,6 +3,7 @@ package dev.casteels.baropkamp.site.ui;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
@@ -17,6 +18,7 @@ import com.vaadin.flow.server.auth.AnonymousAllowed;
 import dev.casteels.baropkamp.account.ui.SignInView;
 import dev.casteels.baropkamp.booking.ui.ActivityRegistrationRequestView;
 import dev.casteels.baropkamp.ui.Bok;
+import org.springframework.beans.factory.annotation.Value;
 
 /**
  * UC-047 Visit Public Website: the home page, which explains what the platform does for the Supervisors and
@@ -26,7 +28,7 @@ import dev.casteels.baropkamp.ui.Bok;
 @AnonymousAllowed
 public class HomeView extends VerticalLayout implements HasDynamicTitle {
 
-    public HomeView() {
+    public HomeView(@Value("${baropkamp.platform.contact-email}") String contactEmail) {
         setPadding(false);
         setSpacing(false);
         addClassName("bok-site");
@@ -75,7 +77,7 @@ public class HomeView extends VerticalLayout implements HasDynamicTitle {
                 section("home.leaders.title", leaders),
                 section("home.privacy.title", new Paragraph(getTranslation("home.privacy.text")), privacyLink),
                 section("home.faq.title", faq),
-                footer(getTranslation("privacy.title")));
+                footer(getTranslation("privacy.title"), getTranslation("footer.contact"), contactEmail));
         content.addClassName("bok-site-content");
         add(header, content);
     }
@@ -103,9 +105,14 @@ public class HomeView extends VerticalLayout implements HasDynamicTitle {
         return section;
     }
 
-    static Component footer(String privacyLabel) {
+    /** UC-047 BR-001: the footer links the Privacy Information and the contact address (FR-123). */
+    static Component footer(String privacyLabel, String contactLabel, String contactEmail) {
         RouterLink privacy = new RouterLink(privacyLabel, PrivacyView.class);
-        Div footer = new Div(new Span("Bar op Kamp"), privacy);
+        Anchor contact = new Anchor("mailto:" + contactEmail, contactLabel);
+        contact.setId("footer-contact");
+        Div links = new Div(privacy, contact);
+        links.addClassName("bok-site-footer-links");
+        Div footer = new Div(new Span("Bar op Kamp"), links);
         footer.addClassName("bok-site-footer");
         return footer;
     }
