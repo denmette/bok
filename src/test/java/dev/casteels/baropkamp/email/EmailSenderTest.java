@@ -37,7 +37,7 @@ class EmailSenderTest {
         assertThat(html).contains("<html lang=\"nl\"", "<title>Onderwerp &lt;test&gt;</title>",
                 "Dag &lt;Jan &amp; &quot;Piet&quot;&gt;", "Toelichting:<br>regel 1<br>regel 2",
                 "href=\"https://example.test/invitation/abc?x=1&amp;y=2\"", ">Bevestig je aanvraag</a>",
-                "<h1 style=\"margin:0 0 20px;font-size:22px;line-height:28px;font-weight:800;\">Onderwerp &lt;test&gt;</h1>",
+                ">Kijk hier.</p>", "Werkt de knop niet?",
                 "src=\"cid:logo\"")
                 .doesNotContain("<Jan", "src=\"http");
     }
