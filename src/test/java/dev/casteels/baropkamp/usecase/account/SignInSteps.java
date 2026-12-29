@@ -796,6 +796,11 @@ public class SignInSteps {
     public static String code(String secret, int stepOffset) {
         try {
             byte[] key = base32(secret);
+            // the platform checks the code a moment later: start in a period that has time left, so the offset holds
+            long left = 30_000 - System.currentTimeMillis() % 30_000;
+            if (left < 3_000) {
+                Thread.sleep(left + 50);
+            }
             long step = System.currentTimeMillis() / 30_000 + stepOffset;
             Mac mac = Mac.getInstance("HmacSHA1");
             mac.init(new SecretKeySpec(key, "HmacSHA1"));
@@ -806,6 +811,10 @@ public class SignInSteps {
             return String.format("%06d", binary % 1_000_000);
         }
         catch (java.security.GeneralSecurityException ex) {
+            throw new IllegalStateException(ex);
+        }
+        catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
             throw new IllegalStateException(ex);
         }
     }
