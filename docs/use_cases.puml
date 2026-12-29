@@ -122,6 +122,8 @@ supervisor --> UC027
 ' ---------- Bar sales and approval requests ----------
 member --> UC028
 supervisor --> UC028
+UC028 --> host
+UC028 --> email
 scheduler --> UC029
 member --> UC030
 supervisor --> UC030

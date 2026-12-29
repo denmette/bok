@@ -33,7 +33,7 @@
 **Trigger:** An Activity reaches its planned start date without a Primary Supervisor (step 2)  
 **Flow:**
 
-1. System keeps the Activity in status Preparation until its planned end date and, on the first run that finds the Activity without a Primary Supervisor, adds an action-required notification to the Notification Centre of every Platform Host as a Platform-Level Notification; later runs add no new notification while the condition lasts; the notification group is closed only when the Primary Supervisor role is actually assigned (UC-040 BR-008).
+1. System keeps the Activity in status Preparation; when a Primary Supervisor is appointed later, the next daily run that falls on or before the planned end date sets it to status Active (step 2), and otherwise A2 cancels it after the planned end date (BR-005). On the first run that finds the Activity without a Primary Supervisor, System adds an action-required notification to the Notification Centre of every Platform Host as a Platform-Level Notification; later runs add no new notification while the condition lasts; the notification group is closed only when the Primary Supervisor role is actually assigned (UC-040 BR-008).
 2. Use case continues at step 3.
 
 ### A2: Planned End Date Passed Without Becoming Active
@@ -81,7 +81,7 @@ Dates are compared in the time zone of the Activity, which is Europe/Brussels un
 
 ### BR-002: End Of The Activity
 
-An Activity in status Active is set to status Completed by the first daily run after its planned end date (step 3). From the first day after its planned end date the Activity counts as Completed for UC-025, UC-028, UC-030 and UC-031, whether or not the run has set its status yet (as UC-029 BR-001 does for a Bar Session).
+An Activity in status Active is set to status Completed by the first daily run after its planned end date (step 3). From the first day after its planned end date the Activity counts as Completed for UC-007, UC-025, UC-028, UC-030 and UC-031, whether or not the run has set its status yet (as UC-029 BR-001 does for a Bar Session).
 
 ### BR-003: Activity End Rejects Open Requests
 
@@ -93,7 +93,7 @@ An Activity becomes Active only with a Primary Supervisor, and keeps one while A
 
 ### BR-005: Never Started
 
-An Activity that never became Active is set to Cancelled automatically from the first day after its planned end date, also when a Primary Supervisor was appointed after the start date; it never becomes Active once its planned end date has passed (step 2). Its Retention Period starts at the planned end date (UC-037 BR-001). No separate status exists for it.
+An Activity whose Primary Supervisor is appointed after its planned start date becomes Active at the next daily run that falls on or before its planned end date (step 2). Only an Activity that is still in status Preparation when its planned end date has passed is set to Cancelled automatically, by the first daily run after that date (A2), also when it has a Primary Supervisor by then; it never becomes Active once its planned end date has passed. Its Retention Period starts at the planned end date (UC-037 BR-001). No separate status exists for it.
 
 ### BR-006: One Activity At A Time
 

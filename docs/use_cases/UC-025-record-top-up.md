@@ -18,16 +18,16 @@
 ## Main Success Scenario
 
 1. Supervisor selects the Individual Wallet of a Participant or a Family Wallet and chooses to record a Top-up.
-2. System checks that the Selected Activity is in status Active and shows the current balance of the Wallet.
+2. System checks that the Selected Activity is in status Active and does not count as Completed (UC-006 BR-002) and shows the current balance of the Wallet.
 3. Supervisor enters the amount received and an optional note, and confirms.
-4. System checks that the Selected Activity is still in status Active (BR-001), the amount (BR-003) and the length of the note (BR-002).
+4. System checks that the Selected Activity is still in status Active and does not count as Completed (BR-001), the amount (BR-003) and the length of the note (BR-002).
 5. System records the Top-up as a new financial entry (BR-004) with the Wallet, the amount, the date and time, the Supervisor and the note, increases the balance and shows the new balance.
 
 ## Alternative Flows
 
 ### A1: Activity Not Active
 
-**Trigger:** The Selected Activity is not in status Active (step 2), or is no longer in status Active when the Top-up is confirmed (step 4)  
+**Trigger:** The Selected Activity is not in status Active or counts as Completed (UC-006 BR-002) (step 2), or no longer meets this when the Top-up is confirmed (step 4)  
 **Flow:**
 
 1. System refuses the Top-up and states that Top-ups are recorded only while the Activity is Active (BR-001).

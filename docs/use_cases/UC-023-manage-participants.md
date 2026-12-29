@@ -9,7 +9,7 @@
 **Trigger:** Supervisor learns of a late registration, a wrong or missing detail of a Participant, a Family relationship between Participants, or a Participant who must be removed.  
 **Status:** Draft  
 
-**Requirements:** [FR-046, FR-050, FR-051, FR-052, FR-053, FR-108, FR-109, NFR-017, C-016, C-019, C-026](../requirements.md)
+**Requirements:** [FR-046, FR-050, FR-051, FR-052, FR-053, FR-108, FR-109, NFR-017, C-012, C-016, C-019, C-026](../requirements.md)
 
 ## Preconditions
 
@@ -62,7 +62,7 @@
 **Trigger:** The check of A2 step 2 finds that the Participant to unlink from its Family is linked to a Family Wallet (step 3)  
 **Flow:**
 
-1. System refuses to unlink the Family relationship and states that the Participant is removed from the Family Wallet first (UC-024).
+1. System refuses the whole unlink: no selected Participant is unlinked, each refused Participant is marked, and System states that the Participant is removed from the Family Wallet first (UC-024).
 2. Use case ends.
 
 ### A5: Last Participant Of A Used Family Wallet
@@ -127,7 +127,7 @@
 **Trigger:** The check of A2 step 2 finds that a Participant to link is already a member of a Family other than the one it joins; joining an existing Family is not refused (step 3)  
 **Flow:**
 
-1. System refuses the link, names the other Family, and states that the Participant is unlinked from it first.
+1. System refuses the whole link: no selected Participant is linked, each refused Participant is marked with the other Family, and System states that the Participant is unlinked from it first, so that the Supervisor changes the selection.
 2. Use case ends.
 
 ### A13: Removal Not Confirmed
@@ -153,6 +153,7 @@
 - No Participant is removed while the Individual Wallet has a balance other than 0.00, an Approval Request of the Participant is Waiting, or an open Reservation for the Participant exists on any of their wallets.
 - No Participant is removed, and nothing is anonymised, without the Supervisor's confirmation.
 - A refused or cancelled change leaves the stored Participant unchanged.
+- A refused link or unlink leaves every Family relationship unchanged.
 - No money is moved into the totals of the Activity by a removal.
 
 ## Business Rules

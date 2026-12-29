@@ -9,7 +9,7 @@
 **Trigger:** Supervisor receives the participant list of the Activity as a file.  
 **Status:** Draft  
 
-**Requirements:** [FR-046, FR-047, FR-048, FR-049, FR-053, C-016, C-019, C-022](../requirements.md)
+**Requirements:** [FR-046, FR-047, FR-048, FR-049, FR-053, C-016, C-019, C-022, C-026](../requirements.md)
 
 ## Preconditions
 
@@ -17,7 +17,7 @@
 
 ## Main Success Scenario
 
-1. Supervisor chooses to import Participants and uploads an Excel or CSV file.
+1. Supervisor chooses to import Participants, which System offers only to a Supervisor of the Selected Activity and never to a Member (BR-005), and uploads an Excel or CSV file.
 2. System checks that today is no earlier than 14 days before the start date of the Activity.
 3. System reads the rows and shows the Import Preview with first name, surname and date of birth per row, marking each invalid or incomplete row with the reason, refusing exact duplicates automatically and marking possible duplicates for the Supervisor's review.
 4. Supervisor corrects marked rows in the Import Preview, decides on each possible duplicate, and selects the rows to import; a row that is not selected for import is excluded and never imported (BR-003).
@@ -62,7 +62,7 @@
 
 ### A5: Row Fails The Check Again
 
-**Trigger:** A corrected row, or a selected row whose duplicate check depends on a corrected row or on a row whose selection changed, is invalid, an exact duplicate or a possible duplicate (step 5)  
+**Trigger:** A corrected row, or a selected row whose duplicate check depends on a corrected row or on a row whose selection changed, is invalid, an exact duplicate, or a possible duplicate not confirmed as a different person in step 4 (step 5)  
 **Flow:**
 
 1. System marks the row with the reason in the Import Preview.
@@ -96,8 +96,12 @@ A row is valid when it has a first name and a surname of at most 100 characters 
 
 ### BR-003: Duplicates
 
-A row is an exact duplicate when its first name, surname and date of birth are present and identical, ignoring upper and lower case, to those of an existing Participant of the Activity or of an earlier valid row of the file; an exact duplicate is refused and never imported. A row is a possible duplicate when its first name and surname match an existing Participant of the Activity or another valid row of the file, but the date of birth differs or is missing; it is marked for the Supervisor's review and imported only after the Supervisor confirmed it is a different person. A possible duplicate the Supervisor judges to be the same person is treated as an exact duplicate and not imported; the Supervisor corrects the existing Participant through Manage Participants (UC-023) when needed. Rows of the file are compared in step 3 with every other valid row, and in step 5 only with rows selected for import; a row not selected for import is excluded, counts for no duplicate check and is never imported. Only Participants of the same Activity are compared. Participants are never merged.
+A row is an exact duplicate when its first name, surname and date of birth are present and identical, ignoring upper and lower case, to those of an existing Participant of the Activity or of an earlier valid row of the file; an exact duplicate is refused and never imported. An exact duplicate refused in step 3 stays refused: selecting it unchanged makes System refuse the import (A3); it can be imported only after the Supervisor corrects it in step 4 so that it is no longer an exact duplicate, which System checks again in step 5. A row is a possible duplicate when its first name and surname match, ignoring upper and lower case as for an exact duplicate, an existing Participant of the Activity or another valid row of the file, but the date of birth differs or is missing; it is marked for the Supervisor's review and imported only after the Supervisor confirmed it is a different person. A possible duplicate the Supervisor judges to be the same person is treated as an exact duplicate and not imported; the Supervisor corrects the existing Participant through Manage Participants (UC-023) when needed. Rows of the file are compared in step 3 with every other valid row, and in step 5 only with rows selected for import; a row not selected for import is excluded, counts for no duplicate check and is never imported. Only Participants of the same Activity are compared. Participants are never merged.
 
 ### BR-004: Individual Wallet
 
 Every Participant gets an Individual Wallet with balance 0.00 when created.
+
+### BR-005: Only Supervisors Import Participants
+
+Only a Supervisor of the Selected Activity imports Participants; System never offers the import to a Member, as for managing Participants (UC-023 BR-009) (C-026).

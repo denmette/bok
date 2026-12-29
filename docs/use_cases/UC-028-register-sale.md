@@ -5,11 +5,12 @@
 **Use Case ID:** UC-028  
 **Use Case Name:** Register Sale  
 **Primary Actor:** Member, Supervisor  
+**Secondary Actors:** Platform Host, Email Service  
 **Goal:** Sell Products to a Participant at the bar, paid from their Wallet, within the Purchase Rules and the Available Balance.  
 **Trigger:** A Participant asks at the bar to buy one or more Products.  
 **Status:** Draft  
 
-**Requirements:** [FR-059, FR-060, FR-061, FR-062, FR-063, FR-064, FR-065, FR-066, FR-067, FR-069, FR-071, FR-118, NFR-006, NFR-017, NFR-018, NFR-022, C-022, C-026](../requirements.md)
+**Requirements:** [FR-059, FR-060, FR-061, FR-062, FR-063, FR-064, FR-065, FR-066, FR-067, FR-069, FR-071, FR-118, NFR-006, NFR-017, NFR-018, NFR-022, C-012, C-022, C-026](../requirements.md)
 
 ## Preconditions
 
@@ -73,7 +74,7 @@
 
 1. System shows the amount from the Individual Wallet, the remainder from the Family Wallet, and asks for explicit confirmation to use the Family Wallet.
 2. Staff User confirms the use of the Family Wallet.
-3. System checks both Available Balances again, starts a new Bar Session as step 11 does, records the Sale with both amounts, reduces both balances in one operation with that check (BR-012) and shows the confirmation.
+3. System checks again that the Activity is in status Active and does not count as Completed (UC-006 BR-002, BR-008) and checks both Available Balances again, starts a new Bar Session as step 11 does, records the Sale with both amounts, reduces both balances in one operation with that check (BR-012) and shows the confirmation.
 4. Use case ends.
 
 ### A6: Family Wallet Not Confirmed
@@ -94,7 +95,7 @@
 
 ### A8: Activity Stopped During The Sale
 
-**Trigger:** The Activity is no longer in status Active, or counts as Completed (UC-006 BR-002), when the Sale is confirmed (step 10)  
+**Trigger:** The Activity is no longer in status Active, or counts as Completed (UC-006 BR-002), when the Sale is confirmed (step 10, A5 step 3)  
 **Flow:**
 
 1. System refuses the Sale and states that Sales are possible only while the Activity is Active.
