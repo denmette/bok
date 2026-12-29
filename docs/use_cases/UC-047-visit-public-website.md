@@ -137,3 +137,15 @@ The page "Veelgestelde vragen" shows "Staat je vraag er niet bij? Schrijf ons vi
 | Wat gebeurt er met de persoonsgegevens na afloop? | Na afloop van een activiteit worden alle persoonsgegevens automatisch en onomkeerbaar verwijderd; alleen samengevatte cijfers die niet naar een persoon te herleiden zijn blijven over. |
 | Kan ik met één account meerdere activiteiten volgen? | Ja. Je hebt één account voor alle activiteiten en rollen waarvoor je toegang kreeg. |
 | Hoe neem ik contact op? | Via de link Contact onderaan elke pagina schrijf je ons een e-mail. |
+
+### BR-007: Search Engines And Social Media
+
+Every page of the public website tells search engines and social media what it is, before anyone reads it: its title and description below, its own address as the one to show, the image of Bar op Kamp as the preview when the page is shared, and the icon of Bar op Kamp. Its linked data names the page as part of the website "Bar op Kamp", published by Maarten Casteels as the same person his website casteels.dev describes. The linked data of "Veelgestelde vragen" also lists its questions with the answers of BR-006.
+
+| Page | Title | Description |
+|------|-------|-------------|
+| Home | Bar op Kamp | Verkoop aan de bar zonder kassa of kleingeld. De leiding ziet altijd wat elke deelnemer nog heeft. |
+| Hoe het werkt | Hoe het werkt | Van aanvraag tot afsluiten in vijf stappen: aanvragen, goedkeuring, voorbereiden, tijdens het kamp en afsluiten. |
+| Voor de leiding | Voor de leiding | Minder tellen en rekenen, meer tijd voor het kamp. Alleen de leiding meldt zich aan; deelnemers hebben geen account. |
+| Vragen | Veelgestelde vragen | Antwoorden op wat de leiding het vaakst vraagt: accounts, gegevens, tegoed en contact. |
+| Privacy | Privacy | Welke persoonsgegevens Bar op Kamp verwerkt, waarom, wie ze ziet en hoe lang we ze bewaren. |

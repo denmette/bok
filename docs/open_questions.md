@@ -2404,3 +2404,15 @@ The public website was one page with text only; the product owner asked for a fu
 **Answered by:** Maarten Casteels, 2026-12-29  
 **Resolved in:** UC-047
 
+## OQ-191: What does each page of the public website tell search engines and social media?
+
+**Element:** UC-047  
+**Raised by:** /use-case-spec, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+The pages of the public website had no icon, no preview for social media and no linked data.
+
+**Answer:** Every page has the icon of Bar op Kamp, a title and a description of its own, its own address as the canonical one, a preview image for social media, and linked data that names the page as part of the website Bar op Kamp, published by Maarten Casteels as the same person his website casteels.dev describes; the questions page adds its questions and answers.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-047
