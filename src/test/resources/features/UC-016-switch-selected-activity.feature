@@ -61,3 +61,7 @@ Feature: UC-016 Switch Selected Activity
   Scenario: An Anonymised Activity is not listed
     Given "nina.nieuw@example.test" has signed in
     Then no Activity is offered to switch to
+
+  Scenario: An Anonymised Activity is left out next to an Activity that is listed
+    Given "anouk.anoniem@example.test" has signed in
+    Then the only Activity to switch to, under "Activiteit", is "Zomerkamp 2027 (Leiding)"
