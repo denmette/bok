@@ -71,6 +71,12 @@ Feature: UC-002 Decide Activity Registration Request
       De kampplaats is dan al bezet.
       """
 
+  @A1
+  Scenario: A Requester with a User Account also finds the rejection in the Notification Centre
+    When the Platform Host rejects the request "Krokuskamp Scouts" with the explanation "De kampplaats is dan al bezet."
+    Then "rob.requester@example.test" has the acknowledgement-only notification "De Platform Host heeft je aanvraag voor de activiteit Krokuskamp Scouts afgewezen. Je hoeft niets te doen. Toelichting: De kampplaats is dan al bezet."
+    And an email to "rob.requester@example.test" has the subject "Je aanvraag voor Krokuskamp Scouts is afgewezen"
+
   @A2 @BR-001
   Scenario Outline: A decision without an explanation is refused
     When the Platform Host <decides> the request "Herfstkamp KSA" with the explanation ""
