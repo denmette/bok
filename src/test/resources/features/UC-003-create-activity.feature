@@ -1,8 +1,7 @@
 # Scenarios of docs/use_cases/UC-003-create-activity.md.
 # Tags: @UC-XXX for the use case, @A1 ... for an alternative flow, @BR-XXX for a business rule of this
 # use case, @NFR-XXX and @C-XXX for a requirement whose limit the scenario checks.
-# UC-003 states no texts: the screen texts are those of OQ-168, and the settings of a new Activity those of
-# FR-012, C-022, OQ-166 and OQ-167, until the open questions are answered.
+# UC-003 states no texts: the screen texts are those of OQ-168, until it is answered.
 @UC-003
 Feature: UC-003 Create Activity
   As a Platform Host, I create an Activity directly, without an Activity Registration Request.
@@ -17,6 +16,12 @@ Feature: UC-003 Create Activity
     And the Activity "Bivak Kajotters" was created without an Activity Registration Request
     And the Activity "Bivak Kajotters" has no Primary Supervisor
 
+  Scenario: After the creation, the Platform Host can appoint the Primary Supervisor of the new Activity
+    When the Platform Host creates the Activity "Bivak Kajotters" at "Kampplaats Westmalle" from 30 to 33 days from today
+    And the Platform Host chooses to appoint the Primary Supervisor of the new Activity
+    Then the appointment of the Primary Supervisor opens with the Activity "Bivak Kajotters" chosen
+
+  @BR-003
   Scenario: A new Activity starts with the settings of a new Activity
     When the Platform Host creates the Activity "Bivak Kajotters" at "Kampplaats Westmalle" from 30 to 33 days from today
     Then the Activity "Bivak Kajotters" has a Bar Session duration of 90 minutes and the time zone "Europe/Brussels"

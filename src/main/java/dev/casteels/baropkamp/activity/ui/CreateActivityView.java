@@ -1,5 +1,6 @@
 package dev.casteels.baropkamp.activity.ui;
 
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.datepicker.DatePicker;
@@ -40,6 +41,8 @@ public class CreateActivityView extends VerticalLayout implements HasDynamicTitl
     private final DatePicker plannedEndDate = new DatePicker();
     private final TextField location = new TextField();
     private final Binder<CreateActivity> binder = new Binder<>(CreateActivity.class);
+    private final Button appoint = new Button();
+    private long createdActivityId;
 
     public CreateActivityView(ActivityService activityService) {
         this.activityService = activityService;
@@ -85,7 +88,12 @@ public class CreateActivityView extends VerticalLayout implements HasDynamicTitl
         addClassName("bok-page");
         Div card = Bok.card(new FormLayout(name, location, plannedStartDate, plannedEndDate), Bok.actions(create));
         card.getStyle().set("max-width", "720px");
-        add(new H1(getTranslation("create-activity.title")), card);
+        appoint.setText(getTranslation("platform.appoint-primary"));
+        appoint.addClickListener(event -> UI.getCurrent().navigate(AppointPrimarySupervisorView.class,
+                createdActivityId));
+        appoint.setId("appoint-new-activity");
+        appoint.setVisible(false);
+        add(new H1(getTranslation("create-activity.title")), card, appoint);
     }
 
     private void create() {
@@ -102,6 +110,9 @@ public class CreateActivityView extends VerticalLayout implements HasDynamicTitl
             binder.readRecord(new CreateActivity("", null, null, ""));
             Notification.show(getTranslation("create-activity.created", created.name()))
                     .addThemeVariants(NotificationVariant.SUCCESS);
+            // UC-003 step 5: the offer to appoint the Primary Supervisor of the new Activity (UC-004)
+            createdActivityId = created.id();
+            appoint.setVisible(true);
         }
         catch (InvalidActivityDatesException ex) {
             // the day changed between the check of the form and the check of the service

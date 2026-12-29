@@ -1,5 +1,6 @@
 package dev.casteels.baropkamp.booking.ui;
 
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.formlayout.FormLayout;
@@ -19,6 +20,7 @@ import com.vaadin.flow.router.Route;
 import dev.casteels.baropkamp.Platform;
 import dev.casteels.baropkamp.account.ui.MainLayout;
 import dev.casteels.baropkamp.account.ui.SignedInPlatformHost;
+import dev.casteels.baropkamp.activity.ui.AppointPrimarySupervisorView;
 import dev.casteels.baropkamp.booking.ActivityRegistrationRequestService;
 import dev.casteels.baropkamp.booking.PendingActivityRegistrationRequest;
 import dev.casteels.baropkamp.booking.RegistrationDecision;
@@ -49,6 +51,8 @@ public class DecideActivityRegistrationRequestsView extends VerticalLayout imple
     private final Paragraph none = new Paragraph();
     private final Div details = new Div();
     private final Paragraph result = new Paragraph();
+    private final Button appoint = new Button();
+    private long approvedActivityId;
     private final TextArea explanation = new TextArea();
     private final DateTimeFormatter dateFormat;
 
@@ -84,7 +88,12 @@ public class DecideActivityRegistrationRequestsView extends VerticalLayout imple
         setPadding(false);
         setSpacing(false);
         addClassName("bok-page");
-        add(new H1(getTranslation("decide-request.title")), result, none, Bok.card(grid), details);
+        appoint.setText(getTranslation("platform.appoint-primary"));
+        appoint.setId("appoint-new-activity");
+        appoint.setVisible(false);
+        appoint.addClickListener(event -> UI.getCurrent().navigate(AppointPrimarySupervisorView.class,
+                approvedActivityId));
+        add(new H1(getTranslation("decide-request.title")), result, appoint, none, Bok.card(grid), details);
         refresh();
     }
 
@@ -153,6 +162,11 @@ public class DecideActivityRegistrationRequestsView extends VerticalLayout imple
             // OQ-172, until answered: the decision stays when the email is not accepted
             show(result, decision.emailSent() ? ""
                     : getTranslation("decide-request.email-not-sent", decision.contactEmail()));
+            // UC-002 step 8: the offer to appoint the Primary Supervisor of the new Activity (UC-004)
+            if (decision.approved()) {
+                approvedActivityId = decision.activityId();
+            }
+            appoint.setVisible(decision.approved());
         }
         catch (RequestAlreadyDecidedException ex) {
             // UC-002 BR-003: an approved or rejected request cannot be decided again

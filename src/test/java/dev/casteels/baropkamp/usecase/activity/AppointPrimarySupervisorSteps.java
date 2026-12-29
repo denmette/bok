@@ -416,6 +416,17 @@ public class AppointPrimarySupervisorSteps {
     }
 
     @SuppressWarnings("unchecked")
+    @When("the Platform Host chooses to appoint the Primary Supervisor of the new Activity")
+    public void choosesToAppointNewActivity() {
+        window().test(window().find(Button.class).id("appoint-new-activity")).click();
+    }
+
+    @Then("the appointment of the Primary Supervisor opens with the Activity {string} chosen")
+    public void appointmentOpensWith(String activityName) {
+        assertThat(window().find(AppointPrimarySupervisorView.class).exists()).isTrue();
+        assertThat(activity().getValue().name()).isEqualTo(activityName);
+    }
+
     private ComboBox<ActivityOption> activity() {
         return window().find(ComboBox.class).id("appoint-activity");
     }

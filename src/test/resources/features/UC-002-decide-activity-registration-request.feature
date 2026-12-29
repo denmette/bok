@@ -22,6 +22,11 @@ Feature: UC-002 Decide Activity Registration Request
     When the Platform Host selects the request "Herfstkamp KSA"
     Then the details show "Herfstkamp KSA", "Kampplaats Lommel", "25 oktober 2027", "29 oktober 2027", "Hilde Herfst" and "hilde.herfst@example.test"
 
+  Scenario: After the approval, the Platform Host can appoint the Primary Supervisor of the new Activity
+    When the Platform Host approves the request "Herfstkamp KSA" with the explanation "Welkom op het platform."
+    And the Platform Host chooses to appoint the Primary Supervisor of the new Activity
+    Then the appointment of the Primary Supervisor opens with the Activity "Herfstkamp KSA" chosen
+
   Scenario: The Platform Host approves a request and its Activity is created
     When the Platform Host approves the request "Herfstkamp KSA" with the explanation "Welkom op het platform."
     Then the confirmation "Aanvraag goedgekeurd. De activiteit Herfstkamp KSA is aangemaakt in status Voorbereiding." is shown

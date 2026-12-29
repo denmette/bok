@@ -12,8 +12,11 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 import com.vaadin.flow.component.textfield.EmailField;
 import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.router.BeforeEvent;
 import com.vaadin.flow.router.HasDynamicTitle;
+import com.vaadin.flow.router.HasUrlParameter;
 import com.vaadin.flow.router.Menu;
+import com.vaadin.flow.router.OptionalParameter;
 import com.vaadin.flow.router.Route;
 import dev.casteels.baropkamp.account.AppointPrimarySupervisor;
 import dev.casteels.baropkamp.account.PrimarySupervisorAppointment;
@@ -34,7 +37,8 @@ import java.util.Optional;
 @Menu(title = "platform.appoint-primary", order = 3, icon = "vaadin:user-star")
 @Route(value = "activities/primary-supervisor", layout = MainLayout.class)
 @RolesAllowed("PLATFORM_HOST")
-public class AppointPrimarySupervisorView extends VerticalLayout implements HasDynamicTitle {
+public class AppointPrimarySupervisorView extends VerticalLayout
+        implements HasDynamicTitle, HasUrlParameter<Long> {
 
     private static final int MAX_NAME = 100;
     private static final int MAX_EMAIL = 254;
@@ -203,6 +207,15 @@ public class AppointPrimarySupervisorView extends VerticalLayout implements HasD
             email.setInvalid(false);
         }
         return valid;
+    }
+
+    /** UC-002 step 8, UC-003 step 5: opened for a new Activity, the Activity is already chosen. */
+    @Override
+    public void setParameter(BeforeEvent event, @OptionalParameter Long activityId) {
+        if (activityId != null) {
+            activity.getListDataView().getItems().filter(option -> option.id() == activityId).findFirst()
+                .ifPresent(activity::setValue);
+        }
     }
 
     @Override
