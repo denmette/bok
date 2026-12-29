@@ -25,8 +25,8 @@ final class Drawings {
             <path d="M394 276l14-38" stroke="#b94f2c" stroke-width="6" stroke-linecap="round"/>
             <path d="M358 262h56l-7 70h-42z" fill="#fff" stroke="#17324d" stroke-width="3" stroke-linejoin="round"/>
             <path d="M362 280h48l-5 48h-38z" fill="#fcefc9"/>
-            <circle cx="376" cy="300" r="3.5" fill="#fff"/><circle cx="392" cy="314" r="3" fill="#fff"/>
-            <circle cx="397" cy="292" r="2.5" fill="#fff"/>
+            <circle class="bok-fizz" style="animation-duration:1.8s;animation-delay:0s" cx="376" cy="300" r="3.5" fill="#fff"/><circle class="bok-fizz" style="animation-duration:2.3s;animation-delay:-0.9s" cx="392" cy="314" r="3" fill="#fff"/>
+            <circle class="bok-fizz" style="animation-duration:1.5s;animation-delay:-0.4s" cx="397" cy="292" r="2.5" fill="#fff"/>
             <circle cx="364" cy="264" r="13" fill="#f2c14e" stroke="#17324d" stroke-width="3"/>
             <path d="M364 252v24M352 264h24" stroke="#17324d" stroke-width="1.5"/>
             </svg>""";
@@ -71,8 +71,8 @@ final class Drawings {
             <rect x="130" y="150" width="70" height="30" rx="8" fill="#b94f2c"/>
             <g class="bok-float"><path d="M290 126l14-38" stroke="#b94f2c" stroke-width="6" stroke-linecap="round"/>
             <path d="M250 110h64l-8 80h-48z" fill="#fff" stroke="#17324d" stroke-width="3" stroke-linejoin="round"/>
-            <path d="M255 130h54l-6 55h-42z" fill="#fcefc9"/><circle cx="270" cy="155" r="3.5" fill="#fff"/>
-            <circle cx="288" cy="170" r="3" fill="#fff"/><circle cx="293" cy="145" r="2.5" fill="#fff"/>
+            <path d="M255 130h54l-6 55h-42z" fill="#fcefc9"/><circle class="bok-fizz" style="animation-duration:1.8s;animation-delay:0s" cx="270" cy="155" r="3.5" fill="#fff"/>
+            <circle class="bok-fizz" style="animation-duration:2.3s;animation-delay:-0.9s" cx="288" cy="170" r="3" fill="#fff"/><circle class="bok-fizz" style="animation-duration:1.5s;animation-delay:-0.4s" cx="293" cy="145" r="2.5" fill="#fff"/>
             <circle cx="254" cy="112" r="14" fill="#f2c14e" stroke="#17324d" stroke-width="3"/>
             <path d="M254 99v26M241 112h26" stroke="#17324d" stroke-width="1.5"/></g>
             <circle cx="300" cy="70" r="20" fill="#f2c14e" stroke="#17324d" stroke-width="3"/>

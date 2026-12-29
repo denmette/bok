@@ -701,6 +701,19 @@ vaadin-button {
   grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
   gap: 24px;
 }
+/* the number of a step sits in the top left corner of its card, here and on "Hoe het werkt" */
+.bok-site-step {
+  position: relative;
+  padding-top: 72px;
+}
+.bok-site-step > .bok-site-step-number {
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--bok-radius-lg) 0 var(--bok-radius-lg) 0;
+}
 .bok-site-step p,
 .bok-site-features p {
   margin: 0;
@@ -852,15 +865,20 @@ vaadin-button {
   transition: background-color 0.2s, border-color 0.2s;
 }
 .bok-site-step-choice {
+  position: relative;
   display: flex;
   gap: 16px;
   align-items: flex-start;
-  padding: 18px 20px;
+  padding: 18px 20px 18px 76px;
   text-align: left;
 }
 .bok-site-step-choice .bok-site-step-number {
-  width: 44px;
-  height: 44px;
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--bok-radius-lg) 0 var(--bok-radius-lg) 0;
   background: var(--bok-cream-deep);
 }
 .bok-site-step-choice.bok-site-step-chosen {
@@ -1162,6 +1180,15 @@ vaadin-button {
   }
 }
 @keyframes bok-rise { from { opacity: 0; transform: translateY(28px); } }
+/* the bubbles of the lemonade rise and fade, so it sparkles */
+.bok-fizz {
+  transform-box: fill-box;
+  animation: bok-fizz 1.8s ease-in infinite;
+}
+@keyframes bok-fizz {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(-18px); opacity: 0; }
+}
 @keyframes bok-float { from { transform: translateY(0); } to { transform: translateY(-10px); } }
 @keyframes bok-sway { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
 @keyframes bok-pop { from { opacity: 0; transform: scale(0.96); } }
