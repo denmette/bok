@@ -714,7 +714,7 @@ A blocked Product of a Sale submitted to a Supervisor for a decision; when appro
 | created_by_id   | Member who created it                                                                 | Long      | 19               | Not Null, Foreign Key (USER_ACCOUNT.id)                  |
 | decided_at      | Time of the decision, cancellation or automatic rejection                             | DateTime  | -                | Optional                                                 |
 | decided_by_id   | Supervisor who decided or tried to approve, or Staff User who cancelled; empty when rejected by a Bar Session close or the Activity end | Long      | 19               | Optional, Foreign Key (USER_ACCOUNT.id)                  |
-| decision_reason | Reason of the approval or rejection, such as "Bar Session closed"                     | String    | 500              | Optional                                                 |
+| decision_reason | Reason of the approval or rejection; a system reason is shown in Dutch (C-012)         | String    | 500              | Optional                                                 |
 
 #### Constraints
 

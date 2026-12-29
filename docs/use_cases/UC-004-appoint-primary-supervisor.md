@@ -10,7 +10,7 @@
 **Trigger:** Platform Host chooses to appoint or replace the Primary Supervisor of an Activity.  
 **Status:** Approved  
 
-**Requirements:** [FR-009, FR-010, FR-105, FR-113, FR-115, NFR-021](../requirements.md)
+**Requirements:** [FR-009, FR-010, FR-105, FR-113, FR-115, NFR-009, NFR-021, C-012](../requirements.md)
 
 ## Preconditions
 
@@ -19,12 +19,13 @@
 
 ## Main Success Scenario
 
-1. Platform Host selects the Activity and chooses to appoint its Primary Supervisor.
-2. System offers to search all User Accounts of the platform (BR-007) or to enter the name and email address of the person.
-3. Platform Host selects a User Account from the search results, or enters the name and email address, and confirms.
-4. System looks for the selected User Account, or a User Account with the entered email address, and finds an active one.
-5. System assigns the User Account as Primary Supervisor of the Activity, in the same operation gives a replaced Primary Supervisor the remaining access chosen in A4 (BR-003), makes the Activity available to that person, closes the open notification group that the Activity has no Primary Supervisor (UC-006 A1) as Completed Elsewhere (UC-040 BR-008), and records the role change in the Security Audit Log.
-6. System adds a notification to the Notification Centre of the Primary Supervisor, and Email Service delivers an email that names the Activity.
+1. Platform Host chooses "Hoofdleiding aanstellen" and selects the Activity under "Activiteit", from the Activities in status Preparation, Active, Completed or Interrupted.
+2. System offers to search all User Accounts of the platform with "Zoek een account op naam of e-mailadres", showing for each User Account found its "Naam", "E-mailadres" and "Status" as "Uitgenodigd", "Actief" or "Uitgeschakeld" (BR-007), or to enter the name of the person under "Naam" and the email address under "E-mailadres".
+3. Platform Host selects a User Account from the search results, which fills in its "Naam" and "E-mailadres", or enters the name and email address, and confirms with "Aanstellen".
+4. System looks for the selected User Account, or a User Account with the entered email address, and finds an active one. A User Account found keeps its own name and the entered name is ignored, so "<naam>" in step 7, A2, A3, A7, A10 and the emails of BR-008 is the name of that User Account; only A1 uses the entered name, for the new User Account (UC-008 BR-006).
+5. System assigns the User Account as Primary Supervisor of the Activity, in the same operation withdraws every unclaimed Pending Assignment as Primary Supervisor of the Activity for another email address and records each withdrawal in the Security Audit Log (BR-006), gives a replaced Primary Supervisor the remaining access chosen in A4 (BR-003), makes the Activity available to that person, closes the open notification group that the Activity has no Primary Supervisor (UC-006 A1) as Completed Elsewhere (UC-040 BR-008), and records the role change in the Security Audit Log.
+6. System adds the notification "Je bent nu hoofdleiding van <activiteit>." to the Notification Centre of the Primary Supervisor, and Email Service delivers the appointment email of BR-008.
+7. System states "<naam> is nu hoofdleiding van <activiteit>.".
 
 ## Alternative Flows
 
@@ -33,34 +34,37 @@
 **Trigger:** No User Account has the entered email address (step 4)  
 **Flow:**
 
-1. System creates a User Account in status invited for the person, records a Pending Assignment as Primary Supervisor, and records the creation and the Pending Assignment in the Security Audit Log.
-2. Email Service delivers an Invitation that names the Activity.
-3. Use case ends.
+1. System creates a User Account in status invited with the entered name and email address, records a Pending Assignment as Primary Supervisor with the remaining access chosen in A4 for a replaced Primary Supervisor (PENDING_ASSIGNMENT.former_primary_keeps_member), which is applied when the Pending Assignment is claimed (UC-010 step 6, UC-011 step 6), withdraws every unclaimed Pending Assignment as Primary Supervisor of the Activity for another email address (BR-006), and records the creation and the Pending Assignment in the Security Audit Log.
+2. Email Service delivers the Invitation of BR-008, which names the Activity.
+3. System states "<naam> heeft een uitnodiging gekregen en wordt hoofdleiding van <activiteit> zodra het account klaar is.".
+4. Use case ends.
 
 ### A2: Invited User Account
 
 **Trigger:** The User Account is in status invited and no Pending Assignment for it exists in the Activity (step 4)  
 **Flow:**
 
-1. System records a Pending Assignment as Primary Supervisor for that User Account and records it in the Security Audit Log.
-2. Email Service delivers a new single-use Invitation that names the Activity and is valid for 14 days, and System makes every earlier Invitation link of that User Account invalid at once (UC-043 BR-002).
-3. Use case ends.
+1. System records a Pending Assignment as Primary Supervisor for that User Account with the remaining access chosen in A4 for a replaced Primary Supervisor (PENDING_ASSIGNMENT.former_primary_keeps_member), which is applied when the Pending Assignment is claimed (UC-010 step 6, UC-011 step 6), withdraws every unclaimed Pending Assignment as Primary Supervisor of the Activity for another email address and records each withdrawal in the Security Audit Log (BR-006), and records the Pending Assignment in the Security Audit Log.
+2. Email Service delivers a new single-use Invitation of BR-008 that names the Activity and is valid for 14 days, and System makes every earlier Invitation link of that User Account invalid at once (UC-043 BR-002).
+3. System states "<naam> heeft een uitnodiging gekregen en wordt hoofdleiding van <activiteit> zodra het account klaar is.".
+4. Use case ends.
 
 ### A3: Disabled User Account
 
 **Trigger:** The User Account is disabled and no Pending Assignment for it exists in the Activity (step 4)  
 **Flow:**
 
-1. System records a Pending Assignment as Primary Supervisor for that User Account and in the Security Audit Log, sends no email, adds a notification to the Notification Centre of every Platform Host as a Platform-Level Notification (FR-113), and states that the User Account is disabled and that restoring it (UC-014) sends the notification.
-2. Use case ends.
+1. System records a Pending Assignment as Primary Supervisor for that User Account with the remaining access chosen in A4 for a replaced Primary Supervisor (PENDING_ASSIGNMENT.former_primary_keeps_member), which is applied when the Pending Assignment is claimed (UC-010 step 6, UC-011 step 6), withdraws every unclaimed Pending Assignment as Primary Supervisor of the Activity for another email address and records each withdrawal in the Security Audit Log (BR-006), records the Pending Assignment in the Security Audit Log, sends no email, and adds the Platform-Level Notification "<naam> wordt hoofdleiding van <activiteit> zodra het uitgeschakelde account hersteld is. Herstel het account in Gebruikersbeheer om de aanstelling te voltooien." as an action-required notification (NFR-009) to the Notification Centre of every Platform Host (FR-113).
+2. System states "Het account van <naam> is uitgeschakeld. <naam> wordt hoofdleiding van <activiteit> zodra het account hersteld is; dan krijgt <naam> bericht.", so that restoring the User Account (UC-014) sends the notification.
+3. Use case ends.
 
 ### A4: Replace The Current Primary Supervisor
 
 **Trigger:** The Activity already has a Primary Supervisor (step 1)  
 **Flow:**
 
-1. System shows the current Primary Supervisor and asks the Platform Host to choose the remaining access of that person: Member of the Activity, or no access to the Activity.
-2. Platform Host chooses the remaining access and confirms the replacement.
+1. System shows "Huidige hoofdleiding: <naam> (<e-mailadres>)" and asks "Wat blijft <naam>?", to choose the remaining access of that person: "Leiding van de activiteit" (Member of the Activity) or "Geen toegang meer tot de activiteit" (no access to the Activity), with neither chosen in advance (BR-003).
+2. Platform Host chooses the remaining access and confirms the replacement with "Volgende".
 3. Use case continues at step 2.
 
 ### A5: Invalid Email Address
@@ -68,30 +72,59 @@
 **Trigger:** The entered email address is not a valid email address (step 3)  
 **Flow:**
 
-1. System refuses the entry and marks the email address.
+1. System refuses the entry and marks the email address with the message of UC-009 A2, for an email address that is not valid "Geef een geldig e-mailadres in"; a name that is missing or too long is marked with the message of UC-009 A4.
 2. Use case continues at step 3.
+
 ### A6: Existing Role In The Activity
 
 **Trigger:** The active User Account already has a Member or Assistant Supervisor role in the Activity (step 4)  
 **Flow:**
 
-1. System replaces that role with the Primary Supervisor role in one operation, so that the User Account keeps one role in the Activity, gives a replaced Primary Supervisor the remaining access chosen in A4 (BR-003), makes the Activity available to that person, closes the open notification group that the Activity has no Primary Supervisor as Completed Elsewhere (UC-040 BR-008), and records the role change in the Security Audit Log.
+1. System replaces that role with the Primary Supervisor role in one operation, so that the User Account keeps one role in the Activity, withdraws every unclaimed Pending Assignment as Primary Supervisor of the Activity for another email address and records each withdrawal in the Security Audit Log (BR-006), gives a replaced Primary Supervisor the remaining access chosen in A4 (BR-003), makes the Activity available to that person, closes the open notification group that the Activity has no Primary Supervisor as Completed Elsewhere (UC-040 BR-008), and records the role change in the Security Audit Log.
 2. Use case continues at step 6.
+
 ### A7: Existing Pending Assignment
 
 **Trigger:** An unclaimed Pending Assignment for the email address of the User Account already exists in the Activity, and the User Account is invited or disabled (step 4)  
 **Flow:**
 
-1. System changes the role of that Pending Assignment to Primary Supervisor instead of recording a second one, and records the change in the Security Audit Log.
-2. When the User Account is invited, Email Service delivers a new single-use Invitation for the Primary Supervisor role that names the Activity and is valid for 14 days, and System makes every earlier Invitation link of that User Account invalid at once (UC-043 BR-002); for a disabled User Account no email is sent, System adds a notification to the Notification Centre of every Platform Host as a Platform-Level Notification (FR-113) and states that the User Account is disabled and that restoring it (UC-014) sends the notification, as in A3 (BR-004).
+1. System changes the role of that Pending Assignment to Primary Supervisor instead of recording a second one, with the remaining access chosen in A4 for a replaced Primary Supervisor (PENDING_ASSIGNMENT.former_primary_keeps_member), which is applied when the Pending Assignment is claimed (UC-010 step 6, UC-011 step 6), withdraws every unclaimed Pending Assignment as Primary Supervisor of the Activity for another email address and records each withdrawal in the Security Audit Log (BR-006), and records the change in the Security Audit Log.
+2. When the User Account is invited, Email Service delivers a new single-use Invitation of BR-008 for the Primary Supervisor role that names the Activity and is valid for 14 days, System makes every earlier Invitation link of that User Account invalid at once (UC-043 BR-002), and states the message of A2; for a disabled User Account no email is sent, and System adds the Platform-Level Notification of A3 to the Notification Centre of every Platform Host (FR-113) and states the message of A3 (BR-004).
 3. Use case ends.
+
 ### A8: Active User Account With A Pending Assignment
 
 **Trigger:** The active User Account found has an unclaimed Pending Assignment in the Activity (step 4)  
 **Flow:**
 
-1. System replaces that Pending Assignment with the Primary Supervisor role in one operation, instead of recording a second one, gives a replaced Primary Supervisor the remaining access chosen in A4 (BR-003), makes the Activity available to that person, closes the open notification group that the Activity has no Primary Supervisor as Completed Elsewhere (UC-040 BR-008), sends no Invitation, and records the role change in the Security Audit Log.
+1. System replaces that Pending Assignment with the Primary Supervisor role in one operation, instead of recording a second one, withdraws every unclaimed Pending Assignment as Primary Supervisor of the Activity for another email address and records each withdrawal in the Security Audit Log (BR-006), gives a replaced Primary Supervisor the remaining access chosen in A4 (BR-003), makes the Activity available to that person, closes the open notification group that the Activity has no Primary Supervisor as Completed Elsewhere (UC-040 BR-008), sends no Invitation, and records the role change in the Security Audit Log.
 2. Use case continues at step 6.
+
+### A9: Email Not Accepted
+
+**Trigger:** Email Service does not accept the appointment email, or the Invitation of A1, A2 or A7, when System hands it over (step 6)  
+**Flow:**
+
+1. System keeps the appointment or the Pending Assignment; for a refused Invitation it records no Invitation and leaves every earlier Invitation link of the User Account as it was, so that the Platform Host can resend the Invitation (UC-043).
+2. System states the message of step 7, A1, A2 or A7, followed by "De e-mail kon niet verstuurd worden; probeer het later opnieuw.".
+3. Use case ends.
+
+### A10: Already The Primary Supervisor
+
+**Trigger:** The User Account found already is the Primary Supervisor of the Activity (step 4)  
+**Flow:**
+
+1. System changes nothing, sends no email and states "<naam> is al hoofdleiding van <activiteit>.".
+2. Use case ends.
+
+### A11: Remaining Access Not Chosen
+
+**Trigger:** Platform Host confirms the replacement in A4 without choosing the remaining access, after selecting the Activity (step 1)  
+**Flow:**
+
+1. System refuses to continue and marks the choice with "Kies wat de huidige hoofdleiding blijft" (BR-003).
+2. Platform Host chooses the remaining access and confirms the replacement, as in A4 step 2.
+3. Use case continues at step 2.
 
 ## Postconditions
 
@@ -102,6 +135,7 @@
 - The role change is recorded in the Security Audit Log.
 - A User Account that had a Member or Assistant Supervisor role in the Activity has only the Primary Supervisor role there (A6).
 - After A8 the User Account has the Primary Supervisor role at once, as in step 5.
+- After A9 the appointment or the Pending Assignment is in place as without the refusal.
 - After A1, A2, A3 or A7, one Pending Assignment as Primary Supervisor exists instead; it becomes the role when the person completes the Invitation (UC-010), signs in (UC-011) or, for a disabled User Account, is restored (UC-014) and then signs in or, when never completed, completes the Invitation.
 
 ### Failure Postconditions
@@ -110,6 +144,9 @@
 - The current Primary Supervisor stays in place until the replacement assignment is complete.
 - No second User Account is created for an email address, and no second Pending Assignment for the same email address and Activity.
 - No expired or used Invitation link becomes valid again.
+- No Invitation is recorded for an email the Email Service did not accept, and the earlier Invitation links stay as they were (A9).
+- When the person appointed already is the Primary Supervisor, nothing changes and no email is sent (A10).
+- Without a chosen remaining access nothing is appointed and nothing changes (A11).
 
 ## Business Rules
 
@@ -140,3 +177,7 @@ An email address has at most one Pending Assignment per Activity. When the appoi
 ### BR-007: Search All User Accounts
 
 The Platform Host can search all User Accounts of the platform by name or email address, whatever their status and their roles in any Activity. A deleted User Account has no name or email address and is not found.
+
+### BR-008: Appointment Emails
+
+The emails of this use case are written in Dutch (C-012) and name the Activity. The appointment email of step 6 has the subject "Je bent hoofdleiding van <activiteit>" and the text "Dag <naam>, je bent nu hoofdleiding van <activiteit> op Bar op Kamp. Meld je aan via <link> om de activiteit voor te bereiden.". The Invitation of A1, A2 and A7 has the subject "Uitnodiging: hoofdleiding van <activiteit>" and the text of the Invitation of UC-009 BR-002 with "Je wordt hoofdleiding van <activiteit>." after its first sentence.

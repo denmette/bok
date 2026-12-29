@@ -9,7 +9,7 @@
 **Trigger:** Platform Host or Primary Supervisor learns that the Activity will not take place or will not continue.  
 **Status:** Draft  
 
-**Requirements:** [FR-016, FR-102, FR-106, FR-107, FR-115, C-017](../requirements.md)
+**Requirements:** [FR-016, FR-102, FR-106, FR-107, FR-115, C-012, C-017](../requirements.md)
 
 ## Preconditions
 
@@ -32,7 +32,7 @@
 
 1. System states that a running Activity is interrupted rather than cancelled, asks for confirmation and shows the Anonymisation date that will follow from today's interruption.
 2. The Staff User who stops the Activity confirms the interruption.
-3. System sets the Activity to status Interrupted, records who interrupted it and when, rejects every Approval Request waiting for decision and releases its Reservation, adds a notification with the reason "Activity interrupted" to the Notification Centre of the Staff User who created each rejected request, and marks the related Supervisor notifications as handled.
+3. System sets the Activity to status Interrupted, records who interrupted it and when, rejects every Approval Request waiting for decision and releases its Reservation, adds a notification with the reason "Activiteit onderbroken", in Dutch from the translation files (C-012), to the Notification Centre of the Staff User who created each rejected request, and marks the related Supervisor notifications as handled.
 4. System sets the Anonymisation date to 14 days after the interruption date, plus 7 days for each Extension already used (UC-037 BR-001), and adds a notification to the Notification Centre of the Primary Supervisor and, as a Platform-Level Notification, of every Platform Host.
 5. Use case ends.
 

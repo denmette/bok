@@ -10,7 +10,7 @@
 **Trigger:** Supervisor chooses to add a Member to the Selected Activity.  
 **Status:** Draft  
 
-**Requirements:** [FR-017, FR-034, FR-035, FR-036, FR-113, NFR-016, NFR-021](../requirements.md)
+**Requirements:** [FR-017, FR-034, FR-035, FR-036, FR-113, NFR-009, NFR-015, NFR-016, NFR-021, C-012](../requirements.md)
 
 ## Preconditions
 
@@ -18,63 +18,86 @@
 
 ## Main Success Scenario
 
-1. Supervisor chooses to add a Member.
-2. System asks for the name and email address of the person.
-3. Supervisor enters the name and email address and confirms.
-4. System records a Pending Assignment with the Member role in the Activity for the entered email address and records it in the Security Audit Log.
-5. System finds an active User Account with that email address, and Email Service delivers a message naming the Activity that asks the person to sign in.
-6. System confirms to the Supervisor that the person was invited to the Activity.
+1. System asks for the name and email address of the person.
+2. Supervisor enters the name and email address and confirms.
+3. System records a Pending Assignment with the Member role in the Activity for the entered email address and records it in the Security Audit Log.
+4. System finds an active User Account with that email address, and Email Service delivers a message that names the Activity, addresses the person with the name of their User Account, not the entered name (BR-006), and asks them to sign in (BR-007).
+5. System confirms to the Supervisor that the person was invited to the Activity.
 
 ## Alternative Flows
 
 ### A1: No User Account
 
-**Trigger:** No User Account has the entered email address (step 5)  
+**Trigger:** No User Account has the entered email address (step 4)  
 **Flow:**
 
-1. System creates a User Account in status invited for the email address and records the creation in the Security Audit Log.
-2. Email Service delivers an Invitation that names the Activity.
-3. Use case continues at step 6.
+1. System creates a User Account in status invited with the entered name and the email address (BR-006) and records the creation in the Security Audit Log.
+2. Email Service delivers the Invitation of BR-007, which names the Activity.
+3. Use case continues at step 5.
 
 ### A2: Invited User Account
 
-**Trigger:** A User Account in status invited has the entered email address (step 5)  
+**Trigger:** A User Account in status invited has the entered email address (step 4)  
 **Flow:**
 
-1. Email Service delivers a new single-use Invitation that names the Activity and is valid for 14 days, and System makes every earlier Invitation link of that User Account invalid at once (UC-043 BR-002).
-2. Use case continues at step 6.
+1. Email Service delivers a new single-use Invitation of BR-007 that names the Activity, addresses the person with the name of their User Account, not the entered name (BR-006), and is valid for 14 days, and System makes every earlier Invitation link of that User Account invalid at once (UC-043 BR-002).
+2. Use case continues at step 5.
 
 ### A3: Disabled User Account
 
-**Trigger:** A disabled User Account has the entered email address (step 5)  
+**Trigger:** A disabled User Account has the entered email address (step 4)  
 **Flow:**
 
 1. System sends no email and adds a notification to the Notification Centre of every Platform Host as a Platform-Level Notification that names the Activity, the email address and the Pending Assignment (UC-040 BR-004).
-2. Use case continues at step 6.
+2. Use case continues at step 5.
 
 ### A4: Overlapping Activities
 
-**Trigger:** An active User Account uses the email address and its other activities share more than one calendar day with this Activity (step 5)  
+**Trigger:** The entered email address has overlapping activities that share more than one calendar day with this Activity (BR-005) (step 3)  
 **Flow:**
 
-1. System adds an informational, non-blocking warning to the Notification Centre of every Platform Host as a Platform-Level Notification, naming the person and the overlapping activities (UC-040 BR-004).
-2. Use case continues at step 6.
+1. System adds an informational, non-blocking warning to the Notification Centre of every Platform Host as a Platform-Level Notification, naming the person with the name of their User Account (BR-006), this Activity and the overlapping activities, without the email address (UC-040 BR-004, NFR-015).
+2. Use case continues at step 4, which still sends the message of step 4, A1 or A2 by the state of the User Account (BR-005).
 
-### A5: Already Part Of The Team
+### A5: Already Invited To The Team
 
-**Trigger:** A Pending Assignment or a role in this Activity already exists for the email address (step 4)  
+**Trigger:** A Pending Assignment in this Activity already exists for the entered email address (step 3)  
 **Flow:**
 
-1. System states that the email address was already added to the team of the Activity and offers to resend the message (UC-043).
+1. System records nothing, states that the email address was already invited to the team of the Activity and offers to resend the message (UC-043).
 2. Use case ends.
 
 ### A6: Invalid Email Address
 
-**Trigger:** The entered email address is not a valid email address (step 3)  
+**Trigger:** The entered email address is missing, does not follow the email format of the entity model (USER_ACCOUNT.email, Format: Email), or is longer than 254 characters (step 2)  
 **Flow:**
 
-1. System refuses the entry and marks the email address.
-2. Use case continues at step 3.
+1. System refuses the entry and marks the email address with the message "Geef het e-mailadres van de persoon in" when it is missing, "Geef een geldig e-mailadres in" when it is not valid, or "Het e-mailadres is maximaal 254 tekens" when it is too long, as in UC-009 A2. When the name is refused as well (A7), System marks both with their messages at once.
+2. Use case continues at step 2.
+
+### A7: Invalid Name
+
+**Trigger:** The entered name is missing or longer than 100 characters (step 2)  
+**Flow:**
+
+1. System refuses the entry and marks the name with the message "Geef de naam van de persoon in" when it is missing, or "De naam is maximaal 100 tekens" when it is too long, whatever the state of a User Account with the email address (BR-006). When the email address is refused as well (A6), System marks both at once.
+2. Use case continues at step 2.
+
+### A8: Email Not Accepted
+
+**Trigger:** Email Service does not accept the message of step 4, or the Invitation of A1 or A2, when System hands it over (step 4)  
+**Flow:**
+
+1. System keeps the Pending Assignment and a User Account created in A1; for a refused Invitation it records no Invitation and leaves every earlier Invitation link of the User Account as it was, so that the Supervisor can resend the message from the team of the Activity (UC-043).
+2. Use case continues at step 5, with the same confirmation as without the refusal (BR-002).
+
+### A9: Already A Role In The Activity
+
+**Trigger:** The User Account with the entered email address already has a role in this Activity (step 3)  
+**Flow:**
+
+1. System records nothing and states that the person already has a role in the Activity; nothing changes.
+2. Use case ends.
 
 ## Postconditions
 
@@ -83,13 +106,16 @@
 - A Pending Assignment with the Member role in the Activity exists for the email address, unless the Platform Host promotes it or, for an active User Account, replaces it by the Primary Supervisor role (UC-004 A7, A8); it becomes an active role when the person signs in (UC-011) or completes the Invitation (UC-010) with that email address.
 - The Supervisor received the same confirmation whatever the state of a User Account with that address.
 - The Pending Assignment is recorded in the Security Audit Log.
+- A User Account created in A1 carries the entered name; an existing User Account keeps its own name.
+- After A8 the Pending Assignment and a User Account created in A1 are in place as without the refusal, and no Invitation is recorded for the refused hand-over.
 
 ### Failure Postconditions
 
 - No role is granted.
+- No second Pending Assignment is recorded for the same email address and Activity.
 - No second User Account is created for an email address.
 - No expired or used Invitation link becomes valid again.
-- The Supervisor learns nothing about whether a User Account exists or in which state it is.
+- The Supervisor learns nothing about whether a User Account exists or in which state it is, beyond the team of the Activity.
 
 ## Business Rules
 
@@ -99,7 +125,7 @@ A Supervisor cannot search or browse User Accounts; a person is identified only 
 
 ### BR-002: Same Response
 
-The confirmation of step 6 is identical in content and timing, within 100 ms, whatever the state of a User Account with the email address. The system never reveals or confirms to the Supervisor whether a User Account exists.
+The confirmation of step 5 is identical in content and timing, within 100 ms, whatever the state of a User Account with the email address. The system never reveals or confirms to the Supervisor whether a User Account exists.
 
 ### BR-003: Pending Assignment By Email Address
 
@@ -107,8 +133,16 @@ A Pending Assignment is linked to the entered email address, ignoring upper and 
 
 ### BR-004: Disabled User Account
 
-For a disabled User Account the Pending Assignment is kept and every Platform Host is notified; no email is sent while the User Account is disabled. Restoring it (UC-014) sends the message.
+For a disabled User Account the Pending Assignment is kept and every Platform Host is notified; no email is sent while the User Account is disabled. Restoring it (UC-014) sends the account-restored email of UC-014 BR-002, which names the Activity of the Pending Assignment, not the message of step 4.
 
 ### BR-005: Overlap Warning
 
-An overlap of exactly one calendar day raises no warning. An overlap of more than one calendar day raises a warning for the Platform Host only; Supervisors never see it, and it never blocks the assignment.
+The overlapping activities are the other activities in status Preparation or Active in which the entered email address has a claimed role or a Pending Assignment, whatever the state of its User Account. An overlap of exactly one calendar day raises no warning. An overlap of more than one calendar day raises a warning for the Platform Host only; Supervisors never see it, it never blocks the assignment, and the message of step 4, A1 or A2 is still sent.
+
+### BR-006: Entered Name
+
+The entered name is required and at most 100 characters, whatever the state of a User Account with the email address. It is used only to create a new User Account in status invited (A1); an existing User Account keeps its own name, and every message and notification names the person with that name.
+
+### BR-007: Emails
+
+The emails of this use case are written in Dutch (C-012) and name the Activity. The message of step 4 has the subject "Je bent toegevoegd aan <activiteit>" and the text "Dag <naam>, je bent nu lid van het team van <activiteit> op Bar op Kamp. Meld je aan via <link> om de activiteit te openen." The Invitation of A1 and A2 is the Invitation of UC-009 BR-002, with the expiry moment of UC-009 BR-003, with the subject "Uitnodiging: team van <activiteit>" and with the sentence "Je wordt lid van het team van <activiteit>." after its first sentence.

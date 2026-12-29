@@ -100,4 +100,4 @@ The units of an approved Exception do not count toward the normal Purchase Limit
 
 ### BR-005: Recorder And Decision-Maker
 
-A Sale completed from an approved Approval Request names the Staff User who created the request as the Staff User who recorded it; the deciding Supervisor is stored separately as decision-maker of the Exception.
+A Sale completed from an approved Approval Request names the Staff User who created the request as the Staff User who recorded it; the deciding Supervisor is stored separately as decision-maker of the Exception. A Supervisor may decide any Approval Request of their Activity, also one they created themselves (UC-030).

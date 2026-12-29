@@ -13,14 +13,14 @@
 
 ## Preconditions
 
-- Supervisor is signed in and the Selected Activity is in status Active, Completed, Cancelled or Interrupted.
+- Supervisor (Primary Supervisor or Assistant Supervisor, UC-019 BR-001) is signed in and the Selected Activity is in status Active, Completed, Cancelled or Interrupted.
 
 ## Main Success Scenario
 
 1. Supervisor selects a Top-up, Sale or Refund in the history of a Wallet (UC-027).
 2. System shows the entry with its earlier Corrections and the correction choices for its kind.
 3. Supervisor chooses the correction allowed for the kind of entry (BR-002), enters the corrected amount or quantities where that correction needs them, and enters an explanation.
-4. System checks the explanation and the corrected amount or quantities, and shows the balance of the Wallet after the Correction.
+4. System checks the explanation and the corrected amount or quantities (BR-006), and shows the balance of the Wallet after the Correction.
 5. Supervisor confirms the Correction.
 6. System records the Correction linked to the original entry with the Supervisor, the date and time and the explanation, keeps the original unchanged and updates the balance of every Wallet the original entry used.
 
@@ -60,10 +60,10 @@
 
 ### A5: Invalid Amount
 
-**Trigger:** The corrected Top-up amount is not greater than 0.00 or has more than 2 decimals (step 4)  
+**Trigger:** The corrected Top-up amount is not greater than 0.00, has more than 2 decimals, is greater than 99,999,999.99, or would make the Wallet balance greater than 99,999,999.99 (step 4)  
 **Flow:**
 
-1. System refuses the amount and marks it; a Top-up recorded in error is reversed instead.
+1. System refuses the amount and marks it (BR-006); a Top-up recorded in error is reversed instead.
 2. Use case continues at step 3.
 
 ## Postconditions
@@ -76,7 +76,7 @@
 ### Failure Postconditions
 
 - No Correction is recorded without an explanation.
-- No Correction increases a Sale or records an amount that is not in euro with at most 2 decimals.
+- No Correction increases a Sale or records a Top-up amount that breaks BR-006.
 - The original entry is never changed or deleted.
 
 ## Business Rules
@@ -103,4 +103,4 @@ A Correction of a Sale paid from an Individual Wallet and a Family Wallet (UC-02
 
 ### BR-006: Valid Corrected Values
 
-A corrected Top-up amount is in euro, greater than 0.00, with at most 2 decimals (UC-025 BR-003; NFR-022). A corrected Sale quantity is a whole number from 0 up to the current quantity of the line.
+A corrected Top-up amount meets UC-025 BR-003 in full: in euro, greater than 0.00 and at most 99,999,999.99, with at most 2 decimals, and the Wallet balance after the Correction is at most 99,999,999.99 (NFR-022). A corrected Sale quantity is a whole number from 0 up to the current quantity of the line.

@@ -9,7 +9,7 @@
 **Trigger:** Supervisor receives the participant list of the Activity as a file.  
 **Status:** Draft  
 
-**Requirements:** [FR-046, FR-047, FR-048, FR-049, FR-053, C-016](../requirements.md)
+**Requirements:** [FR-046, FR-047, FR-048, FR-049, FR-053, C-016, C-019, C-022](../requirements.md)
 
 ## Preconditions
 
@@ -20,10 +20,11 @@
 1. Supervisor chooses to import Participants and uploads an Excel or CSV file.
 2. System checks that today is no earlier than 14 days before the start date of the Activity.
 3. System reads the rows and shows the Import Preview with first name, surname and date of birth per row, marking each invalid or incomplete row with the reason, refusing exact duplicates automatically and marking possible duplicates for the Supervisor's review.
-4. Supervisor corrects marked rows in the Import Preview or excludes them, decides on each possible duplicate, and selects the rows to import.
-5. Supervisor confirms the import.
-6. System creates a Participant with an Individual Wallet for each selected row and marks Participants without a date of birth as incomplete.
-7. System shows how many Participants were imported and how many of them lack a date of birth.
+4. Supervisor corrects marked rows in the Import Preview, decides on each possible duplicate, and selects the rows to import; a row that is not selected for import is excluded and never imported (BR-003).
+5. System checks every row selected for import again against the valid row and duplicate rules.
+6. Supervisor confirms the import.
+7. System creates a Participant with an Individual Wallet for each selected row and marks Participants without a date of birth as incomplete.
+8. System shows how many Participants were imported and how many of them lack a date of birth.
 
 ## Alternative Flows
 
@@ -43,21 +44,29 @@
 1. System states why the file cannot be read and keeps no data of the file.
 2. Use case continues at step 1.
 
-### A3: Invalid Row Selected
+### A3: Refused Row Selected
 
-**Trigger:** A selected row is still marked invalid (step 5)  
+**Trigger:** A selected row is still marked invalid, is an exact duplicate, is a possible duplicate the Supervisor judged to be the same person, or is a possible duplicate the Supervisor has not confirmed as a different person (step 6)  
 **Flow:**
 
-1. System refuses the import and marks the row.
+1. System refuses the import, imports no row, and marks each such row with the reason.
 2. Use case continues at step 4.
 
 ### A4: Import Cancelled
 
-**Trigger:** Supervisor cancels instead of confirming (step 5)  
+**Trigger:** Supervisor cancels instead of confirming (step 6)  
 **Flow:**
 
 1. System discards the Import Preview and keeps no data of the file.
 2. Use case ends.
+
+### A5: Row Fails The Check Again
+
+**Trigger:** A corrected row, or a selected row whose duplicate check depends on a corrected row or on a row whose selection changed, is invalid, an exact duplicate or a possible duplicate (step 5)  
+**Flow:**
+
+1. System marks the row with the reason in the Import Preview.
+2. Use case continues at step 4.
 
 ## Postconditions
 
@@ -65,11 +74,13 @@
 
 - Each selected row is a Participant of the Activity with an Individual Wallet.
 - Participants without a date of birth are marked incomplete.
+- The uploaded file, the refused rows and the rows not selected are not kept; the Import Preview is discarded.
 
 ### Failure Postconditions
 
 - No row becomes a Participant without the Supervisor's confirmation.
 - No invalid row becomes a Participant.
+- No exact duplicate, and no possible duplicate that the Supervisor has not confirmed as a different person, becomes a Participant.
 - No Participant is merged with another.
 - No data of the file is kept outside the confirmed Participants.
 
@@ -81,11 +92,11 @@ Participants can be added from 14 days before the start date of the Activity, an
 
 ### BR-002: Valid Row
 
-A row is valid when it has a first name, a surname, and either no date of birth or a date of birth that is a real date not after today. A row without a date of birth is incomplete but may be imported.
+A row is valid when it has a first name and a surname of at most 100 characters each, and either no date of birth or a date of birth that is a real date not after today. A row without a date of birth is incomplete but may be imported.
 
 ### BR-003: Duplicates
 
-A row is an exact duplicate when its first name, surname and date of birth are present and identical, ignoring upper and lower case, to those of an existing Participant of the Activity or of an earlier row of the file; an exact duplicate is refused and never imported. A row is a possible duplicate when its first name and surname match an existing Participant or another row but the date of birth differs or is missing; it is marked for the Supervisor's review and imported only after the Supervisor confirmed it is a different person. Participants are never merged.
+A row is an exact duplicate when its first name, surname and date of birth are present and identical, ignoring upper and lower case, to those of an existing Participant of the Activity or of an earlier valid row of the file; an exact duplicate is refused and never imported. A row is a possible duplicate when its first name and surname match an existing Participant of the Activity or another valid row of the file, but the date of birth differs or is missing; it is marked for the Supervisor's review and imported only after the Supervisor confirmed it is a different person. A possible duplicate the Supervisor judges to be the same person is treated as an exact duplicate and not imported; the Supervisor corrects the existing Participant through Manage Participants (UC-023) when needed. Rows of the file are compared in step 3 with every other valid row, and in step 5 only with rows selected for import; a row not selected for import is excluded, counts for no duplicate check and is never imported. Only Participants of the same Activity are compared. Participants are never merged.
 
 ### BR-004: Individual Wallet
 

@@ -2720,3 +2720,55 @@ Supervisors register Sales (OQ-199), so a Purchase Rule can block a Product in t
 **Answer:** Yes: Supervisor is a primary actor of UC-030 next to Member.  
 **Answered by:** Maarten Casteels, 2026-12-29  
 **Resolved in:** UC-030, UC-031 step 2
+
+## OQ-209: What happens when closing an overdue Bar Session fails during a Sale or Approval Request?
+
+**Element:** UC-028 BR-007  
+**Raised by:** /spec-review, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+An Activity has at most one open Bar Session, so no new one can start while the close fails (UC-029 A1).
+
+**Answer:** The Sale or Approval Request is refused and nothing is recorded; the Staff User is asked to try again and every Platform Host is told, as in UC-029 A1.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-028, UC-030
+
+## OQ-210: When is an overdue Bar Session closed during a Sale or Approval Request?
+
+**Element:** UC-028 step 4  
+**Raised by:** /spec-review, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+Closing it after the balance checks lets its Reservations cause a needless refusal.
+
+**Answer:** Before any balance check: at UC-028 step 4 and at the start of UC-030 step 4.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-028, UC-030
+
+## OQ-211: May a Supervisor decide an Approval Request they created themselves?
+
+**Element:** UC-031 BR-005  
+**Raised by:** /spec-review, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+Supervisors may request a Purchase Exception (OQ-208).
+
+**Answer:** Yes, always: a Supervisor may decide any Approval Request of their Activity, their own included.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-031 BR-005
+
+## OQ-212: Which Dutch texts do the new reasons, name checks and emails use?
+
+**Element:** UC-006 step 4  
+**Raised by:** /spec-review, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+The review found English literals and missing Dutch texts (C-012).
+
+**Answer:** Reasons "Activiteit afgelopen", "Barsessie gesloten", "Activiteit onderbroken"; Participant names "Geef de voornaam in", "Geef de achternaam in", "De voornaam is maximaal 100 tekens", "De achternaam is maximaal 100 tekens"; UC-008 sign-in message and Invitation texts as written in UC-008 BR-007; UC-004 A3 adds "Herstel het account in Gebruikersbeheer om de aanstelling te voltooien."  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-004 A3, UC-006, UC-007, UC-008 BR-007, UC-023 A11, UC-028 BR-007, UC-029

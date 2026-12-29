@@ -456,3 +456,7 @@ them.
 | OQ-206   | Same person in an import       | FR-050                                             |
 | OQ-207   | Overdue Bar Session            | FR-082                                             |
 | OQ-208   | Supervisors request Exceptions | FR-076                                             |
+| OQ-209   | Overdue close fails            | FR-082                                             |
+| OQ-210   | Close before balance checks    | FR-082                                             |
+| OQ-211   | Supervisor decides own request | FR-076                                             |
+| OQ-212   | Dutch texts of the review      | C-012                                              |

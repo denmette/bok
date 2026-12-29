@@ -10,7 +10,7 @@
 **Trigger:** The duration of an open Bar Session has passed since it started.  
 **Status:** Approved  
 
-**Requirements:** [FR-068, FR-082, FR-084, FR-100, NFR-009, NFR-015](../requirements.md)  
+**Requirements:** [FR-068, FR-082, FR-084, FR-100, NFR-009, NFR-015, C-012](../requirements.md)  
 **Layers:** Service
 
 ## Preconditions
@@ -21,8 +21,8 @@
 
 1. Scheduler starts the close run, which picks every open Bar Session whose duration has passed since it started (BR-001).
 2. System closes each picked Bar Session in a transaction of its own (BR-003) and records the closing time.
-3. System rejects every Approval Request of the Bar Session that is still waiting for decision, with the decision reason "Bar Session closed", the decision time and no decision-maker, and releases its Reservations.
-4. System adds an acknowledgement-only notification to the Notification Centre of the Staff User who created each rejected Approval Request, naming the Activity, the Participant, the Product and the reason "Bar Session closed", and marks the related Supervisor notifications as handled.
+3. System rejects every Approval Request of the Bar Session that is still waiting for decision, with the decision reason "Barsessie gesloten", shown in Dutch from the translation files (C-012), the decision time and no decision-maker, and releases its Reservations.
+4. System adds an acknowledgement-only notification to the Notification Centre of the Staff User who created each rejected Approval Request, naming the Activity, the Participant, the Product and the reason "Barsessie gesloten", in Dutch from the translation files (C-012), and marks the related Supervisor notifications as handled.
 5. System records the run with its start and end time, the number of Bar Sessions it closed and the number it could not close.
 
 ## Alternative Flows
@@ -42,7 +42,7 @@
 ### Success Postconditions
 
 - The Bar Session is closed; the next Sale or Approval Request starts a new Bar Session with a new Purchase Limit period.
-- No Approval Request of the closed Bar Session is waiting for decision; each was rejected with the reason "Bar Session closed" and its Reservations are released.
+- No Approval Request of the closed Bar Session is waiting for decision; each was rejected with the reason "Barsessie gesloten" and its Reservations are released.
 - The Staff User who created each rejected Approval Request has a notification, and the run is recorded.
 
 ### Failure Postconditions
@@ -59,7 +59,7 @@ A Bar Session closes when the duration it started with (UC-005 BR-002) has passe
 
 ### BR-002: Close Rejects Open Requests
 
-Closing a Bar Session rejects every Approval Request of that Bar Session still waiting for decision with the reason "Bar Session closed" and releases its Reservations.
+Closing a Bar Session rejects every Approval Request of that Bar Session still waiting for decision with the reason "Barsessie gesloten", shown in Dutch from the translation files (C-012), and releases its Reservations.
 
 ### BR-003: One Bar Session At A Time
 
