@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "findings": [
+    {
+      "fingerprint": "c856a901a15f6cef553592edf4119d4631a485fa",
+      "code": "SPEC_CHANGED_AFTER_STATUS",
+      "path": "use_cases/UC-016-switch-selected-activity.md",
+      "element": "UC-016",
+      "message": "UC-016 is Implemented, but it changed after that status was set in e13c473 (Step 1); audit Step 1 again (state 01e55b32)"
+    }
+  ]
+}
