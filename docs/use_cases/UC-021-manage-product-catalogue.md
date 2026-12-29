@@ -7,7 +7,7 @@
 **Primary Actor:** Supervisor  
 **Goal:** Maintain the Categories and Products of the Selected Activity with prices and Purchase Rules, so that the bar shows exactly what can be sold and under which rules.  
 **Trigger:** Supervisor chooses to work on the catalogue of the Selected Activity.  
-**Status:** Reviewed  
+**Status:** Approved  
 
 **Requirements:** [FR-038, FR-039, FR-040, FR-041, FR-042, FR-043, FR-044, FR-045, C-011, C-014, NFR-022, FR-118](../requirements.md)
 
