@@ -16,15 +16,10 @@ import dev.casteels.baropkamp.notification.NotificationRepository;
 import dev.casteels.baropkamp.notification.NotificationType;
 import jakarta.validation.Valid;
 import java.time.Clock;
-import java.time.Duration;
 import java.time.OffsetDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.mail.MailException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -34,15 +29,14 @@ import org.springframework.validation.annotation.Validated;
 
 /**
  * UC-004 Appoint Primary Supervisor: the Platform Host gives an Activity its one named final responsible person.
- * The emails go out after the changes are stored, so a refused email keeps the appointment (OQ-183).
+ * The emails go out through {@link PrimarySupervisorEmails} after the changes are stored, so a refused email keeps
+ * the appointment (OQ-183).
  */
 @Service
 @Validated
 @Transactional(readOnly = true)
 public class PrimarySupervisorService {
 
-    private static final Logger LOG = LoggerFactory.getLogger(PrimarySupervisorService.class);
-    private static final Duration INVITATION_VALIDITY = Duration.ofDays(14);
     private static final Locale DUTCH = Locale.of("nl");
 
     private final ActivityRepository activityRepository;
@@ -50,8 +44,7 @@ public class PrimarySupervisorService {
     private final PendingAssignmentRepository pendingAssignmentRepository;
     private final PrimarySupervisorReplacement replacement;
     private final UserAccountRepository userAccountRepository;
-    private final InvitationRepository invitationRepository;
-    private final InvitationMailer mailer;
+    private final PrimarySupervisorEmails emails;
     private final SecurityAuditLogRepository securityAuditLogRepository;
     private final NotificationRepository notificationRepository;
     private final I18NProvider translations;
@@ -61,7 +54,7 @@ public class PrimarySupervisorService {
     public PrimarySupervisorService(ActivityRepository activityRepository,
             ActivityRoleRepository activityRoleRepository, PendingAssignmentRepository pendingAssignmentRepository,
             PrimarySupervisorReplacement replacement, UserAccountRepository userAccountRepository,
-            InvitationRepository invitationRepository, InvitationMailer mailer,
+            PrimarySupervisorEmails emails,
             SecurityAuditLogRepository securityAuditLogRepository, NotificationRepository notificationRepository,
             I18NProvider translations, TransactionTemplate transactionTemplate, Clock clock) {
         this.activityRepository = activityRepository;
@@ -69,8 +62,7 @@ public class PrimarySupervisorService {
         this.pendingAssignmentRepository = pendingAssignmentRepository;
         this.replacement = replacement;
         this.userAccountRepository = userAccountRepository;
-        this.invitationRepository = invitationRepository;
-        this.mailer = mailer;
+        this.emails = emails;
         this.securityAuditLogRepository = securityAuditLogRepository;
         this.notificationRepository = notificationRepository;
         this.translations = translations;
@@ -110,12 +102,11 @@ public class PrimarySupervisorService {
     public PrimarySupervisorAppointment appoint(@Valid AppointPrimarySupervisor command, long platformHostId) {
         String name = command.name().strip();
         String email = command.email().strip();
-        InvitationToken token = InvitationToken.generate();
         Stored stored = transactionTemplate.execute(status -> store(command.activityId(), name, email,
                 command.formerKeepsMember(), platformHostId, OffsetDateTime.now(clock)));
         boolean emailSent = switch (stored.outcome()) {
-            case APPOINTED -> sendAppointed(stored);
-            case INVITED -> sendInvitation(stored, token);
+            case APPOINTED -> emails.sendAppointed(stored.notificationId(), stored.account(), stored.activityName());
+            case INVITED -> emails.sendInvitation(stored.account(), stored.activityName());
             case DISABLED, ALREADY_PRIMARY -> false;
         };
         return new PrimarySupervisorAppointment(stored.outcome(), stored.account().name(), stored.activityName(),
@@ -213,42 +204,6 @@ public class PrimarySupervisorService {
             notificationRepository.insertPlatformLevelAcknowledgement(host.id(),
                     NotificationType.ASSIGNMENT_TO_DISABLED_ACCOUNT, message, group, now);
         }
-    }
-
-    private boolean sendAppointed(Stored stored) {
-        try {
-            mailer.sendAppointed(stored.account().name(), stored.account().email(), stored.activityName());
-        }
-        catch (MailException ex) {
-            // OQ-183: the appointment stays; the Platform Host sees that the email was not sent
-            LOG.warn("Appointment email for User Account {} was not sent", stored.account().id(), ex);
-            return false;
-        }
-        transactionTemplate.executeWithoutResult(status ->
-                notificationRepository.markEmailSent(stored.notificationId(), OffsetDateTime.now(clock)));
-        return true;
-    }
-
-    private boolean sendInvitation(Stored stored, InvitationToken token) {
-        // UC-009 BR-004: One hand-over moment, in whole seconds, sets the expiry in email and record.
-        OffsetDateTime handoverAt = OffsetDateTime.now(clock).truncatedTo(ChronoUnit.SECONDS);
-        OffsetDateTime expiresAt = handoverAt.plus(INVITATION_VALIDITY);
-        UserAccountSummary account = stored.account();
-        try {
-            mailer.sendPrimarySupervisorInvitation(account.name(), account.email(), token.token(), expiresAt,
-                    stored.activityName());
-        }
-        catch (MailException ex) {
-            // OQ-183: the Pending Assignment stays, the earlier Invitation links too; the Platform Host can resend
-            LOG.warn("Invitation email for User Account {} was not sent", account.id(), ex);
-            return false;
-        }
-        transactionTemplate.executeWithoutResult(status -> {
-            // UC-004 A2, A7: the new single-use Invitation makes every earlier link invalid at once (UC-043 BR-002)
-            invitationRepository.invalidateValid(account.id(), handoverAt);
-            invitationRepository.insert(account.id(), token.hash(), handoverAt, expiresAt);
-        });
-        return true;
     }
 
     private void audit(SecurityAuditEventType type, long userAccountId, long platformHostId, Long activityId,
