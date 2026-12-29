@@ -117,7 +117,7 @@ The page "Hoe het werkt" shows the title "Van aanvraag tot afsluiten" with "Vijf
 
 The page "Voor de leiding" shows the title "Gemaakt voor de leiding" with "Minder tellen en rekenen, meer tijd voor het kamp. Alleen de leiding meldt zich aan; deelnemers hebben geen account.", and four blocks: "Snel verkopen" with "Deelnemer zoeken, product kiezen, bevestigen. Ook als er een rij aan de bar staat."; "Tegoed in zicht" with "Altijd zicht op het tegoed van elke deelnemer, zonder kassa of kleingeld."; "Afsluiten zonder rekenwerk" with "Een duidelijk overzicht bij het afsluiten van de activiteit, en een keuze voor het resterende tegoed."; and "Privacy vanzelf" with "Na afloop worden de persoonsgegevens automatisch en onomkeerbaar verwijderd.".
 
-Under "Probeer het zelf", with "Een voorbeeld met verzonnen prijzen; er wordt niets bewaard.", the demo shows the Participant "Noor (voorbeeld)" with a balance of € 8,50, and the last five movements, newest first, starting with "Opgeladen door de hoofdleiding" + € 10,00 and "Verkocht: frisdrank" − € 1,50:
+Under "Probeer het zelf", with "Een voorbeeld met verzonnen prijzen; er wordt niets bewaard.", the demo shows the Participant "Noor (voorbeeld)" with a balance of € 8,50, and the last five movements, newest first, starting with "Verkocht: frisdrank" − € 1,50 and "Opgeladen door de hoofdleiding" + € 10,00:
 
 - under "Je bent", the roles "Hoofdleiding", "Assistent" and "Leiding", with "Hoofdleiding" chosen;
 - under "1. Kies een product", the products "Frisdrank" € 1,50, "Chips" € 1,00 and "IJsje" € 1,20;
