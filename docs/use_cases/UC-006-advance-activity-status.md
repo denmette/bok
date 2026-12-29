@@ -93,7 +93,7 @@ An Activity becomes Active only with a Primary Supervisor, and keeps one while A
 
 ### BR-005: Never Started
 
-An Activity whose Primary Supervisor is appointed after its planned start date becomes Active at the next daily run that falls on or before its planned end date (step 2). Only an Activity that is still in status Preparation when its planned end date has passed is set to Cancelled automatically, by the first daily run after that date (A2), also when it has a Primary Supervisor by then; it never becomes Active once its planned end date has passed. Its Retention Period starts at the planned end date (UC-037 BR-001). No separate status exists for it.
+An Activity whose Primary Supervisor is appointed after its planned start date becomes Active at the next daily run that falls on or before its planned end date (step 2). A Primary Supervisor appointed on the planned end date comes too late: the run of that day has already started, and the next run cancels the Activity (A2). Only an Activity that is still in status Preparation when its planned end date has passed is set to Cancelled automatically, by the first daily run after that date (A2), also when it has a Primary Supervisor by then; it never becomes Active once its planned end date has passed. Its Retention Period starts at the planned end date (UC-037 BR-001). No separate status exists for it.
 
 ### BR-006: One Activity At A Time
 

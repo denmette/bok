@@ -22,7 +22,7 @@
 2. Supervisor enters the name and email address and confirms.
 3. System records a Pending Assignment with the Member role in the Activity for the entered email address and records it in the Security Audit Log.
 4. System finds an active User Account with that email address, and Email Service delivers a message that names the Activity, addresses the person with the name of their User Account, not the entered name (BR-006), and asks them to sign in (BR-007).
-5. System confirms to the Supervisor that the person was invited to the Activity.
+5. System confirms to the Supervisor with the message "<naam> is toegevoegd aan het team van <activiteit>.", where <naam> is the entered name, on every path (BR-002).
 
 ## Alternative Flows
 
@@ -48,7 +48,7 @@
 **Trigger:** A disabled User Account has the entered email address (step 4)  
 **Flow:**
 
-1. System sends no email and adds a notification to the Notification Centre of every Platform Host as a Platform-Level Notification that names the Activity, the email address and the Pending Assignment (UC-040 BR-004).
+1. System sends no email and adds the Platform-Level Notification "<naam> krijgt toegang tot <activiteit> zodra het uitgeschakelde account hersteld is. Herstel het account in Gebruikersbeheer om de toegang te geven." as an action-required notification (NFR-009) to the Notification Centre of every Platform Host, naming the person with the name of their User Account (BR-006, UC-040 BR-004).
 2. Use case continues at step 5.
 
 ### A4: Overlapping Activities
@@ -56,7 +56,7 @@
 **Trigger:** The entered email address has overlapping activities that share more than one calendar day with this Activity (BR-005) (step 3)  
 **Flow:**
 
-1. System adds an informational, non-blocking warning to the Notification Centre of every Platform Host as a Platform-Level Notification, naming the person with the name of their User Account (BR-006), this Activity and the overlapping activities, without the email address (UC-040 BR-004, NFR-015).
+1. System adds the informational, non-blocking Platform-Level Notification "<naam> zit ook in het team van <andere activiteiten>, die meer dan één kalenderdag samenvallen met <activiteit>." to the Notification Centre of every Platform Host, with <naam> the name of their User Account (BR-006) and <andere activiteiten> the names of the overlapping activities separated by commas, without the email address (UC-040 BR-004, NFR-015).
 2. Use case continues at step 4, which still sends the message of step 4, A1 or A2 by the state of the User Account (BR-005).
 
 ### A5: Already Invited To The Team
@@ -64,7 +64,7 @@
 **Trigger:** A Pending Assignment in this Activity already exists for the entered email address (step 3)  
 **Flow:**
 
-1. System records nothing, states that the email address was already invited to the team of the Activity and offers to resend the message (UC-043).
+1. System records nothing, shows "Dit e-mailadres is al uitgenodigd voor het team van <activiteit>." and offers the choice "Opnieuw versturen", which resends the message (UC-043).
 2. Use case ends.
 
 ### A6: Invalid Email Address
@@ -96,7 +96,7 @@
 **Trigger:** The User Account with the entered email address already has a role in this Activity (step 3)  
 **Flow:**
 
-1. System records nothing and states that the person already has a role in the Activity; nothing changes.
+1. System records nothing and shows "Deze persoon heeft al een rol in <activiteit>."; nothing changes.
 2. Use case ends.
 
 ## Postconditions
@@ -141,7 +141,7 @@ The overlapping activities are the other activities in status Preparation or Act
 
 ### BR-006: Entered Name
 
-The entered name is required and at most 100 characters, whatever the state of a User Account with the email address. It is used only to create a new User Account in status invited (A1); an existing User Account keeps its own name, and every message and notification names the person with that name.
+The entered name is required and at most 100 characters, whatever the state of a User Account with the email address. It is used only to create a new User Account in status invited (A1); an existing User Account keeps its own name, and every message and notification names the person with that name, except the confirmation to the Supervisor of step 5, which uses the entered name so that it is the same whatever the state of a User Account (BR-002).
 
 ### BR-007: Emails
 

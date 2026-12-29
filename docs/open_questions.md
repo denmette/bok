@@ -2772,3 +2772,68 @@ The review found English literals and missing Dutch texts (C-012).
 **Answer:** Reasons "Activiteit afgelopen", "Barsessie gesloten", "Activiteit onderbroken"; Participant names "Geef de voornaam in", "Geef de achternaam in", "De voornaam is maximaal 100 tekens", "De achternaam is maximaal 100 tekens"; UC-008 sign-in message and Invitation texts as written in UC-008 BR-007; UC-004 A3 adds "Herstel het account in Gebruikersbeheer om de aanstelling te voltooien."  
 **Answered by:** Maarten Casteels, 2026-12-29  
 **Resolved in:** UC-004 A3, UC-006, UC-007, UC-008 BR-007, UC-023 A11, UC-028 BR-007, UC-029
+
+## OQ-213: What happens when a Product is taken off sale while a Sale is being put together?
+
+**Element:** UC-028 step 10  
+**Raised by:** /spec-review, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+The Product list is shown at step 5, the Sale is confirmed at step 10.
+
+**Answer:** The Sale is refused with "<Product> wordt niet meer verkocht" and the current Products, as in UC-031 A4 (UC-028 A13). A Sale belongs to the Bar Session that was open at step 4.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-028 step 10, A5, A13, BR-007, BR-010
+
+## OQ-214: What about an appointment on the planned end date, and interrupting an Activity past its end date?
+
+**Element:** UC-006 BR-005  
+**Raised by:** /spec-review, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+The daily run happens at 00:00.
+
+**Answer:** Keep it simple: an appointment on the planned end date is too late and the Activity is cancelled; an Activity past its planned end date counts as Completed and can no longer be interrupted (UC-007 A4).  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-006 BR-005, UC-007 A4, UC-007 BR-002
+
+## OQ-215: What is stored when the Invitation expires before step 5?
+
+**Element:** UC-010 step 5  
+**Raised by:** /spec-review, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+A1 and A2 choose a sign-in method and a Second Factor before step 5 checks the Invitation again.
+
+**Answer:** Nothing: the Passkey, password and Second Factor are kept aside and stored, with their audit entries, only after the check of step 5 passes.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-010 BR-004, step 5, A1, A2, A3
+
+## OQ-216: Who writes the missing Dutch texts of UC-008, UC-010 and the email footer?
+
+**Element:** UC-008 step 5  
+**Raised by:** /spec-review, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+The review found messages without a Dutch text (C-012).
+
+**Answer:** Claude drafts them in the style of UC-004 and UC-011; the product owner reviews them in the diff and changes any he does not like.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-008, UC-010, email footer
+
+## OQ-217: Can an exact duplicate row refused in step 3 still be imported?
+
+**Element:** UC-022 BR-003  
+**Raised by:** /spec-review, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+Step 3 refuses it automatically; A3 refuses a selected exact duplicate.
+
+**Answer:** Only after the Supervisor corrects it so it is no longer an exact duplicate; selected unchanged, the import is refused (A3).  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-022 BR-003

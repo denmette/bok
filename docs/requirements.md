@@ -460,3 +460,8 @@ them.
 | OQ-210   | Close before balance checks    | FR-082                                             |
 | OQ-211   | Supervisor decides own request | FR-076                                             |
 | OQ-212   | Dutch texts of the review      | C-012                                              |
+| OQ-213   | Product taken off sale         | FR-060                                             |
+| OQ-214   | End date edge cases            | FR-021                                             |
+| OQ-215   | Nothing stored before valid    | NFR-021                                            |
+| OQ-216   | Drafted Dutch texts            | C-012                                              |
+| OQ-217   | Exact duplicate import         | FR-046                                             |

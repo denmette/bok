@@ -28,7 +28,7 @@
 7. System checks the Sale Quantity Maximum, the Purchase Limits for the current Bar Session and the Age Restrictions of every selected Product.
 8. System shows the total of the Sale and the Available Balance of the Individual Wallet after the Sale and, when the Sale takes a remainder from the Family Wallet (A5), also the Available Balance of the Family Wallet after the Sale.
 9. Staff User confirms the Sale.
-10. System checks that the Activity is in status Active and does not count as Completed (UC-006 BR-002), and that the total does not exceed the Available Balance of the Individual Wallet.
+10. System checks that the Activity is in status Active and does not count as Completed (UC-006 BR-002), that every selected Product and its Category are still active (BR-010), and that the total does not exceed the Available Balance of the Individual Wallet.
 11. System starts a new Bar Session for the Activity when none is open (BR-007).
 12. System records the Sale, reduces the balance of the Individual Wallet by the total, and shows the confirmation with the remaining Available Balance; the check of step 10 and this reduction are one operation (BR-012).
 
@@ -74,7 +74,7 @@
 
 1. System shows the amount from the Individual Wallet, the remainder from the Family Wallet, and asks for explicit confirmation to use the Family Wallet.
 2. Staff User confirms the use of the Family Wallet.
-3. System checks again that the Activity is in status Active and does not count as Completed (UC-006 BR-002, BR-008) and checks both Available Balances again, starts a new Bar Session as step 11 does, records the Sale with both amounts, reduces both balances in one operation with that check (BR-012) and shows the confirmation.
+3. System checks again that the Activity is in status Active and does not count as Completed (UC-006 BR-002, BR-008), that every Product and its Category are still active (BR-010, A13), and checks both Available Balances again, starts a new Bar Session as step 11 does, records the Sale with both amounts, reduces both balances in one operation with that check (BR-012) and shows the confirmation.
 4. Use case ends.
 
 ### A6: Family Wallet Not Confirmed
@@ -135,6 +135,14 @@
 2. System tells every Platform Host as UC-029 A1 step 2 does.
 3. Use case continues at step 3.
 
+### A13: Product Taken Off Sale
+
+**Trigger:** A selected Product or its Category was set inactive after it was shown and before the Sale is confirmed (step 10, A5 step 3)  
+**Flow:**
+
+1. System records no Sale and shows "<Product> wordt niet meer verkocht" with the name of that Product, and the active Products of the active Categories as step 5 does (BR-010).
+2. Use case continues at step 5.
+
 ## Postconditions
 
 ### Success Postconditions
@@ -178,7 +186,7 @@ When the Available Balance of the Individual Wallet does not cover the total, th
 
 ### BR-007: Bar Session Start
 
-An overdue Bar Session, one whose duration has passed and that counts as closed (UC-029 BR-001), is closed when the Participant is shown (step 4), before any balance check, as UC-029 steps 2 to 4 do: its waiting Approval Requests are rejected with the reason that the Bar Session closed, shown as "Barsessie gesloten", their Reservations are released and the notifications are added, in a transaction of its own. When that close fails, no Sale is recorded (A12). When no Bar Session of the Activity is open, the Sale starts a new one for all Members of the Activity, as the first Approval Request does (UC-030); it lasts the Bar Session duration of UC-005.
+An overdue Bar Session, one whose duration has passed and that counts as closed (UC-029 BR-001), is closed when the Participant is shown (step 4), before any balance check, as UC-029 steps 2 to 4 do: its waiting Approval Requests are rejected with the reason that the Bar Session closed, shown as "Barsessie gesloten", their Reservations are released and the notifications are added, in a transaction of its own. When that close fails, no Sale is recorded (A12). When no Bar Session of the Activity is open, the Sale starts a new one for all Members of the Activity, as the first Approval Request does (UC-030); it lasts the Bar Session duration of UC-005. A Sale belongs to the Bar Session that was open when the Participant was shown (step 4), even when its duration passes before the Sale is recorded (step 12); its units count toward that Bar Session (BR-003).
 
 ### BR-008: Sales Only While Active
 
@@ -190,7 +198,7 @@ UC-021 BR-005 applies: a Sale keeps the unit prices that applied when it was rec
 
 ### BR-010: Only Active Products Of Active Categories
 
-UC-021 BR-007 applies: only an active Product of an active Category is shown and sold.
+UC-021 BR-007 applies: only an active Product of an active Category is shown and sold; this is checked again when the Sale is confirmed (step 10, A13).
 
 ### BR-011: What A Member Sees Of A Participant
 

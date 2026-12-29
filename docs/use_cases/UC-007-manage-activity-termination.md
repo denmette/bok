@@ -13,7 +13,7 @@
 
 ## Preconditions
 
-- The Activity is in status Preparation or Active.
+- The Activity is in status Preparation, or in status Active and does not count as Completed (UC-006 BR-002).
 
 ## Main Success Scenario
 
@@ -27,12 +27,12 @@
 
 ### A1: Activity Already Active
 
-**Trigger:** The Activity is in status Active (step 2)  
+**Trigger:** The Activity is in status Active and does not count as Completed (UC-006 BR-002) (step 2)  
 **Flow:**
 
 1. System states that a running Activity is interrupted rather than cancelled, asks for confirmation and shows the Anonymisation date that will follow from today's interruption.
 2. The Staff User who stops the Activity confirms the interruption.
-3. System sets the Activity to status Interrupted, records who interrupted it and when, rejects every Approval Request waiting for decision and releases its Reservation, adds a notification with the reason "Activiteit onderbroken", in Dutch from the translation files (C-012), to the Notification Centre of the Staff User who created each rejected request, and marks the related Supervisor notifications as handled.
+3. System checks again that the Activity does not count as Completed (UC-006 BR-002), then sets the Activity to status Interrupted, records who interrupted it and when, rejects every Approval Request waiting for decision and releases its Reservation, adds a notification with the reason "Activiteit onderbroken", in Dutch from the translation files (C-012), to the Notification Centre of the Staff User who created each rejected request, and marks the related Supervisor notifications as handled.
 4. System sets the Anonymisation date to 14 days after the interruption date, plus 7 days for each Extension already used (UC-037 BR-001), and adds a notification to the Notification Centre of the Primary Supervisor and, as a Platform-Level Notification, of every Platform Host.
 5. Use case ends.
 
@@ -51,6 +51,14 @@
 
 1. Primary Supervisor opens the Selected Activity and chooses to stop it.
 2. Use case continues at step 2, where the Primary Supervisor confirms instead of the Platform Host.
+
+### A4: Activity Already Ended
+
+**Trigger:** The Activity is in status Active but counts as Completed (UC-006 BR-002) (step 2, A1 step 3)  
+**Flow:**
+
+1. System states that the Activity has passed its planned end date and is completed by the daily run, not interrupted, shows "Deze activiteit is voorbij de geplande einddatum en wordt automatisch afgesloten." and keeps the Activity unchanged.
+2. Use case ends.
 
 ## Postconditions
 
@@ -74,7 +82,7 @@ Only the Platform Host and the Primary Supervisor of the Activity may cancel or 
 
 ### BR-002: Cancel Only Before Active
 
-An Activity can be Cancelled only while it is in status Preparation. An Activity that is Active and stops receives the status Interrupted.
+An Activity can be Cancelled only while it is in status Preparation. An Activity that is Active and stops receives the status Interrupted. An Active Activity whose planned end date has passed counts as Completed (UC-006 BR-002) and can no longer be interrupted.
 
 ### BR-003: Retention From The Stop Date
 
