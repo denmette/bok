@@ -132,7 +132,12 @@ public class PrimarySupervisorService {
         }
         Boolean keepsMember = current.isPresent() ? formerKeepsMember : null;
         // UC-004 BR-006: the latest appointment counts; another pending Primary Supervisor is withdrawn
-        pendingAssignmentRepository.deleteOtherPrimarySupervisors(activityId, email);
+        for (String withdrawn : pendingAssignmentRepository.deleteOtherPrimarySupervisors(activityId, email)) {
+            // NFR-021: a withdrawn Pending Assignment is recorded in the Security Audit Log
+            securityAuditLogRepository.insert(new SecurityAuditLogEntry(SecurityAuditEventType.ASSIGNMENT_WITHDRAWN,
+                    userAccountRepository.findByEmail(withdrawn).map(UserAccountSummary::id).orElse(null),
+                    platformHostId, activityId, withdrawn, null, ActivityRoleType.PRIMARY_SUPERVISOR.value(), now));
+        }
         // UC-004 BR-002: without an active User Account only a Pending Assignment is recorded, no role
         if (found.isEmpty()) {
             // UC-004 A1: a new invited User Account with a Pending Assignment as Primary Supervisor

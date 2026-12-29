@@ -56,12 +56,13 @@ Feature: UC-004 Appoint Primary Supervisor
     When the Platform Host searches for "a"
     Then the search results include no deleted User Account
 
-  @BR-006
+  @BR-006 @NFR-021
   Scenario: The latest appointment withdraws the pending Primary Supervisor of another email address
     When the Platform Host appoints "Nora Nieuw" with email address "nora.nieuw@uc004.example.test" for "Sinterklaaskamp 2027"
     And the Platform Host appoints "Ali Actief" with email address "ali.actief@uc004.example.test" for "Sinterklaaskamp 2027"
     Then "Ali Actief" is the Primary Supervisor of "Sinterklaaskamp 2027"
     And "nora.nieuw@uc004.example.test" has no Pending Assignment in "Sinterklaaskamp 2027"
+    And the Security Audit Log records "Assignment Withdrawn" of "Nora Nieuw" in "Sinterklaaskamp 2027" by "Paula Host"
 
   @A1 @BR-002 @BR-004 @NFR-021
   Scenario: A person without a User Account gets an Invitation and a Pending Assignment

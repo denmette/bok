@@ -34,13 +34,15 @@ public class PendingAssignmentRepository {
         ctx.deleteFrom(PENDING_ASSIGNMENT).where(PENDING_ASSIGNMENT.ID.eq(id)).execute();
     }
 
+    /** @return the email addresses whose Pending Assignment was withdrawn */
     // UC-004 BR-006: the latest appointment withdraws the pending Primary Supervisor of another email address
-    public void deleteOtherPrimarySupervisors(long activityId, String email) {
-        ctx.deleteFrom(PENDING_ASSIGNMENT)
+    public List<String> deleteOtherPrimarySupervisors(long activityId, String email) {
+        return ctx.deleteFrom(PENDING_ASSIGNMENT)
                 .where(PENDING_ASSIGNMENT.ACTIVITY_ID.eq(activityId))
                 .and(PENDING_ASSIGNMENT.ROLE.eq(ActivityRoleType.PRIMARY_SUPERVISOR.value()))
                 .and(PENDING_ASSIGNMENT.EMAIL.notEqualIgnoreCase(email))
-                .execute();
+                .returningResult(PENDING_ASSIGNMENT.EMAIL)
+                .fetch(PENDING_ASSIGNMENT.EMAIL);
     }
 
     /** The unclaimed Pending Assignment of an email address in an Activity, ignoring case. */
