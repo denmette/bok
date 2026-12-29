@@ -2068,3 +2068,39 @@ The texts of UC-009 and UC-011 say "gebruikersaccount", while the texts of UC-04
 **Answer:** Every Dutch text uses "account", never "gebruikersaccount": in labels, messages, notifications and emails. The answer to OQ-135 for the Invitation email is read with "account" as well.  
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** C-012
+
+## OQ-162: Does UC-016 get a rule BR-003, or does OQ-098 point to the wrong rule?
+
+**Element:** UC-016  
+**Raised by:** /use-case-coverage, 2026-12-29  
+**Blocking:** No  
+**Status:** Open  
+
+OQ-098 says it was resolved in UC-016 BR-003, but UC-016 has only BR-001 and BR-002; the answer of OQ-098 (opening a notification of another Activity switches the Selected Activity first) is written in UC-040. Either UC-016 gains a rule that a switch can also come from opening a notification (UC-040 step 4), or the reference in OQ-098 is a slip and UC-040 alone holds the rule. Recommended: UC-040 alone holds it, and UC-016 stays as it is, because UC-016 describes the switch the Staff User makes in the selector.
+
+## OQ-163: Does UC-011 link the browser support constraint C-008?
+
+**Element:** UC-011  
+**Raised by:** /use-case-coverage, 2026-12-29  
+**Blocking:** No  
+**Status:** Open  
+
+UC-011 links C-008 on its Requirements line, but browser support holds for the whole user interface and no step of UC-011 realizes it; the device table of BR-007 names browsers for the sign-in notification, which is a rule of its own. Recommended: UC-011 stops linking C-008, and C-008 is treated as system-wide, verified by the browser tests of the test cases.
+
+## OQ-164: Is the Activity selector behind the menu button on a narrow screen "always visible" (FR-029)?
+
+**Element:** UC-016 step 1  
+**Raised by:** /use-case-coverage, 2026-12-29  
+**Blocking:** No  
+**Status:** Open  
+
+On a screen narrower than 760 pixels the side navigation, with the Activity selector, folds behind the menu button of the top bar, following the design system, so switching takes one tap more. Recommended: this counts as always visible, because the selector is reachable from every screen in one tap and the top bar always shows the menu; the alternative is a second, compact selector in the top bar.
+
+## OQ-165: Does the comment above the dropped constraint in migration V003 stay?
+
+**Element:** UC-011 BR-001  
+**Raised by:** /use-case-coverage, 2026-12-29  
+**Blocking:** No  
+**Status:** Open  
+
+Migration V003 carries the marker "UC-011 BR-001: A password always comes with a second factor." above a constraint that V004 dropped when BR-001 changed; a committed migration is never edited. Recommended: the comment stays as history, since the database already follows the current rule through V004.
