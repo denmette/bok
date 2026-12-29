@@ -98,7 +98,7 @@ Feature: UC-004 Appoint Primary Supervisor
     And the Security Audit Log records "Pending Assignment" of "Dirk Disabled" in "Sinterklaaskamp 2027" by "Paula Host"
     And exactly one User Account has the email address "dirk.disabled@uc004.example.test"
     And the Email Service delivered no email to "dirk.disabled@uc004.example.test"
-    And every active Platform Host has the Platform-Level Notification "Dirk Disabled wordt hoofdleiding van Sinterklaaskamp 2027 zodra het uitgeschakelde account hersteld is."
+    And every active Platform Host has the Platform-Level Notification "Dirk Disabled wordt hoofdleiding van Sinterklaaskamp 2027 zodra het uitgeschakelde account hersteld is. Herstel het account in Gebruikersbeheer om de aanstelling te voltooien."
 
   @A4
   Scenario: The current Primary Supervisor is shown with the choice of the remaining access
@@ -173,7 +173,7 @@ Feature: UC-004 Appoint Primary Supervisor
     And "daan.disabled@uc004.example.test" has one Pending Assignment as "Primary Supervisor" in "Allerheiligenkamp 2027"
     And the Security Audit Log records "Pending Assignment" of "Daan Disabled" in "Allerheiligenkamp 2027" by "Paula Host"
     And the Email Service delivered no email to "daan.disabled@uc004.example.test"
-    And every active Platform Host has the Platform-Level Notification "Daan Disabled wordt hoofdleiding van Allerheiligenkamp 2027 zodra het uitgeschakelde account hersteld is."
+    And every active Platform Host has the Platform-Level Notification "Daan Disabled wordt hoofdleiding van Allerheiligenkamp 2027 zodra het uitgeschakelde account hersteld is. Herstel het account in Gebruikersbeheer om de aanstelling te voltooien."
 
   @A8 @BR-006
   Scenario: An active User Account with a Pending Assignment becomes Primary Supervisor at once
