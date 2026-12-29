@@ -104,6 +104,7 @@ Feature: UC-046 Set Up Second Factor
     And the screen shows the message "Je hebt tweestapsverificatie nog niet ingeschakeld." with the choice "Nu instellen"
     And the password sign-in method of "wim.wachtwoord@example.test" has no Second Factor
 
+  @BR-002
   Scenario: A Staff User who has a Second Factor is not offered the setup again
     Given "sam.staff@example.test" has signed in
     When the Staff User opens the setup of two-step verification
