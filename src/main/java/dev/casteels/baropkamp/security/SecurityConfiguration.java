@@ -29,6 +29,10 @@ class SecurityConfiguration {
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         // the fonts of the theme, which the sign-in view needs before anyone is signed in
         http.authorizeHttpRequests(requests -> requests.requestMatchers("/css/**").permitAll());
+        // UC-047 BR-007: the icons and the preview image, which browsers and social media fetch without signing in
+        http.authorizeHttpRequests(requests -> requests.requestMatchers("/favicon.svg", "/favicon.ico",
+                "/favicon-96x96.png", "/apple-touch-icon.png", "/icon-192.png", "/icon-512.png", "/site.webmanifest",
+                "/og-image.png").permitAll());
         http.with(VaadinSecurityConfigurer.vaadin(), configurer -> configurer.loginView(SignInView.class,
                 // UC-045 step 3: after "Afmelden", the sign-in with the message that the Staff User signed out
                 "/sign-in?" + SignInView.SIGNED_OUT));
