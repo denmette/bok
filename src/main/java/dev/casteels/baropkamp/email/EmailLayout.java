@@ -1,13 +1,16 @@
 package dev.casteels.baropkamp.email;
 
 import java.util.Arrays;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.springframework.web.util.HtmlUtils;
 
 /**
  * The HTML part every email shares, in the colours of the website: a navy band with the name, a white card with the
- * text and an optional button, a muted footer. Tables and inline styles, so that Gmail, Outlook and Apple Mail show
- * it alike; no remote images or fonts.
+ * subject as title, the text and an optional button, a muted footer. Tables and inline styles, so that Gmail, Outlook
+ * and Apple Mail show it alike; the logo travels inline, no remote images or fonts.
  */
 final class EmailLayout {
 
@@ -39,7 +42,7 @@ final class EmailLayout {
             <!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;">
             <tr><td style="background-color:#17324d;border-radius:14px 14px 0 0;padding:22px 32px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:22px;line-height:28px;font-weight:700;color:#fff8ee;">
-            <span style="color:#f2c14e;">&#9650;</span>&nbsp;Bar op Kamp
+            <img src="cid:logo" width="36" height="36" alt="" style="display:inline-block;vertical-align:middle;border:0;border-radius:8px;">&nbsp;&nbsp;<span style="vertical-align:middle;">Bar op Kamp</span>
             </td></tr>
             <tr><td style="font-size:0;line-height:0;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
@@ -48,7 +51,7 @@ final class EmailLayout {
             <td width="33%" height="4" style="background-color:#237a70;font-size:0;line-height:0;">&nbsp;</td>
             </tr></table>
             </td></tr>
-            <tr><td class="bok-card bok-pad bok-text" style="background-color:#ffffff;border:1px solid #e4d8c8;border-top:0;border-radius:0 0 14px 14px;padding:32px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:24px;color:#17324d;overflow-wrap:anywhere;word-break:break-word;">
+            <tr><td class="bok-card bok-pad bok-text" style="background-color:#ffffff;border:1px solid #e4d8c8;border-top:0;border-radius:0 0 14px 14px;padding:32px 32px 16px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:24px;color:#17324d;overflow-wrap:anywhere;word-break:break-word;">
             {{body}}
             </td></tr>
             <tr><td class="bok-footer" align="center" style="padding:20px 32px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#52677b;">
@@ -62,10 +65,19 @@ final class EmailLayout {
             </html>
             """;
 
+    static final String LOGO_ID = "logo";
+
+    private static final String TITLE =
+            "<h1 style=\"margin:0 0 20px;font-size:22px;line-height:28px;font-weight:800;\">%s</h1>";
+
     private static final String PARAGRAPH = "<p style=\"margin:0 0 16px;\">%s</p>";
 
+    /** "Dag Jan, je account ..." starts with a greeting that reads better on a line of its own. */
+    private static final Pattern GREETING = Pattern.compile("^((?:Dag|Hallo|Beste)(?: [^,.\\n]{1,100})?,)\\s+(.+)$",
+            Pattern.DOTALL);
+
     private static final String BUTTON = """
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 8px;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 16px;">
             <tr><td align="center" bgcolor="#b94f2c" style="background-color:#b94f2c;border-radius:12px;">
             <a href="%s" style="display:inline-block;padding:14px 28px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:20px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:12px;">%s</a>
             </td></tr>
@@ -81,10 +93,21 @@ final class EmailLayout {
      */
     static String html(String subject, String text, String buttonLabel, String link) {
         String paragraphs = Arrays.stream(text.strip().split("\\n\\s*\\n"))
+                .flatMap(EmailLayout::splitGreeting)
                 .map(paragraph -> PARAGRAPH.formatted(escape(paragraph).replace("\n", "<br>")))
                 .collect(Collectors.joining("\n"));
         String button = buttonLabel == null ? "" : BUTTON.formatted(escape(link), escape(buttonLabel));
-        return TEMPLATE.replace("{{subject}}", escape(subject)).replace("{{body}}", paragraphs + button);
+        return TEMPLATE.replace("{{subject}}", escape(subject))
+                .replace("{{body}}", TITLE.formatted(escape(subject)) + paragraphs + button);
+    }
+
+    private static Stream<String> splitGreeting(String paragraph) {
+        Matcher greeting = GREETING.matcher(paragraph);
+        if (!greeting.matches()) {
+            return Stream.of(paragraph);
+        }
+        String rest = greeting.group(2);
+        return Stream.of(greeting.group(1), Character.toUpperCase(rest.charAt(0)) + rest.substring(1));
     }
 
     private static String escape(String value) {

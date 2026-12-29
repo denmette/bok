@@ -6,6 +6,7 @@ import static org.mockito.Mockito.verify;
 
 import jakarta.mail.Session;
 import jakarta.mail.internet.MimeMessage;
+import jakarta.mail.internet.MimeBodyPart;
 import jakarta.mail.internet.MimeMultipart;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -28,19 +29,34 @@ class EmailSenderTest {
         assertThat(alternative.getContentType()).startsWith("multipart/alternative");
         assertThat(alternative.getCount()).isEqualTo(2);
         assertThat(alternative.getBodyPart(0).getContent()).isEqualTo(text);
-        assertThat(alternative.getBodyPart(1).getContentType()).startsWith("text/html");
-        String html = (String) alternative.getBodyPart(1).getContent();
+        MimeMultipart related = (MimeMultipart) alternative.getBodyPart(1).getContent();
+        assertThat(related.getContentType()).startsWith("multipart/related");
+        assertThat(related.getBodyPart(1).getContentType()).startsWith("image/png");
+        assertThat(((MimeBodyPart) related.getBodyPart(1)).getContentID()).isEqualTo("<logo>");
+        String html = (String) related.getBodyPart(0).getContent();
         assertThat(html).contains("<html lang=\"nl\"", "<title>Onderwerp &lt;test&gt;</title>",
                 "Dag &lt;Jan &amp; &quot;Piet&quot;&gt;", "Toelichting:<br>regel 1<br>regel 2",
-                "href=\"https://example.test/invitation/abc?x=1&amp;y=2\"", ">Bevestig je aanvraag</a>")
-                .doesNotContain("<Jan", "src=");
+                "href=\"https://example.test/invitation/abc?x=1&amp;y=2\"", ">Bevestig je aanvraag</a>",
+                "<h1 style=\"margin:0 0 20px;font-size:22px;line-height:28px;font-weight:800;\">Onderwerp &lt;test&gt;</h1>",
+                "src=\"cid:logo\"")
+                .doesNotContain("<Jan", "src=\"http");
     }
 
     @Test
     void leavesTheButtonOutWithoutALink() throws Exception {
         MimeMultipart alternative = (MimeMultipart) send("Dag Jan.", null).getContent();
 
-        assertThat((String) alternative.getBodyPart(1).getContent()).contains("Dag Jan.").doesNotContain("<a ");
+        String html = (String) ((MimeMultipart) alternative.getBodyPart(1).getContent()).getBodyPart(0).getContent();
+        assertThat(html).contains("Dag Jan.").doesNotContain("<a ");
+    }
+
+    @Test
+    void putsTheGreetingOnALineOfItsOwn() throws Exception {
+        MimeMultipart alternative = (MimeMultipart) send("Dag Bo Baas, je account is aangemeld.", null).getContent();
+
+        String html = (String) ((MimeMultipart) alternative.getBodyPart(1).getContent()).getBodyPart(0).getContent();
+        assertThat(html).contains(">Dag Bo Baas,</p>", ">Je account is aangemeld.</p>");
+        assertThat((String) alternative.getBodyPart(0).getContent()).isEqualTo("Dag Bo Baas, je account is aangemeld.");
     }
 
     private static MimeMessage send(String text, String buttonLabel) throws Exception {
