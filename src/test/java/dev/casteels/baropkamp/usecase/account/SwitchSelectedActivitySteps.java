@@ -4,9 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.vaadin.browserless.BrowserlessUIContext;
 import com.vaadin.flow.component.select.Select;
+import dev.casteels.baropkamp.account.ui.StaffUserSession;
 import dev.casteels.baropkamp.activity.ActivityOfStaffUser;
 import dev.casteels.baropkamp.activity.ActivityRoleType;
-import dev.casteels.baropkamp.security.StaffUserSession;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import java.util.List;

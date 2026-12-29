@@ -11,7 +11,6 @@ import com.vaadin.flow.router.HasDynamicTitle;
 import com.vaadin.flow.router.Route;
 import dev.casteels.baropkamp.account.SelectedActivityService;
 import dev.casteels.baropkamp.activity.ActivityOfStaffUser;
-import dev.casteels.baropkamp.security.StaffUserSession;
 import jakarta.annotation.security.PermitAll;
 
 /**

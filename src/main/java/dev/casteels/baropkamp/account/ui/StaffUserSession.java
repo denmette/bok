@@ -1,4 +1,4 @@
-package dev.casteels.baropkamp.security;
+package dev.casteels.baropkamp.account.ui;
 
 import com.vaadin.flow.server.VaadinServletRequest;
 import com.vaadin.flow.server.VaadinServletResponse;

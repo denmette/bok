@@ -20,7 +20,6 @@ import dev.casteels.baropkamp.account.PasswordSignIn;
 import dev.casteels.baropkamp.account.PendingSecondFactor;
 import dev.casteels.baropkamp.account.SignInOutcome;
 import dev.casteels.baropkamp.account.SignInService;
-import dev.casteels.baropkamp.security.StaffUserSession;
 import dev.casteels.baropkamp.ui.Bok;
 
 /**

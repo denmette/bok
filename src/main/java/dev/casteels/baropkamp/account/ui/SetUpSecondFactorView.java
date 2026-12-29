@@ -26,7 +26,6 @@ import dev.casteels.baropkamp.account.SecondFactor;
 import dev.casteels.baropkamp.account.SecondFactorService;
 import dev.casteels.baropkamp.account.SignedInStaffUser;
 import dev.casteels.baropkamp.account.WrongVerificationCodeException;
-import dev.casteels.baropkamp.security.StaffUserSession;
 import dev.casteels.baropkamp.ui.Bok;
 import jakarta.annotation.security.PermitAll;
 import java.nio.charset.StandardCharsets;

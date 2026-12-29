@@ -18,7 +18,6 @@ import com.vaadin.flow.spring.security.AuthenticationContext;
 import dev.casteels.baropkamp.account.SelectedActivityService;
 import dev.casteels.baropkamp.account.SignedInStaffUser;
 import dev.casteels.baropkamp.activity.ActivityOfStaffUser;
-import dev.casteels.baropkamp.security.StaffUserSession;
 import dev.casteels.baropkamp.ui.Bok;
 import jakarta.annotation.security.PermitAll;
 import java.util.List;

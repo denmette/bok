@@ -14,7 +14,6 @@ import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.Route;
 import dev.casteels.baropkamp.account.SecondFactorService;
 import dev.casteels.baropkamp.activity.ActivityOfStaffUser;
-import dev.casteels.baropkamp.security.StaffUserSession;
 import dev.casteels.baropkamp.ui.Bok;
 import jakarta.annotation.security.PermitAll;
 import java.util.Optional;
