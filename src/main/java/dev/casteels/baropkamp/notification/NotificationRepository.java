@@ -42,6 +42,25 @@ public class NotificationRepository {
                 .fetchSingle(NOTIFICATION.ID);
     }
 
+    /**
+     * Adds an acknowledgement-only notification that concerns no Activity and is not platform-level.
+     * @return the id of the notification
+     */
+    public long insertAcknowledgement(long recipientId, String type, String message, long group,
+            OffsetDateTime createdAt) {
+        return ctx.insertInto(NOTIFICATION)
+                .set(NOTIFICATION.RECIPIENT_ID, recipientId)
+                .set(NOTIFICATION.NOTIFICATION_TYPE, type)
+                .set(NOTIFICATION.MESSAGE, message)
+                .set(NOTIFICATION.ACTION_REQUIRED, false)
+                .set(NOTIFICATION.PLATFORM_LEVEL, false)
+                .set(NOTIFICATION.NOTIFICATION_GROUP, group)
+                .set(NOTIFICATION.DECLINED, false)
+                .set(NOTIFICATION.CREATED_AT, createdAt)
+                .returning(NOTIFICATION.ID)
+                .fetchSingle(NOTIFICATION.ID);
+    }
+
     public void markEmailSent(long id, OffsetDateTime sentAt) {
         ctx.update(NOTIFICATION).set(NOTIFICATION.EMAIL_SENT_AT, sentAt).where(NOTIFICATION.ID.eq(id)).execute();
     }

@@ -509,3 +509,16 @@ vaadin-button {
 .bok-sign-in-step vaadin-button {
   margin-top: 8px;
 }
+
+/* Read-only details: a small label above its value (UC-002 step 4) */
+.bok-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 0;
+}
+.bok-field-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--bok-ink-muted);
+}

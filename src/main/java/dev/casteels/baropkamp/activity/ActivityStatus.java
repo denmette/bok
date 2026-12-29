@@ -5,6 +5,7 @@ package dev.casteels.baropkamp.activity;
  */
 public final class ActivityStatus {
 
+    public static final String PREPARATION = "Preparation";
     public static final String ANONYMISED = "Anonymised";
 
     private ActivityStatus() {

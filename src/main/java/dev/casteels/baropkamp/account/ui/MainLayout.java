@@ -1,6 +1,5 @@
 package dev.casteels.baropkamp.account.ui;
 
-import dev.casteels.baropkamp.ui.Bok;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.applayout.DrawerToggle;
@@ -9,14 +8,17 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.select.Select;
-import com.vaadin.flow.router.RouterLink;
 import com.vaadin.flow.router.AfterNavigationEvent;
 import com.vaadin.flow.router.AfterNavigationObserver;
+import com.vaadin.flow.router.RouterLink;
 import com.vaadin.flow.spring.security.AuthenticationContext;
 import dev.casteels.baropkamp.account.SelectedActivityService;
 import dev.casteels.baropkamp.account.SignedInStaffUser;
 import dev.casteels.baropkamp.activity.ActivityOfStaffUser;
+import dev.casteels.baropkamp.activity.ui.CreateActivityView;
+import dev.casteels.baropkamp.booking.ui.DecideActivityRegistrationRequestsView;
 import dev.casteels.baropkamp.security.StaffUserSession;
+import dev.casteels.baropkamp.ui.Bok;
 import jakarta.annotation.security.PermitAll;
 import java.util.List;
 import java.util.Optional;
@@ -93,6 +95,10 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver {
         navigation.removeAll();
         navigation.add(item(getTranslation("navigation.overview"), DashboardView.class, VaadinIcon.HOME_O));
         if (authenticationContext.hasRole("PLATFORM_HOST")) {
+            navigation.add(item(getTranslation("platform.activity-registration-requests"),
+                    DecideActivityRegistrationRequestsView.class, VaadinIcon.INBOX));
+            navigation.add(item(getTranslation("platform.create-activity"), CreateActivityView.class,
+                    VaadinIcon.PLUS_CIRCLE_O));
             navigation.add(item(getTranslation("platform.create-user-account"), CreateUserAccountView.class,
                     VaadinIcon.USER_CARD));
         }

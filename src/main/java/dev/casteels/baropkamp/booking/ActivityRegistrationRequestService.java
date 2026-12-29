@@ -1,15 +1,22 @@
 package dev.casteels.baropkamp.booking;
 
+import dev.casteels.baropkamp.activity.ActivityService;
+import dev.casteels.baropkamp.notification.NotificationRepository;
+import dev.casteels.baropkamp.notification.NotificationType;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.mail.MailException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.interceptor.TransactionAspectSupport;
@@ -31,12 +38,19 @@ public class ActivityRegistrationRequestService {
 
     private final ActivityRegistrationRequestRepository repository;
     private final ConfirmationMailer confirmationMailer;
+    private final DecisionMailer decisionMailer;
+    private final ActivityService activityService;
+    private final NotificationRepository notificationRepository;
     private final Clock clock;
 
     public ActivityRegistrationRequestService(ActivityRegistrationRequestRepository repository,
-            ConfirmationMailer confirmationMailer, Clock clock) {
+            ConfirmationMailer confirmationMailer, DecisionMailer decisionMailer, ActivityService activityService,
+            NotificationRepository notificationRepository, Clock clock) {
         this.repository = repository;
         this.confirmationMailer = confirmationMailer;
+        this.decisionMailer = decisionMailer;
+        this.activityService = activityService;
+        this.notificationRepository = notificationRepository;
         this.clock = clock;
     }
 
@@ -96,5 +110,78 @@ public class ActivityRegistrationRequestService {
         OffsetDateTime now = OffsetDateTime.now(clock);
         // UC-001 BR-003: The link is single-use and valid only before its expiry moment.
         return repository.confirm(ConfirmationToken.hash(token), now.minus(CONFIRMATION_VALIDITY), now);
+    }
+
+    /**
+     * UC-002 step 2: every pending request, public and in the application alike, the longest waiting first;
+     * A3 when the list is empty.
+     */
+    @PreAuthorize("hasRole('PLATFORM_HOST')")
+    public List<PendingActivityRegistrationRequest> pending() {
+        return repository.findPending();
+    }
+
+    /**
+     * UC-002 steps 5–7: approves the request, creates its Activity in status Preparation and sends the decision.
+     * @throws RequestAlreadyDecidedException BR-003, when the request is no longer pending
+     */
+    @PreAuthorize("hasRole('PLATFORM_HOST')")
+    @Transactional
+    public RegistrationDecision approve(long requestId, @NotBlank @Size(max = 1000) String explanation,
+            long platformHostId) {
+        return decide(requestId, true, explanation, platformHostId);
+    }
+
+    /**
+     * UC-002 A1: rejects the request without creating an Activity and sends the decision.
+     * @throws RequestAlreadyDecidedException BR-003, when the request is no longer pending
+     */
+    @PreAuthorize("hasRole('PLATFORM_HOST')")
+    @Transactional
+    public RegistrationDecision reject(long requestId, @NotBlank @Size(max = 1000) String explanation,
+            long platformHostId) {
+        return decide(requestId, false, explanation, platformHostId);
+    }
+
+    // UC-002 BR-001: Every approval and rejection carries an explanation (@NotBlank, A2).
+    private RegistrationDecision decide(long requestId, boolean approve, String explanation, long platformHostId) {
+        String reason = explanation.strip();
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        PendingActivityRegistrationRequest request = repository.findPending(requestId)
+                .orElseThrow(() -> new RequestAlreadyDecidedException(requestId));
+        // UC-002 BR-003: A request is decided once.
+        if (!repository.decide(requestId, approve ? ActivityRegistrationRequestRepository.APPROVED
+                : ActivityRegistrationRequestRepository.REJECTED, reason, platformHostId, now)) {
+            throw new RequestAlreadyDecidedException(requestId);
+        }
+        Long activityId = null;
+        if (approve) {
+            // UC-002 step 6: the Activity in status Preparation from the details of the request
+            activityId = activityService.createFromRequest(requestId, request.activityName(), request.location(),
+                    request.plannedStartDate(), request.plannedEndDate(), now).id();
+        }
+        Long notificationId = null;
+        // UC-002 step 7: a Requester with a User Account also gets the decision as notification (OQ-171)
+        if (request.requesterId() != null) {
+            notificationId = notificationRepository.insertAcknowledgement(request.requesterId(),
+                    NotificationType.REGISTRATION_DECISION,
+                    decisionMailer.notification(request.activityName(), approve, reason),
+                    notificationRepository.nextGroup(), now);
+        }
+        boolean emailSent;
+        try {
+            decisionMailer.sendDecision(request.contactEmail(), request.activityName(), approve, reason);
+            emailSent = true;
+        }
+        catch (MailException ex) {
+            // OQ-172, until answered: the decision and the Activity stay when the email is not accepted
+            LOG.warn("Decision email of an Activity Registration Request was not sent", ex);
+            emailSent = false;
+        }
+        if (emailSent && notificationId != null) {
+            notificationRepository.markEmailSent(notificationId, OffsetDateTime.now(clock));
+        }
+        return new RegistrationDecision(approve, request.activityName(), activityId, request.contactEmail(),
+                emailSent);
     }
 }

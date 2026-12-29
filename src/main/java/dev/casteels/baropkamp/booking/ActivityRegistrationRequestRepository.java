@@ -2,8 +2,14 @@ package dev.casteels.baropkamp.booking;
 
 import static dev.casteels.baropkamp.db.Tables.ACTIVITY_REGISTRATION_REQUEST;
 
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.Optional;
 import org.jooq.DSLContext;
+import org.jooq.Record10;
+import org.jooq.Records;
+import org.jooq.SelectConditionStep;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
 
@@ -15,6 +21,8 @@ public class ActivityRegistrationRequestRepository {
 
     private static final String UNCONFIRMED = "Unconfirmed";
     private static final String PENDING = "Pending";
+    static final String APPROVED = "Approved";
+    static final String REJECTED = "Rejected";
 
     private final DSLContext ctx;
 
@@ -79,6 +87,50 @@ public class ActivityRegistrationRequestRepository {
                 .where(ACTIVITY_REGISTRATION_REQUEST.CONFIRMATION_TOKEN_HASH.eq(tokenHash))
                 .and(ACTIVITY_REGISTRATION_REQUEST.STATUS.eq(UNCONFIRMED))
                 .and(ACTIVITY_REGISTRATION_REQUEST.CONFIRMATION_SENT_AT.gt(sentAfter))
+                .execute() == 1;
+    }
+
+    /**
+     * Every pending request, public and in the application alike, the longest waiting first.
+     */
+    public List<PendingActivityRegistrationRequest> findPending() {
+        return selectPending().orderBy(ACTIVITY_REGISTRATION_REQUEST.SUBMITTED_AT, ACTIVITY_REGISTRATION_REQUEST.ID)
+                .fetch(Records.mapping(PendingActivityRegistrationRequest::new));
+    }
+
+    /**
+     * The request, when it is still pending.
+     */
+    public Optional<PendingActivityRegistrationRequest> findPending(long id) {
+        return selectPending().and(ACTIVITY_REGISTRATION_REQUEST.ID.eq(id))
+                .fetchOptional(Records.mapping(PendingActivityRegistrationRequest::new));
+    }
+
+    private SelectConditionStep<Record10<Long, String, LocalDate, LocalDate, String, String, String, String, Long,
+            OffsetDateTime>> selectPending() {
+        return ctx.select(ACTIVITY_REGISTRATION_REQUEST.ID, ACTIVITY_REGISTRATION_REQUEST.ACTIVITY_NAME,
+                        ACTIVITY_REGISTRATION_REQUEST.PLANNED_START_DATE, ACTIVITY_REGISTRATION_REQUEST.PLANNED_END_DATE,
+                        ACTIVITY_REGISTRATION_REQUEST.LOCATION, ACTIVITY_REGISTRATION_REQUEST.PROPOSED_SUPERVISOR_NAME,
+                        ACTIVITY_REGISTRATION_REQUEST.CONTACT_EMAIL, ACTIVITY_REGISTRATION_REQUEST.SOURCE,
+                        ACTIVITY_REGISTRATION_REQUEST.REQUESTER_ID, ACTIVITY_REGISTRATION_REQUEST.SUBMITTED_AT)
+                .from(ACTIVITY_REGISTRATION_REQUEST)
+                .where(ACTIVITY_REGISTRATION_REQUEST.STATUS.eq(PENDING));
+    }
+
+    /**
+     * Records the decision on a pending request.
+     * @param status {@link #APPROVED} or {@link #REJECTED}
+     * @return whether the request was still pending
+     */
+    public boolean decide(long id, String status, String explanation, long decidedById, OffsetDateTime decidedAt) {
+        // UC-002 BR-003: A request is decided once; only a pending request takes a decision.
+        return ctx.update(ACTIVITY_REGISTRATION_REQUEST)
+                .set(ACTIVITY_REGISTRATION_REQUEST.STATUS, status)
+                .set(ACTIVITY_REGISTRATION_REQUEST.DECISION_EXPLANATION, explanation)
+                .set(ACTIVITY_REGISTRATION_REQUEST.DECIDED_BY_ID, decidedById)
+                .set(ACTIVITY_REGISTRATION_REQUEST.DECIDED_AT, decidedAt)
+                .where(ACTIVITY_REGISTRATION_REQUEST.ID.eq(id))
+                .and(ACTIVITY_REGISTRATION_REQUEST.STATUS.eq(PENDING))
                 .execute() == 1;
     }
 }
