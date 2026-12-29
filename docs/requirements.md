@@ -122,7 +122,7 @@ Groups, Rooms, Name Badges and Stock Management, and online Top-ups, are outside
 
 | ID     | Title                              | User Story                                                                                                                                                                                                                               | Priority | Status |
 |--------|------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------|--------|
-| FR-059 | Search Participant                 | As a Member, I want to search a Participant by first name or surname so that I find the right Participant at the bar.                                                                                                                  | High     | Open   |
+| FR-059 | Search Participant                 | As a Member or Supervisor, I want to search a Participant of the Selected Activity by first name, and as a Supervisor also by surname, so that I find the right Participant at the bar.                                                                                                                  | High     | Open   |
 | FR-060 | Show Available Balance | As a Member, I want to see the selected Participant with their Available Balance, and the Family Wallet balance when linked, so that I know what they can spend. | High | Open |
 | FR-061 | Show Products By Category | As a Member, I want to see the active Products of the active Categories grouped by Category with price and any Purchase Rule, and no Product of an inactive Category, so that I do not have to interpret hidden rules. | High | Open |
 | FR-062 | Select Products And Quantities     | As a Member, I want to select one or more Products and change quantities within the configured limits so that I can register everything a Participant buys in one Sale.                                                              | High     | Open   |
@@ -186,7 +186,7 @@ Groups, Rooms, Name Badges and Stock Management, and online Top-ups, are outside
 | FR-098 | Notification Centre                | As a Staff User, I want an account-wide Notification Centre, independent of the Selected Activity, in which actionable notifications stay visible until I have read and handled them, and opening one of another Activity first switches the Selected Activity when I have the needed role there, while notifications follow my current roles, so that an important decision never depends on email alone.                  | High     | Open   |
 | FR-099 | Account Emails                     | As a Staff User, I want an email when my User Account is created, invited, disabled or restored so that I always know the state of my access.                                                                           | High     | In Progress   |
 | FR-100 | Technical Problem Email            | As a Platform Host, I want an email when a technical error or problem occurs, such as a failed Anonymisation run, so that I can react before users are affected.                              | High     | Open   |
-| FR-101 | Notification Recipients By Role | As a Primary Supervisor, I want general Activity emails and retention warnings sent to me, or to every Platform Host when a Cancelled Activity has no Primary Supervisor, while an Assistant Supervisor receives only action-required notifications for their permissions, except the Extension confirmation, which goes to the Supervisor who used it, the Primary Supervisor and every Platform Host (FR-093, FR-094), so that nobody gets messages they cannot act on. | Medium | Open |
+| FR-101 | Notification Recipients By Role | As a Primary Supervisor, I want general Activity emails and retention warnings sent to me, or to every Platform Host when a Cancelled Activity has no Primary Supervisor, while an Assistant Supervisor receives only action-required notifications for their permissions, except the notification of their own appointment (UC-019 BR-003) and the Extension confirmation, which goes to the Supervisor who used it, the Primary Supervisor and every Platform Host (FR-093, FR-094), so that nobody gets messages they cannot act on. | Medium | Open |
 
 ## Non-Functional Requirements
 
@@ -421,3 +421,38 @@ them.
 | OQ-190   | Public website pages           | FR-122                                             |
 | OQ-191   | Public website for search      | FR-122                                             |
 | OQ-192   | Typing in a live search        | NFR-025                                            |
+| OQ-110   | Restarting the Platform Bootstrap | FR-119                                             |
+| OQ-111   | Existing account at bootstrap  | FR-119, FR-018                                     |
+| OQ-112   | Invitation bounced later       | FR-018, FR-099                                     |
+| OQ-162   | Notification switch rule owner | FR-098                                             |
+| OQ-163   | Browser support is system-wide | C-008                                              |
+| OQ-164   | Selector behind the menu button | FR-029                                             |
+| OQ-165   | Comment in migration V003      | FR-020                                             |
+| OQ-168   | UC-003 texts                   | FR-008, C-012                                      |
+| OQ-169   | UC-002 texts                   | FR-004, C-012                                      |
+| OQ-170   | Decision email text            | FR-007, NFR-009, C-012                             |
+| OQ-171   | Requester with a User Account  | FR-007                                             |
+| OQ-172   | Decision email not sent        | FR-007                                             |
+| OQ-181   | UC-004 texts                   | FR-009, C-012                                      |
+| OQ-182   | Appointment email text         | FR-009, NFR-009, C-012                             |
+| OQ-183   | Appointment email not sent     | FR-009                                             |
+| OQ-184   | Appointing the same person     | FR-009                                             |
+| OQ-187   | New password rule              | FR-124, FR-023, NFR-012                            |
+| OQ-188   | Email confirmation link        | FR-124                                             |
+| OQ-189   | Own account texts              | FR-124, C-012                                      |
+| OQ-193   | Assistant Supervisor appointment notice | FR-033, FR-101                                     |
+| OQ-194   | Completion is a sign-in        | FR-018, FR-020                                     |
+| OQ-195   | Family Wallet size             | FR-054                                             |
+| OQ-196   | Open Reservations block removal | FR-055                                             |
+| OQ-197   | Entered name for an existing account | FR-036                                             |
+| OQ-198   | Overlapping activities         | FR-017, FR-036                                     |
+| OQ-199   | Supervisors register Sales     | FR-059, C-026                                      |
+| OQ-200   | Available Balance blocks a Sale | FR-063                                             |
+| OQ-201   | Combining Purchase Limits      | FR-040, FR-041                                     |
+| OQ-202   | Product limit is stricter      | FR-041                                             |
+| OQ-203   | Removing a Category with Products | FR-039                                             |
+| OQ-204   | Neutral Family Wallet name     | FR-108                                             |
+| OQ-205   | Settings after the end         | FR-011, FR-012, FR-013                             |
+| OQ-206   | Same person in an import       | FR-050                                             |
+| OQ-207   | Overdue Bar Session            | FR-082                                             |
+| OQ-208   | Supervisors request Exceptions | FR-076                                             |

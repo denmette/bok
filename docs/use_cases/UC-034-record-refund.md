@@ -13,7 +13,7 @@
 
 ## Preconditions
 
-- Supervisor is signed in.
+- Supervisor (Primary Supervisor or Assistant Supervisor, UC-019 BR-001) is signed in.
 
 ## Main Success Scenario
 

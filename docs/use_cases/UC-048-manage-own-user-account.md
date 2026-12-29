@@ -19,7 +19,7 @@
 ## Main Success Scenario
 
 1. Staff User chooses "Mijn account" in the navigation.
-2. System shows the name and email address of the User Account and its sign-in methods: the password, with or without a Second Factor, every Passkey with the date it was added, and every linked Identity Provider, each with the changes BR-001 allows.
+2. System shows, with the Dutch texts of BR-006, the name and email address of the User Account and its sign-in methods: the password, with or without a Second Factor, every Passkey with the date it was added, and every linked Identity Provider, each with the changes BR-001 allows.
 3. Staff User chooses to change the password and enters the current password, the verification code when a Second Factor is set up, and the new password twice.
 4. System checks the current password and the code (UC-046 BR-001), and that the two entries of the new password are the same and meet the password rule (BR-004).
 5. System stores the new password securely (NFR-012), records the event Password Changed in the Security Audit Log (NFR-021), sends the change notification (BR-003), and shows the account again with a confirmation (C-012).
@@ -114,7 +114,7 @@
 1. System asks for the recent confirmation of BR-002 and checks the address as UC-009 A2 does.
 2. System refuses an address another User Account uses (UC-009 BR-001), without changing anything; the use case then continues at step 2.
 3. System sends a confirmation link to the new address (BR-005) and shows that the address changes once the link is opened.
-4. The Staff User opens the link; System changes the email address, records the event Email Changed, and sends the change notification to the previous address (BR-003).
+4. The Staff User opens the link; System checks it (BR-005), changes the email address, records the event Email Changed, and sends the change notification to the previous address (BR-003).
 5. Use case ends.
 
 ### A11: Recent Confirmation Not Given
@@ -124,6 +124,14 @@
 
 1. System changes nothing.
 2. Use case continues at step 2.
+
+### A12: Confirmation Link Not Valid
+
+**Trigger:** The confirmation link of a new email address is opened after 24 hours or a second time, or another User Account took the address in the meantime (step 3)  
+**Flow:**
+
+1. System keeps the email address, records no event, sends no change notification, and shows why (BR-005).
+2. Use case ends.
 
 ## Postconditions
 
@@ -136,7 +144,7 @@
 
 - No sign-in method or email address changes without the current password and code, or the recent confirmation of BR-002.
 - A User Account never loses its last sign-in method, and a User Account with the Platform Host role never loses the Second Factor of its password.
-- The email address never changes without the confirmation link opened from the new address.
+- The email address never changes without a valid confirmation link opened from the new address (BR-005).
 
 ## Business Rules
 
@@ -154,8 +162,12 @@ Every change of a sign-in method or of the email address sends an email to the a
 
 ### BR-004: Password Rule
 
-A new password differs from the current one and has at least 12 characters (OQ-187).
+A new password has at least 12 characters and differs from the current password of the User Account, when it has one. The same rule applies to the password chosen when completing a User Account (UC-010) and when resetting a password (UC-012).
 
 ### BR-005: Email Confirmation Link
 
-The confirmation link of a new email address is single-use and valid for 24 hours (OQ-188). When it is opened, System checks UC-009 BR-001 again: an address another User Account took in the meantime is refused and nothing changes.
+The confirmation link of a new email address is single-use and valid for 24 hours after it is sent. Only once it is opened does the change notification go to the previous address (BR-003). When it is opened, System checks UC-009 BR-001 again: an address another User Account took in the meantime is refused and nothing changes.
+
+### BR-006: Dutch Texts
+
+The labels, messages and the change notification email of this use case are in Dutch (C-012) and follow the texts of UC-046 and of the notification of UC-011 BR-007.

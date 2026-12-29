@@ -544,8 +544,8 @@ The digital record of real money held for one Participant (Individual Wallet) or
 
 - A Family Wallet has family_id and name; an Individual Wallet has neither.
 - An Individual Wallet is referenced by exactly one PARTICIPANT.individual_wallet_id of the same Activity and never has a FAMILY_WALLET_MEMBERSHIP.
-- A Family Wallet has at least one FAMILY_WALLET_MEMBERSHIP: it is created together with its first memberships, and removed only with balance 0.00, no Reservation and no financial entry (UC-024 BR-002).
-- When a Participant linked to a Family Wallet is removed or erased, the Family Wallet's name is replaced by a neutral name that does not identify that Participant (UC-023 BR-003).
+- A Family Wallet has at least one FAMILY_WALLET_MEMBERSHIP: it is created together with the memberships of at least two Participants, keeps them while at least one stays linked, and is removed only with balance 0.00, no open Reservation and no financial entry; a released Reservation on it then keeps its amount and its wallet_id is emptied (UC-024 BR-002).
+- When a Participant linked to a Family Wallet is removed or erased, a Family Wallet that stays with other Participants is renamed "Gezinsportemonnee <n>", with n a number that makes the name unique among the Family Wallets of the Activity; a Supervisor may rename it afterwards (UC-023 BR-003, UC-024 A10).
 - A Wallet's financial entries are its TOP_UP, SALE_PAYMENT, REFUND and CORRECTION_PAYMENT rows; Reservations are named separately (UC-024 BR-002).
 - Every Wallet starts with balance 0.00; balance always equals the sum given in "Wallet Balance And Money".
 
@@ -567,7 +567,7 @@ A person taking part in one Activity, without a User Account.
 #### Constraints
 
 - No exact duplicate: activity_id, first_name and surname ignoring upper and lower case, and date_of_birth are unique together where date_of_birth is set (UC-022 BR-003).
-- date_of_birth is not after today; it is empty only for a Participant created by an import (UC-023 BR-001), and such a Participant cannot buy (UC-023 BR-002).
+- date_of_birth is not after today; it is empty only for a Participant created by an import (UC-023 BR-001), and such a Participant cannot buy (UC-023 BR-002); a change never empties a set date_of_birth (UC-023 BR-001).
 - A Participant is stored no earlier than 14 days before planned_start_date of its Activity (C-016).
 - individual_wallet_id refers to a Wallet of type Individual of the same Activity; Participant and Individual Wallet are created in one operation.
 - A Participant is linked to a Family only while it is a member of no other Family (UC-023 A12).
@@ -590,7 +590,7 @@ The link of a Participant to the Family Wallet they share, separate from the Fam
 - A Participant has at most one membership (participant_id is unique), so it is linked to at most one Family Wallet (UC-024 BR-001).
 - wallet_id refers to a Wallet of type Family, and the Participant's family_id equals the Wallet's family_id (UC-024 BR-003).
 - A membership is not removed while its Participant has a Waiting Approval Request with an open Reservation on the Family Wallet (UC-024 BR-005).
-- The last membership of a Family Wallet is removed only together with the Family Wallet, and only while it has balance 0.00, no Reservation and no financial entry (UC-024 BR-002).
+- The last membership of a Family Wallet is removed only together with the Family Wallet, and only while it has balance 0.00, no open Reservation and no financial entry; a released Reservation does not block it (UC-024 BR-002).
 
 ## Bar And Money
 
@@ -629,7 +629,8 @@ Real money received and verified by a Supervisor, added as balance to a Wallet.
 
 #### Constraints
 
-- amount is greater than 0.00 (UC-025 BR-003).
+- amount is greater than 0.00 and at most 99,999,999.99, with at most 2 decimals, and the Wallet balance after the Top-up is at most 99,999,999.99 (UC-025 BR-003).
+- note has at most 500 characters (UC-025 BR-002).
 - A Top-up is recorded only while its Activity is Active (UC-025 BR-001).
 
 ### SALE
@@ -651,7 +652,7 @@ The recorded purchase of Products by a Participant, paid from one or two Wallets
 #### Constraints
 
 - total equals the sum of line_total of its SALE_LINE rows and the sum of amount of its SALE_PAYMENT rows.
-- A Sale is recorded only while its Activity is Active, its Participant has a date of birth and its Participant's Individual Wallet balance is 0.00 or more (UC-028 BR-005, BR-008; UC-023 BR-002).
+- A Sale is recorded only while its Activity is Active, its Participant has a date of birth and the Available Balance of its Participant's Individual Wallet is 0.00 or more (UC-028 BR-005, BR-008; UC-023 BR-002).
 - participant_age is calculated from the date of birth and the date of recorded_at in the Activity's time zone (UC-028 BR-002).
 - The deciding Supervisor of a Sale from an approved request is APPROVAL_REQUEST.decided_by_id (UC-031 BR-005).
 
@@ -719,7 +720,7 @@ A blocked Product of a Sale submitted to a Supervisor for a decision; when appro
 
 - At most one request per participant_id and product_id has status Waiting (unique where status is Waiting) (UC-030 BR-003).
 - quantity is at least 1 and amount is 0.00 or more.
-- A request is created only while its Activity is Active and its Participant's Individual Wallet balance is 0.00 or more, and its Reservations cover amount (UC-030 step 5, A4, A5).
+- A request is created only while its Activity is Active and the Available Balance of its Participant's Individual Wallet is 0.00 or more, and its Reservations cover amount (UC-030 step 5, A4, A5).
 - decided_at is set exactly when status is not Waiting; decision_reason is set when status is Approved or Rejected (UC-031 BR-001).
 - When the Participant is removed or erased, explanation and decision_reason are replaced by a neutral text, so that a set reason stays set (UC-023 A3).
 - A request is approved only while the Participant's Individual Wallet is not negative; otherwise it is rejected (UC-031 A5).
@@ -741,7 +742,7 @@ An amount set aside in a Wallet for a waiting Approval Request.
 
 - approval_request_id and wallet_id are unique together; an Approval Request has at most two Reservations, on the Individual Wallet and, after explicit confirmation, on the Family Wallet (UC-030 A2).
 - amount is greater than 0.00, and the amounts of an Approval Request's Reservations add up to its amount; a request of 0.00 has no Reservation.
-- A Reservation on a Family Wallet exists only while the Participant has a FAMILY_WALLET_MEMBERSHIP of that Wallet (UC-024 BR-005).
+- An open Reservation on a Family Wallet exists only while the Participant has a FAMILY_WALLET_MEMBERSHIP of that Wallet (UC-024 BR-005); a released Reservation stays when the membership or the Family Wallet is removed.
 - A Reservation is open while released_at is empty, which is exactly while its Approval Request is Waiting; it is released in the same operation that approves, rejects or cancels the request.
 
 ### REFUND
@@ -1056,7 +1057,8 @@ Deleted is final.
 - The last active Platform Host cannot be disabled, lose the role, delete the account or be erased (UC-013 BR-002,
   UC-042 A2, UC-041 A4).
 - Assistant Supervisor: the same operational and financial permissions as the Primary Supervisor, except appointing
-  an Assistant Supervisor, cancelling or interrupting the Activity and receiving retention warnings (UC-019 BR-001,
+  an Assistant Supervisor, cancelling or interrupting the Activity, receiving retention warnings and receiving the
+  general Activity emails (FR-101) (UC-019 BR-001,
   UC-007 BR-001, UC-039 BR-001). Permissions are code, not data; the model stores only the role.
 - One User Account per email address: USER_ACCOUNT.email is unique on its lower-case value, and every use case that
   meets an unknown address creates at most one invited User Account for it. A Pending Assignment is matched by email

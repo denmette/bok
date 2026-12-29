@@ -6,10 +6,10 @@
 **Use Case Name:** Manage Family Wallets  
 **Primary Actor:** Supervisor  
 **Goal:** Decide which Participants share one Family Wallet, so that money brought for several family members need not be divided per child.  
-**Trigger:** Supervisor learns that money is brought for several Participants together.  
+**Trigger:** Supervisor learns that money is brought for several Participants together, or that a Family Wallet, its name or its links must change.  
 **Status:** Draft  
 
-**Requirements:** [FR-054, FR-055, FR-108, NFR-017](../requirements.md)
+**Requirements:** [FR-054, FR-055](../requirements.md)
 
 ## Preconditions
 
@@ -18,10 +18,10 @@
 
 ## Main Success Scenario
 
-1. Supervisor opens the Family Wallets of the Selected Activity.
+1. Supervisor opens the Family Wallets of the Selected Activity, which System offers only to a Supervisor of the Selected Activity and never to a Member (BR-004).
 2. System lists the Family Wallets with their linked Participants and balances.
 3. Supervisor creates a Family Wallet with a name and selects the Participants who share it.
-4. System checks that all selected Participants are linked as members of one Family and that none is linked to another Family Wallet.
+4. System checks that the name is entered and has at most 100 characters, that at least two Participants are selected (BR-002), that all selected Participants are linked as members of one Family and that none is linked to another Family Wallet.
 5. System creates the Family Wallet with balance 0.00, links the Participants and shows the Family Wallet with them at the bar.
 
 ## Alternative Flows
@@ -40,6 +40,14 @@
 **Flow:**
 
 1. System marks the Participant and states that the Family relationship is recorded first (UC-023).
+2. Use case continues at step 3.
+
+### A9: Invalid Name Or Too Few Participants
+
+**Trigger:** The name of the new Family Wallet is missing or longer than 100 characters, or fewer than two Participants are selected (step 4)  
+**Flow:**
+
+1. System marks the name with the reason, or states that a new Family Wallet is shared by at least two Participants, and creates nothing.
 2. Use case continues at step 3.
 
 ### A3: Link Another Participant
@@ -72,8 +80,8 @@
 **Trigger:** Supervisor removes the last linked Participant from a Family Wallet, or removes the Family Wallet (step 3)  
 **Flow:**
 
-1. System checks that the Family Wallet has balance 0.00, no open Reservation and no financial entries.
-2. System removes the Family Wallet and the links of its Participants.
+1. System checks that the Family Wallet has balance 0.00, no open Reservation and no financial entries; a released Reservation does not block the removal.
+2. System removes the Family Wallet and the links of its Participants; a released Reservation on it keeps its amount and loses its link to the Family Wallet.
 3. Use case ends.
 
 ### A6: Family Wallet In Use
@@ -83,6 +91,7 @@
 
 1. System refuses the removal and names the reason.
 2. Use case ends.
+
 ### A8: Reservation Still Open
 
 **Trigger:** The Participant to remove from the Family Wallet has an Approval Request waiting for decision with a Reservation on it (step 3)  
@@ -91,15 +100,25 @@
 1. System refuses the removal and names the Approval Request, which is decided (UC-031) or cancelled (UC-033) first.
 2. Use case ends.
 
+### A10: Rename A Family Wallet
+
+**Trigger:** Supervisor selects an existing Family Wallet and changes its name, for example after System gave it a neutral name when a Participant was removed (UC-023 A3) (step 3)  
+**Flow:**
+
+1. System checks that the name is entered and has at most 100 characters; when it is not, System marks the name with the reason, keeps the stored name and lets the Supervisor enter it again.
+2. System stores the new name; the balance and the links do not change.
+3. Use case ends.
+
 ## Postconditions
 
 ### Success Postconditions
 
-- The Family Wallet exists with exactly the linked Participants the Supervisor chose, or is removed without balance and financial entries.
+- The Family Wallet exists with the name and exactly the linked Participants the Supervisor chose, or is removed without balance, open Reservation and financial entries.
 
 ### Failure Postconditions
 
 - No Participant is linked to more than one Family Wallet.
+- No Family Wallet is created without a name of at most 100 characters or with fewer than two Participants.
 - No Family Wallet links Participants who are not members of one Family.
 - No Family Wallet with a balance, an open Reservation or financial entries is left without a linked Participant or removed, and no Family Wallet stays without a linked Participant.
 
@@ -107,11 +126,11 @@
 
 ### BR-001: One Family Wallet Per Participant
 
-A Participant belongs to at most one Family, is linked to at most one Family Wallet and always keeps an Individual Wallet.
+A Participant belongs to at most one Family (UC-023 BR-005), is linked to at most one Family Wallet and always keeps an Individual Wallet.
 
-### BR-002: Last Participant
+### BR-002: Participants Of A Family Wallet
 
-A Participant can be removed from a Family Wallet while at least one other Participant stays linked; the Family Wallet and its balance stay with the remaining Participants. Removing the last Participant, or the Family Wallet itself, is refused while the Family Wallet has a balance, an open Reservation or financial entries.
+A new Family Wallet is created for at least two Participants. A Participant can be removed from a Family Wallet while at least one other Participant stays linked; the Family Wallet and its balance stay with the remaining Participants. A Family Wallet with one Participant left stays. Removing the last Participant, or the Family Wallet itself, is refused while the Family Wallet has a balance, an open Reservation or financial entries; a released Reservation does not block it. Removing or erasing a linked Participant from the Activity follows UC-023 A3, UC-023 BR-003, UC-023 BR-008 and UC-041.
 
 ### BR-003: Separate From Family Relationship
 
@@ -125,6 +144,3 @@ Only a Supervisor links Participants to a Family Wallet or removes them; a Membe
 
 A Participant stays linked to a Family Wallet while an Approval Request of that Participant waits for decision with a Reservation on the Family Wallet (UC-030 A2), so that an approval never takes money from a Family Wallet the Participant no longer shares.
 
-### BR-006: Removed Participant In Family Wallet Notes
-
-When a linked Participant is removed or erased, the Family Wallet keeps its balance, and its free text and name are handled as UC-023 BR-003 and UC-023 BR-008 state: a note that may refer to the Participant is replaced only after confirmation.

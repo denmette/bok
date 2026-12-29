@@ -13,7 +13,7 @@
 
 ## Preconditions
 
-- The Staff User is signed in and is the Member who created the Approval Request or a Supervisor of its Activity.
+- The Staff User is signed in and is the Staff User who created the Approval Request or a Supervisor of its Activity.
 
 ## Main Success Scenario
 
@@ -63,4 +63,4 @@
 
 ### BR-001: Who May Cancel
 
-The Member who created the Approval Request and every Supervisor of the Activity may cancel it while it is waiting for decision; other Members may not.
+The Staff User who created the Approval Request and every Supervisor of the Activity may cancel it while it is waiting for decision; other Members may not.

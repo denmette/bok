@@ -50,9 +50,8 @@
 **Trigger:** A started Platform Bootstrap has no valid Invitation, because its Invitation expired unused or could not be sent (step 2)  
 **Flow:**
 
-1. System closes the started Platform Bootstrap without granting a role; its User Account stays in status invited without the Platform Host role.
-2. When the entered email address is the one of that User Account, System starts a new Platform Bootstrap for it, makes every earlier Invitation link of that User Account invalid (UC-043 BR-002), and continues at step 6.
-3. Otherwise the use case continues at step 3.
+1. System closes the started Platform Bootstrap without granting a role; its User Account stays in status invited without the Platform Host role (BR-002).
+2. Use case continues at step 3.
 
 ### A4: Invalid Installation Settings
 
@@ -64,11 +63,12 @@
 
 ### A5: Email Address Already Used
 
-**Trigger:** A User Account other than the one of a closed Platform Bootstrap has the email address (step 4)  
+**Trigger:** A User Account has the email address (step 4)  
 **Flow:**
 
-1. System refuses the Platform Bootstrap, changes nothing, grants no role to that User Account, and reports to the Deployment Operator that the email address belongs to an existing User Account.
-2. Use case ends.
+1. When that User Account is the one of a closed Platform Bootstrap, System starts a new Platform Bootstrap for it, makes every earlier Invitation link of that User Account invalid (UC-043 BR-002), and continues at step 6 (BR-002).
+2. Otherwise System refuses the Platform Bootstrap, creates no User Account, starts no Platform Bootstrap, grants no role to that User Account, and reports to the Deployment Operator that the email address belongs to an existing User Account.
+3. Use case ends.
 
 ### A6: Invitation Not Sent
 
@@ -84,7 +84,7 @@
 
 - A User Account in status invited exists for the email address, without the Platform Host role.
 - One started Platform Bootstrap exists for that User Account, and an Invitation was sent to its email address.
-- The creation of the User Account is recorded in the Security Audit Log.
+- The creation of a new User Account is recorded in the Security Audit Log.
 - The Platform Host role is granted, the Platform Bootstrap completed and its completion recorded in the Security Audit Log only when the person completes the Invitation (UC-010).
 
 ### Failure Postconditions
@@ -92,6 +92,7 @@
 - No User Account receives the Platform Host role through this use case before the Invitation is completed.
 - No second Platform Bootstrap is completed, and none starts while the platform has a Platform Host.
 - No second User Account exists for the same email address.
+- A User Account that existed before the start is invited again only when it is the one of a closed Platform Bootstrap.
 
 ## Business Rules
 
@@ -101,7 +102,7 @@ The Platform Bootstrap is available only while no User Account has the Platform 
 
 ### BR-002: One Time Only
 
-The platform completes at most one Platform Bootstrap in its life. While a started Platform Bootstrap has a valid Invitation, no other one starts. The Platform Bootstrap is started only from the installation settings at start-up; no screen, link or other entry point of the application starts it or creates a Platform Host.
+The platform completes at most one Platform Bootstrap in its life. While a started Platform Bootstrap has a valid Invitation, no other one starts. The Platform Bootstrap is started only from the installation settings at start-up; no screen, link or other entry point of the application starts it or creates a Platform Host. A started Platform Bootstrap whose Invitation expired unused or could not be sent is closed by the next start, which sends a new Invitation, to the User Account of a closed Platform Bootstrap or to a new email address. The Platform Bootstrap never invites an existing User Account other than the one of a closed Platform Bootstrap.
 
 ### BR-003: Role After Completion
 

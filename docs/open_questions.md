@@ -1072,7 +1072,7 @@ Only notes on the Individual Wallet were covered; a Family Wallet note could sti
 
 **Answer:** Family Wallet notes that identify the Participant are anonymised or replaced by a neutral text, as are Top-up and Refund notes, Correction explanations and Approval Request explanations or reasons linked to the Participant. Amounts, dates, Products and the Family Wallet balance stay unchanged, and notes or data of other Participants are not removed.  
 **Answered by:** Maarten Casteels, 2026-12-28  
-**Resolved in:** UC-023 A3, UC-023 BR-003, UC-024 BR-006, UC-041 step 5, NFR-017, Entity: WALLET; refined by OQ-093, which replaces a Family Wallet note only after confirmation  
+**Resolved in:** UC-023 A3, UC-023 BR-003, UC-024 BR-002, UC-041 step 5, NFR-017, Entity: WALLET; refined by OQ-093, which replaces a Family Wallet note only after confirmation  
 
 ## OQ-083: Do Sales of a removed Participant count in the Age Band trends and the Minimum Group Size?
 
@@ -1191,7 +1191,7 @@ The specification replaced Family Wallet notes that name the Participant without
 
 **Answer:** System suggests possible matches using the Participant's first name or surname; the match is a suggestion only, never proof. The Supervisor confirms which notes refer to the Participant, only confirmed notes are replaced by a neutral text, and no note is changed without confirmation. Unrelated notes, amounts, dates and Products stay unchanged.  
 **Answered by:** Maarten Casteels, 2026-12-28  
-**Resolved in:** UC-023 A3, UC-023 BR-008, UC-024 BR-006, UC-041 step 3, NFR-017, Glossary: Possible Note Match, Entity: CORRECTION  
+**Resolved in:** UC-023 A3, UC-023 BR-008, UC-024 BR-002, UC-041 step 3, NFR-017, Glossary: Possible Note Match, Entity: CORRECTION  
 
 ## OQ-094: How does the automatic Family Wallet note matching work?
 
@@ -1256,7 +1256,7 @@ With an account-wide Notification Centre, a Staff User could open an actionable 
 
 **Answer:** The Selected Activity switches to Activity B before the task is shown or performed, Activity-B operational data is shown only then, and the action is allowed only with the required role in Activity B; the notification is handled by the existing rules. Without a suitable role, the notification is acknowledgement-only and does not switch the Activity. action_required is true for notifications that require a permitted action and false for acknowledgement-only ones; technical notifications follow whether the recipient can perform a meaningful action, and failed or delayed Anonymisation notifications state whether acknowledgement or action is required.  
 **Answered by:** Maarten Casteels, 2026-12-28  
-**Resolved in:** UC-040 step 4, UC-040 A1, UC-040 A4, UC-040 BR-005, UC-040 BR-006, UC-016 BR-003, UC-037 A1, UC-039 A2, FR-098, Glossary: Notification Centre, Glossary: Selected Activity, Entity: NOTIFICATION  
+**Resolved in:** UC-040 step 4, UC-040 A1, UC-040 A4, UC-040 BR-005, UC-040 BR-006, UC-037 A1, UC-039 A2, FR-098, Glossary: Notification Centre, Glossary: Selected Activity, Entity: NOTIFICATION  
 
 ## OQ-099: What happens to notifications when a User Account loses a role, is disabled or is deleted?
 
@@ -1406,31 +1406,42 @@ No use case created the first Platform Host (OQ-105), and only a Platform Host c
 **Element:** UC-000 A3  
 **Raised by:** /use-case-spec, 2026-12-28  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Resolved  
 **Assumed:** Yes: a started Platform Bootstrap without a valid Invitation is closed, and a new start sends a new Invitation, to the same User Account or to a new email address.  
 
 The decision refuses repeated attempts, but no Platform Host exists to resend an expired Invitation (UC-043), so without a new start the installation would stay without a Platform Host.
+
+**Answer:** Yes: a started Platform Bootstrap without a valid Invitation is closed, and a new start sends a new Invitation, to the same User Account or to a new email address.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-000 A3, UC-000 BR-002
 
 ## OQ-111: Does the Platform Bootstrap refuse an email address that already has a User Account?
 
 **Element:** UC-000 A5  
 **Raised by:** /use-case-spec, 2026-12-28  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Resolved  
 **Assumed:** Yes: the Platform Bootstrap never grants the role to an existing User Account other than the one of its own earlier, closed start.  
 
 A new installation normally has no User Accounts; an existing one could belong to someone else, and granting it the role without a new Invitation would skip the account verification.
+
+**Answer:** Yes: the Platform Bootstrap never grants the role to an existing User Account other than the one of its own earlier, closed start.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-000 A5, UC-000 BR-002
 
 ## OQ-112: Does UC-009 A3 also cover an Invitation that bounces later?
 
 **Element:** UC-009 A3  
 **Raised by:** /use-case-spec, 2026-12-28  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Resolved  
 **Assumed:** No: A3 covers only an Invitation the Email Service does not accept when System hands it over; a later report that the address is unreachable is not part of UC-009.  
 
 A3 named both "cannot deliver" and "could not be sent". Only the Platform Host's current screen can show the A3 message, so a bounce reported later would need another way to reach a Platform Host.
 
+**Answer:** No: A3 covers only an Invitation the Email Service does not accept when System hands it over; a later report that the address is unreachable is not part of UC-009.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-009 A3
 
 ## OQ-113: How does the operational application choose between Dutch and English?
 
@@ -2090,36 +2101,52 @@ The texts of UC-009 and UC-011 say "gebruikersaccount", while the texts of UC-04
 **Element:** UC-016  
 **Raised by:** /use-case-coverage, 2026-12-29  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Resolved  
 
 OQ-098 says it was resolved in UC-016 BR-003, but UC-016 has only BR-001 and BR-002; the answer of OQ-098 (opening a notification of another Activity switches the Selected Activity first) is written in UC-040. Either UC-016 gains a rule that a switch can also come from opening a notification (UC-040 step 4), or the reference in OQ-098 is a slip and UC-040 alone holds the rule. Recommended: UC-040 alone holds it, and UC-016 stays as it is, because UC-016 describes the switch the Staff User makes in the selector.
+
+**Answer:** UC-040 alone holds it, and UC-016 stays as it is, because UC-016 describes the switch the Staff User makes in the selector.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-040 step 4
 
 ## OQ-163: Does UC-011 link the browser support constraint C-008?
 
 **Element:** UC-011  
 **Raised by:** /use-case-coverage, 2026-12-29  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Resolved  
 
 UC-011 links C-008 on its Requirements line, but browser support holds for the whole user interface and no step of UC-011 realizes it; the device table of BR-007 names browsers for the sign-in notification, which is a rule of its own. Recommended: UC-011 stops linking C-008, and C-008 is treated as system-wide, verified by the browser tests of the test cases.
+
+**Answer:** UC-011 stops linking C-008, and C-008 is treated as system-wide, verified by the browser tests of the test cases.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-011
 
 ## OQ-164: Is the Activity selector behind the menu button on a narrow screen "always visible" (FR-029)?
 
 **Element:** UC-016 step 1  
 **Raised by:** /use-case-coverage, 2026-12-29  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Resolved  
 
 On a screen narrower than 760 pixels the side navigation, with the Activity selector, folds behind the menu button of the top bar, following the design system, so switching takes one tap more. Recommended: this counts as always visible, because the selector is reachable from every screen in one tap and the top bar always shows the menu; the alternative is a second, compact selector in the top bar.
+
+**Answer:** this counts as always visible, because the selector is reachable from every screen in one tap and the top bar always shows the menu; the alternative is a second, compact selector in the top bar.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-016 step 1
 
 ## OQ-165: Does the comment above the dropped constraint in migration V003 stay?
 
 **Element:** UC-011 BR-001  
 **Raised by:** /use-case-coverage, 2026-12-29  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Resolved  
 
 Migration V003 carries the marker "UC-011 BR-001: A password always comes with a second factor." above a constraint that V004 dropped when BR-001 changed; a committed migration is never edited. Recommended: the comment stays as history, since the database already follows the current rule through V004.
+
+**Answer:** the comment stays as history, since the database already follows the current rule through V004.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-011 BR-001
 
 ## OQ-166: Are several units of one Product allowed in one Sale of a new Activity?
 
@@ -2152,45 +2179,65 @@ UC-002 step 6 and UC-003 step 5 create an Activity, which needs an End-of-Activi
 **Element:** UC-003 step 2  
 **Raised by:** /use-case-implement, 2026-12-29  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Resolved  
 
 UC-003 gives no texts, while C-012 asks for Dutch ones. Recommended, and built until answered: the title and button "Activiteit aanmaken"; the labels of UC-001 ("Naam van de activiteit", "Geplande startdatum", "Geplande einddatum", "Locatie"); the messages of UC-001 A2 for a missing, too long or invalid detail (UC-003 BR-001 takes over UC-001 BR-002); and after step 5 "Activiteit <naam> aangemaakt in status Voorbereiding."
+
+**Answer:** the title and button "Activiteit aanmaken"; the labels of UC-001 ("Naam van de activiteit", "Geplande startdatum", "Geplande einddatum", "Locatie"); the messages of UC-001 A2 for a missing, too long or invalid detail (UC-003 BR-001 takes over UC-001 BR-002); and after step 5 "Activiteit <naam> aangemaakt in status Voorbereiding.".  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-003 step 2, UC-003 step 3, UC-003 step 5, UC-003 A1
 
 ## OQ-169: Which Dutch texts does UC-002 show?
 
 **Element:** UC-002 step 2  
 **Raised by:** /use-case-implement, 2026-12-29  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Resolved  
 
 UC-002 gives no texts, while C-012 asks for Dutch ones. Recommended, and built until answered: the title "Aanvragen van activiteiten"; the columns "Ingediend op", "Activiteit", "Periode" and "Locatie"; the details with the labels of UC-001; the field "Toelichting" and the choices "Goedkeuren" and "Afwijzen"; "Er wacht geen aanvraag op een beslissing." for A3; "Geef een toelichting" for A2 and "De toelichting is maximaal 1000 tekens" for a longer one; "Aanvraag goedgekeurd. De activiteit <naam> is aangemaakt in status Voorbereiding." and "Aanvraag afgewezen." after the decision; and "Deze aanvraag is al beslist." when another Platform Host decided it first (BR-003).
+
+**Answer:** the title "Aanvragen van activiteiten"; the columns "Ingediend op", "Activiteit", "Periode" and "Locatie"; the details with the labels of UC-001; the field "Toelichting" and the choices "Goedkeuren" and "Afwijzen"; "Er wacht geen aanvraag op een beslissing." for A3; "Geef een toelichting" for A2 and "De toelichting is maximaal 1000 tekens" for a longer one; "Aanvraag goedgekeurd. De activiteit <naam> is aangemaakt in status Voorbereiding." and "Aanvraag afgewezen." after the decision; and "Deze aanvraag is al beslist." when another Platform Host decided it first (BR-003).  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-002 step 2, UC-002 step 4, UC-002 A1, UC-002 A2, UC-002 A3, UC-002 BR-003
 
 ## OQ-170: What do the decision email and notification of UC-002 say?
 
 **Element:** UC-002 step 7  
 **Raised by:** /use-case-implement, 2026-12-29  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Resolved  
 
 UC-002 step 7 and A1 send the decision with its explanation, but give no text; C-012 and NFR-009 ask for a Dutch text that names what happened, the Activity and whether action is required. Recommended, and built until answered: the subject "Je aanvraag voor <activiteit> is goedgekeurd" or "Je aanvraag voor <activiteit> is afgewezen"; the text "Hallo, de Platform Host heeft je aanvraag voor de activiteit <activiteit> goedgekeurd. Je hoeft niets te doen." (with "afgewezen" for a rejection), followed by "Toelichting:" and the explanation on lines of their own; and as the notification the same sentence without the greeting, followed by "Toelichting: <toelichting>", shortened with "…" to the 500 characters a notification holds (Entity: NOTIFICATION.message), since the explanation may have 1000.
+
+**Answer:** the subject "Je aanvraag voor <activiteit> is goedgekeurd" or "Je aanvraag voor <activiteit> is afgewezen"; the text "Hallo, de Platform Host heeft je aanvraag voor de activiteit <activiteit> goedgekeurd. Je hoeft niets te doen." (with "afgewezen" for a rejection), followed by "Toelichting:" and the explanation on lines of their own; and as the notification the same sentence without the greeting, followed by "Toelichting: <toelichting>", shortened with "…" to the 500 characters a notification holds (Entity: NOTIFICATION.message), since the explanation may have 1000.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-002 BR-004
 
 ## OQ-171: When does the Requester of a request have a User Account?
 
 **Element:** UC-002 step 7  
 **Raised by:** /use-case-implement, 2026-12-29  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Resolved  
 
 Step 7 adds the decision to the Notification Centre "when the Requester has a User Account". It can mean a request submitted in the application (requester_id is set), or also a public request whose contact email address belongs to a User Account. Recommended: only a request submitted in the application, because the contact email address of a public request was confirmed by whoever filled in the form, not by the User Account; built that way until answered.
+
+**Answer:** only a request submitted in the application, because the contact email address of a public request was confirmed by whoever filled in the form, not by the User Account; built that way until answered.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-002 step 7, UC-002 BR-005
 
 ## OQ-172: What happens when the Email Service does not accept the decision email?
 
 **Element:** UC-002 step 7  
 **Raised by:** /use-case-implement, 2026-12-29  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Resolved  
 
 UC-002 has no flow for a decision email that is not accepted, while UC-001 A4 and UC-009 A3 have one for their emails. Recommended, and built until answered: the decision and the Activity stay, because the Activity may already be needed, and the Platform Host sees "De beslissing is opgeslagen, maar de e-mail aan <e-mailadres> kon niet verstuurd worden. Laat het de aanvrager zelf weten."
+
+**Answer:** the decision and the Activity stay, because the Activity may already be needed, and the Platform Host sees "De beslissing is opgeslagen, maar de e-mail aan <e-mailadres> kon niet verstuurd worden. Laat het de aanvrager zelf weten.".  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-002 A4
 
 ## OQ-173: At which addresses do the public website and the operational application live?
 
@@ -2301,44 +2348,60 @@ The product owner runs a consent banner on another site and asked whether the pl
 **Element:** UC-004 step 2  
 **Raised by:** /use-case-implement, 2026-12-29  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Resolved  
 
 The use case names what the Platform Host chooses and what happens, but no labels or result messages.
 
 Recommended: the navigation item and title "Hoofdleiding aanstellen"; the field "Activiteit" with the Activities in status Preparation, Active, Completed or Interrupted; for A4 "Huidige hoofdleiding: <naam> (<e-mailadres>)" and the required choice "Wat blijft <naam>?" with "Leiding van de activiteit" and "Geen toegang meer tot de activiteit", without a default; the search field "Zoek een account op naam of e-mailadres" with the columns Naam, E-mailadres and Status (Uitgenodigd, Actief, Uitgeschakeld), where choosing a row fills "Naam" and "E-mailadres"; the button "Aanstellen"; for "Naam" and "E-mailadres" the field messages of UC-009, so A5 shows "Geef een geldig e-mailadres in"; and as result "<naam> is nu hoofdleiding van <activiteit>." (step 5, A6, A8), "<naam> heeft een uitnodiging gekregen en wordt hoofdleiding van <activiteit> zodra het account klaar is." (A1, A2, A7 invited), and "Het account van <naam> is uitgeschakeld. <naam> wordt hoofdleiding van <activiteit> zodra het account hersteld is; dan krijgt <naam> bericht." (A3, A7 disabled).
+
+**Answer:** the navigation item and title "Hoofdleiding aanstellen"; the field "Activiteit" with the Activities in status Preparation, Active, Completed or Interrupted; for A4 "Huidige hoofdleiding: <naam> (<e-mailadres>)" and the required choice "Wat blijft <naam>?" with "Leiding van de activiteit" and "Geen toegang meer tot de activiteit", without a default; the search field "Zoek een account op naam of e-mailadres" with the columns Naam, E-mailadres and Status (Uitgenodigd, Actief, Uitgeschakeld), where choosing a row fills "Naam" and "E-mailadres"; the button "Aanstellen"; for "Naam" and "E-mailadres" the field messages of UC-009, so A5 shows "Geef een geldig e-mailadres in"; and as result "<naam> is nu hoofdleiding van <activiteit>." (step 5, A6, A8), "<naam> heeft een uitnodiging gekregen en wordt hoofdleiding van <activiteit> zodra het account klaar is." (A1, A2, A7 invited), and "Het account van <naam> is uitgeschakeld. <naam> wordt hoofdleiding van <activiteit> zodra het account hersteld is; dan krijgt <naam> bericht." (A3, A7 disabled).  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-004 step 1, UC-004 step 2, UC-004 A4, UC-004 step 7
 
 ## OQ-182: What do the email and notification of UC-004 say?
 
 **Element:** UC-004 step 6  
 **Raised by:** /use-case-implement, 2026-12-29  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Resolved  
 
 Step 6, the Invitations of A1, A2 and A7, and the Platform-Level Notification of A3 must name the Activity, but their texts are not given.
 
 Recommended: the notification "Je bent nu hoofdleiding van <activiteit>."; the email with subject "Je bent hoofdleiding van <activiteit>" and text "Dag <naam>, je bent nu hoofdleiding van <activiteit> op Bar op Kamp. Meld je aan via <link> om de activiteit voor te bereiden."; the Invitation with subject "Uitnodiging: hoofdleiding van <activiteit>" and the text of the UC-009 Invitation with "Je wordt hoofdleiding van <activiteit>." after its first sentence; and the Platform-Level Notification "<naam> wordt hoofdleiding van <activiteit> zodra het uitgeschakelde account hersteld is.".
+
+**Answer:** the notification "Je bent nu hoofdleiding van <activiteit>."; the email with subject "Je bent hoofdleiding van <activiteit>" and text "Dag <naam>, je bent nu hoofdleiding van <activiteit> op Bar op Kamp. Meld je aan via <link> om de activiteit voor te bereiden."; the Invitation with subject "Uitnodiging: hoofdleiding van <activiteit>" and the text of the UC-009 Invitation with "Je wordt hoofdleiding van <activiteit>." after its first sentence; and the Platform-Level Notification "<naam> wordt hoofdleiding van <activiteit> zodra het uitgeschakelde account hersteld is.".  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-004 step 6, UC-004 BR-008
 
 ## OQ-183: What happens when the Email Service refuses an email of UC-004?
 
 **Element:** UC-004 step 6  
 **Raised by:** /use-case-implement, 2026-12-29  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Resolved  
 
 The use case has no flow for a refused email in step 6, A1, A2 or A7.
 
 Recommended: as in UC-009 A3 and OQ-172, the appointment or Pending Assignment is kept; a refused Invitation is not recorded and the earlier Invitation links stay as they were, so the Platform Host can resend it (UC-043); the result message adds "De e-mail kon niet verstuurd worden; probeer het later opnieuw.".
+
+**Answer:** as in UC-009 A3 and OQ-172, the appointment or Pending Assignment is kept; a refused Invitation is not recorded and the earlier Invitation links stay as they were, so the Platform Host can resend it (UC-043); the result message adds "De e-mail kon niet verstuurd worden; probeer het later opnieuw.".  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-004 A9
 
 ## OQ-184: What happens when the Platform Host appoints the person who already is the Primary Supervisor?
 
 **Element:** UC-004 step 4  
 **Raised by:** /use-case-implement, 2026-12-29  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Resolved  
 
 A4 replaces the current Primary Supervisor, but the use case does not say what happens when the same User Account is chosen again.
 
 Recommended: nothing changes, no email is sent, and the screen states "<naam> is al hoofdleiding van <activiteit>.".
+
+**Answer:** nothing changes, no email is sent, and the screen states "<naam> is al hoofdleiding van <activiteit>.".  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-004 A10
 
 ## OQ-185: Does the responsive layout of NFR-007 cover the public website?
 
@@ -2371,33 +2434,45 @@ No requirement or use case let a signed-in Staff User change the password, repla
 **Element:** UC-048 BR-004  
 **Raised by:** /use-case-spec, 2026-12-29  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Resolved  
 
 No requirement or use case states a password rule; UC-010 and UC-012 choose a password without one.
 
 Recommended: at least 12 characters and different from the current password, the same rule for UC-010 and UC-012.
+
+**Answer:** at least 12 characters and different from the current password, the same rule for UC-010 and UC-012.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-048 BR-004, UC-010 A2, UC-012 A3
 
 ## OQ-188: How long is the confirmation link of a new email address valid, and who is told?
 
 **Element:** UC-048 BR-005  
 **Raised by:** /use-case-spec, 2026-12-29  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Resolved  
 
 The answer of OQ-186 confirms a new email address through a link, but gives no validity and does not say who hears of the change.
 
 Recommended: single-use, valid for 24 hours; once opened, the change notification goes to the previous address.
+
+**Answer:** single-use, valid for 24 hours; once opened, the change notification goes to the previous address.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-048 BR-005, UC-048 A12
 
 ## OQ-189: Which Dutch texts does UC-048 show?
 
 **Element:** UC-048 step 2  
 **Raised by:** /use-case-spec, 2026-12-29  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Resolved  
 
 Only the menu entry "Mijn account" is given; the labels, messages and the change notification email have no text yet.
 
 Recommended: the texts follow UC-046 and UC-011 BR-007, and are proposed with the implementation for approval.
+
+**Answer:** the texts follow UC-046 and UC-011 BR-007, and are proposed with the implementation for approval.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-048 BR-006
 
 ## OQ-190: Which pages, drawings and interactions does the public website have, and who tops up in its demo?
 
@@ -2437,3 +2512,211 @@ UC-045 BR-001 counted typing in a field that has not been left as no action, so 
 **Answer:** Typing in a search field that shows its results while the Staff User types counts as an action; typing in any other field that has not been left still does not.  
 **Answered by:** Maarten Casteels, 2026-12-29  
 **Resolved in:** UC-045 BR-001
+
+## OQ-193: Does a new Assistant Supervisor get the notification of their appointment?
+
+**Element:** UC-019 step 3  
+**Raised by:** /spec-review, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+FR-101 let an Assistant Supervisor receive only action-required notifications, while UC-019 sent an appointment notification.
+
+**Answer:** Yes: the appointment notification is an acknowledgement-only exception to FR-101.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-019 step 3, UC-019 BR-003, FR-101
+
+## OQ-194: Does completing a User Account count as a successful sign-in?
+
+**Element:** UC-010 step 7  
+**Raised by:** /spec-review, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+UC-010 signs the Staff User in after completion without saying whether the effects of a sign-in of UC-011 apply.
+
+**Answer:** Yes: the failed password sign-ins are reset, the last sign-in moment is set and the device is recorded as known, as in UC-011.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-010 step 7, UC-010 step 8
+
+## OQ-195: How many Participants does a new Family Wallet need?
+
+**Element:** UC-024 step 4  
+**Raised by:** /spec-review, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+The entity model asked for at least one membership, while a Family Wallet is meant for several family members.
+
+**Answer:** At least two at creation; a Family Wallet with one Participant left stays.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-024 step 4, UC-024 A9, UC-024 BR-002, Entity: WALLET
+
+## OQ-196: Which Reservations block removing a Family Wallet?
+
+**Element:** UC-024 A5  
+**Raised by:** /spec-review, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+UC-024 spoke of an open Reservation, the entity model of any Reservation, while released Reservations stay as records.
+
+**Answer:** Only an open Reservation blocks; a released one does not.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-024 A5, UC-024 BR-002, Entity: WALLET, Entity: FAMILY_WALLET_MEMBERSHIP, Entity: RESERVATION
+
+## OQ-197: What happens to the name a Supervisor enters for a person who already has a User Account?
+
+**Element:** UC-008 step 4  
+**Raised by:** /spec-review, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+PENDING_ASSIGNMENT has no name, and an existing account could have been renamed by the entry.
+
+**Answer:** The entered name is used only to create a new invited User Account; an existing account keeps its own name.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-008 BR-006, UC-008 A1, UC-008 A4
+
+## OQ-198: Which activities count as overlapping, and is the email still sent?
+
+**Element:** UC-008 A4  
+**Raised by:** /spec-review, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+A4 skipped the email of the main flow and did not say which activities count.
+
+**Answer:** Activities in Preparation or Active with a claimed role or a Pending Assignment of the email address count, for any account state; the email is still sent.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-008 A4, UC-008 BR-005
+
+## OQ-199: May a Supervisor register Sales?
+
+**Element:** UC-028 step 1  
+**Raised by:** /spec-review, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+UC-028 named only the Member as actor while step 1 and BR-011 spoke of a Supervisor.
+
+**Answer:** Yes: Primary and Assistant Supervisors register Sales too and may also search by surname.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-028 step 1, UC-028 BR-011, FR-059
+
+## OQ-200: Which figure blocks a Participant from buying?
+
+**Element:** UC-028 A9  
+**Raised by:** /spec-review, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+A9 checked the balance, while the Available Balance can be negative after a Correction.
+
+**Answer:** A negative Available Balance blocks; a split Sale takes only a positive Available Balance of the Individual Wallet first.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-028 A9, UC-028 BR-005, UC-028 BR-006
+
+## OQ-201: How do a Category limit and a Product limit combine?
+
+**Element:** UC-021 BR-003  
+**Raised by:** /spec-review, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+The rule said the limit that allows the fewest units, without saying whether configured or remaining units are compared.
+
+**Answer:** Each limit counts the units still allowed under it; the smallest remainder wins.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-021 BR-003
+
+## OQ-202: May a Product Purchase Limit be equal to or higher than its Category limit?
+
+**Element:** UC-021 BR-008  
+**Raised by:** /spec-review, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+Such a limit never takes effect, while FR-041 calls it stricter.
+
+**Answer:** No: it must be lower and is refused otherwise.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-021 A4, UC-021 BR-008
+
+## OQ-203: Can a Category with Products be removed?
+
+**Element:** UC-021 A7  
+**Raised by:** /spec-review, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+PRODUCT.category_id is required, so the Products would be removed with it or the removal refused.
+
+**Answer:** No: its Products are removed or moved first.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-021 A7, UC-021 BR-009
+
+## OQ-204: Which neutral name does a Family Wallet get when a Participant is removed?
+
+**Element:** UC-023 BR-003  
+**Raised by:** /spec-review, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+The rule asked for a neutral name without saying which.
+
+**Answer:** "Gezinsportemonnee <n>", with a number unique among the Family Wallets of the Activity; the Supervisor may rename it.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-023 A3, UC-023 BR-003, UC-024 A10, Entity: WALLET
+
+## OQ-205: In which statuses can the settings of an Activity change, and is a save partial?
+
+**Element:** UC-005 BR-006  
+**Raised by:** /spec-review, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+A Supervisor still works in a Completed, Cancelled or Interrupted Activity, and a refused change could leave other changes stored.
+
+**Answer:** Settings change only in Preparation or Active and are shown only otherwise; a save stores all changes or none.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-005 A4, UC-005 BR-006, UC-005 BR-007
+
+## OQ-206: What happens to a possible duplicate the Supervisor judges to be the same person?
+
+**Element:** UC-022 BR-003  
+**Raised by:** /spec-review, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+Only a different person had a path; the same person had none.
+
+**Answer:** It is not imported, like an exact duplicate; the existing Participant is corrected through UC-023 when needed.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-022 A3, UC-022 BR-003
+
+## OQ-207: What does a Sale or Approval Request do when the open Bar Session is overdue?
+
+**Element:** UC-028 step 11  
+**Raised by:** /spec-review, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+A Bar Session whose duration has passed counts as closed (UC-029 BR-001), but a failed close leaves it open in the records, and an Activity has at most one open Bar Session.
+
+**Answer:** It first closes the overdue Bar Session as UC-029 steps 2 to 4 do, in a transaction of its own, and then starts a new one.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-028 step 11, UC-028 A5, UC-028 BR-007, UC-030 step 6, UC-030 BR-007, UC-031 A3, UC-031 BR-002
+
+## OQ-208: May a Supervisor request a Purchase Exception?
+
+**Element:** UC-030  
+**Raised by:** /spec-review, 2026-12-29  
+**Blocking:** No  
+**Status:** Resolved  
+
+Supervisors register Sales (OQ-199), so a Purchase Rule can block a Product in their Sale too.
+
+**Answer:** Yes: Supervisor is a primary actor of UC-030 next to Member.  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-030, UC-031 step 2

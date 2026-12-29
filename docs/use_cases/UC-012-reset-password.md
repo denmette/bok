@@ -25,7 +25,7 @@ _None — the function is available before sign-in._
 5. Staff User opens the reset link.
 6. System checks that the link is valid and unused.
 7. Staff User enters a new password.
-8. System stores the new password securely, marks the link as used, records the change in the Security Audit Log and confirms it.
+8. System checks that the new password meets the password rule of UC-048 BR-004, stores it securely, marks the link as used, records the change in the Security Audit Log and confirms it.
 
 ## Alternative Flows
 
@@ -44,6 +44,14 @@ _None — the function is available before sign-in._
 
 1. System states that the link is no longer valid and offers to request a new one.
 2. Use case ends.
+
+### A3: New Password Refused
+
+**Trigger:** The new password does not meet the password rule of UC-048 BR-004 (step 8)  
+**Flow:**
+
+1. System changes nothing, keeps the link unused, and marks the new password with the reason.
+2. Use case continues at step 7.
 
 ## Postconditions
 

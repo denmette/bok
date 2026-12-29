@@ -59,7 +59,7 @@
 
 ### BR-001: Recipients
 
-Retention warnings go to the Primary Supervisor only. Only a Cancelled Activity can be without a Primary Supervisor (UC-004 BR-001); its warnings go to every Platform Host instead, before automatic Anonymisation.
+Retention warnings go to the Primary Supervisor only, never to an Assistant Supervisor (UC-019 BR-001). Only a Cancelled Activity can be without a Primary Supervisor (UC-004 BR-001); its warnings go to every Platform Host instead, before automatic Anonymisation.
 
 ### BR-002: Moments
 
