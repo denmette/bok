@@ -141,6 +141,9 @@ public class PrimarySupervisorService {
             throw new ReplacementChoiceRequiredException();
         }
         Boolean keepsMember = current.isPresent() ? formerKeepsMember : null;
+        // UC-004 BR-006: the latest appointment counts; another pending Primary Supervisor is withdrawn
+        pendingAssignmentRepository.deleteOtherPrimarySupervisors(activityId, email);
+        // UC-004 BR-002: without an active User Account only a Pending Assignment is recorded, no role
         if (found.isEmpty()) {
             // UC-004 A1: a new invited User Account with a Pending Assignment as Primary Supervisor
             long id = userAccountRepository.insertInvited(name, email, now);
