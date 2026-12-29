@@ -49,7 +49,7 @@ rectangle "Bar op Kamp" {
     usecase "UC-022\nImport Participants" as UC022 #PaleTurquoise
     usecase "UC-023\nManage Participants" as UC023 #PaleTurquoise
     usecase "UC-024\nManage Family Wallets" as UC024 #PaleTurquoise
-    usecase "UC-025\nRecord Top-up" as UC025
+    usecase "UC-025\nRecord Top-up" as UC025 #LightBlue
     usecase "UC-026\nCorrect Financial Entry" as UC026
     usecase "UC-027\nView Wallet History" as UC027
     usecase "UC-028\nRegister Sale" as UC028
