@@ -704,7 +704,15 @@ vaadin-button {
 /* the number of a step sits in the top left corner of its card, here and on "Hoe het werkt" */
 .bok-site-step {
   position: relative;
-  padding-top: 72px;
+  padding-top: 14px;
+}
+.bok-site-step > h3,
+.bok-site-features > .bok-card > h3 {
+  /* the title stands next to the corner tab, centred on its height */
+  min-height: 28px;
+  margin: 0 0 12px 48px;
+  display: flex;
+  align-items: center;
 }
 .bok-site-step > .bok-site-step-number {
   position: absolute;
@@ -940,7 +948,7 @@ vaadin-button {
 /* the icon of a block on "Voor de leiding" sits in the top left corner, like the number of a step */
 .bok-site-features > .bok-card {
   position: relative;
-  padding-top: 72px;
+  padding-top: 14px;
 }
 .bok-site-feature-icon {
   position: absolute;
