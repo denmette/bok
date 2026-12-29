@@ -2104,3 +2104,66 @@ On a screen narrower than 760 pixels the side navigation, with the Activity sele
 **Status:** Open  
 
 Migration V003 carries the marker "UC-011 BR-001: A password always comes with a second factor." above a constraint that V004 dropped when BR-001 changed; a committed migration is never edited. Recommended: the comment stays as history, since the database already follows the current rule through V004.
+
+## OQ-166: Are several units of one Product allowed in one Sale of a new Activity?
+
+**Element:** Entity: ACTIVITY.multiple_units_allowed  
+**Raised by:** /use-case-implement, 2026-12-29  
+**Blocking:** No  
+**Status:** Open  
+
+UC-002 step 6 and UC-003 step 5 create an Activity, which needs a value for the multiple-units setting, but neither the entity model nor UC-005 gives the value a new Activity starts with (UC-005 BR-001 gives one only for the Bar Session duration). Recommended: off, so that a Sale holds one unit of each Product until a Supervisor allows more (UC-005); built that way until answered.
+
+## OQ-167: Which End-of-Activity Policy does a new Activity start with?
+
+**Element:** Entity: ACTIVITY.end_of_activity_policy  
+**Raised by:** /use-case-implement, 2026-12-29  
+**Blocking:** No  
+**Status:** Open  
+
+UC-002 step 6 and UC-003 step 5 create an Activity, which needs an End-of-Activity Policy, but no specification gives the policy a new Activity starts with. Recommended: Refund, so that remaining balance goes back to the families unless a Supervisor chooses otherwise (UC-005); built that way until answered.
+
+## OQ-168: Which Dutch texts does UC-003 show?
+
+**Element:** UC-003 step 2  
+**Raised by:** /use-case-implement, 2026-12-29  
+**Blocking:** No  
+**Status:** Open  
+
+UC-003 gives no texts, while C-012 asks for Dutch ones. Recommended, and built until answered: the title and button "Activiteit aanmaken"; the labels of UC-001 ("Naam van de activiteit", "Geplande startdatum", "Geplande einddatum", "Locatie"); the messages of UC-001 A2 for a missing, too long or invalid detail (UC-003 BR-001 takes over UC-001 BR-002); and after step 5 "Activiteit <naam> aangemaakt in status Voorbereiding."
+
+## OQ-169: Which Dutch texts does UC-002 show?
+
+**Element:** UC-002 step 2  
+**Raised by:** /use-case-implement, 2026-12-29  
+**Blocking:** No  
+**Status:** Open  
+
+UC-002 gives no texts, while C-012 asks for Dutch ones. Recommended, and built until answered: the title "Aanvragen van activiteiten"; the columns "Ingediend op", "Activiteit", "Periode" and "Locatie"; the details with the labels of UC-001; the field "Toelichting" and the choices "Goedkeuren" and "Afwijzen"; "Er wacht geen aanvraag op een beslissing." for A3; "Geef een toelichting" for A2 and "De toelichting is maximaal 1000 tekens" for a longer one; "Aanvraag goedgekeurd. De activiteit <naam> is aangemaakt in status Voorbereiding." and "Aanvraag afgewezen." after the decision; and "Deze aanvraag is al beslist." when another Platform Host decided it first (BR-003).
+
+## OQ-170: What do the decision email and notification of UC-002 say?
+
+**Element:** UC-002 step 7  
+**Raised by:** /use-case-implement, 2026-12-29  
+**Blocking:** No  
+**Status:** Open  
+
+UC-002 step 7 and A1 send the decision with its explanation, but give no text; C-012 and NFR-009 ask for a Dutch text that names what happened, the Activity and whether action is required. Recommended, and built until answered: the subject "Je aanvraag voor <activiteit> is goedgekeurd" or "Je aanvraag voor <activiteit> is afgewezen"; the text "Hallo, de Platform Host heeft je aanvraag voor de activiteit <activiteit> goedgekeurd. Je hoeft niets te doen." (with "afgewezen" for a rejection), followed by "Toelichting:" and the explanation on lines of their own; and as the notification the same sentence without the greeting, followed by "Toelichting: <toelichting>", shortened with "…" to the 500 characters a notification holds (Entity: NOTIFICATION.message), since the explanation may have 1000.
+
+## OQ-171: When does the Requester of a request have a User Account?
+
+**Element:** UC-002 step 7  
+**Raised by:** /use-case-implement, 2026-12-29  
+**Blocking:** No  
+**Status:** Open  
+
+Step 7 adds the decision to the Notification Centre "when the Requester has a User Account". It can mean a request submitted in the application (requester_id is set), or also a public request whose contact email address belongs to a User Account. Recommended: only a request submitted in the application, because the contact email address of a public request was confirmed by whoever filled in the form, not by the User Account; built that way until answered.
+
+## OQ-172: What happens when the Email Service does not accept the decision email?
+
+**Element:** UC-002 step 7  
+**Raised by:** /use-case-implement, 2026-12-29  
+**Blocking:** No  
+**Status:** Open  
+
+UC-002 has no flow for a decision email that is not accepted, while UC-001 A4 and UC-009 A3 have one for their emails. Recommended, and built until answered: the decision and the Activity stay, because the Activity may already be needed, and the Platform Host sees "De beslissing is opgeslagen, maar de e-mail aan <e-mailadres> kon niet verstuurd worden. Laat het de aanvrager zelf weten."
