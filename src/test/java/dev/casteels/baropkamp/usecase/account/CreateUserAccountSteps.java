@@ -56,10 +56,10 @@ public class CreateUserAccountSteps {
         }
     }
 
-    @Given("a User Account of {string} with email address {string} exists in status invited")
-    public void userAccountExists(String name, String email) {
-        assertThat(jdbcClient.sql("select name || '|' || status from user_account where email = :email")
-                .param("email", email).query(String.class).optional()).contains(name + "|Invited");
+    @Given("a User Account of {string} with email address {string} exists in status {word}")
+    public void userAccountExists(String name, String email, String status) {
+        assertThat(jdbcClient.sql("select name || '|' || lower(status) from user_account where email = :email")
+                .param("email", email).query(String.class).optional()).contains(name + "|" + status);
     }
 
     @When("the Platform Host opens Create User Account")
@@ -158,11 +158,13 @@ public class CreateUserAccountSteps {
 
     @Then("the Security Audit Log records that {string} created the User Account of {string}")
     public void auditLogRecordsCreation(String platformHostEmail, String email) {
+        // NFR-021: with the Staff User and the time, which is the moment of the creation
         assertThat(jdbcClient.sql("""
                 select actor.email from security_audit_log_entry a
                 join user_account u on u.id = a.user_account_id
                 join user_account actor on actor.id = a.actor_id
-                where u.email = :email and a.event_type = 'Account Created'""")
+                where u.email = :email and a.event_type = 'Account Created'
+                  and a.occurred_at between now() - interval '1 minute' and now()""")
                 .param("email", email).query(String.class).single()).isEqualTo(platformHostEmail);
     }
 

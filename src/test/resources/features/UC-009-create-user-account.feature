@@ -9,6 +9,7 @@ Feature: UC-009 Create User Account
   Background:
     Given the Platform Host "Paula Host" with email address "paula.host@example.test" is signed in
 
+  @NFR-021
   Scenario: The Platform Host creates a User Account and the Invitation is sent
     When the Platform Host creates a User Account for "Nora New" with email address "nora.new@example.test"
     Then the confirmation "Account aangemaakt en uitnodiging verstuurd naar nora.new@example.test" is shown
@@ -42,17 +43,19 @@ Feature: UC-009 Create User Account
 
   @A1 @BR-001
   Scenario Outline: An email address that is already used shows the existing User Account
-    Given a User Account of "Ilse Invited" with email address "ilse.invited@example.test" exists in status invited
-    When the Platform Host creates a User Account for "Ilse Again" with email address "<entered email address>"
-    Then the message "Er bestaat al een account voor dit e-mailadres: Ilse Invited (ilse.invited@example.test), status Uitgenodigd." is shown
+    Given a User Account of "<name>" with email address "<email address>" exists in status <status>
+    When the Platform Host creates a User Account for "Iemand Anders" with email address "<entered email address>"
+    Then the message "Er bestaat al een account voor dit e-mailadres: <name> (<email address>), status <shown status>." is shown
     And the email address is refused with the message "Dit e-mailadres wordt al gebruikt"
-    And there is exactly one User Account for "ilse.invited@example.test"
+    And there is exactly one User Account for "<email address>"
     And no Invitation email is sent
 
     Examples:
-      | entered email address     |
-      | ilse.invited@example.test |
-      | ILSE.INVITED@EXAMPLE.TEST |
+      | name          | email address              | status   | shown status  | entered email address      |
+      | Ilse Invited  | ilse.invited@example.test  | invited  | Uitgenodigd   | ilse.invited@example.test  |
+      | Ilse Invited  | ilse.invited@example.test  | invited  | Uitgenodigd   | ILSE.INVITED@EXAMPLE.TEST  |
+      | Arne Actief   | arne.actief@example.test   | active   | Actief        | arne.actief@example.test   |
+      | Dirk Disabled | dirk.disabled@example.test | disabled | Uitgeschakeld | dirk.disabled@example.test |
 
   @A2
   Scenario Outline: An invalid email address is refused
