@@ -52,10 +52,24 @@ VALUES (900531, 900503, 'ivo.invited@uc004.example.test', 'Member', NULL,
         TIMESTAMP WITH TIME ZONE '2026-11-03 10:00:00+01', 900001)
 ON CONFLICT DO NOTHING;
 
--- An earlier Invitation of Iris Invited, still valid, that a new Invitation makes invalid (UC-043 BR-002).
+-- An earlier Invitation of Iris Invited, still valid, that a new Invitation makes invalid (UC-043 BR-002), and
+-- links that are no longer valid and must stay so (UC-004 Post-F-4): a used one of Iris, an expired one of Ivo.
 INSERT INTO invitation (id, user_account_id, token_hash, handover_at, expires_at)
 VALUES (900541, 900512, 'uc004-iris-earlier', TIMESTAMP WITH TIME ZONE '2026-12-20 10:00:00+01',
-        TIMESTAMP WITH TIME ZONE '2027-01-03 10:00:00+01')
+        TIMESTAMP WITH TIME ZONE '2027-01-03 10:00:00+01'),
+       (900543, 900517, 'uc004-ivo-expired', TIMESTAMP WITH TIME ZONE '2026-11-01 10:00:00+01',
+        TIMESTAMP WITH TIME ZONE '2026-11-15 10:00:00+01')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO invitation (id, user_account_id, token_hash, handover_at, expires_at, used_at)
+VALUES (900542, 900512, 'uc004-iris-used', TIMESTAMP WITH TIME ZONE '2026-10-01 10:00:00+02',
+        TIMESTAMP WITH TIME ZONE '2026-10-15 10:00:00+02', TIMESTAMP WITH TIME ZONE '2026-10-02 10:00:00+02')
+ON CONFLICT DO NOTHING;
+
+-- A deleted User Account, which has neither name nor email address and is never found (UC-004 BR-007).
+INSERT INTO user_account (id, email, name, status, platform_host, deleted_at, created_at)
+VALUES (900520, NULL, NULL, 'Deleted', FALSE, TIMESTAMP WITH TIME ZONE '2026-06-01 10:00:00+02',
+        TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01')
 ON CONFLICT DO NOTHING;
 
 -- A notification of Pia Primair about Pinksterkamp 2027, hidden when she loses all access (UC-004 BR-003), and

@@ -51,6 +51,18 @@ Feature: UC-004 Appoint Primary Supervisor
       | Naam        | E-mailadres                    | Status |
       | Pia Primair | pia.primair@uc004.example.test | Actief |
 
+  @BR-007
+  Scenario: A deleted User Account is never found
+    When the Platform Host searches for "a"
+    Then the search results include no deleted User Account
+
+  @BR-006
+  Scenario: The latest appointment withdraws the pending Primary Supervisor of another email address
+    When the Platform Host appoints "Nora Nieuw" with email address "nora.nieuw@uc004.example.test" for "Sinterklaaskamp 2027"
+    And the Platform Host appoints "Ali Actief" with email address "ali.actief@uc004.example.test" for "Sinterklaaskamp 2027"
+    Then "Ali Actief" is the Primary Supervisor of "Sinterklaaskamp 2027"
+    And "nora.nieuw@uc004.example.test" has no Pending Assignment in "Sinterklaaskamp 2027"
+
   @A1 @BR-002 @BR-004 @NFR-021
   Scenario: A person without a User Account gets an Invitation and a Pending Assignment
     When the Platform Host appoints "Nora Nieuw" with email address "nora.nieuw@uc004.example.test" for "Sinterklaaskamp 2027"
@@ -58,6 +70,7 @@ Feature: UC-004 Appoint Primary Supervisor
     And a User Account "Nora Nieuw" with email address "nora.nieuw@uc004.example.test" exists in status "Invited"
     And "nora.nieuw@uc004.example.test" has one Pending Assignment as "Primary Supervisor" in "Sinterklaaskamp 2027"
     And "Sinterklaaskamp 2027" has no Primary Supervisor
+    And "Nora Nieuw" has no role in "Sinterklaaskamp 2027"
     And the Security Audit Log records "Account Created" and "Pending Assignment" for "Nora Nieuw" by "Paula Host"
     And the Email Service delivered to "nora.nieuw@uc004.example.test" an email "Uitnodiging: hoofdleiding van Sinterklaaskamp 2027" that starts with "Dag Nora Nieuw, er is een account voor je aangemaakt op Bar op Kamp. Je wordt hoofdleiding van Sinterklaaskamp 2027. Vervolledig je account via deze link."
     And "Nora Nieuw" has one valid Invitation
@@ -68,14 +81,19 @@ Feature: UC-004 Appoint Primary Supervisor
     Then the screen states "Iris Invited heeft een uitnodiging gekregen en wordt hoofdleiding van Sinterklaaskamp 2027 zodra het account klaar is."
     And "iris.invited@uc004.example.test" has one Pending Assignment as "Primary Supervisor" in "Sinterklaaskamp 2027"
     And the Email Service delivered to "iris.invited@uc004.example.test" an email "Uitnodiging: hoofdleiding van Sinterklaaskamp 2027" that starts with "Dag Iris Invited, er is een account voor je aangemaakt op Bar op Kamp. Je wordt hoofdleiding van Sinterklaaskamp 2027."
+    And the Security Audit Log records "Pending Assignment" of "Iris Invited" in "Sinterklaaskamp 2027" by "Paula Host"
+    And exactly one User Account has the email address "iris.invited@uc004.example.test"
     And "Iris Invited" has one valid Invitation
     And the earlier Invitation "uc004-iris-earlier" is no longer valid
+    And the Invitation "uc004-iris-used" is not valid
 
   @A3 @BR-004
   Scenario: A disabled User Account gets a Pending Assignment, no email, and every Platform Host is told
     When the Platform Host appoints "Dirk Disabled" with email address "dirk.disabled@uc004.example.test" for "Sinterklaaskamp 2027"
     Then the screen states "Het account van Dirk Disabled is uitgeschakeld. Dirk Disabled wordt hoofdleiding van Sinterklaaskamp 2027 zodra het account hersteld is; dan krijgt Dirk Disabled bericht."
     And "dirk.disabled@uc004.example.test" has one Pending Assignment as "Primary Supervisor" in "Sinterklaaskamp 2027"
+    And the Security Audit Log records "Pending Assignment" of "Dirk Disabled" in "Sinterklaaskamp 2027" by "Paula Host"
+    And exactly one User Account has the email address "dirk.disabled@uc004.example.test"
     And the Email Service delivered no email to "dirk.disabled@uc004.example.test"
     And every active Platform Host has the Platform-Level Notification "Dirk Disabled wordt hoofdleiding van Sinterklaaskamp 2027 zodra het uitgeschakelde account hersteld is."
 
@@ -125,6 +143,7 @@ Feature: UC-004 Appoint Primary Supervisor
     When the Platform Host appoints "Mo Member" with email address "mo.member@uc004.example.test" for "Pinksterkamp 2027", the current one keeping "Geen toegang meer tot de activiteit"
     Then "Mo Member" is the Primary Supervisor of "Pinksterkamp 2027"
     And "Mo Member" has exactly one role in "Pinksterkamp 2027"
+    And the Security Audit Log records a "Role Change" to "Primary Supervisor" of "Mo Member" in "Pinksterkamp 2027" by "Paula Host"
 
   @A6 @BR-005
   Scenario: An Assistant Supervisor of the Activity becomes its Primary Supervisor and keeps one role
@@ -132,18 +151,24 @@ Feature: UC-004 Appoint Primary Supervisor
     Then the screen states "Anouk Assistent is nu hoofdleiding van Allerheiligenkamp 2027."
     And "Anouk Assistent" is the Primary Supervisor of "Allerheiligenkamp 2027"
     And "Anouk Assistent" has exactly one role in "Allerheiligenkamp 2027"
+    And the Security Audit Log records a "Role Change" to "Primary Supervisor" of "Anouk Assistent" in "Allerheiligenkamp 2027" by "Paula Host"
 
   @A7 @BR-006
   Scenario: The Pending Assignment of an invited User Account is promoted instead of recording a second one
     When the Platform Host appoints "Ivo Invited" with email address "ivo.invited@uc004.example.test" for "Allerheiligenkamp 2027"
     Then "ivo.invited@uc004.example.test" has one Pending Assignment as "Primary Supervisor" in "Allerheiligenkamp 2027"
+    And the Security Audit Log records "Pending Assignment" of "Ivo Invited" in "Allerheiligenkamp 2027" by "Paula Host"
+    And exactly one User Account has the email address "ivo.invited@uc004.example.test"
     And the Email Service delivered to "ivo.invited@uc004.example.test" an email "Uitnodiging: hoofdleiding van Allerheiligenkamp 2027" that starts with "Dag Ivo Invited, er is een account voor je aangemaakt op Bar op Kamp. Je wordt hoofdleiding van Allerheiligenkamp 2027."
     And "Ivo Invited" has one valid Invitation
+    And the Invitation "uc004-ivo-expired" is not valid
 
   @A7 @BR-004 @BR-006
   Scenario: The Pending Assignment of a disabled User Account is promoted without an email
     When the Platform Host appoints "Daan Disabled" with email address "daan.disabled@uc004.example.test" for "Allerheiligenkamp 2027"
-    Then "daan.disabled@uc004.example.test" has one Pending Assignment as "Primary Supervisor" in "Allerheiligenkamp 2027"
+    Then the screen states "Het account van Daan Disabled is uitgeschakeld. Daan Disabled wordt hoofdleiding van Allerheiligenkamp 2027 zodra het account hersteld is; dan krijgt Daan Disabled bericht."
+    And "daan.disabled@uc004.example.test" has one Pending Assignment as "Primary Supervisor" in "Allerheiligenkamp 2027"
+    And the Security Audit Log records "Pending Assignment" of "Daan Disabled" in "Allerheiligenkamp 2027" by "Paula Host"
     And the Email Service delivered no email to "daan.disabled@uc004.example.test"
     And every active Platform Host has the Platform-Level Notification "Daan Disabled wordt hoofdleiding van Allerheiligenkamp 2027 zodra het uitgeschakelde account hersteld is."
 
@@ -154,6 +179,8 @@ Feature: UC-004 Appoint Primary Supervisor
     And "Aaron Actief" is the Primary Supervisor of "Allerheiligenkamp 2027"
     And "aaron.actief@uc004.example.test" has no Pending Assignment in "Allerheiligenkamp 2027"
     And "Aaron Actief" has no Invitation
+    And the Security Audit Log records a "Role Change" to "Primary Supervisor" of "Aaron Actief" in "Allerheiligenkamp 2027" by "Paula Host"
+    And the Notification Centre of "Aaron Actief" holds "Je bent nu hoofdleiding van Allerheiligenkamp 2027."
     And the Email Service delivered to "aaron.actief@uc004.example.test" the email "Je bent hoofdleiding van Allerheiligenkamp 2027":
       """
       Dag Aaron Actief, je bent nu hoofdleiding van Allerheiligenkamp 2027 op Bar op Kamp. Meld je aan via http://localhost:8080/sign-in om de activiteit voor te bereiden.

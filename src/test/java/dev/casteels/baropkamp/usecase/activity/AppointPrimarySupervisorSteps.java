@@ -15,6 +15,7 @@ import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 import com.vaadin.flow.component.textfield.EmailField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.RouterLink;
+import dev.casteels.baropkamp.account.UserAccountStatus;
 import dev.casteels.baropkamp.account.UserAccountSummary;
 import dev.casteels.baropkamp.activity.ActivityOption;
 import dev.casteels.baropkamp.activity.ui.AppointPrimarySupervisorView;
@@ -189,6 +190,29 @@ public class AppointPrimarySupervisorSteps {
         for (Map<String, String> row : expected.asMaps()) {
             assertThat(rows).contains(List.of(row.get("Naam"), row.get("E-mailadres"), row.get("Status")));
         }
+    }
+
+    @Then("the search results include no deleted User Account")
+    public void noDeletedResult() {
+        var tester = window().test(results());
+        assertThat(tester.size()).isPositive();
+        for (int row = 0; row < tester.size(); row++) {
+            assertThat(tester.getRow(row).status()).isNotEqualTo(UserAccountStatus.DELETED);
+        }
+    }
+
+    @Then("exactly one User Account has the email address {string}")
+    public void oneUserAccount(String email) {
+        assertThat(jdbcClient.sql("select count(*) from user_account where lower(email) = lower(:email)")
+                .param("email", email).query(Integer.class).single()).isEqualTo(1);
+    }
+
+    @Then("the Invitation {string} is not valid")
+    public void invitationNotValid(String tokenHash) {
+        assertThat(jdbcClient.sql("""
+                select used_at is not null or invalidated_at is not null or expires_at < now()
+                from invitation where token_hash = :hash
+                """).param("hash", tokenHash).query(Boolean.class).single()).isTrue();
     }
 
     @Then("{string} is the Primary Supervisor of {string}")
