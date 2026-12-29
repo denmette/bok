@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
  * cookie of the browser session.
  */
 @Component
-class VaadinBrowser implements Browser {
+class VaadinBrowser implements BrowserDevice, SignInMarker {
 
     static final String COOKIE = "bok-device";
     static final String SIGNED_IN_COOKIE = "bok-signed-in";

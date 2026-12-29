@@ -1,13 +1,14 @@
 package dev.casteels.baropkamp.usecase;
 
-import dev.casteels.baropkamp.account.ui.Browser;
+import dev.casteels.baropkamp.account.ui.BrowserDevice;
+import dev.casteels.baropkamp.account.ui.SignInMarker;
 import java.util.Optional;
 
 /**
  * The browser of the Staff User in a scenario: what it reports about itself and the device identifier it keeps
  * (UC-011 BR-006, BR-007), and whether a Staff User signed in in it (UC-045 A1). It takes the place of the real browser, which Browserless does not have.
  */
-public class TestBrowser implements Browser {
+public class TestBrowser implements BrowserDevice, SignInMarker {
 
     static final String FIREFOX_ON_MACOS =
             "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5; rv:128.0) Gecko/20100101 Firefox/128.0";
