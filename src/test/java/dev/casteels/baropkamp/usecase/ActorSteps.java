@@ -7,12 +7,20 @@ import com.vaadin.browserless.SecuredBrowserlessApplicationContext;
 import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import io.cucumber.java.en.Given;
+import jakarta.mail.Message;
+import jakarta.mail.Session;
+import jakarta.mail.internet.InternetAddress;
+import jakarta.mail.internet.MimeMessage;
+import jakarta.mail.internet.MimeMultipart;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import org.mockito.Mockito;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mail.MailSendException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
+import org.springframework.mail.javamail.MimeMessagePreparator;
 import org.springframework.security.core.Authentication;
 
 /**
@@ -72,7 +80,7 @@ public class ActorSteps {
 
     @Given("the Email Service does not accept emails")
     public void emailServiceDoesNotAcceptEmails() {
-        Mockito.doThrow(new MailSendException("refused")).when(mailSender).send(Mockito.any(SimpleMailMessage.class));
+        Mockito.doThrow(new MailSendException("refused")).when(mailSender).send(Mockito.any(MimeMessagePreparator.class));
     }
 
     /** The window of the signed-in person, showing the screens in the language the browser prefers. */
@@ -85,5 +93,31 @@ public class ActorSteps {
 
     public JavaMailSenderImpl emailService() {
         return mailSender;
+    }
+
+    /** The emails handed to the Email Service, accepted or not: recipients, subject and the plain-text part. */
+    public List<SimpleMailMessage> sentEmails() {
+        return Mockito.mockingDetails(mailSender).getInvocations().stream()
+                .filter(invocation -> invocation.getMethod().getName().equals("send"))
+                .map(invocation -> invocation.getArgument(0))
+                .filter(MimeMessagePreparator.class::isInstance)
+                .map(preparator -> plainText((MimeMessagePreparator) preparator))
+                .toList();
+    }
+
+    private static SimpleMailMessage plainText(MimeMessagePreparator preparator) {
+        try {
+            MimeMessage message = new MimeMessage((Session) null);
+            preparator.prepare(message);
+            SimpleMailMessage email = new SimpleMailMessage();
+            email.setTo(Arrays.stream(message.getRecipients(Message.RecipientType.TO))
+                    .map(address -> ((InternetAddress) address).getAddress()).toArray(String[]::new));
+            email.setSubject(message.getSubject());
+            email.setText((String) ((MimeMultipart) message.getContent()).getBodyPart(0).getContent());
+            return email;
+        }
+        catch (Exception ex) {
+            throw new IllegalStateException("The email could not be read", ex);
+        }
     }
 }

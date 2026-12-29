@@ -3,7 +3,6 @@ package dev.casteels.baropkamp.usecase.activity;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.atLeast;
-import static org.mockito.Mockito.mockingDetails;
 import static org.mockito.Mockito.verify;
 
 import com.vaadin.browserless.BrowserlessUIContext;
@@ -33,6 +32,7 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.MimeMessagePreparator;
 
 /**
  * Steps of UC-004 Appoint Primary Supervisor: they drive the screen of the Platform Host and read back the roles,
@@ -399,18 +399,13 @@ public class AppointPrimarySupervisorSteps {
     }
 
     private SimpleMailMessage emailTo(String to) {
-        verify(actor.emailService(), atLeast(1)).send(any(SimpleMailMessage.class));
+        verify(actor.emailService(), atLeast(1)).send(any(MimeMessagePreparator.class));
         return sentEmails().stream().filter(email -> List.of(Objects.requireNonNull(email.getTo())).contains(to))
                 .reduce((first, second) -> second).orElseThrow(() -> new AssertionError("No email to " + to));
     }
 
     private List<SimpleMailMessage> sentEmails() {
-        return mockingDetails(actor.emailService()).getInvocations().stream()
-                .filter(invocation -> invocation.getMethod().getName().equals("send"))
-                .map(invocation -> invocation.getArgument(0))
-                .filter(SimpleMailMessage.class::isInstance)
-                .map(SimpleMailMessage.class::cast)
-                .toList();
+        return actor.sentEmails();
     }
 
     private List<String> roles(String name, String activityName) {

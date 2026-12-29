@@ -24,9 +24,9 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
-import org.mockito.ArgumentCaptor;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.MimeMessagePreparator;
 
 /**
  * Steps of UC-002 Decide Activity Registration Request
@@ -196,9 +196,8 @@ public class DecideActivityRegistrationRequestSteps {
 
     @Then("an email to {string} has the subject {string}")
     public void emailHasSubject(String address, String subject) {
-        ArgumentCaptor<SimpleMailMessage> sent = ArgumentCaptor.forClass(SimpleMailMessage.class);
-        verify(actor.emailService(), atLeastOnce()).send(sent.capture());
-        lastEmail = sent.getAllValues().stream()
+        verify(actor.emailService(), atLeastOnce()).send(any(MimeMessagePreparator.class));
+        lastEmail = actor.sentEmails().stream()
                 .filter(message -> message.getTo() != null && List.of(message.getTo()).contains(address))
                 .reduce((first, second) -> second).orElseThrow(() -> new AssertionError("no email to " + address));
         assertThat(lastEmail.getSubject()).isEqualTo(subject);
@@ -211,7 +210,7 @@ public class DecideActivityRegistrationRequestSteps {
 
     @Then("no email is sent")
     public void noEmailIsSent() {
-        verify(actor.emailService(), never()).send(any(SimpleMailMessage.class));
+        verify(actor.emailService(), never()).send(any(MimeMessagePreparator.class));
     }
 
     @Then("{string} has the acknowledgement-only notification {string}")

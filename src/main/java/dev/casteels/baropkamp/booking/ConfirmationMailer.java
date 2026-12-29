@@ -40,6 +40,7 @@ class ConfirmationMailer {
         String moment = DateTimeFormatter
                 .ofPattern(translations.getTranslation("confirmation-email.moment", Platform.LOCALE), Platform.LOCALE)
                 .format(expiresAt.atZoneSameInstant(Platform.ZONE));
-        emailSender.send(contactEmail, translations.getTranslation("confirmation-email.subject", Platform.LOCALE), translations.getTranslation("confirmation-email.text", Platform.LOCALE, activityName, moment, link));
+        emailSender.send(contactEmail, translations.getTranslation("confirmation-email.subject", Platform.LOCALE), translations.getTranslation("confirmation-email.text", Platform.LOCALE, activityName, moment, link),
+                translations.getTranslation("confirmation-email.button", Platform.LOCALE), link);
     }
 }

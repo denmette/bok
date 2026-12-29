@@ -39,7 +39,8 @@ class InvitationMailer {
         // UC-009 BR-003: The email states the exact expiry moment, never a date alone.
         String moment = DateTimeFormatter.ofPattern(translations.getTranslation("invitation-email.moment", Platform.LOCALE), Platform.LOCALE)
                 .format(expiresAt.atZoneSameInstant(Platform.ZONE));
-        emailSender.send(email, translations.getTranslation("invitation-email.subject", Platform.LOCALE), translations.getTranslation("invitation-email.text", Platform.LOCALE, name, link, moment));
+        emailSender.send(email, translations.getTranslation("invitation-email.subject", Platform.LOCALE), translations.getTranslation("invitation-email.text", Platform.LOCALE, name, link, moment),
+                translations.getTranslation("invitation-email.button", Platform.LOCALE), link);
     }
 
     /**
@@ -52,7 +53,7 @@ class InvitationMailer {
         String moment = DateTimeFormatter.ofPattern(translations.getTranslation("invitation-email.moment", Platform.LOCALE), Platform.LOCALE)
                 .format(expiresAt.atZoneSameInstant(Platform.ZONE));
         emailSender.send(email, translations.getTranslation("appoint-primary.invitation-subject", Platform.LOCALE, activityName), translations.getTranslation("appoint-primary.invitation-text", Platform.LOCALE, name, link, moment,
-                activityName));
+                activityName), translations.getTranslation("invitation-email.button", Platform.LOCALE), link);
     }
 
     /**
@@ -60,7 +61,8 @@ class InvitationMailer {
      * @throws MailException when the Email Service does not accept the email (OQ-183)
      */
     void sendAppointed(String name, String email, String activityName) {
+        String link = baseUrl + "/sign-in";
         emailSender.send(email, translations.getTranslation("appoint-primary.email-subject", Platform.LOCALE, activityName), translations.getTranslation("appoint-primary.email-text", Platform.LOCALE, name, activityName,
-                baseUrl + "/sign-in"));
+                link), translations.getTranslation("appoint-primary.email-button", Platform.LOCALE), link);
     }
 }

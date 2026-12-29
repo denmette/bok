@@ -2,8 +2,6 @@ package dev.casteels.baropkamp.usecase.account;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.atLeast;
-import static org.mockito.Mockito.mockingDetails;
 import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 
@@ -43,10 +41,10 @@ import java.util.Optional;
 import java.util.Set;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
-import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.MimeMessagePreparator;
 import org.springframework.security.core.Authentication;
 
 /**
@@ -533,7 +531,7 @@ public class SignInSteps {
     @Then("every Platform Host is sent an email with the subject {string} and the text {string}")
     public void everyPlatformHostIsEmailed(String subject, String text) {
         List<Long> hosts = activePlatformHosts();
-        verify(actor.emailService(), timeout(10_000).atLeast(hosts.size())).send(any(SimpleMailMessage.class));
+        verify(actor.emailService(), timeout(10_000).atLeast(hosts.size())).send(any(MimeMessagePreparator.class));
         String expected = text.replace("<moment>", blockMoment());
         List<String> recipients = jdbcClient.sql("select email from user_account where id in (:hosts)")
                 .param("hosts", hosts).query(String.class).list();
@@ -758,12 +756,7 @@ public class SignInSteps {
     }
 
     private List<SimpleMailMessage> sentEmails() {
-        if (mockingDetails(actor.emailService()).getInvocations().isEmpty()) {
-            return List.of();
-        }
-        ArgumentCaptor<SimpleMailMessage> sent = ArgumentCaptor.forClass(SimpleMailMessage.class);
-        verify(actor.emailService(), atLeast(0)).send(sent.capture());
-        return sent.getAllValues();
+        return actor.sentEmails();
     }
 
     /** Waits until the block reports this scenario started have reached the Notification Centres. */

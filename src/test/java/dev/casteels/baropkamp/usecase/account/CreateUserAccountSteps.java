@@ -24,9 +24,9 @@ import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Set;
-import org.mockito.ArgumentCaptor;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.MimeMessagePreparator;
 
 /**
  * Steps of UC-009 Create User Account ({@code features/UC-009-create-user-account.feature}).
@@ -218,13 +218,12 @@ public class CreateUserAccountSteps {
 
     @Then("no Invitation email is sent")
     public void noInvitationEmailIsSent() {
-        verify(actor.emailService(), never()).send(any(SimpleMailMessage.class));
+        verify(actor.emailService(), never()).send(any(MimeMessagePreparator.class));
     }
 
     private SimpleMailMessage sentEmail() {
-        ArgumentCaptor<SimpleMailMessage> sent = ArgumentCaptor.forClass(SimpleMailMessage.class);
-        verify(actor.emailService()).send(sent.capture());
-        return sent.getValue();
+        assertThat(actor.sentEmails()).hasSize(1);
+        return actor.sentEmails().getFirst();
     }
 
     private OffsetDateTime invitationTime(String column) {

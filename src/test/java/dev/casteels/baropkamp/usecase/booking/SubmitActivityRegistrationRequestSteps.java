@@ -1,7 +1,6 @@
 package dev.casteels.baropkamp.usecase.booking;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.atLeast;
 import static org.mockito.Mockito.verify;
 
 import com.vaadin.browserless.BrowserlessUIContext;
@@ -36,7 +35,6 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import org.mockito.ArgumentCaptor;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mail.SimpleMailMessage;
 
@@ -434,9 +432,7 @@ public class SubmitActivityRegistrationRequestSteps {
 
     /** The confirmation emails sent; a sign-in in A1 may send an email of its own (UC-011). */
     private List<SimpleMailMessage> confirmationEmails() {
-        ArgumentCaptor<SimpleMailMessage> sent = ArgumentCaptor.forClass(SimpleMailMessage.class);
-        verify(actor.emailService(), atLeast(0)).send(sent.capture());
-        return sent.getAllValues().stream()
+        return actor.sentEmails().stream()
                 .filter(mail -> "Bevestig je aanvraag bij Bar op Kamp".equals(mail.getSubject())).toList();
     }
 
