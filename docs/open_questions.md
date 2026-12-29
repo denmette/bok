@@ -2837,3 +2837,12 @@ Step 3 refuses it automatically; A3 refuses a selected exact duplicate.
 **Answer:** Only after the Supervisor corrects it so it is no longer an exact duplicate; selected unchanged, the import is refused (A3).  
 **Answered by:** Maarten Casteels, 2026-12-29  
 **Resolved in:** UC-022 BR-003
+
+## OQ-218: How does UC-002 write a date and the period of a request?
+
+**Element:** UC-002 step 2  
+**Raised by:** /cucumber-use-case-test, 2026-12-29  
+**Blocking:** No  
+**Status:** Open  
+
+Step 2 names the columns "Ingediend op" and "Periode" and step 4 the labels "Geplande startdatum", "Geplande einddatum" and "Ingediend op", but UC-002 does not say how a date is written or how the planned start and end date form the value of "Periode". The application shows "2 november 2026" and "25 oktober 2027 – 29 oktober 2027"; the scenarios do not check these values until the format is specified.
