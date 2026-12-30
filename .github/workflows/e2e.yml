@@ -1,0 +1,80 @@
+name: End-to-end
+
+# The browser tests, apart from the Build workflow: they start the application and a headless Chromium, and check
+# every view with axe-core (NFR-008, ADR-006). The normal build stays fast; this one fails on its own.
+# only when something a browser can see may have changed: the application, the e2e tests, their data, the build
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'src/main/**'
+      - 'src/test/java/**/e2e/**'
+      - 'src/test/resources/db/**'
+      - 'pom.xml'
+      - '.mvn/**'
+      - '.github/workflows/e2e.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'src/main/**'
+      - 'src/test/java/**/e2e/**'
+      - 'src/test/resources/db/**'
+      - 'pom.xml'
+      - '.mvn/**'
+      - '.github/workflows/e2e.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # only the latest push is tested: a newer one cancels the run still going
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: Browser tests and accessibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Cache the Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pom.xml') }}
+
+      # Chromium and the system libraries it needs, with the Playwright version of the e2e profile
+      - name: Install Chromium
+        run: >-
+          ./mvnw --batch-mode --no-transfer-progress -Pe2e test-compile exec:java
+          -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.classpathScope=test
+          -Dexec.args="install --with-deps chromium"
+
+      # PostgreSQL comes from Testcontainers on the Docker engine of the runner
+      - name: Browser tests
+        run: ./mvnw --batch-mode --no-transfer-progress verify -Pe2e
+        env:
+          # Playwright.create() downloads Chromium, Firefox and WebKit unless told not to; Chromium is installed
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-reports
+          path: |
+            target/surefire-reports/
+            target/failsafe-reports/
+          retention-days: 7
