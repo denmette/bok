@@ -8,6 +8,7 @@
     "aiup-flyway@ai-unified-process-marketplace": true,
     "aiup-jooq@ai-unified-process-marketplace": true,
     "aiup-spring-boot@ai-unified-process-marketplace": true,
-    "aiup-vaadin@ai-unified-process-marketplace": true
+    "aiup-vaadin@ai-unified-process-marketplace": true,
+    "ponytail@ponytail": true
   }
 }
