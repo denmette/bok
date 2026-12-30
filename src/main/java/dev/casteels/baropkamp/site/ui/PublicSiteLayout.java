@@ -102,7 +102,7 @@ public class PublicSiteLayout extends Div implements RouterLayout {
         contact.setId("footer-contact");
         Div links = new Div(privacy, contact);
         links.addClassName("bok-site-footer-links");
-        Div inner = new Div(new Span("Bar op Kamp"), links);
+        Div inner = new Div(new Span(getTranslation("site.name")), links);
         inner.addClassName("bok-site-footer-inner");
         Footer footer = new Footer(inner);
         footer.addClassName("bok-site-footer");

@@ -142,6 +142,6 @@ public class HomeView extends Div implements HasDynamicTitle {
 
     @Override
     public String getPageTitle() {
-        return "Bar op Kamp";
+        return getTranslation("site.name");
     }
 }

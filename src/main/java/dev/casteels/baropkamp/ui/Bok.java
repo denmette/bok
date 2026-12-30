@@ -36,7 +36,9 @@ public final class Bok {
 
     /** The logo: the tent and the name. */
     public static Component brand() {
-        Span brand = new Span(new Html(TENT), new Span("Bar op Kamp"));
+        Span name = new Span();
+        name.setText(name.getTranslation("site.name"));
+        Span brand = new Span(new Html(TENT), name);
         brand.addClassName("bok-brand");
         return brand;
     }
