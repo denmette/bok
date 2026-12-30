@@ -5,12 +5,12 @@
 **Use Case ID:** UC-050  
 **Use Case Name:** Sign In With Identity Provider  
 **Primary Actor:** Staff User  
-**Secondary Actors:** Identity Provider  
+**Secondary Actors:** Identity Provider, Email Service  
 **Goal:** Sign in to the operational application, or complete an Invitation, through an Identity Provider.  
 **Trigger:** Staff User chooses to sign in through an Identity Provider, on the sign-in screen (UC-011 step 2) or on the screen of an Invitation (UC-010 step 2).  
 **Status:** Draft  
 
-**Requirements:** [FR-019, FR-020, FR-024, FR-035, FR-119, FR-126, NFR-009, NFR-021, C-012](../requirements.md)
+**Requirements:** [FR-019, FR-020, FR-024, FR-035, FR-119, FR-126, NFR-009, NFR-021, C-012, C-021](../requirements.md)
 
 ## Preconditions
 
@@ -21,7 +21,7 @@
 1. Staff User chooses to sign in through an Identity Provider.
 2. Identity Provider confirms the identity of the Staff User.
 3. System checks that a User Account is linked to the identity and that it is active.
-4. System treats the sign-in as a successful sign-in, as UC-011 step 6 does: it activates every Pending Assignment linked to the email address of the User Account (UC-011 BR-003), records the sign-in and every activated role in the Security Audit Log (NFR-021), sets the moment of the last sign-in of the User Account, sets the count of failed password sign-ins for its email address back to zero (UC-011 BR-002), and keeps a known device or browser known (UC-011 BR-006); for a device or browser that is not known, System sends the sign-in notification as in UC-011 A5 and A10.
+4. System treats the sign-in as a successful sign-in with every effect of UC-011 step 6, nothing left out (among them the Pending Assignments, the Security Audit Log entries of NFR-021 and the count of failed password sign-ins); for a device or browser that is not known, System sends the sign-in notification through the Email Service as in UC-011 A5 and A10.
 5. System signs the Staff User in and shows the dashboard of the Selected Activity (UC-011 BR-004), as UC-011 step 7 does, or what UC-011 A6 or A9 shows; System shows no reminder of UC-011 BR-009 (BR-003).
 
 ## Alternative Flows
@@ -41,7 +41,7 @@
 **Flow:**
 
 1. System shows the message "Aanmelden is niet voltooid. Kies een manier om aan te melden." of UC-011 A8 and records nothing; the attempt does not count toward the block (BR-003). For an Invitation, System also stores nothing, keeps the Invitation unused and activates no role, as UC-010 A4 does.
-2. Use case continues at step 1.
+2. Use case ends; the Staff User is back at the choice of a sign-in method of UC-011 step 2, or of UC-010 step 2 for an Invitation.
 
 ### A3: User Account Not Active
 
@@ -66,7 +66,7 @@
 **Flow:**
 
 1. System links nothing, keeps the Invitation unused and the User Account in status invited, activates no role, and shows "Deze identiteit is al gekoppeld aan een ander account. Kies een andere manier om aan te melden." (BR-002)
-2. Use case continues at step 1.
+2. Use case ends; the Staff User is back at the choice of a sign-in method of UC-010 step 2 and can complete the Invitation with a Passkey or a password.
 
 ## Postconditions
 
