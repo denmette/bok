@@ -10,8 +10,6 @@ import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.notification.Notification;
-import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.router.HasDynamicTitle;
@@ -26,6 +24,7 @@ import dev.casteels.baropkamp.booking.PendingActivityRegistrationRequest;
 import dev.casteels.baropkamp.booking.RegistrationDecision;
 import dev.casteels.baropkamp.booking.RequestAlreadyDecidedException;
 import dev.casteels.baropkamp.ui.Bok;
+import dev.casteels.baropkamp.ui.Toast;
 import jakarta.annotation.security.RolesAllowed;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -51,7 +50,6 @@ public class DecideActivityRegistrationRequestsView extends VerticalLayout imple
     private final Grid<PendingActivityRegistrationRequest> grid = new Grid<>();
     private final Paragraph none = new Paragraph();
     private final Div details = new Div();
-    private final Paragraph result = new Paragraph();
     private final Button appoint = new Button();
     private UUID approvedActivityId;
     private final TextArea explanation = new TextArea();
@@ -79,8 +77,6 @@ public class DecideActivityRegistrationRequestsView extends VerticalLayout imple
 
         none.setId("no-pending-requests");
         none.setText(getTranslation("decide-request.none"));
-        result.setId("decision-result");
-        result.setVisible(false);
         explanation.setId("decision-explanation");
         explanation.setLabel(getTranslation("decide-request.explanation"));
         explanation.setMaxLength(EXPLANATION_LENGTH);
@@ -94,7 +90,7 @@ public class DecideActivityRegistrationRequestsView extends VerticalLayout imple
         appoint.setVisible(false);
         appoint.addClickListener(event -> UI.getCurrent().navigate(AppointPrimarySupervisorView.class,
                 approvedActivityId.toString()));
-        add(new H1(getTranslation("decide-request.title")), result, appoint, none, Bok.card(grid), details);
+        add(new H1(getTranslation("decide-request.title")), appoint, none, Bok.card(grid), details);
         refresh();
     }
 
@@ -157,12 +153,13 @@ public class DecideActivityRegistrationRequestsView extends VerticalLayout imple
             long platformHostId = signedInPlatformHost.id();
             RegistrationDecision decision = approve ? service.approve(request.id(), text, platformHostId)
                     : service.reject(request.id(), text, platformHostId);
-            Notification.show(decision.approved()
+            Toast.success(decision.approved()
                     ? getTranslation("decide-request.approved", decision.activityName())
-                    : getTranslation("decide-request.rejected")).addThemeVariants(NotificationVariant.SUCCESS);
+                    : getTranslation("decide-request.rejected"));
             // UC-002 A4: the decision stays when the email is not accepted, and the Platform Host is told
-            show(result, decision.emailSent() ? ""
-                    : getTranslation("decide-request.email-not-sent", decision.contactEmail()));
+            if (!decision.emailSent()) {
+                Toast.warning(getTranslation("decide-request.email-not-sent", decision.contactEmail()));
+            }
             // UC-002 step 8: the offer to appoint the Primary Supervisor of the new Activity (UC-004)
             if (decision.approved()) {
                 approvedActivityId = decision.activityPublicId();
@@ -171,14 +168,9 @@ public class DecideActivityRegistrationRequestsView extends VerticalLayout imple
         }
         catch (RequestAlreadyDecidedException ex) {
             // UC-002 BR-003: an approved or rejected request cannot be decided again
-            show(result, getTranslation("decide-request.already-decided"));
+            Toast.error(getTranslation("decide-request.already-decided"));
         }
         refresh();
-    }
-
-    private static void show(Paragraph message, String text) {
-        message.setText(text);
-        message.setVisible(!text.isEmpty());
     }
 
     private String period(LocalDate start, LocalDate end) {

@@ -10,8 +10,6 @@ import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.notification.Notification;
-import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.EmailField;
 import com.vaadin.flow.component.textfield.PasswordField;
@@ -40,6 +38,7 @@ import dev.casteels.baropkamp.account.SignedInStaffUser;
 import dev.casteels.baropkamp.account.WrongPasswordException;
 import dev.casteels.baropkamp.account.WrongVerificationCodeException;
 import dev.casteels.baropkamp.ui.Bok;
+import dev.casteels.baropkamp.ui.Toast;
 import jakarta.annotation.security.PermitAll;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -96,12 +95,8 @@ public class ManageOwnUserAccountView extends VerticalLayout implements HasDynam
         Button saveName = new Button(getTranslation("account.save-name"), click -> changeName(name));
         EmailField email = new EmailField(getTranslation("account.email"));
         email.setValue(account.email());
-        Paragraph emailResult = new Paragraph();
-        emailResult.setId("account-email-result");
-        Button changeEmail = new Button(getTranslation("account.change-email"),
-                click -> changeEmail(email, emailResult));
-        return Bok.card(fieldWithAction(name, saveName), fieldWithAction(email, changeEmail),
-                Bok.alert(Bok.Alert.INFO, emailResult));
+        Button changeEmail = new Button(getTranslation("account.change-email"), click -> changeEmail(email));
+        return Bok.card(fieldWithAction(name, saveName), fieldWithAction(email, changeEmail));
     }
 
     private static Div fieldWithAction(Component field, Button action) {
@@ -215,7 +210,7 @@ public class ManageOwnUserAccountView extends VerticalLayout implements HasDynam
     }
 
     // UC-048 A10 steps 1-3, A16
-    private void changeEmail(EmailField email, Paragraph result) {
+    private void changeEmail(EmailField email) {
         String value = email.getValue() == null ? "" : email.getValue().strip();
         // UC-009 A2: A missing, invalid or too long email address is refused.
         String invalid = value.isEmpty() ? "create-user-account.email-missing"
@@ -238,7 +233,13 @@ public class ManageOwnUserAccountView extends VerticalLayout implements HasDynam
                 return;
             }
             email.setInvalid(false);
-            result.setText(getTranslation(sent ? "account.email-sent" : "account.email-not-sent", value));
+            if (sent) {
+                Toast.success(getTranslation("account.email-sent", value));
+            }
+            else {
+                // UC-048 A16: nothing changed
+                Toast.error(getTranslation("account.email-not-sent", value));
+            }
         });
     }
 
@@ -317,7 +318,7 @@ public class ManageOwnUserAccountView extends VerticalLayout implements HasDynam
             List<String> codes = service.setUpSecondFactor(staffUser, confirmation, secret, code,
                     device.userAgent());
             // UC-048 A15 step 3: the confirmation of UC-046 step 5 with the Recovery Codes, then the account
-            Notification.show(getTranslation("second-factor.enabled")).addThemeVariants(NotificationVariant.SUCCESS);
+            Toast.success(getTranslation("second-factor.enabled"));
             showRecoveryCodes(codes, this::showAccount);
         });
     }
@@ -478,12 +479,12 @@ public class ManageOwnUserAccountView extends VerticalLayout implements HasDynam
 
     // UC-048 step 5, C-012: the account is shown again with a confirmation
     private void confirmed(String key) {
-        Notification.show(getTranslation(key)).addThemeVariants(NotificationVariant.SUCCESS);
+        Toast.success(getTranslation(key));
         showAccount();
     }
 
     private void refused(String key) {
-        Notification.show(getTranslation(key)).addThemeVariants(NotificationVariant.ERROR);
+        Toast.error(getTranslation(key));
         showAccount();
     }
 

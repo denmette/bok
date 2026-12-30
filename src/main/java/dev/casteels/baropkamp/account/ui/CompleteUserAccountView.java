@@ -34,6 +34,7 @@ import dev.casteels.baropkamp.account.SecondFactorService;
 import dev.casteels.baropkamp.account.SignInOutcome;
 import dev.casteels.baropkamp.account.WrongVerificationCodeException;
 import dev.casteels.baropkamp.ui.Bok;
+import dev.casteels.baropkamp.ui.Toast;
 
 /**
  * UC-010 Complete User Account, through the link of the Invitation, with a Passkey, or with a password and, when
@@ -147,7 +148,7 @@ public class CompleteUserAccountView extends VerticalLayout implements HasUrlPar
 
     // UC-010 A4: nothing stored, and the Staff User chooses again (step 3)
     private void passkeyNotCompleted() {
-        result.setText(getTranslation("sign-in.not-completed"));
+        Toast.error(getTranslation("sign-in.not-completed"));
     }
 
     // UC-010 steps 5 to 8

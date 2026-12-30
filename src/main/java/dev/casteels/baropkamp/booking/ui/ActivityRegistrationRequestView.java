@@ -13,6 +13,7 @@ import dev.casteels.baropkamp.booking.InvalidPlannedDatesException;
 import dev.casteels.baropkamp.booking.SubmitActivityRegistrationRequest;
 import dev.casteels.baropkamp.booking.SubmitOutcome;
 import dev.casteels.baropkamp.ui.Bok;
+import dev.casteels.baropkamp.ui.Toast;
 import java.util.Optional;
 
 /**
@@ -24,14 +25,12 @@ public class ActivityRegistrationRequestView extends VerticalLayout implements H
 
     private final ActivityRegistrationRequestService service;
     private final ActivityRegistrationRequestForm form;
-    private final Paragraph result = new Paragraph();
 
     public ActivityRegistrationRequestView(ActivityRegistrationRequestService service) {
         this.service = service;
         this.form = new ActivityRegistrationRequestForm(service::today);
         Button submit = new Button(getTranslation("activity-registration-request.submit"), event -> submit());
         submit.addThemeVariants(ButtonVariant.PRIMARY);
-        result.setId("activity-registration-request-result");
 
         setPadding(false);
         setSpacing(false);
@@ -39,32 +38,30 @@ public class ActivityRegistrationRequestView extends VerticalLayout implements H
         Paragraph intro = new Paragraph(getTranslation("activity-registration-request.intro"));
         intro.addClassName("bok-lead");
         add(Bok.brand(), Bok.card(new H1(getTranslation("activity-registration-request.title")), intro, form,
-                result, Bok.actions(submit)));
+                Bok.actions(submit)));
     }
 
     private void submit() {
         Optional<SubmitActivityRegistrationRequest> details = form.details();
         if (details.isEmpty()) {
             // UC-001 A2: every refused detail is marked at once, nothing is stored or sent
-            result.setText("");
             return;
         }
         SubmitActivityRegistrationRequest request = details.get();
         try {
             SubmitOutcome outcome = service.submitPublic(request);
             if (outcome == SubmitOutcome.CONFIRMATION_SENT) {
-                result.setText(getTranslation("activity-registration-request.sent", request.contactEmail().strip()));
+                Toast.success(getTranslation("activity-registration-request.sent", request.contactEmail().strip()));
                 form.clear();
             }
             else {
                 // UC-001 A4: nothing is stored; the Requester can submit again
-                result.setText(getTranslation("activity-registration-request.not-sent"));
+                Toast.error(getTranslation("activity-registration-request.not-sent"));
             }
         }
         catch (InvalidPlannedDatesException ex) {
             // the day changed between the check of the form and the check of the service
             form.validate();
-            result.setText("");
         }
     }
 

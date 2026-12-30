@@ -8,8 +8,6 @@ import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.notification.Notification;
-import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
@@ -31,6 +29,7 @@ import dev.casteels.baropkamp.account.ui.MainLayout;
 import dev.casteels.baropkamp.account.ui.SignedInPlatformHost;
 import dev.casteels.baropkamp.activity.ActivityOption;
 import dev.casteels.baropkamp.ui.Bok;
+import dev.casteels.baropkamp.ui.Toast;
 import jakarta.annotation.security.RolesAllowed;
 import java.util.Optional;
 import java.util.UUID;
@@ -59,7 +58,6 @@ public class AppointPrimarySupervisorView extends VerticalLayout
     private final Grid<UserAccountSummary> results = new Grid<>();
     private final TextField name = new TextField();
     private final EmailField email = new EmailField();
-    private final Paragraph result = new Paragraph();
     private final Button appoint = new Button();
     private final Paragraph summaryActivity = new Paragraph();
     private final Paragraph summaryPerson = new Paragraph();
@@ -122,8 +120,6 @@ public class AppointPrimarySupervisorView extends VerticalLayout
         appoint.setId("appoint");
         appoint.addThemeVariants(ButtonVariant.PRIMARY);
 
-        result.setId("appoint-result");
-        result.setVisible(false);
         summaryActivity.setId("summary-activity");
         summaryPerson.setId("summary-person");
         summaryFormer.setId("summary-former");
@@ -136,7 +132,7 @@ public class AppointPrimarySupervisorView extends VerticalLayout
         steps[0] = new Div(activity, current, formerAccess, Bok.actions(next(this::leaveActivityStep)));
         steps[1] = new Div(search, results, orEnter, new FormLayout(name, email),
                 Bok.actions(back(0), next(this::leavePersonStep)));
-        steps[2] = new Div(summaryActivity, summaryPerson, summaryFormer, Bok.actions(back(1), appoint), result);
+        steps[2] = new Div(summaryActivity, summaryPerson, summaryFormer, Bok.actions(back(1), appoint));
         Div stepper = new Div();
         stepper.addClassName("bok-stepper");
         for (int step = 0; step < 3; step++) {
@@ -203,7 +199,6 @@ public class AppointPrimarySupervisorView extends VerticalLayout
             summaryFormer.setText(formerAccess.getLabel() + " "
                     + formerAccess.getItemLabelGenerator().apply(formerAccess.getValue()));
         }
-        result.setVisible(false);
         appoint.setEnabled(true);
         show(2);
     }
@@ -259,13 +254,11 @@ public class AppointPrimarySupervisorView extends VerticalLayout
             text += " " + getTranslation("appoint-primary.not-sent");
         }
         if (emailExpected && appointment.emailSent()) {
-            // a success is a toast, as on the other screens
-            Notification.show(text).addThemeVariants(NotificationVariant.SUCCESS);
-            result.setVisible(false);
+            Toast.success(text);
         }
         else {
-            result.setText(text);
-            result.setVisible(true);
+            // UC-004 A3, A9, A10: kept or nothing to do, but not as asked; it stays until the Platform Host closes it
+            Toast.warning(text);
         }
         appoint.setEnabled(false);
         showCurrent();

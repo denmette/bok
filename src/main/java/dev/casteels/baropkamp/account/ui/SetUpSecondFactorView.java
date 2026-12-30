@@ -14,8 +14,6 @@ import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.notification.Notification;
-import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.BeforeEnterEvent;
@@ -27,6 +25,7 @@ import dev.casteels.baropkamp.account.SecondFactorService;
 import dev.casteels.baropkamp.account.SignedInStaffUser;
 import dev.casteels.baropkamp.account.WrongVerificationCodeException;
 import dev.casteels.baropkamp.ui.Bok;
+import dev.casteels.baropkamp.ui.Toast;
 import jakarta.annotation.security.PermitAll;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
@@ -122,8 +121,7 @@ public class SetUpSecondFactorView extends VerticalLayout implements HasDynamicT
         secret = null;
         // UC-011 A13 step 3: with the Second Factor set up, the Platform Host access follows
         StaffUserSession.secondFactorSetUp();
-        Notification notification = Notification.show(getTranslation("second-factor.enabled"));
-        notification.addThemeVariants(NotificationVariant.SUCCESS);
+        Toast.success(getTranslation("second-factor.enabled"));
         // UC-046 step 5: the Recovery Codes once (BR-004), then back to where the setup started; the dashboard
         // shows A6 or A9 when the sign-in reached them
         removeAll();

@@ -4,8 +4,6 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.notification.Notification;
-import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.component.textfield.TextField;
@@ -18,6 +16,7 @@ import dev.casteels.baropkamp.account.RecentConfirmation;
 import dev.casteels.baropkamp.account.SignedInStaffUser;
 import dev.casteels.baropkamp.account.WrongPasswordException;
 import dev.casteels.baropkamp.account.WrongVerificationCodeException;
+import dev.casteels.baropkamp.ui.Toast;
 import java.util.function.Consumer;
 
 /**
@@ -112,8 +111,7 @@ class ConfirmSignInDialog extends Dialog {
             }
             close();
             if (confirmation == null) {
-                Notification.show(getTranslation("confirm-sign-in.not-confirmed"), 8000,
-                        Notification.Position.TOP_CENTER).addThemeVariants(NotificationVariant.ERROR);
+                Toast.error(getTranslation("confirm-sign-in.not-confirmed"));
                 return;
             }
             change.accept(confirmation);

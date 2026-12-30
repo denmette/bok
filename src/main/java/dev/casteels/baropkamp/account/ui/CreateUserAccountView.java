@@ -5,9 +5,6 @@ import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
-import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.notification.Notification;
-import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.EmailField;
 import com.vaadin.flow.component.textfield.TextField;
@@ -24,6 +21,7 @@ import dev.casteels.baropkamp.account.EmailAddressAlreadyUsedException;
 import dev.casteels.baropkamp.account.UserAccountService;
 import dev.casteels.baropkamp.account.UserAccountSummary;
 import dev.casteels.baropkamp.ui.Bok;
+import dev.casteels.baropkamp.ui.Toast;
 import jakarta.annotation.security.RolesAllowed;
 
 /**
@@ -39,7 +37,6 @@ public class CreateUserAccountView extends VerticalLayout implements HasDynamicT
 
     private final TextField name = new TextField();
     private final EmailField email = new EmailField();
-    private final Paragraph result = new Paragraph();
     private final Binder<CreateUserAccount> binder = new Binder<>(CreateUserAccount.class);
 
     public CreateUserAccountView(UserAccountService userAccountService, SignedInPlatformHost signedInPlatformHost) {
@@ -66,13 +63,12 @@ public class CreateUserAccountView extends VerticalLayout implements HasDynamicT
 
         Button create = new Button(getTranslation("create-user-account.create"), event -> create());
         create.addThemeVariants(ButtonVariant.PRIMARY);
-        result.setId("create-user-account-result");
 
         setPadding(false);
         setSpacing(false);
         addClassName("bok-page");
         Div actions = Bok.actions(create);
-        Div card = Bok.card(new FormLayout(name, email), result, actions);
+        Div card = Bok.card(new FormLayout(name, email), actions);
         card.getStyle().set("max-width", "720px");
         add(new H1(getTranslation("create-user-account.title")), card);
     }
@@ -89,19 +85,17 @@ public class CreateUserAccountView extends VerticalLayout implements HasDynamicT
             CreatedUserAccount created = userAccountService.create(command, signedInPlatformHost.id());
             binder.readRecord(new CreateUserAccount("", ""));
             if (created.invitationSent()) {
-                result.setText("");
-                Notification.show(getTranslation("create-user-account.created", created.userAccount().email()))
-                        .addThemeVariants(NotificationVariant.SUCCESS);
+                Toast.success(getTranslation("create-user-account.created", created.userAccount().email()));
             }
             else {
                 // UC-009 A3: the User Account stays invited when the Invitation email was not sent
-                result.setText(getTranslation("create-user-account.not-sent", created.userAccount().email()));
+                Toast.warning(getTranslation("create-user-account.not-sent", created.userAccount().email()));
             }
         }
         catch (EmailAddressAlreadyUsedException ex) {
             UserAccountSummary existing = ex.existingUserAccount();
             // UC-009 BR-001: The existing User Account and its status are shown instead.
-            result.setText(getTranslation("create-user-account.email-used", existing.name(), existing.email(),
+            Toast.error(getTranslation("create-user-account.email-used", existing.name(), existing.email(),
                     getTranslation("user-account.status." + existing.status().value())));
             email.setInvalid(true);
             email.setErrorMessage(getTranslation("create-user-account.email-used-field"));

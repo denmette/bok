@@ -25,6 +25,7 @@ import dev.casteels.baropkamp.account.PendingSecondFactor;
 import dev.casteels.baropkamp.account.SignInOutcome;
 import dev.casteels.baropkamp.account.SignInService;
 import dev.casteels.baropkamp.ui.Bok;
+import dev.casteels.baropkamp.ui.Toast;
 import java.util.Optional;
 
 /**
@@ -49,7 +50,6 @@ public class SignInView extends VerticalLayout implements HasDynamicTitle, Befor
     private final TextField code = CodeFields.verificationCode();
     private final TextField recoveryCode = CodeFields.recoveryCode();
     private final Paragraph signedOut = new Paragraph();
-    private final Paragraph result = new Paragraph();
     private final Div step = new Div();
     private PendingSecondFactor pending;
 
@@ -68,13 +68,12 @@ public class SignInView extends VerticalLayout implements HasDynamicTitle, Befor
         CodeFields.currentPassword(password);
         password.setLabel(getTranslation("sign-in.password"));
         signedOut.setId("signed-out-message");
-        result.setId("sign-in-result");
         step.addClassName("bok-sign-in-step");
         setPadding(false);
         setSpacing(false);
         addClassName("bok-auth");
         add(Bok.brand(), Bok.card(new H1(getTranslation("sign-in.title")), Bok.alert(Bok.Alert.INFO, signedOut),
-                Bok.alert(Bok.Alert.DANGER, result), step));
+                step));
         showEmailStep();
         offerPasskeyAutofill();
     }
@@ -155,7 +154,6 @@ public class SignInView extends VerticalLayout implements HasDynamicTitle, Befor
                 || new EmailValidator("").apply(entered, null).isError()) {
             email.setInvalid(true);
             email.setErrorMessage(getTranslation("sign-in.email-invalid"));
-            result.setText("");
             return false;
         }
         email.setInvalid(false);
@@ -183,7 +181,6 @@ public class SignInView extends VerticalLayout implements HasDynamicTitle, Befor
 
     // UC-011 A14 step 1: a Recovery Code with the label "Herstelcode"
     private void showRecoveryCodeStep() {
-        result.setText("");
         recoveryCode.clear();
         Button confirm = new Button(getTranslation("sign-in.submit"), event -> confirmRecoveryCode());
         confirm.addThemeVariants(ButtonVariant.PRIMARY);
@@ -227,22 +224,19 @@ public class SignInView extends VerticalLayout implements HasDynamicTitle, Befor
             case SignInOutcome.Failed failed -> {
                 // UC-011 BR-005: The same message whatever was wrong, and whether or not the account exists.
                 // UC-011 A3 step 2: after a wrong code, the code is asked for again.
-                result.setText(getTranslation("sign-in.failed"));
+                Toast.error(getTranslation("sign-in.failed"));
             }
             case SignInOutcome.NotConfirmed notConfirmed -> {
                 // UC-011 A8 step 2: back to the sign-in methods
-                result.setText(getTranslation("sign-in.not-completed"));
+                Toast.error(getTranslation("sign-in.not-completed"));
                 showEmailStep();
             }
             case SignInOutcome.Blocked blocked -> {
                 // UC-011 A7 step 3: back to the sign-in methods
-                result.setText(getTranslation("sign-in.blocked"));
+                Toast.error(getTranslation("sign-in.blocked"));
                 showEmailStep();
             }
-            case SignInOutcome.SecondFactorRequired required -> {
-                result.setText("");
-                showCodeStep(required.pending());
-            }
+            case SignInOutcome.SecondFactorRequired required -> showCodeStep(required.pending());
             case SignInOutcome.SignedIn signedIn -> signedIn(signedIn);
         }
     }
@@ -258,6 +252,8 @@ public class SignInView extends VerticalLayout implements HasDynamicTitle, Befor
         // UC-011 BR-006: The browser keeps its identifier for another year.
         device.storeDeviceIdentifier(signedIn.deviceIdentifier());
         signInMarker.markSignedIn();
+        // an earlier refusal no longer holds once the sign-in succeeds
+        Toast.closeAll();
         if (signedIn.selectedActivity().isPresent()) {
             StaffUserSession.select(signedIn.selectedActivity().get());
         }

@@ -7,8 +7,6 @@ import com.vaadin.flow.component.datepicker.DatePicker;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
-import com.vaadin.flow.component.notification.Notification;
-import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.binder.Binder;
@@ -23,6 +21,7 @@ import dev.casteels.baropkamp.activity.CreateActivity;
 import dev.casteels.baropkamp.activity.CreatedActivity;
 import dev.casteels.baropkamp.activity.InvalidActivityDatesException;
 import dev.casteels.baropkamp.ui.Bok;
+import dev.casteels.baropkamp.ui.Toast;
 import jakarta.annotation.security.RolesAllowed;
 import java.util.UUID;
 
@@ -109,8 +108,7 @@ public class CreateActivityView extends VerticalLayout implements HasDynamicTitl
         try {
             CreatedActivity created = activityService.create(details);
             binder.readRecord(new CreateActivity("", null, null, ""));
-            Notification.show(getTranslation("create-activity.created", created.name()))
-                    .addThemeVariants(NotificationVariant.SUCCESS);
+            Toast.success(getTranslation("create-activity.created", created.name()));
             // UC-003 step 5: the offer to appoint the Primary Supervisor of the new Activity (UC-004)
             createdActivityId = created.publicId();
             appoint.setVisible(true);

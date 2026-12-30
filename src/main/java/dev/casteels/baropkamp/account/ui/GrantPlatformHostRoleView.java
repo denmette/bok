@@ -6,9 +6,6 @@ import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
-import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.notification.Notification;
-import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.value.ValueChangeMode;
@@ -22,6 +19,7 @@ import dev.casteels.baropkamp.account.PlatformHostCandidate;
 import dev.casteels.baropkamp.account.PlatformHostRoleService;
 import dev.casteels.baropkamp.account.UserAccountSummary;
 import dev.casteels.baropkamp.ui.Bok;
+import dev.casteels.baropkamp.ui.Toast;
 import jakarta.annotation.security.RolesAllowed;
 
 /**
@@ -39,7 +37,6 @@ public class GrantPlatformHostRoleView extends VerticalLayout implements HasDyna
     private final TextField search = new TextField();
     private final Grid<UserAccountSummary> results = new Grid<>();
     private final Button grant = new Button();
-    private final Paragraph result = new Paragraph();
 
     public GrantPlatformHostRoleView(PlatformHostRoleService service, SignedInPlatformHost signedInPlatformHost) {
         this.service = service;
@@ -68,12 +65,11 @@ public class GrantPlatformHostRoleView extends VerticalLayout implements HasDyna
         grant.addThemeVariants(ButtonVariant.PRIMARY);
         grant.setEnabled(false);
         grant.addClickListener(event -> check(results.asSingleSelect().getValue()));
-        result.setId("grant-platform-host-result");
 
         setPadding(false);
         setSpacing(false);
         addClassName("bok-page");
-        Div card = Bok.card(search, results, Bok.actions(grant), result);
+        Div card = Bok.card(search, results, Bok.actions(grant));
         card.getStyle().set("max-width", "720px");
         add(new H1(getTranslation("grant-platform-host.title")), card);
     }
@@ -89,7 +85,6 @@ public class GrantPlatformHostRoleView extends VerticalLayout implements HasDyna
 
     // UC-049 step 2: checks the User Account and asks for confirmation
     private void check(UserAccountSummary account) {
-        result.setText("");
         PlatformHostCandidate candidate;
         try {
             candidate = service.check(account.id());
@@ -125,16 +120,15 @@ public class GrantPlatformHostRoleView extends VerticalLayout implements HasDyna
         // UC-049 A5: the role stays granted; the message says the email was not sent
         if (granted.emailSent()) {
             // UC-049: a success is a toast, as on the other screens
-            Notification.show(getTranslation("grant-platform-host.granted", granted.name()))
-                    .addThemeVariants(NotificationVariant.SUCCESS);
+            Toast.success(getTranslation("grant-platform-host.granted", granted.name()));
         }
         else {
-            result.setText(getTranslation("grant-platform-host.not-sent", granted.name()));
+            Toast.warning(getTranslation("grant-platform-host.not-sent", granted.name()));
         }
     }
 
     private void refused(RuntimeException ex) {
-        result.setText(ex instanceof AlreadyPlatformHostException already
+        Toast.error(ex instanceof AlreadyPlatformHostException already
                 // UC-049 A3
                 ? getTranslation("grant-platform-host.already", already.name())
                 // UC-049 A2

@@ -6,9 +6,6 @@ import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
-import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.notification.Notification;
-import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.value.ValueChangeMode;
@@ -22,6 +19,7 @@ import dev.casteels.baropkamp.account.SecondFactorResetOutcome;
 import dev.casteels.baropkamp.account.SecondFactorResetService;
 import dev.casteels.baropkamp.account.UserAccountSummary;
 import dev.casteels.baropkamp.ui.Bok;
+import dev.casteels.baropkamp.ui.Toast;
 import jakarta.annotation.security.RolesAllowed;
 
 /**
@@ -39,7 +37,6 @@ public class ResetSecondFactorView extends VerticalLayout implements HasDynamicT
     private final TextField search = new TextField();
     private final Grid<UserAccountSummary> results = new Grid<>();
     private final Button reset = new Button();
-    private final Paragraph result = new Paragraph();
 
     public ResetSecondFactorView(SecondFactorResetService service, SignedInPlatformHost signedInPlatformHost) {
         this.service = service;
@@ -68,12 +65,11 @@ public class ResetSecondFactorView extends VerticalLayout implements HasDynamicT
         reset.addThemeVariants(ButtonVariant.PRIMARY);
         reset.setEnabled(false);
         reset.addClickListener(event -> check(results.asSingleSelect().getValue()));
-        result.setId("reset-second-factor-result");
 
         setPadding(false);
         setSpacing(false);
         addClassName("bok-page");
-        Div card = Bok.card(search, results, Bok.actions(reset), result);
+        Div card = Bok.card(search, results, Bok.actions(reset));
         card.getStyle().set("max-width", "720px");
         add(new H1(getTranslation("reset-second-factor.title")), card);
     }
@@ -89,7 +85,6 @@ public class ResetSecondFactorView extends VerticalLayout implements HasDynamicT
 
     // UC-051 step 2: checks the User Account and asks for the confirmation of BR-002
     private void check(UserAccountSummary account) {
-        result.setText("");
         SecondFactorResetCandidate candidate;
         try {
             candidate = service.check(account.id(), signedInPlatformHost.id());
@@ -126,16 +121,15 @@ public class ResetSecondFactorView extends VerticalLayout implements HasDynamicT
         // UC-051 A5: the Second Factor stays reset; the message says the email was not sent
         if (outcome.emailSent()) {
             // UC-051 step 5: a success is a toast, as on the other screens
-            Notification.show(getTranslation("reset-second-factor.done", outcome.name()))
-                    .addThemeVariants(NotificationVariant.SUCCESS);
+            Toast.success(getTranslation("reset-second-factor.done", outcome.name()));
         }
         else {
-            result.setText(getTranslation("reset-second-factor.not-sent", outcome.name()));
+            Toast.warning(getTranslation("reset-second-factor.not-sent", outcome.name()));
         }
     }
 
     private void refused(RuntimeException ex) {
-        result.setText(ex instanceof NoSecondFactorException none
+        Toast.error(ex instanceof NoSecondFactorException none
                 // UC-051 A2
                 ? getTranslation("reset-second-factor.none", none.name())
                 // UC-051 A1, BR-001
