@@ -31,7 +31,7 @@
 **Trigger:** The current password or the verification code is wrong (step 4)  
 **Flow:**
 
-1. System changes nothing and marks the wrong field with its message.
+1. System changes nothing and marks the wrong field with its message. A wrong password or code counts as a failed password sign-in of the email address of the User Account toward the block of UC-011 BR-002 and is recorded as a Failed Sign-in in the Security Audit Log (NFR-021); during a block, System checks nothing and shows the message of UC-011 A7.
 2. Use case continues at step 3.
 
 ### A2: New Password Refused
@@ -120,7 +120,7 @@
 **Trigger:** Staff User does not confirm with a current sign-in method when BR-002 asks for it (step 3)  
 **Flow:**
 
-1. System changes nothing.
+1. System changes nothing. A wrong password or code given for the confirmation counts toward the block and is recorded as in A1.
 2. Use case continues at step 2.
 
 ### A12: Confirmation Link Not Valid
@@ -193,7 +193,7 @@ Every change of a sign-in method or of the email address in this use case, setti
 
 ### BR-003: Change Notification
 
-Every change of a sign-in method or of the email address in this use case sends an email to the address of the User Account, for an email change to the previous address. It names what changed, when, and the device that requested the change, described as in UC-011 BR-007, and what to do when it was not the Staff User (NFR-009). When the Email Service does not accept it, the change stays, as for the sign-in notification of UC-011 A10.
+Every change of a sign-in method or of the email address in this use case sends an email to the address of the User Account, for an email change to the previous address. It names what changed, when, and the device that requested the change, described as in UC-011 BR-007, for an email change the device on which the change was requested in A10, not the one that opened the link, and what to do when it was not the Staff User (NFR-009). When the Email Service does not accept it, the change stays, as for the sign-in notification of UC-011 A10.
 
 ### BR-004: Password Rule
 

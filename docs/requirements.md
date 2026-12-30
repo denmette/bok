@@ -476,6 +476,8 @@ them.
 | OQ-225   | Add password and 2FA           | FR-124                                             |
 | OQ-226   | Must be signed in              | FR-124                                             |
 | OQ-227   | Email first, same screen       | FR-021                                             |
+| OQ-228   | Requesting device named        | FR-124                                             |
+| OQ-229   | Account failures counted       | NFR-014                                            |
 | OQ-083   | Removed Participants in trends | FR-096                                             |
 | OQ-086   | Repeated Top-up Corrections    | FR-057                                             |
 | OQ-087   | One Family Wallet per Family   | FR-054                                             |

@@ -262,6 +262,7 @@ A single-use link, valid for 24 hours, with which a Staff User confirms a new em
 | requested_at    | Moment the email with the link was handed to the Email Service, in whole seconds | DateTime | -             | Not Null                                |
 | expires_at      | End of validity, 24 hours after requested_at; the link is valid only before it | DateTime  | -                | Not Null                                |
 | used_at         | Time the link was used and the email address changed                          | DateTime  | -                | Optional                                |
+| device_description | Browser and operating system the change was requested from, as UC-011 BR-007 names them (UC-048 BR-003) | String | 100 | Not Null |
 
 #### Constraints
 

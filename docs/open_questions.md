@@ -2978,19 +2978,28 @@ The product owner knows sign-in screens that ask for the email address first and
 **Element:** UC-048 BR-003  
 **Raised by:** /use-case-implement, 2026-12-30  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Resolved  
 
 BR-003 names "the device that requested the change". For an email change (A10) the Staff User requests the change on one device and opens the confirmation link, perhaps on another; the change happens when the link is opened. EMAIL_CHANGE_REQUEST in the entity model keeps no device, so the device of the request is not known when the notification is sent.
 
 Readings: (a) the device that opened the link and so made the change, which the implementation does now; (b) the device that requested the change, which needs a device description on EMAIL_CHANGE_REQUEST in the entity model; (c) both.
+
+**Answer:** The device that requested the change on "Mijn account" (A10), stored with the request.  
+**Answered by:** Maarten Casteels, 2026-12-30  
+**Resolved in:** UC-048 BR-003, EMAIL_CHANGE_REQUEST.device_description
+
 
 ## OQ-229: Does a wrong current password on "Mijn account" count toward the password sign-in block?
 
 **Element:** UC-048 A1  
 **Raised by:** /use-case-implement, 2026-12-30  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Resolved  
 
 A1 refuses a wrong current password or code, and A11 a wrong recent confirmation, without saying whether those attempts count as failed password sign-ins toward the block of UC-011 BR-002, or are recorded in the Security Audit Log. A Staff User who is already signed in proves less by a wrong password than a stranger does, but a hijacked session could guess the password without limit.
 
 Readings: (a) they do not count and are not recorded, which the implementation does now; (b) they count toward the block of UC-011 BR-002 and are recorded as Failed Sign-in; (c) a limit of their own for "Mijn account".
+
+**Answer:** Count and log: a wrong password or code on "Mijn account" counts toward the block of UC-011 BR-002 and is recorded as a Failed Sign-in.  
+**Answered by:** Maarten Casteels, 2026-12-30  
+**Resolved in:** UC-048 A1, A11
