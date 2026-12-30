@@ -41,7 +41,7 @@ import org.springframework.mail.javamail.MimeMessagePreparator;
  */
 public class AppointPrimarySupervisorSteps {
 
-    private static final String ACTIVITIES = "(900501, 900502, 900503, 900504)";
+    private static final String ACTIVITIES = "(900501, 900502, 900503, 900504, 900505, 900506, 900507)";
     private static final String ACCOUNTS = "(select id from user_account where email like '%@uc004.example.test')";
 
     private final ActorSteps actor;
@@ -123,6 +123,11 @@ public class AppointPrimarySupervisorSteps {
         appoint(name, email, activityName, access);
     }
 
+    @When("the Platform Host appoints a person with a name of {int} characters and email address {string} for {string}")
+    public void appointsNameOfLength(int length, String email, String activityName) {
+        appoint("N".repeat(length), email, activityName, null);
+    }
+
     /** Goes through the steps of the screen; stops at a step that marks what is missing or refused. */
     private void appoint(String name, String email, String activityName, String access) {
         // a second appointment in the same visit starts over at the first step
@@ -157,6 +162,11 @@ public class AppointPrimarySupervisorSteps {
     @Then("the Activities offered include {string}, {string} and {string}")
     public void activitiesInclude(String first, String second, String third) {
         assertThat(offered()).contains(first, second, third);
+    }
+
+    @Then("the Activities offered include {string} and {string}")
+    public void activitiesIncludeTwo(String first, String second) {
+        assertThat(offered()).contains(first, second);
     }
 
     @Then("the Activities offered do not include {string}")
@@ -209,6 +219,19 @@ public class AppointPrimarySupervisorSteps {
         EmailField email = window().find(EmailField.class).id("appoint-email");
         assertThat(email.isInvalid()).isTrue();
         assertThat(email.getErrorMessage()).isEqualTo(message);
+    }
+
+    @Then("the name of the person is marked with {string}")
+    public void nameMarked(String message) {
+        TextField name = window().find(TextField.class).id("appoint-name");
+        assertThat(name.isInvalid()).isTrue();
+        assertThat(name.getErrorMessage()).isEqualTo(message);
+    }
+
+    @Then("a User Account with a name of {int} characters and email address {string} exists")
+    public void userAccountWithNameLength(int length, String email) {
+        assertThat(jdbcClient.sql("select name from user_account where email = :email")
+                .param("email", email).query(String.class).list()).containsExactly("N".repeat(length));
     }
 
     @Then("the search results include:")
@@ -354,12 +377,12 @@ public class AppointPrimarySupervisorSteps {
                 .param("message", message).query(String.class).single()).isEqualTo(outcome);
     }
 
-    @Then("every active Platform Host has the Platform-Level Notification {string}")
+    @Then("every active Platform Host has the action-required Platform-Level Notification {string}")
     public void platformHostsNotified(String message) {
         assertThat(jdbcClient.sql("""
                 select count(*) from user_account u where u.platform_host and u.status = 'Active'
                 and not exists (select 1 from notification n where n.recipient_id = u.id and n.platform_level
-                                and n.message = :message)
+                                and n.action_required and n.message = :message)
                 """).param("message", message).query(Integer.class).single()).isZero();
     }
 
@@ -371,6 +394,28 @@ public class AppointPrimarySupervisorSteps {
     @Then("{string} has no Invitation")
     public void noInvitation(String name) {
         assertThat(invitations(name, "true")).isZero();
+    }
+
+    @Then("the new Invitation of {string} expires {int} days after it was handed over")
+    public void newInvitationExpires(String name, int days) {
+        assertThat(jdbcClient.sql("""
+                select i.expires_at - i.handover_at = make_interval(days => :days) from invitation i
+                join user_account u on u.id = i.user_account_id
+                where u.name = :name and i.used_at is null and i.invalidated_at is null
+                """).param("name", name).param("days", days).query(Boolean.class).single()).isTrue();
+    }
+
+    @Then("no new Invitation is recorded for {string}")
+    public void noNewInvitation(String name) {
+        assertThat(invitations(name, "i.token_hash not like 'uc004-%'")).isZero();
+    }
+
+    @Then("the earlier Invitation {string} is still valid")
+    public void earlierStillValid(String tokenHash) {
+        assertThat(jdbcClient.sql("""
+                select used_at is null and invalidated_at is null and expires_at > now()
+                from invitation where token_hash = :hash
+                """).param("hash", tokenHash).query(Boolean.class).single()).isTrue();
     }
 
     @Then("the earlier Invitation {string} is no longer valid")

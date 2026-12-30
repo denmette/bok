@@ -22,6 +22,21 @@ VALUES (900501, 'Sinterklaaskamp 2027', 'Jeugdherberg De Linde', DATE '2027-12-2
         TIMESTAMP WITH TIME ZONE '2024-01-01 10:00:00+01')
 ON CONFLICT DO NOTHING;
 
+-- A Completed and an Interrupted Activity, which are offered, and one Cancelled from Preparation, which is not
+-- (UC-004 precondition).
+INSERT INTO activity (id, name, location, planned_start_date, planned_end_date, time_zone, status,
+                      bar_session_duration_minutes, multiple_units_allowed, end_of_activity_policy, stopped_at,
+                      stopped_by_id, stopped_automatically, extensions_used, anonymised_at, created_at)
+VALUES (900505, 'Zomerkamp 2026', 'Kampterrein Het Ven', DATE '2026-07-10', DATE '2026-07-20', 'Europe/Brussels',
+        'Completed', 90, FALSE, 'Refund', NULL, NULL, FALSE, 0, NULL, TIMESTAMP WITH TIME ZONE '2026-01-10 10:00:00+01'),
+       (900506, 'Herfstkamp 2026', 'Kampterrein Het Ven', DATE '2026-10-26', DATE '2026-10-30', 'Europe/Brussels',
+        'Interrupted', 90, FALSE, 'Refund', TIMESTAMP WITH TIME ZONE '2026-10-27 10:00:00+01', 900001, FALSE, 0,
+        NULL, TIMESTAMP WITH TIME ZONE '2026-06-01 10:00:00+02'),
+       (900507, 'Kerstkamp 2026', 'Kampterrein Het Ven', DATE '2026-12-27', DATE '2026-12-30', 'Europe/Brussels',
+        'Cancelled', 90, FALSE, 'Refund', TIMESTAMP WITH TIME ZONE '2026-11-15 10:00:00+01', 900001, FALSE, 0,
+        NULL, TIMESTAMP WITH TIME ZONE '2026-09-01 10:00:00+02')
+ON CONFLICT DO NOTHING;
+
 INSERT INTO user_account (id, email, name, status, platform_host, completed_at, disabled_reason, disabled_at,
                           created_at)
 VALUES (900511, 'ali.actief@uc004.example.test', 'Ali Actief', 'Active', FALSE, TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01', NULL, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
@@ -40,7 +55,10 @@ ON CONFLICT DO NOTHING;
 INSERT INTO activity_role (id, activity_id, user_account_id, role, granted_at)
 VALUES (900521, 900502, 900514, 'Primary Supervisor', TIMESTAMP WITH TIME ZONE '2026-11-02 10:00:00+01'),
        (900522, 900502, 900515, 'Member', TIMESTAMP WITH TIME ZONE '2026-11-02 10:00:00+01'),
-       (900523, 900503, 900516, 'Assistant Supervisor', TIMESTAMP WITH TIME ZONE '2026-11-02 10:00:00+01')
+       (900523, 900503, 900516, 'Assistant Supervisor', TIMESTAMP WITH TIME ZONE '2026-11-02 10:00:00+01'),
+       -- a Completed or Interrupted Activity always has a Primary Supervisor (UC-004 BR-001)
+       (900524, 900505, 900514, 'Primary Supervisor', TIMESTAMP WITH TIME ZONE '2026-02-01 10:00:00+01'),
+       (900525, 900506, 900514, 'Primary Supervisor', TIMESTAMP WITH TIME ZONE '2026-07-01 10:00:00+02')
 ON CONFLICT DO NOTHING;
 
 INSERT INTO pending_assignment (id, activity_id, email, role, former_primary_keeps_member, created_at, created_by_id)
