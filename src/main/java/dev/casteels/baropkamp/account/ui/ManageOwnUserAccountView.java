@@ -226,7 +226,7 @@ public class ManageOwnUserAccountView extends VerticalLayout implements HasDynam
         TextField code = new TextField(getTranslation("sign-in.verification-code"));
         code.getElement().setAttribute("autocomplete", "one-time-code");
         PasswordField newPassword = NewPasswordField.create("account.new-password");
-        PasswordField repeated = passwordField("account.repeat-password", "new-password");
+        PasswordField repeated = NewPasswordField.create("account.repeat-password");
         Button save = new Button(getTranslation("account.save-password"), click -> {
             current.setInvalid(false);
             code.setInvalid(false);
@@ -269,7 +269,7 @@ public class ManageOwnUserAccountView extends VerticalLayout implements HasDynam
     // UC-048 A14 steps 2-4
     private void showSetPassword(RecentConfirmation confirmation) {
         PasswordField newPassword = NewPasswordField.create("account.new-password");
-        PasswordField repeated = passwordField("account.repeat-password", "new-password");
+        PasswordField repeated = NewPasswordField.create("account.repeat-password");
         Button save = new Button(getTranslation("account.save-password"), click -> {
             try {
                 service.setPassword(staffUser, confirmation, newPassword.getValue(), repeated.getValue(),
