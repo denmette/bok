@@ -1,14 +1,17 @@
 package dev.casteels.baropkamp.usecase;
 
 import dev.casteels.baropkamp.account.ui.BrowserDevice;
+import dev.casteels.baropkamp.account.ui.PasskeyDevice;
 import dev.casteels.baropkamp.account.ui.SignInMarker;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 /**
  * The browser of the Staff User in a scenario: what it reports about itself and the device identifier it keeps
- * (UC-011 BR-006, BR-007), and whether a Staff User signed in in it (UC-045 A1). It takes the place of the real browser, which Browserless does not have.
+ * (UC-011 BR-006, BR-007), whether a Staff User signed in in it (UC-045 A1), and the Passkey device it reaches
+ * (UC-010 A1, UC-011 A1). It takes the place of the real browser, which Browserless does not have.
  */
-public class TestBrowser implements BrowserDevice, SignInMarker {
+public class TestBrowser implements BrowserDevice, SignInMarker, PasskeyDevice {
 
     static final String FIREFOX_ON_MACOS =
             "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5; rv:128.0) Gecko/20100101 Firefox/128.0";
@@ -17,6 +20,7 @@ public class TestBrowser implements BrowserDevice, SignInMarker {
     private String deviceIdentifier;
     private boolean signedIn;
     private int timesStored;
+    private final TestAuthenticator authenticator = new TestAuthenticator();
 
     @Override
     public Optional<String> deviceIdentifier() {
@@ -49,6 +53,21 @@ public class TestBrowser implements BrowserDevice, SignInMarker {
         signedIn = false;
     }
 
+    @Override
+    public void register(String optionsJson, Consumer<Optional<String>> answer) {
+        answer.accept(authenticator.register(optionsJson));
+    }
+
+    @Override
+    public void confirm(String optionsJson, Consumer<Optional<String>> answer) {
+        answer.accept(authenticator.confirm(optionsJson));
+    }
+
+    /** The Passkey device this browser reaches. */
+    public TestAuthenticator authenticator() {
+        return authenticator;
+    }
+
     /** Another browser, or a private window: no stored identifier. */
     public void forgetDeviceIdentifier() {
         deviceIdentifier = null;
@@ -68,5 +87,6 @@ public class TestBrowser implements BrowserDevice, SignInMarker {
         deviceIdentifier = null;
         signedIn = false;
         timesStored = 0;
+        authenticator.reset();
     }
 }

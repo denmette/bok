@@ -19,6 +19,7 @@ import dev.casteels.baropkamp.account.ui.DashboardView;
 import dev.casteels.baropkamp.account.ui.SecondFactorReminderView;
 import dev.casteels.baropkamp.account.ui.SignInView;
 import dev.casteels.baropkamp.usecase.ActorSteps;
+import dev.casteels.baropkamp.usecase.TestAuthenticator;
 import dev.casteels.baropkamp.usecase.TestBrowser;
 import io.cucumber.java.After;
 import io.cucumber.java.Before;
@@ -64,6 +65,15 @@ public class SignInSteps {
     private static final String BLOCK_REPORT_SUBJECT = "Aanmelden geblokkeerd";
     private static final String BLOCK_REPORT_START = "Aanmelden met wachtwoord voor het account van ";
 
+    // the Passkeys of the test data (R__uc011_sign_in.sql): identifier, private key of the device, user handle
+    private static final Map<String, List<String>> PASSKEYS = Map.of(
+            "pia.passkey@example.test", List.of("ZJVnsLni0DOLrsQML2rfLQ",
+                    "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQg8Q35STWS81-eWWpLKtpVhyS8WIUP7_I3dUCrsMjc0fuhRANCAATXdQr65BbXzu0mVET0JD_W3lr34Hvxg68ke9OKlZN76AmafliJiTp3T7yAECwOpBLactAhmOTjTlcEPmnP1l6Q",
+                    "wiPmllCdBv8evnvoA214TdTAMHhs2IJmKs3Fcy33pKp-g8x7cua8zMI_d4N-t1aEAI45l8XaFq7NaJ5vrANscg"),
+            "dora.disabled@example.test", List.of("FQyfdzXfFCneMo1SxTWWfw",
+                    "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQg3kQ3IpeH_91qgidEGvuIdlWvdn4XJOsV6ZTjCnZQvlWhRANCAAT9g9fcRv4b0Zpgjrjq0V3baBlY7rUeIUBTZQNVSiorQX0b6ZoqO7ykKqWXt6KkXO0JwZ_ZszctNCiJ9RFQDZZ7",
+                    "pY-7b2XWeHnJOX_ZxtBoeeDp_SRxcNE50CbraMX8UmJSePwbQIr4uMWaqM8o5HfQq9yLe6tWVZJgnoMpPAMBlA"));
+
     private final SecuredBrowserlessApplicationContext<Authentication> app;
     private final ActorSteps actor;
     private final JdbcClient jdbcClient;
@@ -73,6 +83,8 @@ public class SignInSteps {
     private final Set<String> enteredAddresses = new LinkedHashSet<>();
     private BrowserlessUIContext window;
     private OffsetDateTime scenarioStart;
+    // the exact start, so that the audit entries of the scenario before, in the same second, do not count
+    private OffsetDateTime auditStart;
     private final List<Map<String, Object>> removedRoles = new ArrayList<>();
     private String lastFailedAddress;
     private OffsetDateTime blockEnd;
@@ -90,6 +102,7 @@ public class SignInSteps {
     @Before
     public void startScenario() {
         scenarioStart = OffsetDateTime.now().truncatedTo(ChronoUnit.SECONDS).minusSeconds(1);
+        auditStart = OffsetDateTime.now();
         browser.reset();
     }
 
@@ -123,6 +136,10 @@ public class SignInSteps {
                 values (:id, :activity_id, :user_account_id, :role, :granted_at) on conflict do nothing""")
                 .params(role).update());
         removedRoles.clear();
+        // UC-011 A1: the Passkeys of the test data keep their signature counter of the test data
+        jdbcClient.sql("""
+                update sign_in_method set passkey_signature_count = 0, passkey_backed_up = false
+                where id in (900141, 900142)""").update();
         // UC-046: the test User Accounts without Second Factor stay without one
         jdbcClient.sql("update sign_in_method set second_factor_credential = null where id in (900120, 900121, 900122)")
                 .update();
@@ -275,6 +292,62 @@ public class SignInSteps {
     @When("the Staff User chooses {string}")
     public void choose(String activity) {
         window.test(window.find(Button.class).withText(activity).single()).click();
+    }
+
+    // --- Passkeys (A1, A4, A8) ---
+
+    @Given("this device holds the Passkey of {string}")
+    public void deviceHoldsPasskey(String email) {
+        List<String> passkey = PASSKEYS.get(email);
+        long counter = jdbcClient.sql("select passkey_signature_count from sign_in_method where passkey_credential_id = :id")
+                .param("id", passkey.getFirst()).query(Long.class).single();
+        browser.authenticator().holdPasskey(passkey.get(0), passkey.get(1), passkey.get(2), counter);
+        enteredAddresses.add(email);
+    }
+
+    @Given("this device holds a Passkey the platform does not know")
+    public void deviceHoldsUnknownPasskey() {
+        browser.authenticator().createUnknownPasskey();
+    }
+
+    @When("the Staff User signs in with the Passkey on this device")
+    public void signInWithPasskey() {
+        openWindow().navigate(SignInView.class);
+        window.test(window.find(Button.class).withText("Aanmelden met een passkey").single()).click();
+    }
+
+    @When("the Staff User does not confirm the Passkey on this device")
+    public void doesNotConfirmPasskey() {
+        browser.authenticator().behave(TestAuthenticator.Behaviour.CANCEL);
+        signInWithPasskey();
+    }
+
+    @When("the device answers with a signature that does not belong to the Passkey")
+    public void answersWithWrongSignature() {
+        browser.authenticator().behave(TestAuthenticator.Behaviour.WRONG_SIGNATURE);
+        signInWithPasskey();
+    }
+
+    @Then("the Security Audit Log records a Failed Sign-in without a User Account")
+    public void auditRecordsFailedSignInWithoutAccount() {
+        assertThat(jdbcClient.sql("""
+                select count(*) from security_audit_log_entry where event_type = 'Failed Sign-in'
+                  and user_account_id is null and subject_email is null and occurred_at >= :since""")
+                .param("since", auditStart).query(Integer.class).single()).isPositive();
+    }
+
+    @Then("the Security Audit Log records no sign-in of {string}")
+    public void auditRecordsNoSignIn(String email) {
+        assertThat(auditEntries("Sign-in", "user_account_id = (select id from user_account where email = :email)",
+                email)).isZero();
+    }
+
+    @Then("the Passkey of {string} holds the signature counter the device reported")
+    public void passkeyHoldsCounter(String email) {
+        assertThat(browser.authenticator().signatureCount()).isPositive();
+        assertThat(jdbcClient.sql("select passkey_signature_count from sign_in_method where passkey_credential_id = :id")
+                .param("id", PASSKEYS.get(email).getFirst()).query(Long.class).single())
+                .isEqualTo(browser.authenticator().signatureCount());
     }
 
     @Given("password sign-in for {string} has failed {int} times")
@@ -610,7 +683,7 @@ public class SignInSteps {
                 join activity a on a.id = e.activity_id
                 where e.event_type = 'Role Change' and u.email = :email and a.name = :activity
                   and e.details = :role and e.occurred_at >= :since""")
-                .param("email", email).param("activity", activity).param("role", role).param("since", scenarioStart)
+                .param("email", email).param("activity", activity).param("role", role).param("since", auditStart)
                 .query(Integer.class).single()).isEqualTo(1);
     }
 
@@ -621,7 +694,7 @@ public class SignInSteps {
                 join activity a on a.id = e.activity_id
                 where e.event_type = 'Access Removed' and u.email = :email and a.name = :activity
                   and e.occurred_at >= :since""")
-                .param("email", email).param("activity", activity).param("since", scenarioStart)
+                .param("email", email).param("activity", activity).param("since", auditStart)
                 .query(Integer.class).single()).isEqualTo(1);
     }
 
@@ -724,7 +797,7 @@ public class SignInSteps {
     private int auditEntries(String type, String condition, String email) {
         return jdbcClient.sql("select count(*) from security_audit_log_entry where event_type = :type and "
                 + condition + " and occurred_at >= :since")
-                .param("type", type).param("email", email).param("since", scenarioStart).query(Integer.class).single();
+                .param("type", type).param("email", email).param("since", auditStart).query(Integer.class).single();
     }
 
     private OffsetDateTime blockedUntil(String email) {

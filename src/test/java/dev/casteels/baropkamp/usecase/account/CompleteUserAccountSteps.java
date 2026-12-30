@@ -10,6 +10,7 @@ import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.component.textfield.TextField;
 import dev.casteels.baropkamp.account.ui.CompleteUserAccountView;
+import dev.casteels.baropkamp.usecase.TestAuthenticator;
 import dev.casteels.baropkamp.usecase.TestBrowser;
 import io.cucumber.java.After;
 import io.cucumber.java.Before;
@@ -46,6 +47,8 @@ public class CompleteUserAccountSteps {
     private final TestBrowser browser;
 
     private OffsetDateTime scenarioStart;
+    // the exact start, so that the audit entries of the scenario before, in the same second, do not count
+    private OffsetDateTime auditStart;
     private String secret;
 
     public CompleteUserAccountSteps(SignInSteps signIn, JdbcClient jdbcClient, TestBrowser browser) {
@@ -57,6 +60,7 @@ public class CompleteUserAccountSteps {
     @Before
     public void startScenario() {
         scenarioStart = OffsetDateTime.now().truncatedTo(ChronoUnit.SECONDS).minusSeconds(1);
+        auditStart = OffsetDateTime.now();
         restoreTestData();
     }
 
@@ -69,7 +73,7 @@ public class CompleteUserAccountSteps {
                 .param("ids", INVITED).update();
         jdbcClient.sql("""
                 update user_account set status = 'Invited', completed_at = null, last_sign_in_at = null,
-                    last_selected_activity_id = null
+                    last_selected_activity_id = null, passkey_user_handle = null
                 where id in (:ids)""").param("ids", INVITED).update();
         jdbcClient.sql("""
                 update invitation set handover_at = now() - interval '1 day', expires_at = now() + interval '13 days',
@@ -199,6 +203,24 @@ public class CompleteUserAccountSteps {
         window.test(window.find(Button.class, view()).withText(choice).single()).click();
     }
 
+    @When("the Staff User registers a Passkey on the device")
+    public void registerPasskey() {
+        BrowserlessUIContext window = signIn.window();
+        window.test(window.find(Button.class, view()).withText("Een passkey gebruiken").single()).click();
+    }
+
+    @When("the Staff User does not complete the registration of the Passkey on the device")
+    public void doesNotCompletePasskey() {
+        browser.authenticator().behave(TestAuthenticator.Behaviour.CANCEL);
+        registerPasskey();
+    }
+
+    @When("a newer Invitation is sent to {string} while the Staff User registers a Passkey on the device")
+    public void newerInvitationWhileRegistering(String email) {
+        browser.authenticator().whileRegistering(() -> newerInvitationSent(email));
+        registerPasskey();
+    }
+
     @When("{string} completes the User Account with the password {string} and {string}")
     public void completeWithoutSecondFactor(String email, String password, String choice) {
         openInvitation(email);
@@ -241,6 +263,14 @@ public class CompleteUserAccountSteps {
         assertThat(window.find(CompleteUserAccountView.class).exists()).isTrue();
         assertThat(window.find(Paragraph.class).id("invitation-result").getText()).isEqualTo(message);
         assertThat(window.find(PasswordField.class).exists()).as("no sign-in method offered").isFalse();
+    }
+
+    @Then("the Invitation shows the message {string}, and the sign-in methods are offered again")
+    public void invitationShowsMessage(String message) {
+        BrowserlessUIContext window = signIn.window();
+        assertThat(window.find(Paragraph.class).id("invitation-result").getText()).isEqualTo(message);
+        assertThat(window.find(Button.class, view()).withText("Een passkey gebruiken").exists()).isTrue();
+        assertThat(window.find(PasswordField.class, view()).exists()).isTrue();
     }
 
     @Then("the password is marked with the message {string}")
@@ -311,6 +341,39 @@ public class CompleteUserAccountSteps {
     public void secondFactorEncrypted(String email) {
         // C-024: the secret is stored encrypted, never as it was shown
         assertThat(passwordMethod(email, "second_factor_credential")).startsWith("v1:").doesNotContain(secret);
+    }
+
+    @Then("the only sign-in method of {string} is the Passkey registered on the device")
+    public void onlyPasskey(String email) {
+        TestAuthenticator device = browser.authenticator();
+        Map<String, Object> method = jdbcClient.sql("""
+                select method_type, credential, passkey_credential_id, passkey_signature_count,
+                       passkey_user_verified, passkey_backup_eligible, passkey_backed_up, enabled
+                from sign_in_method where user_account_id = :id""").param("id", accountId(email)).query().singleRow();
+        assertThat(method).containsEntry("method_type", "Passkey")
+                .containsEntry("credential", device.publicKey())
+                .containsEntry("passkey_credential_id", device.credentialId())
+                .containsEntry("passkey_signature_count", 0L)
+                .containsEntry("passkey_user_verified", true)
+                .containsEntry("passkey_backup_eligible", false)
+                .containsEntry("passkey_backed_up", false)
+                .containsEntry("enabled", true);
+    }
+
+    @Then("the User Account of {string} keeps the random user handle the device knows it by")
+    public void keepsUserHandle(String email) {
+        String handle = jdbcClient.sql("select passkey_user_handle from user_account where email = :email")
+                .param("email", email).query(String.class).single();
+        // entity model: 64 random bytes, base64url, never the id or the email address
+        assertThat(handle).isEqualTo(browser.authenticator().userHandle()).hasSize(86);
+        assertThat(java.util.Base64.getUrlDecoder().decode(handle)).hasSize(64);
+    }
+
+    @Then("no user handle for a Passkey is stored for {string}")
+    public void noUserHandle(String email) {
+        assertThat(jdbcClient.sql("""
+                select count(*) from user_account where email = :email and passkey_user_handle is null""")
+                .param("email", email).query(Integer.class).single()).isEqualTo(1);
     }
 
     @Then("{string} has no sign-in method")
@@ -406,6 +469,6 @@ public class CompleteUserAccountSteps {
     private int auditEntries(String email, String condition) {
         return jdbcClient.sql("select count(*) from security_audit_log_entry where user_account_id = :id"
                 + " and occurred_at >= :since " + condition)
-                .param("id", accountId(email)).param("since", scenarioStart).query(Integer.class).single();
+                .param("id", accountId(email)).param("since", auditStart).query(Integer.class).single();
     }
 }

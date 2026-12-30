@@ -2,8 +2,9 @@
 # Tags: @UC-XXX for the use case, @A1 ... for an alternative flow, @BR-XXX for a business rule of this
 # use case, @NFR-XXX and @C-XXX for a requirement whose limit the scenario checks.
 # The test password of every test User Account is in src/test/resources/db/migration/R__uc011_sign_in.sql;
-# the steps compute the code of the Second Factor from the secret stored there (encrypted, C-024). Sign-in through an Identity Provider
-# (the main success scenario, A4, A8) and with a Passkey (A1) are not built yet.
+# the steps compute the code of the Second Factor from the secret stored there (encrypted, C-024). The Passkeys of
+# the test data are held by the test device of TestBrowser, which answers the WebAuthn ceremony as a browser does.
+# Sign-in through an Identity Provider (the main success scenario, and its triggers of A4 and A8) is not built yet.
 @UC-011
 Feature: UC-011 Sign In
   As a Staff User, I get access to the operational application with my own User Account.
@@ -376,3 +377,57 @@ Feature: UC-011 Sign In
     When the Staff User signs in as "hanne.herfst@example.test" with the right password and second factor
     Then "hanne.herfst@example.test" holds the role "Primary Supervisor" in "Herfstkamp 2027"
     And the notification that "Herfstkamp 2027" has no Primary Supervisor is closed as "Completed Elsewhere"
+
+  @A1 @A5 @BR-002 @BR-004 @BR-009
+  Scenario: A Staff User signs in with a Passkey through the same step 6 as a password, without a reminder
+    Given password sign-in for "pia.passkey@example.test" has failed 2 times
+    And this device holds the Passkey of "pia.passkey@example.test"
+    When the Staff User signs in with the Passkey on this device
+    Then the dashboard of "Zomerkamp 2027" is shown
+    And no reminder is shown
+    And the screen shows the message "Je hebt tweestapsverificatie nog niet ingeschakeld." with the choice "Nu instellen"
+    And the Security Audit Log records the sign-in of "pia.passkey@example.test"
+    And the moment of the last sign-in of "pia.passkey@example.test" is set
+    And 0 failed password sign-ins count for "pia.passkey@example.test"
+    And "Zomerkamp 2027" is remembered as the Activity selected last of "pia.passkey@example.test"
+    And a sign-in notification is sent to "pia.passkey@example.test"
+    And the Passkey of "pia.passkey@example.test" holds the signature counter the device reported
+
+  @A4 @BR-005
+  Scenario: A Passkey that no User Account is linked to is refused with the same message as a wrong password
+    Given this device holds a Passkey the platform does not know
+    When the Staff User signs in with the Passkey on this device
+    Then the sign-in is refused with the message "Aanmelden mislukt. Controleer je gegevens en probeer opnieuw."
+    And no dashboard is shown
+    And the Security Audit Log records a Failed Sign-in without a User Account
+
+  @A4 @BR-002 @BR-005
+  Scenario: The Passkey of a User Account that is not active is refused with the same message, and the status stays
+    Given this device holds the Passkey of "dora.disabled@example.test"
+    When the Staff User signs in with the Passkey on this device
+    Then the sign-in is refused with the message "Aanmelden mislukt. Controleer je gegevens en probeer opnieuw."
+    And no dashboard is shown
+    And the Security Audit Log records a Failed Sign-in for "dora.disabled@example.test"
+    And the User Account of "dora.disabled@example.test" is still in status "Disabled"
+    And 0 failed password sign-ins count for "dora.disabled@example.test"
+
+  @A8 @BR-002
+  Scenario: A Passkey the Staff User does not confirm signs no one in, records nothing and does not count
+    Given this device holds the Passkey of "pia.passkey@example.test"
+    When the Staff User does not confirm the Passkey on this device
+    Then the sign-in is refused with the message "Aanmelden is niet voltooid. Kies een manier om aan te melden."
+    And the sign-in is offered
+    And no dashboard is shown
+    And the Security Audit Log records no sign-in of "pia.passkey@example.test"
+    And no Failed Sign-in is recorded for "pia.passkey@example.test"
+    And 0 failed password sign-ins count for "pia.passkey@example.test"
+
+  @A8 @BR-002
+  Scenario: A Passkey whose signature does not hold signs no one in and records nothing
+    Given this device holds the Passkey of "pia.passkey@example.test"
+    When the device answers with a signature that does not belong to the Passkey
+    Then the sign-in is refused with the message "Aanmelden is niet voltooid. Kies een manier om aan te melden."
+    And no dashboard is shown
+    And the Security Audit Log records no sign-in of "pia.passkey@example.test"
+    And no Failed Sign-in is recorded for "pia.passkey@example.test"
+    And 0 failed password sign-ins count for "pia.passkey@example.test"

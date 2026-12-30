@@ -3,10 +3,10 @@
 # use case, @NFR-XXX and @C-XXX for a requirement whose limit the scenario checks.
 # The invited User Accounts, their Invitations and Pending Assignments are in
 # src/test/resources/db/migration/R__uc010_complete_user_account.sql; the steps read the secret of the Second Factor
-# from the screen and compute its code.
+# from the screen and compute its code. The Passkey device is the test device of TestBrowser, which answers the
+# WebAuthn ceremony as a browser does.
 # Left out: the Identity Provider (steps 3 and 4, the linking of step 5, the Identity Provider trigger of A4, and
-# A7), which the product owner builds himself (OQ-219); the Passkey (A1 and its trigger of A4), because the entity
-# model does not yet hold what a Passkey needs to be stored; and the Invitation of a Platform Bootstrap (BR-002 for
+# A7), which the product owner builds himself (OQ-219); and the Invitation of a Platform Bootstrap (BR-002 for
 # a Platform Bootstrap, the second message of A3, the completion of step 6), because UC-000 is not built yet.
 @UC-010
 Feature: UC-010 Complete User Account
@@ -35,6 +35,42 @@ Feature: UC-010 Complete User Account
     And the Security Audit Log records the role change of "ivo.uitgenodigd@example.test" to "Member" in "Meikamp 2027"
     And the moment of the last sign-in of "ivo.uitgenodigd@example.test" is set
     And this browser is known to "ivo.uitgenodigd@example.test"
+
+  @A1 @BR-003 @BR-004 @NFR-021
+  Scenario: A Staff User completes the User Account with a Passkey and gets the role of the Pending Assignment
+    Given "ivo.uitgenodigd@example.test" has a valid Invitation
+    And "ivo.uitgenodigd@example.test" has a Pending Assignment as "Member" in "Meikamp 2027"
+    When the Staff User opens the link of the Invitation of "ivo.uitgenodigd@example.test"
+    And the Staff User registers a Passkey on the device
+    Then the dashboard of "Meikamp 2027" is shown
+    And no reminder is shown
+    And the screen shows no message about two-step verification
+    And the User Account of "ivo.uitgenodigd@example.test" is active, with the moment its Invitation was completed
+    And the Invitation of "ivo.uitgenodigd@example.test" is used
+    And the only sign-in method of "ivo.uitgenodigd@example.test" is the Passkey registered on the device
+    And the User Account of "ivo.uitgenodigd@example.test" keeps the random user handle the device knows it by
+    And "ivo.uitgenodigd@example.test" holds the role "Member" in "Meikamp 2027"
+    And no Pending Assignment remains for "ivo.uitgenodigd@example.test"
+    And the Security Audit Log records the sign-in of "ivo.uitgenodigd@example.test"
+    And the Security Audit Log records the role change of "ivo.uitgenodigd@example.test" to "Member" in "Meikamp 2027"
+    And no Second Factor Set Up is recorded for "ivo.uitgenodigd@example.test"
+    And the moment of the last sign-in of "ivo.uitgenodigd@example.test" is set
+    And this browser is known to "ivo.uitgenodigd@example.test"
+
+  @A1 @A4 @BR-004 @C-012
+  Scenario: A Passkey registration the Staff User does not complete stores nothing, and the sign-in methods are offered again
+    Given "iris.uitgenodigd@example.test" has a valid Invitation
+    And password sign-in for "iris.uitgenodigd@example.test" has failed 2 times
+    When the Staff User opens the link of the Invitation of "iris.uitgenodigd@example.test"
+    And the Staff User does not complete the registration of the Passkey on the device
+    Then the Invitation shows the message "Aanmelden is niet voltooid. Kies een manier om aan te melden.", and the sign-in methods are offered again
+    And the name "Iris Uitgenodigd" and the email address "iris.uitgenodigd@example.test" are shown
+    And no dashboard is shown
+    And "iris.uitgenodigd@example.test" has no sign-in method
+    And no user handle for a Passkey is stored for "iris.uitgenodigd@example.test"
+    And the User Account of "iris.uitgenodigd@example.test" is still in status "Invited"
+    And the Invitation of "iris.uitgenodigd@example.test" is still unused
+    And 2 failed password sign-ins count for "iris.uitgenodigd@example.test"
 
   @A2 @BR-002
   Scenario: "Later" completes the User Account without a Second Factor, and the screen tells that two-step verification is not enabled
@@ -142,6 +178,22 @@ Feature: UC-010 Complete User Account
     Then the Invitation is refused with the message "Deze uitnodiging is niet meer geldig. Vraag wie je uitnodigde om je een nieuwe uitnodiging te sturen."
     And no dashboard is shown
     And "nora.nogmaals@example.test" has no sign-in method
+    And the User Account of "nora.nogmaals@example.test" is still in status "Invited"
+    And the earlier Invitation of "nora.nogmaals@example.test" is still unused
+    And nothing is recorded in the Security Audit Log for "nora.nogmaals@example.test"
+    And "nora.nogmaals@example.test" holds no role in "Meikamp 2027"
+    And "nora.nogmaals@example.test" still has a Pending Assignment as "Member" in "Meikamp 2027"
+
+  @A1 @A3 @BR-001 @BR-004
+  Scenario: An Invitation replaced while the Staff User registers a Passkey stores no Passkey
+    Given "nora.nogmaals@example.test" has a valid Invitation
+    And "nora.nogmaals@example.test" has a Pending Assignment as "Member" in "Meikamp 2027"
+    When the Staff User opens the link of the Invitation of "nora.nogmaals@example.test"
+    And a newer Invitation is sent to "nora.nogmaals@example.test" while the Staff User registers a Passkey on the device
+    Then the Invitation is refused with the message "Deze uitnodiging is niet meer geldig. Vraag wie je uitnodigde om je een nieuwe uitnodiging te sturen."
+    And no dashboard is shown
+    And "nora.nogmaals@example.test" has no sign-in method
+    And no user handle for a Passkey is stored for "nora.nogmaals@example.test"
     And the User Account of "nora.nogmaals@example.test" is still in status "Invited"
     And the earlier Invitation of "nora.nogmaals@example.test" is still unused
     And nothing is recorded in the Security Audit Log for "nora.nogmaals@example.test"

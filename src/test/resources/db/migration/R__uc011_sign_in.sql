@@ -210,3 +210,41 @@ INSERT INTO sign_in_method (id, user_account_id, method_type, provider_name, ext
 VALUES (900132, 900132, 'Identity Provider', 'Google', 'test-subject-iris', TRUE,
         TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01')
 ON CONFLICT DO NOTHING;
+
+-- UC-011 A1: an active User Account with a Passkey, and a password without Second Factor for its failed sign-ins
+-- (BR-002) and the message of BR-009; the private keys of both Passkeys are in SignInSteps, for the test device
+INSERT INTO user_account (id, email, name, status, platform_host, completed_at, passkey_user_handle, created_at)
+VALUES (900140, 'pia.passkey@example.test', 'Pia Passkey', 'Active', FALSE,
+        TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01',
+        'wiPmllCdBv8evnvoA214TdTAMHhs2IJmKs3Fcy33pKp-g8x7cua8zMI_d4N-t1aEAI45l8XaFq7NaJ5vrANscg',
+        TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO sign_in_method (id, user_account_id, method_type, credential, second_factor_credential,
+                            passkey_credential_id, passkey_signature_count, passkey_backup_eligible, passkey_backed_up,
+                            passkey_user_verified, passkey_label, enabled, created_at)
+VALUES (900140, 900140, 'Password',
+        '$argon2id$v=19$m=19456,t=2,p=1$JFRv0dxpQvGWjVMAUmb1Iw$eFuEjAruPHLWeJafi5ND+2nM9bD4MEgwotxfJceyuVg', NULL,
+        NULL, NULL, NULL, NULL, NULL, NULL, TRUE, TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01'),
+       (900141, 900140, 'Passkey',
+        'pQECAyYgASFYINd1CvrkFtfO7SZURPQkP9beWvfge_GDryR704qVk3voIlggCZp-WImJOndPvIAQLA6kEtpy0CGY5ONOVwQ-ac_WXpA', NULL,
+        'ZJVnsLni0DOLrsQML2rfLQ', 0, FALSE, FALSE, TRUE, NULL, TRUE,
+        TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO activity_role (id, activity_id, user_account_id, role, granted_at)
+VALUES (900340, 900201, 900140, 'Member', TIMESTAMP WITH TIME ZONE '2026-03-03 10:00:00+01')
+ON CONFLICT DO NOTHING;
+
+-- UC-011 A4: the disabled User Account has a Passkey too, disabled with it
+UPDATE user_account
+SET passkey_user_handle = 'pY-7b2XWeHnJOX_ZxtBoeeDp_SRxcNE50CbraMX8UmJSePwbQIr4uMWaqM8o5HfQq9yLe6tWVZJgnoMpPAMBlA'
+WHERE id = 900103;
+
+INSERT INTO sign_in_method (id, user_account_id, method_type, credential, passkey_credential_id,
+                            passkey_signature_count, passkey_backup_eligible, passkey_backed_up, passkey_user_verified,
+                            enabled, created_at)
+VALUES (900142, 900103, 'Passkey',
+        'pQECAyYgASFYIP2D19xG_hvRmmCOuOrRXdtoGVjutR4hQFNlA1VKKitBIlggfRvpmio7vKQqpZe3oqRc7QnBn9mzNy00KIn1EVANlns',
+        'FQyfdzXfFCneMo1SxTWWfw', 0, FALSE, FALSE, TRUE, FALSE, TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01')
+ON CONFLICT DO NOTHING;
