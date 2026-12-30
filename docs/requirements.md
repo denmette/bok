@@ -471,6 +471,7 @@ them.
 | OQ-220   | Identity Provider moved        | FR-020                                             |
 | OQ-221   | Platform Bootstrap moved       | FR-119                                             |
 | OQ-222   | Notification Centre moved      | FR-030                                             |
+| OQ-223   | Own Identity Provider moved    | FR-124                                             |
 | OQ-083   | Removed Participants in trends | FR-096                                             |
 | OQ-086   | Repeated Top-up Corrections    | FR-057                                             |
 | OQ-087   | One Family Wallet per Family   | FR-054                                             |

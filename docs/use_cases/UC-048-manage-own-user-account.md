@@ -5,7 +5,7 @@
 **Use Case ID:** UC-048  
 **Use Case Name:** Manage Own User Account  
 **Primary Actor:** Staff User  
-**Secondary Actors:** Email Service, Identity Provider  
+**Secondary Actors:** Email Service  
 **Goal:** Keep one's own name, email address and sign-in methods up to date, without ever locking oneself out.  
 **Trigger:** Staff User chooses "Mijn account" in the navigation of the operational application.  
 **Status:** Draft  
@@ -19,7 +19,7 @@
 ## Main Success Scenario
 
 1. Staff User chooses "Mijn account" in the navigation.
-2. System shows, with the Dutch texts of BR-006, the name and email address of the User Account and its sign-in methods: the password, with or without a Second Factor, every Passkey with the date it was added, and every linked Identity Provider, each with the changes BR-001 allows.
+2. System shows, with the Dutch texts of BR-006, the name and email address of the User Account and its sign-in methods: the password, with or without a Second Factor, and every Passkey with the date it was added, each with the changes BR-001 allows; the linked Identity Providers are shown here when UC-050 is built, which describes them (UC-050 BR-004).
 3. Staff User chooses to change the password and enters the current password, the verification code when a Second Factor is set up, and the new password twice.
 4. System checks the current password and the code (UC-046 BR-001), and that the two entries of the new password are the same and meet the password rule (BR-004).
 5. System stores the new password securely (NFR-012), records the event Password Changed in the Security Audit Log (NFR-021), sends the change notification (BR-003), and shows the account again with a confirmation (C-012).
@@ -73,29 +73,27 @@
 
 ### A6: Identity Provider Linked
 
-**Trigger:** Staff User chooses to link an Identity Provider (step 3)  
+**Trigger:** Staff User chooses to link an Identity Provider, offered once UC-050 is built (step 3)  
 **Flow:**
 
-1. System asks for the recent confirmation of BR-002 and sends the Staff User to the Identity Provider.
-2. The Identity Provider confirms the identity of the Staff User.
-3. System links the identity to the User Account, records the event Sign-in Method Added, sends the change notification (BR-003), and shows the account again.
-4. Use case ends.
+1. Moved to UC-050 A6, which describes it; the id A6 is kept and this flow adds nothing.
+2. Use case ends.
 
 ### A7: Identity Not Linkable
 
-**Trigger:** The Identity Provider does not confirm the identity, or the identity is already linked to another User Account (step 3)  
+**Trigger:** Linking an Identity Provider fails, offered once UC-050 is built (step 3)  
 **Flow:**
 
-1. System links nothing and shows why.
+1. Moved to UC-050 A7, which describes it; the id A7 is kept and this flow adds nothing.
 2. Use case continues at step 2.
 
 ### A8: Sign-In Method Removed
 
-**Trigger:** Staff User chooses to remove a Passkey, unlink an Identity Provider or remove the password (step 3)  
+**Trigger:** Staff User chooses to remove a Passkey or the password (step 3)  
 **Flow:**
 
 1. System refuses to remove the last sign-in method of the User Account (BR-001); the use case then continues at step 2.
-2. System asks for the recent confirmation of BR-002, removes the sign-in method, records the event Sign-in Method Removed, sends the change notification (BR-003), and shows the account again.
+2. System asks for the recent confirmation of BR-002, removes the sign-in method, records the event Sign-in Method Removed, sends the change notification (BR-003), and shows the account again; unlinking an Identity Provider moved to UC-050 A8.
 3. Use case ends.
 
 ### A9: Name Changed
@@ -133,6 +131,14 @@
 1. System keeps the email address, records no event, sends no change notification, and shows why (BR-005).
 2. Use case ends.
 
+### A13: Passkey Not Created
+
+**Trigger:** The device of the Staff User does not create the Passkey in A5 (step 3)  
+**Flow:**
+
+1. System stores no Passkey, records no event and sends no change notification.
+2. Use case continues at step 2.
+
 ## Postconditions
 
 ### Success Postconditions
@@ -150,11 +156,11 @@
 
 ### BR-001: Never Locked Out
 
-The last sign-in method of a User Account cannot be removed. The Second Factor of the password of a User Account with the Platform Host role can be replaced but not removed (NFR-013).
+The last sign-in method of a User Account, its password or a Passkey, cannot be removed. UC-050 adds a linked Identity Provider as a sign-in method that counts here (UC-050 BR-004). The Second Factor of the password of a User Account with the Platform Host role can be replaced but not removed (NFR-013).
 
 ### BR-002: Recent Confirmation
 
-Every change of a sign-in method or of the email address requires that the Staff User signed in less than 10 minutes ago, or first confirms with a current sign-in method: the password with its code, a Passkey, or a linked Identity Provider. A password change asks for the current password itself (step 3).
+Every change of a sign-in method or of the email address requires that the Staff User signed in less than 10 minutes ago, or first confirms with a current sign-in method: the password with its code, or a Passkey; UC-050 BR-004 adds a linked Identity Provider. A password change asks for the current password itself (step 3).
 
 ### BR-003: Change Notification
 

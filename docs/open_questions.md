@@ -2906,3 +2906,16 @@ UC-011 A6 and A9 showed the account-wide Notification Centre (UC-040 BR-003), an
 **Answer:** Move to UC-040: A6 shows its message, and what it already shows besides the Notification Centre, and A9 the Activity choice; showing the Notification Centre, choosing an Activity by opening a notification and opening its task move into UC-040, with the Notification Centre part of Success Postcondition 1.  
 **Answered by:** Maarten Casteels, 2026-12-30  
 **Resolved in:** UC-040 A7, UC-011 A6, UC-011 A9  
+
+## OQ-223: Does linking an Identity Provider belong in UC-048?
+
+**Element:** UC-048 A6  
+**Raised by:** Maarten Casteels, 2026-12-30  
+**Blocking:** No  
+**Status:** Resolved  
+
+UC-048 held linking an Identity Provider (A6), Identity Not Linkable (A7), unlinking an Identity Provider in A8, the linked Identity Providers in step 2, and counted a linked Identity Provider as a sign-in method in BR-001 and BR-002, while the Identity Provider is described in UC-050 and built with the product owner's Identity Provider work (ADR-004).
+
+**Answer:** "move social logins to another usecase": linking and unlinking an Identity Provider from "Mijn account" move to UC-050 as alternative flows, texts and messages verbatim; UC-048 keeps the password, Second Factor, Passkeys, name and email, and its BR-001 counts the password and Passkeys, with one sentence that UC-050 adds a linked Identity Provider as a sign-in method.  
+**Answered by:** Maarten Casteels, 2026-12-30  
+**Resolved in:** UC-048 step 2, UC-048 A6, UC-048 A7, UC-048 A8, UC-048 BR-001, UC-048 BR-002, UC-050 A6, UC-050 A7, UC-050 A8, UC-050 BR-004  
