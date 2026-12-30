@@ -260,3 +260,27 @@ VALUES (900133, 900133, 'Password',
         '$argon2id$v=19$m=19456,t=2,p=1$JFRv0dxpQvGWjVMAUmb1Iw$eFuEjAruPHLWeJafi5ND+2nM9bD4MEgwotxfJceyuVg', NULL, TRUE,
         TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01')
 ON CONFLICT DO NOTHING;
+
+-- UC-011 A14, BR-011: Rik Herstel signs in with a Recovery Code in place of the code of his Second Factor. His set
+-- has 10 codes, test values stored as their SHA-256 hash; fghjk34567 is used already. Fixed ids from 900180.
+INSERT INTO user_account (id, public_id, email, name, status, platform_host, completed_at, created_at)
+VALUES (900190, '00000000-0000-4000-8000-000000900190', 'rik.herstel@example.test', 'Rik Herstel', 'Active', FALSE,
+        TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01', TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO sign_in_method (id, user_account_id, method_type, credential, second_factor_credential, enabled, created_at)
+VALUES (900190, 900190, 'Password',
+        '$argon2id$v=19$m=19456,t=2,p=1$JFRv0dxpQvGWjVMAUmb1Iw$eFuEjAruPHLWeJafi5ND+2nM9bD4MEgwotxfJceyuVg',
+        'v1:/ta+COA0YOi0wwG87HgygnjrtOjMB8MI+yPAeX4H662af/YQyZ0lv4xKn2fj/x8vzE5hxMTF/EvV+ley', TRUE,
+        TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO recovery_code (id, sign_in_method_id, code_hash, created_at, used_at)
+SELECT code.id, 900190, encode(sha256(convert_to(code.code, 'UTF8')), 'hex'),
+       TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01', code.used_at
+FROM (VALUES (900180, 'abcde23456', NULL::TIMESTAMP WITH TIME ZONE),
+             (900181, 'fghjk34567', TIMESTAMP WITH TIME ZONE '2026-03-10 10:00:00+01'),
+             (900182, 'mnpqr45678', NULL), (900183, 'stuvw56789', NULL), (900184, 'xyzab67892', NULL),
+             (900185, 'cdefg78923', NULL), (900186, 'hjkmn89234', NULL), (900187, 'pqrst92345', NULL),
+             (900188, 'uvwxy23457', NULL), (900189, 'zabcd34568', NULL)) AS code (id, code, used_at)
+ON CONFLICT (id) DO UPDATE SET used_at = EXCLUDED.used_at;

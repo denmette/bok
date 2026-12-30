@@ -25,6 +25,9 @@ Feature: UC-048 Manage Own User Account
     Then the account shows the name "Mara Mijn" and the email address "mara.mijn@example.test"
     And the account shows the password with a Second Factor
     And the account shows the Passkey "MacBook van Mara" added on "5 maart 2026"
+    And the account shows the Passkey "MacBook van Mara" last used on "8 maart 2026"
+    And the account shows the message "Nog 7 ongebruikte herstelcodes." with the choice "Nieuwe herstelcodes maken"
+    And the account gives no advice for the only Platform Host
 
   @NFR-012 @NFR-021 @BR-003 @NFR-009 @BR-006 @C-012
   Scenario: The Staff User changes the password
@@ -163,6 +166,10 @@ Feature: UC-048 Manage Own User Account
     When the Staff User chooses to replace the Second Factor
     Then the setup offers the choice "Annuleren" and not the choice "Later"
     When the Staff User enters the code of the new secret shown
+    Then 10 Recovery Codes of 10 letters and digits are shown with the text "Bewaar deze herstelcodes op een veilige plek. Ben je je authenticator-app kwijt, dan meld je je aan met je wachtwoord en een van deze codes. Elke code werkt één keer."
+    And "mara.mijn@example.test" has 10 unused Recovery Codes, the ones shown, stored only as a one-way hash
+    And no code of the earlier set of "mara.mijn@example.test" is kept
+    When the Staff User chooses "Ik heb mijn herstelcodes bewaard"
     Then the account is shown again with a confirmation
     And the Second Factor of "mara.mijn@example.test" is the new secret, stored encrypted
     And the Security Audit Log records the event "Second Factor Set Up" of "mara.mijn@example.test"
@@ -177,6 +184,7 @@ Feature: UC-048 Manage Own User Account
     Then the verification code is marked with "De verificatiecode is ongeldig. Probeer het opnieuw."
     And the same new secret is still shown
     And the Second Factor of "mara.mijn@example.test" is still the old one
+    And "mara.mijn@example.test" has 7 unused Recovery Codes
 
   @A3
   Scenario: "Annuleren" keeps the old Second Factor
@@ -196,6 +204,7 @@ Feature: UC-048 Manage Own User Account
     When the Staff User chooses to remove the Second Factor
     Then the account shows the message "Je hebt tweestapsverificatie nog niet ingeschakeld." with the choice "Nu instellen"
     And the password sign-in method of "mara.mijn@example.test" has no Second Factor
+    And "mara.mijn@example.test" has no Recovery Codes
     And the Security Audit Log records the event "Second Factor Removed" of "mara.mijn@example.test"
     And a change notification is sent to "mara.mijn@example.test" that names the change "tweestapsverificatie", the moment, the device "Firefox op macOS" and "Was jij dit niet? Neem dan contact op met een Platform Host."
     When the Staff User signs in as "mara.mijn@example.test" with the right password
@@ -222,7 +231,8 @@ Feature: UC-048 Manage Own User Account
     And the Staff User chooses "Mijn account" in the navigation
     When the Staff User adds a Passkey that the device creates
     Then the account is shown again with a confirmation
-    And the account shows the Passkey "Passkey" added today
+    And the account shows the Passkey "Firefox op macOS" added today
+    And the account shows the Passkey "Firefox op macOS" as "Nog niet gebruikt"
     And "mara.mijn@example.test" has 2 Passkeys, the new one added today
     And the Security Audit Log records the event "Sign-in Method Added" of "mara.mijn@example.test"
     And a change notification is sent to "mara.mijn@example.test" that names the change "passkey", the moment, the device "Firefox op macOS" and "Was jij dit niet? Neem dan contact op met een Platform Host."
@@ -251,6 +261,7 @@ Feature: UC-048 Manage Own User Account
     Given "piet.passkey@example.test" has signed in with the Passkey on this device
     When the Staff User chooses "Mijn account" in the navigation
     Then the account shows the Passkey "Passkey" added on "6 maart 2026"
+    And the account shows the Passkey "Passkey" last used today
     And the account does not offer to remove the Passkey "Passkey"
     And "piet.passkey@example.test" has 1 Passkey
 
@@ -518,7 +529,11 @@ Feature: UC-048 Manage Own User Account
     When the Staff User chooses "Nu instellen" on the screen
     Then the setup offers the choice "Later" and not the choice "Annuleren"
     When the Staff User enters the code of the new secret shown
+    Then 10 Recovery Codes of 10 letters and digits are shown with the text "Bewaar deze herstelcodes op een veilige plek. Ben je je authenticator-app kwijt, dan meld je je aan met je wachtwoord en een van deze codes. Elke code werkt één keer."
+    And "olaf.open@example.test" has 10 unused Recovery Codes, the ones shown, stored only as a one-way hash
+    When the Staff User chooses "Ik heb mijn herstelcodes bewaard"
     Then the account is shown again with the confirmation "Tweestapsverificatie is ingeschakeld. Voortaan vragen we je bij het aanmelden naast je wachtwoord ook om een verificatiecode."
+    And the account shows the message "Nog 10 ongebruikte herstelcodes." with the choice "Nieuwe herstelcodes maken"
     And the Second Factor of "olaf.open@example.test" is the new secret, stored encrypted
     And the Security Audit Log records the event "Second Factor Set Up" of "olaf.open@example.test"
     And a change notification is sent to "olaf.open@example.test" that names the change "tweestapsverificatie", the moment, the device "Firefox op macOS" and "Was jij dit niet? Neem dan contact op met een Platform Host."
@@ -534,3 +549,126 @@ Feature: UC-048 Manage Own User Account
     And the password sign-in method of "olaf.open@example.test" has no Second Factor
     And the Security Audit Log records no event "Second Factor Set Up" of "olaf.open@example.test"
     And no change notification is sent
+
+  @A15
+  Scenario: The code field of the setup is marked for one-time codes, so that a password manager fills no email address there
+    Given "olaf.open@example.test" has signed in with a password without a Second Factor
+    And the Staff User chooses "Later" on the reminder
+    And the Staff User chooses "Mijn account" in the navigation
+    When the Staff User chooses "Nu instellen" on the screen
+    Then a password manager is offered the verification code as a one-time code, with "olaf.open@example.test" as the hidden username
+
+  @BR-002
+  Scenario: The recent confirmation is marked for a password manager, with the code as a one-time code
+    Given "mara.mijn@example.test" has signed in 10 minutes ago
+    And the Staff User chooses "Mijn account" in the navigation
+    When the Staff User chooses to replace the Second Factor
+    Then a confirmation with a sign-in method is asked for
+    And a password manager is offered the current password, with "mara.mijn@example.test" as the hidden username
+    And a password manager is offered the verification code as a one-time code, with "mara.mijn@example.test" as the hidden username
+
+  @A17 @BR-003 @NFR-021
+  Scenario: The Staff User makes new Recovery Codes, which void the old set
+    Given "mara.mijn@example.test" has signed in
+    And the Staff User chooses "Mijn account" in the navigation
+    When the Staff User chooses "Nieuwe herstelcodes maken" on the screen
+    Then 10 Recovery Codes of 10 letters and digits are shown with the text "Bewaar deze herstelcodes op een veilige plek. Ben je je authenticator-app kwijt, dan meld je je aan met je wachtwoord en een van deze codes. Elke code werkt één keer."
+    And the Recovery Codes are offered with the choices "Kopiëren", "Downloaden" and "Ik heb mijn herstelcodes bewaard"
+    And "mara.mijn@example.test" has 10 unused Recovery Codes, the ones shown, stored only as a one-way hash
+    And no code of the earlier set of "mara.mijn@example.test" is kept
+    When the Staff User chooses "Ik heb mijn herstelcodes bewaard"
+    Then the account shows the message "Nog 10 ongebruikte herstelcodes." with the choice "Nieuwe herstelcodes maken"
+    And the Security Audit Log records the event "Recovery Codes Replaced" of "mara.mijn@example.test"
+    And a change notification is sent to "mara.mijn@example.test" that names the change "herstelcodes", the moment, the device "Firefox op macOS" and "Was jij dit niet? Neem dan contact op met een Platform Host."
+    And the Second Factor of "mara.mijn@example.test" is still the old one
+
+  @A17 @BR-002
+  Scenario: New Recovery Codes after a sign-in 10 minutes ago need the recent confirmation
+    Given "mara.mijn@example.test" has signed in 10 minutes ago
+    And the Staff User chooses "Mijn account" in the navigation
+    When the Staff User chooses "Nieuwe herstelcodes maken" on the screen
+    Then a confirmation with a sign-in method is asked for
+    And "mara.mijn@example.test" has 7 unused Recovery Codes
+    When the Staff User confirms with the password and its code
+    Then 10 Recovery Codes of 10 letters and digits are shown with the text "Bewaar deze herstelcodes op een veilige plek. Ben je je authenticator-app kwijt, dan meld je je aan met je wachtwoord en een van deze codes. Elke code werkt één keer."
+    And "mara.mijn@example.test" has 10 unused Recovery Codes, the ones shown, stored only as a one-way hash
+
+  @A17 @A11 @BR-002
+  Scenario: New Recovery Codes without the recent confirmation change nothing
+    Given "mara.mijn@example.test" has signed in 10 minutes ago
+    And the Staff User chooses "Mijn account" in the navigation
+    When the Staff User chooses "Nieuwe herstelcodes maken" on the screen
+    And the Staff User does not confirm
+    Then "mara.mijn@example.test" has 7 unused Recovery Codes
+    And the Security Audit Log records no event "Recovery Codes Replaced" of "mara.mijn@example.test"
+    And no change notification is sent
+
+  @A18 @BR-007 @BR-002 @BR-003
+  Scenario: The Staff User renames a Passkey without a recent confirmation, an event or a change notification
+    Given "mara.mijn@example.test" has signed in 10 minutes ago
+    And the Staff User chooses "Mijn account" in the navigation
+    When the Staff User chooses to rename the Passkey "MacBook van Mara"
+    Then no confirmation with a sign-in method is asked for
+    When the Staff User names the Passkey "  Werklaptop  "
+    Then the account shows the Passkey "Werklaptop" added on "5 maart 2026"
+    And the Security Audit Log records nothing for "mara.mijn@example.test" but the sign-in
+    And no change notification is sent
+
+  @A18 @BR-007
+  Scenario Outline: An invalid new name of a Passkey is marked and changes nothing
+    Given "mara.mijn@example.test" has signed in
+    And the Staff User chooses "Mijn account" in the navigation
+    When the Staff User chooses to rename the Passkey "MacBook van Mara"
+    And the Staff User names the Passkey <name>
+    Then the name of the Passkey is marked with the message "<message>"
+    When the Staff User chooses "Mijn account" in the navigation
+    Then the account shows the Passkey "MacBook van Mara" added on "5 maart 2026"
+
+    Examples:
+      | name               | message                       |
+      | "   "              | Geef de passkey een naam      |
+      | with 51 characters | De naam is maximaal 50 tekens |
+
+  @A18 @BR-007
+  Scenario: A new name of a Passkey of 50 characters is accepted
+    Given "mara.mijn@example.test" has signed in
+    And the Staff User chooses "Mijn account" in the navigation
+    When the Staff User chooses to rename the Passkey "MacBook van Mara"
+    And the Staff User names the Passkey with 50 characters
+    Then the Passkey of "mara.mijn@example.test" has a name of 50 characters
+
+  @A5 @BR-007
+  Scenario: A new Passkey is suggested the browser and operating system as its name, which the Staff User changes
+    Given "mara.mijn@example.test" has signed in
+    And the Staff User chooses "Mijn account" in the navigation
+    When the Staff User starts adding a Passkey that the device creates
+    Then the Passkey is suggested the name "Firefox op macOS"
+    When the Staff User names the Passkey "Telefoon van Mara"
+    Then the account is shown again with a confirmation
+    And the account shows the Passkey "Telefoon van Mara" added today
+
+  @A5 @BR-007
+  Scenario: An invalid name of a new Passkey is marked, and the Passkey stays aside until the name is corrected
+    Given "mara.mijn@example.test" has signed in
+    And the Staff User chooses "Mijn account" in the navigation
+    When the Staff User starts adding a Passkey that the device creates
+    And the Staff User names the Passkey with 51 characters
+    Then the name of the Passkey is marked with the message "De naam is maximaal 50 tekens"
+    And "mara.mijn@example.test" has 1 Passkey
+    And the Security Audit Log records no event "Sign-in Method Added" of "mara.mijn@example.test"
+    And no change notification is sent
+    When the Staff User names the Passkey with 50 characters
+    Then "mara.mijn@example.test" has 2 Passkeys, the new one added today
+
+  Scenario: The only active Platform Host without a Passkey is advised to add one or another Platform Host
+    Given "paula.platform@example.test" is the only active Platform Host
+    And "paula.platform@example.test" has signed in
+    When the Staff User chooses "Mijn account" in the navigation
+    Then the account advises "Je bent de enige Platform Host en hebt geen passkey. Voeg een passkey toe of vraag een tweede Platform Host aan, zodat je altijd terug binnen kunt."
+    When the Staff User adds a Passkey that the device creates
+    Then the account gives no advice for the only Platform Host
+
+  Scenario: A Platform Host without a Passkey next to another active Platform Host gets no advice
+    Given "paula.platform@example.test" has signed in
+    When the Staff User chooses "Mijn account" in the navigation
+    Then the account gives no advice for the only Platform Host

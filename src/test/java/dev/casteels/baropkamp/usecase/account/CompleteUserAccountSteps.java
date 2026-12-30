@@ -227,6 +227,10 @@ public class CompleteUserAccountSteps {
     public void registerPasskey() {
         BrowserlessUIContext window = signIn.window();
         window.test(window.find(Button.class, view()).withText("Een passkey gebruiken").single()).click();
+        // UC-010 step 4: the Staff User keeps the name suggested for the Passkey
+        if (window.find(TextField.class).withId("passkey-name").exists()) {
+            window.test(window.find(Button.class, view()).withText("Verder").single()).click();
+        }
     }
 
     @When("the Staff User does not complete the registration of the Passkey on the device")

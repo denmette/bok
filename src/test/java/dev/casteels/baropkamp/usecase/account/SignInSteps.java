@@ -144,11 +144,13 @@ public class SignInSteps {
         removedRoles.clear();
         // UC-011 steps 3-4: the Passkeys of the test data keep their signature counter of the test data
         jdbcClient.sql("""
-                update sign_in_method set passkey_signature_count = 0, passkey_backed_up = false
+                update sign_in_method set passkey_signature_count = 0, passkey_backed_up = false, passkey_last_used_at = null
                 where id in (900141, 900142)""").update();
         // UC-046: the test User Accounts without Second Factor stay without one
         jdbcClient.sql("""
                 update sign_in_method set second_factor_credential = null where id in (900120, 900121, 900122, 900133)""")
+                .update();
+        jdbcClient.sql("delete from recovery_code where sign_in_method_id in (900120, 900121, 900122, 900133)")
                 .update();
     }
 
@@ -421,6 +423,14 @@ public class SignInSteps {
         assertThat(jdbcClient.sql("select passkey_signature_count from sign_in_method where passkey_credential_id = :id")
                 .param("id", PASSKEYS.get(email).getFirst()).query(Long.class).single())
                 .isEqualTo(browser.authenticator().signatureCount());
+    }
+
+    @Then("the Passkey of {string} was last used now")
+    public void passkeyLastUsedNow(String email) {
+        // UC-011 step 6: the moment the Passkey was last used (UC-048 step 2)
+        assertThat(jdbcClient.sql("select passkey_last_used_at from sign_in_method where passkey_credential_id = :id")
+                .param("id", PASSKEYS.get(email).getFirst()).query(OffsetDateTime.class).single())
+                .isAfterOrEqualTo(scenarioStart);
     }
 
     @Given("password sign-in for {string} has failed {int} times")
@@ -935,7 +945,7 @@ public class SignInSteps {
     }
 
     // UC-011 BR-007: the last sign-in moment set in step 6
-    private String signInMoment(String email) {
+    String signInMoment(String email) {
         return MOMENT.format(lastSignIn(email).truncatedTo(ChronoUnit.SECONDS).atZoneSameInstant(BRUSSELS));
     }
 

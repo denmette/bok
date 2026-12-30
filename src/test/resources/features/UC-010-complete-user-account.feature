@@ -19,7 +19,13 @@ Feature: UC-010 Complete User Account
     Then the name "Ivo Uitgenodigd" and the email address "ivo.uitgenodigd@example.test" are shown
     When the Staff User chooses the password "Kampvuur-2027!"
     And the Staff User sets up the Second Factor with the verification code of the secret shown
-    Then the dashboard of "Meikamp 2027" is shown
+    Then 10 Recovery Codes of 10 letters and digits are shown with the text "Bewaar deze herstelcodes op een veilige plek. Ben je je authenticator-app kwijt, dan meld je je aan met je wachtwoord en een van deze codes. Elke code werkt één keer."
+    And the Recovery Codes are offered with the choices "Kopiëren", "Downloaden" and "Ik heb mijn herstelcodes bewaard"
+    And "ivo.uitgenodigd@example.test" has 10 unused Recovery Codes, the ones shown, stored only as a one-way hash
+    And no dashboard is shown
+    When the Staff User chooses "Ik heb mijn herstelcodes bewaard"
+    Then the Recovery Codes are no longer shown
+    And the dashboard of "Meikamp 2027" is shown
     And the confirmation "Tweestapsverificatie is ingeschakeld. Voortaan vragen we je bij het aanmelden naast je wachtwoord ook om een verificatiecode." is not shown
     And no reminder is shown
     And the screen shows no message about two-step verification
@@ -43,6 +49,7 @@ Feature: UC-010 Complete User Account
     And the Staff User registers a Passkey on the device
     Then the dashboard of "Meikamp 2027" is shown
     And no reminder is shown
+    And the Passkey of "ivo.uitgenodigd@example.test" is named "Firefox op macOS" and was last used at the completion
     And the screen shows no message about two-step verification
     And the User Account of "ivo.uitgenodigd@example.test" is active, with the moment its Invitation was completed
     And the Invitation of "ivo.uitgenodigd@example.test" is used
@@ -58,6 +65,51 @@ Feature: UC-010 Complete User Account
     And no Second Factor Set Up is recorded for "ivo.uitgenodigd@example.test"
     And the moment of the last sign-in of "ivo.uitgenodigd@example.test" is set
     And this browser is known to "ivo.uitgenodigd@example.test"
+
+  @C-012
+  Scenario: The new Passkey is suggested the browser and operating system as its name, which the Staff User changes
+    Given "ivo.uitgenodigd@example.test" has a valid Invitation
+    When the Staff User opens the link of the Invitation of "ivo.uitgenodigd@example.test"
+    And the device registers a Passkey
+    Then the Passkey is suggested the name "Firefox op macOS"
+    And "ivo.uitgenodigd@example.test" has no sign-in method
+    When the Staff User names the Passkey "  Laptop van Ivo  "
+    Then the dashboard of "Meikamp 2027" is shown
+    And the Passkey of "ivo.uitgenodigd@example.test" is named "Laptop van Ivo" and was last used at the completion
+
+  @BR-004 @C-012
+  Scenario Outline: An invalid name of the Passkey is marked, and the Passkey stays aside until the name is corrected
+    Given "ivo.uitgenodigd@example.test" has a valid Invitation
+    When the Staff User opens the link of the Invitation of "ivo.uitgenodigd@example.test"
+    And the device registers a Passkey
+    And the Staff User names the Passkey <name>
+    Then the name of the Passkey is marked with the message "<message>"
+    And "ivo.uitgenodigd@example.test" has no sign-in method
+    And the Invitation of "ivo.uitgenodigd@example.test" is still unused
+    When the Staff User names the Passkey "Laptop van Ivo"
+    Then the dashboard of "Meikamp 2027" is shown
+    And the Passkey of "ivo.uitgenodigd@example.test" is named "Laptop van Ivo" and was last used at the completion
+
+    Examples:
+      | name                       | message                       |
+      | "   "                      | Geef de passkey een naam      |
+      | with 51 characters         | De naam is maximaal 50 tekens |
+
+  @BR-004
+  Scenario: A name of the Passkey of 50 characters is accepted
+    Given "ivo.uitgenodigd@example.test" has a valid Invitation
+    When the Staff User opens the link of the Invitation of "ivo.uitgenodigd@example.test"
+    And the device registers a Passkey
+    And the Staff User names the Passkey with 50 characters
+    Then the dashboard of "Meikamp 2027" is shown
+    And the Passkey of "ivo.uitgenodigd@example.test" has a name of 50 characters
+
+  @A2 @C-012
+  Scenario: The code field of the setup is marked for one-time codes, so that a password manager fills no email address there
+    Given "ivo.uitgenodigd@example.test" has a valid Invitation
+    When the Staff User opens the link of the Invitation of "ivo.uitgenodigd@example.test"
+    And the Staff User chooses the password "Kampvuur-2027!"
+    Then a password manager is offered the verification code as a one-time code, with "ivo.uitgenodigd@example.test" as the hidden username
 
   @A4 @BR-004 @C-012
   Scenario: A Passkey registration the Staff User does not complete stores nothing, and the sign-in methods are offered again
@@ -279,6 +331,7 @@ Feature: UC-010 Complete User Account
     When the Staff User opens the link of the Invitation of "helga.host@example.test"
     And the Staff User chooses the password "Kampvuur-2027!"
     And the Staff User sets up the Second Factor with the verification code of the secret shown
+    And the Staff User chooses "Ik heb mijn herstelcodes bewaard"
     Then the Staff User is signed in and sees the message "Er is je nog geen activiteit toegewezen."
     And the platform functions are offered
     And the User Account of "helga.host@example.test" is active, with the moment its Invitation was completed

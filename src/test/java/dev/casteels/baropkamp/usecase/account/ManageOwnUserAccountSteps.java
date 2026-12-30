@@ -91,6 +91,7 @@ public class ManageOwnUserAccountSteps {
 
     private OffsetDateTime scenarioStart;
     private String newSecret;
+    private List<Long> otherPlatformHosts = List.of();
     private String link;
 
     public ManageOwnUserAccountSteps(SignInSteps signIn, ActorSteps actor, TestBrowser browser,
@@ -110,6 +111,10 @@ public class ManageOwnUserAccountSteps {
 
     @After("@UC-048")
     public void restoreTestData() {
+        if (!otherPlatformHosts.isEmpty()) {
+            jdbcClient.sql("update user_account set platform_host = true where id in (:ids)")
+                    .param("ids", otherPlatformHosts).update();
+        }
         jdbcClient.sql("delete from known_device where user_account_id between 900700 and 900799").update();
         try {
             jdbcClient.sql(new ClassPathResource(TEST_DATA).getContentAsString(StandardCharsets.UTF_8)).update();
@@ -447,7 +452,66 @@ public class ManageOwnUserAccountSteps {
 
     @When("the Staff User adds a Passkey that the device creates")
     public void addPasskey() {
+        startAddingPasskey();
+        // UC-048 A5 step 1: the Staff User keeps the suggested name (BR-007)
+        click("Passkey opslaan");
+    }
+
+    @When("the Staff User starts adding a Passkey that the device creates")
+    public void startAddingPasskey() {
         click("Passkey toevoegen");
+    }
+
+    @When("the Staff User chooses to rename the Passkey {string}")
+    public void chooseRename(String label) {
+        window().test(passkeyButton(label, "Naam wijzigen").orElseThrow()).click();
+    }
+
+    @Then("the account shows the Passkey {string} last used on {string}")
+    public void passkeyLastUsed(String label, String date) {
+        // UC-048 step 2: the date it was added comes first, the date it was last used after it
+        assertThat(passkeyRows()).anySatisfy(row -> assertThat(row).startsWith(label)
+                .matches(".* [0-9]+ [a-z]+ [0-9]{4}.* " + date + "$"));
+    }
+
+    @Then("the account shows the Passkey {string} last used today")
+    public void passkeyLastUsedToday(String label) {
+        passkeyLastUsed(label, DATE.format(LocalDate.now(BRUSSELS)));
+    }
+
+    @Then("the account shows the Passkey {string} as {string}")
+    public void passkeyShownAs(String label, String text) {
+        assertThat(passkeyRows()).anySatisfy(row -> assertThat(row).startsWith(label).endsWith(text));
+    }
+
+    @Given("{string} is the only active Platform Host")
+    public void onlyActivePlatformHost(String email) {
+        otherPlatformHosts = jdbcClient.sql("""
+                select id from user_account where platform_host and status = 'Active' and email <> :email""")
+                .param("email", email).query(Long.class).list();
+        if (!otherPlatformHosts.isEmpty()) {
+            jdbcClient.sql("update user_account set platform_host = false where id in (:ids)")
+                    .param("ids", otherPlatformHosts).update();
+        }
+    }
+
+    @Then("the account advises {string}")
+    public void accountAdvises(String advice) {
+        assertThat(window().find(Paragraph.class).id("account-lone-platform-host").getText()).isEqualTo(advice);
+    }
+
+    @Then("the account gives no advice for the only Platform Host")
+    public void noAdvice() {
+        assertThat(window().find(Paragraph.class).withId("account-lone-platform-host").exists()).isFalse();
+    }
+
+    @Then("the Security Audit Log records nothing for {string} but the sign-in")
+    public void auditRecordsOnlySignIn(String email) {
+        assertThat(jdbcClient.sql("""
+                select count(*) from security_audit_log_entry
+                where event_type <> 'Sign-in' and occurred_at >= :since
+                  and user_account_id = (select id from user_account where email = :email)""")
+                .param("since", scenarioStart).param("email", email).query(Integer.class).single()).isZero();
     }
 
     @When("the Staff User adds a Passkey but does not create it on the device")
@@ -485,11 +549,15 @@ public class ManageOwnUserAccountSteps {
     }
 
     private Optional<Button> removeButton(String label) {
+        return passkeyButton(label, "Verwijderen");
+    }
+
+    private Optional<Button> passkeyButton(String label, String choice) {
         BrowserlessUIContext window = window();
         return window.find(Div.class).withClassName("bok-passkey").all().stream()
                 .filter(row -> row.getChildren().findFirst().map(span -> ((Span) span).getText()).orElse("")
                         .equals(label))
-                .flatMap(row -> window.find(Button.class, row).withText("Verwijderen").all().stream())
+                .flatMap(row -> window.find(Button.class, row).withText(choice).all().stream())
                 .findFirst();
     }
 

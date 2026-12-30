@@ -25,6 +25,69 @@ Feature: UC-011 Sign In
     When the Staff User enters the right verification code
     Then the dashboard of "Zomerkamp 2027" is shown
 
+  @A2 @A14
+  Scenario: The verification code is asked for with the choice of a Recovery Code
+    When the Staff User enters the email address "rik.herstel@example.test" and the right password
+    Then the verification code is asked for with the choice "Herstelcode gebruiken"
+    And a password manager is offered the verification code as a one-time code, with "rik.herstel@example.test" as the hidden username
+    When the Staff User chooses "Herstelcode gebruiken"
+    Then a Recovery Code is asked for with the label "Herstelcode"
+    And a password manager is offered the Recovery Code as no one-time code, with "rik.herstel@example.test" as the hidden username
+
+  @A14 @BR-011 @BR-001 @NFR-021 @NFR-009 @C-012
+  Scenario: A Staff User who lost the Second Factor signs in with a Recovery Code, which is used up
+    When the Staff User signs in as "rik.herstel@example.test" with the right password and the Recovery Code "abcde23456"
+    Then the Staff User is signed in and sees the message "Er is je nog geen activiteit toegewezen."
+    And the Recovery Code "abcde23456" of "rik.herstel@example.test" is used
+    And "rik.herstel@example.test" has 8 unused Recovery Codes
+    And the Security Audit Log records the event "Recovery Code Used" of "rik.herstel@example.test"
+    And the Security Audit Log records the sign-in of "rik.herstel@example.test"
+    And the Recovery Code notification is sent to "rik.herstel@example.test" with the subject "Herstelcode gebruikt bij Bar op Kamp" and the text "Dag Rik Herstel, je account is aangemeld met een herstelcode op <moment> vanaf Firefox op macOS. Je hebt nog 8 ongebruikte herstelcodes. Was jij dit niet? Neem dan contact op met een Platform Host."
+    And the password sign-in method of "rik.herstel@example.test" has a Second Factor
+    And no reminder is shown
+
+  @A14 @BR-011
+  Scenario: A Recovery Code is entered ignoring upper and lower case, spaces and hyphens
+    When the Staff User signs in as "rik.herstel@example.test" with the right password and the Recovery Code "ABCDE-23 456"
+    Then the Staff User is signed in and sees the message "Er is je nog geen activiteit toegewezen."
+    And the Recovery Code "abcde23456" of "rik.herstel@example.test" is used
+
+  @A14 @A3 @BR-011 @BR-005 @BR-002
+  Scenario: A used Recovery Code is refused as a wrong code and counted
+    When the Staff User signs in as "rik.herstel@example.test" with the right password and the Recovery Code "fghjk34567"
+    Then the sign-in is refused with the message "Aanmelden mislukt. Controleer je gegevens en probeer opnieuw."
+    And the Staff User is asked for the verification code
+    And 1 failed password sign-in counts for "rik.herstel@example.test"
+    And the Security Audit Log records a Failed Sign-in for "rik.herstel@example.test"
+    And no Recovery Code notification is sent
+
+  @A14 @A3 @BR-011
+  Scenario: An unknown Recovery Code is refused as a wrong code and counted
+    When the Staff User signs in as "rik.herstel@example.test" with the right password and the Recovery Code "kampvuur22"
+    Then the sign-in is refused with the message "Aanmelden mislukt. Controleer je gegevens en probeer opnieuw."
+    And 1 failed password sign-in counts for "rik.herstel@example.test"
+    And "rik.herstel@example.test" has 9 unused Recovery Codes
+
+  @A14 @BR-011
+  Scenario: A Recovery Code never signs in twice
+    Given the Staff User signs in as "rik.herstel@example.test" with the right password and the Recovery Code "abcde23456"
+    When the Staff User signs in as "rik.herstel@example.test" with the right password and the Recovery Code "abcde23456"
+    Then the sign-in is refused with the message "Aanmelden mislukt. Controleer je gegevens en probeer opnieuw."
+
+  @A14 @A7 @BR-011 @BR-002
+  Scenario: The fifth failure with a wrong Recovery Code blocks password sign-in
+    Given password sign-in for "rik.herstel@example.test" has failed 4 times
+    When the Staff User signs in as "rik.herstel@example.test" with the right password and the Recovery Code "kampvuur22"
+    Then the sign-in is refused with the message "Te veel mislukte pogingen. Probeer opnieuw over 15 minuten."
+    And password sign-in for "rik.herstel@example.test" is blocked for 15 minutes
+
+  @A14 @BR-011
+  Scenario: The sign-in with a Recovery Code goes on when the Email Service does not accept the notification
+    Given the Email Service does not accept emails
+    When the Staff User signs in as "rik.herstel@example.test" with the right password and the Recovery Code "abcde23456"
+    Then the Staff User is signed in and sees the message "Er is je nog geen activiteit toegewezen."
+    And the Recovery Code "abcde23456" of "rik.herstel@example.test" is used
+
   @A3 @BR-005
   Scenario: After a wrong password no verification code is asked for
     When the Staff User enters the email address "sam.staff@example.test" and a wrong password
@@ -92,7 +155,9 @@ Feature: UC-011 Sign In
     When the Staff User signs in as "pia.platform@example.test" with the right password
     And the Staff User enters the verification code of the secret shown
     Then two-step verification is confirmed with "Tweestapsverificatie is ingeschakeld. Voortaan vragen we je bij het aanmelden naast je wachtwoord ook om een verificatiecode."
-    And the Staff User is signed in and sees the message "Er is je nog geen activiteit toegewezen."
+    And 10 Recovery Codes of 10 letters and digits are shown with the text "Bewaar deze herstelcodes op een veilige plek. Ben je je authenticator-app kwijt, dan meld je je aan met je wachtwoord en een van deze codes. Elke code werkt één keer."
+    When the Staff User chooses "Ik heb mijn herstelcodes bewaard"
+    Then the Staff User is signed in and sees the message "Er is je nog geen activiteit toegewezen."
     And the platform functions are offered
     And the password sign-in method of "pia.platform@example.test" has a Second Factor, stored encrypted
 
@@ -475,6 +540,7 @@ Feature: UC-011 Sign In
     And "Zomerkamp 2027" is remembered as the Activity selected last of "pia.passkey@example.test"
     And a sign-in notification is sent to "pia.passkey@example.test"
     And the Passkey of "pia.passkey@example.test" holds the signature counter the device reported
+    And the Passkey of "pia.passkey@example.test" was last used now
 
   @A4 @BR-005
   Scenario: A Passkey that no User Account is linked to is refused with the same message as a wrong password
