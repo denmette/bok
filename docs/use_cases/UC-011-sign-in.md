@@ -19,7 +19,7 @@
 ## Main Success Scenario
 
 1. Staff User opens the operational application.
-2. System offers the sign-in methods Passkey and password; the choice of an Identity Provider is offered here when UC-050 is built, which describes it.
+2. System asks for the email address first, with Passkey autofill on that field, so that the device can offer a Passkey of the platform right away (step 3). Once the email address is entered, System shows the same screen for every address: the choice to sign in with a Passkey and the password field (BR-010); the choice of an Identity Provider is offered here when UC-050 is built, which describes it.
 3. Staff User chooses to sign in with a Passkey.
 4. Staff User confirms the Passkey on the device.
 5. System checks that a User Account is linked to the Passkey or the verified password and that it is active.
@@ -41,7 +41,7 @@
 **Trigger:** Staff User chooses password sign-in (step 3)  
 **Flow:**
 
-1. Staff User enters email address and password.
+1. Staff User enters the password for the email address entered in step 2.
 2. System checks that password sign-in for the email address is not blocked (A7); only then does it verify the password against the enabled password sign-in method of the User Account with that email address; for an address without a User Account, of a User Account that is not active, or of a User Account without a password sign-in method, the check fails (BR-002). During a block, System checks no password.
 3. When the password sign-in method has a Second Factor, System asks for its code with the label "Verificatiecode", Staff User enters it, and System checks that password sign-in for the email address is still not blocked (A7) and verifies the code (BR-001).
 4. Use case continues at step 5; after a password sign-in without a Second Factor, A12 follows once step 6 has run, or A13 for a User Account with the Platform Host role.
@@ -108,7 +108,7 @@
 
 ### A11: Invalid Email Address For Password Sign-in
 
-**Trigger:** The email address entered for password sign-in is missing, not a valid email address as UC-009 A2 checks it, or longer than 254 characters (step 3)  
+**Trigger:** The email address entered in step 2 is missing, not a valid email address as UC-009 A2 checks it, or longer than 254 characters (step 2)  
 **Flow:**
 
 1. System marks the email address with the message "Geef een geldig e-mailadres in", checks no password, records nothing, and does not count the attempt toward a block (BR-002).
@@ -212,3 +212,8 @@ The block report is written in Dutch (C-012) and names the Staff User by name an
 ### BR-009: Reminder To Set Up A Second Factor
 
 After every password sign-in of a User Account whose password sign-in method has no Second Factor, System signs the Staff User in and first shows the reminder "Beveilig je account met tweestapsverificatie. Zo kan niemand zich aanmelden met alleen je wachtwoord." with the choices "Nu instellen" and "Later" (NFR-013). The reminder comes before the dashboard (step 7), the message of A6 and the choice of A9; "Nu instellen" starts UC-046, and "Later" goes on to what the sign-in would show without the reminder. As long as the password sign-in method has no Second Factor, the dashboard (step 7) and the screen of A6 show the message "Je hebt tweestapsverificatie nog niet ingeschakeld." with the choice "Nu instellen". A sign-in with a Passkey shows no reminder. A User Account with the Platform Host role gets no reminder but must set up the Second Factor at once, without "Later" (A13).
+
+### BR-010: Same Screen For Every Email Address
+
+The screen after the email address of step 2 is the same for every address: whether a User Account exists for it, is active, has a password or has a Passkey is never shown, as BR-005 requires. A Passkey that the device offers through the autofill is chosen by the device among its own Passkeys, not from the address entered.
+
