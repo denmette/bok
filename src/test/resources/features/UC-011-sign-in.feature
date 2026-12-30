@@ -310,6 +310,16 @@ Feature: UC-011 Sign In
     When the Staff User signs in as "sam.staff@example.test" with the right password and second factor
     Then the sign-in is refused with the message "Te veel mislukte pogingen. Probeer opnieuw over 15 minuten."
 
+  @A14 @A7 @BR-002
+  Scenario: A block that starts while the Recovery Code is asked for refuses the right Recovery Code
+    When the Staff User enters the email address "rik.herstel@example.test" and the right password
+    And the Staff User chooses "Herstelcode gebruiken"
+    And password sign-in for "rik.herstel@example.test" becomes blocked from another browser
+    And the Staff User enters the Recovery Code "abcde23456"
+    Then the sign-in is refused with the message "Te veel mislukte pogingen. Probeer opnieuw over 15 minuten."
+    And no dashboard is shown
+    And the Recovery Code "abcde23456" of "rik.herstel@example.test" is still unused
+
   @A2 @A7 @BR-002
   Scenario: A block that starts while the code is asked for refuses the right code
     When the Staff User enters the email address "sam.staff@example.test" and the right password
