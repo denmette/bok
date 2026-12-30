@@ -13,7 +13,7 @@ column from the integration layer up, and `/use-case-coverage` searches for the 
 |-------------|----------------------------------|--------------------|-------------------------|--------------------------------------------|
 | Migration   | Flyway, PostgreSQL               | `flyway-schema`    | –                       | `src/main/resources/db/migration`          |
 | Persistence | jOOQ                             | `jooq-persistence` | `jooq-persistence-test` | `dev.casteels.baropkamp.<feature>`         |
-| Client      | –                                | –                  | –                       | –                                          |
+| Client      | Spring RestClient                | `spring-client`    | `spring-client-test`    | `dev.casteels.baropkamp.<feature>`         |
 | Service     | Spring Boot                      | `spring-service`   | `spring-service-test`   | `dev.casteels.baropkamp.<feature>`         |
 | API         | –                                | –                  | –                       | –                                          |
 | UI          | Vaadin Flow                      | `vaadin-flow-ui`   | `cucumber-use-case-test` | `dev.casteels.baropkamp.<feature>.ui`      |
@@ -23,7 +23,8 @@ The technologies follow the constraints of `docs/requirements.md`: Java 25 (C-00
 (C-003), jOOQ (C-004), Flyway (C-005) and PostgreSQL (C-006). Vaadin Flow calls the service layer directly and is
 the only entry point for people (C-007: no native app), so the project has no API layer. The Email Service and the
 Identity Provider of the use cases are reached through Spring Boot's mail support and Spring Security's sign-in
-configuration, not through an adapter of a provider contract, so the project has no Client layer.
+configuration, not through an adapter of a provider contract. The Client layer serves the Leaked Password Service
+(NFR-026), the one system the platform calls through a contract of its own.
 
 **Integration layer:**
 
@@ -50,6 +51,12 @@ Vaadin Browserless against the real services and PostgreSQL. Its checker,
 
 `Test cases only`: browser tests are written for the TC-* journeys alone, and a use case is tested in its
 integration layer.
+
+## External systems
+
+| System                  | Contract                                                                         | Location                         |
+|-------------------------|----------------------------------------------------------------------------------|----------------------------------|
+| Leaked Password Service | Have I Been Pwned Pwned Passwords range API, https://haveibeenpwned.com/API/v3#PwnedPasswords | `dev.casteels.baropkamp.account` |
 
 ## Module layout
 
