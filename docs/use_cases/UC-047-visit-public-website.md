@@ -42,7 +42,7 @@ _None — the public website is open to everyone, without a User Account._
 
 ### A3: How It Works
 
-**Trigger:** The person chooses "Hoe het werkt" in the menu or "Bekijk alle stappen" on the home page instead (step 3)  
+**Trigger:** The person chooses "Hoe het werkt" in the menu, or "Hoe werkt het?" or "Bekijk alle stappen" on the home page, instead (step 3)  
 **Flow:**
 
 1. System shows the page "Hoe het werkt" with its first step chosen (BR-004).

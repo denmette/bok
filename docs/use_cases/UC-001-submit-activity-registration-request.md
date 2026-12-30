@@ -19,7 +19,7 @@ _None — the public website is open to everyone._
 ## Main Success Scenario
 
 1. Requester opens the activity registration form on the public website.
-2. System displays the form for activity name, planned start date, planned end date, location, proposed Supervisor and contact email address, and asks for no Participant data (BR-001).
+2. System displays the form under the text "Vraag de Platform Host om een nieuwe activiteit op het platform. We vragen geen gegevens over deelnemers.", for activity name, planned start date, planned end date, location, proposed Supervisor and contact email address, and asks for no Participant data (BR-001).
 3. Requester enters the details and submits the Activity Registration Request.
 4. System checks that every detail is present and not too long, that the contact email address is valid and that the dates are valid (BR-002).
 5. System hands the confirmation email of BR-004, with a single-use confirmation link, for the contact email address to the Email Service; when the Email Service accepts it, System stores the Activity Registration Request as unconfirmed and shows "Bedankt. We hebben een bevestigingslink gestuurd naar <e-mailadres>. Open de link binnen 7 dagen om je aanvraag te bevestigen.", with <e-mailadres> the contact email address as entered (BR-005).

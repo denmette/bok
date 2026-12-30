@@ -2843,6 +2843,10 @@ Step 3 refuses it automatically; A3 refuses a selected exact duplicate.
 **Element:** UC-002 step 2  
 **Raised by:** /cucumber-use-case-test, 2026-12-29  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Resolved  
 
 Step 2 names the columns "Ingediend op" and "Periode" and step 4 the labels "Geplande startdatum", "Geplande einddatum" and "Ingediend op", but UC-002 does not say how a date is written or how the planned start and end date form the value of "Periode". The application shows "2 november 2026" and "25 oktober 2027 – 29 oktober 2027"; the scenarios do not check these values until the format is specified.
+
+**Answer:** As the application shows it: the day without a leading zero, the Dutch month written out and the year; a period is the start and end date joined by " – ".  
+**Answered by:** Maarten Casteels, 2026-12-29  
+**Resolved in:** UC-002 BR-006

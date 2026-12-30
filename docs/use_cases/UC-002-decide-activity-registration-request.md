@@ -19,9 +19,9 @@
 ## Main Success Scenario
 
 1. Platform Host opens the list of pending Activity Registration Requests.
-2. System shows the page "Aanvragen van activiteiten" and lists every pending Activity Registration Request, public and in-app alike, with the columns "Ingediend op" for its submission date, "Activiteit", "Periode" and "Locatie".
+2. System shows the page "Aanvragen van activiteiten" and lists every pending Activity Registration Request, public and in-app alike, with the columns "Ingediend op" for its submission date, "Activiteit", "Periode" and "Locatie" (BR-006).
 3. Platform Host selects a request.
-4. System displays the details of the request, with the labels of UC-003 step 2 ("Naam van de activiteit", "Geplande startdatum", "Geplande einddatum", "Locatie"), the proposed Supervisor under "Voorgestelde verantwoordelijke", the contact email address under "E-mailadres voor contact" and the submission date under "Ingediend op", followed by the field "Toelichting" and the choices "Goedkeuren" and "Afwijzen".
+4. System displays the details of the request, with the labels of UC-003 step 2 ("Naam van de activiteit", "Geplande startdatum", "Geplande einddatum", "Locatie"), the proposed Supervisor under "Voorgestelde verantwoordelijke", the contact email address under "E-mailadres voor contact" and the submission date under "Ingediend op" (BR-006), followed by the field "Toelichting" and the choices "Goedkeuren" and "Afwijzen".
 5. Platform Host enters an explanation in "Toelichting" and approves the request with "Goedkeuren".
 6. System creates the Activity in status Preparation from the request details, with the settings of UC-003 BR-003, marks the request as approved and shows "Aanvraag goedgekeurd. De activiteit <naam> is aangemaakt in status Voorbereiding.", with <naam> the activity name of the request.
 7. Email Service delivers the decision email of BR-004 to the contact email address of the request; when the request was submitted in the application, so that it records the Requester's User Account (UC-001 A1), System also adds the notification of BR-004 to that Requester's Notification Centre, unless that User Account is Deleted (UC-042), because a Deleted User Account has no notifications (entity model, USER_ACCOUNT); a public request gets no notification (BR-005).
@@ -107,3 +107,7 @@ The decision email is written in Dutch (C-012), with the subject "Je aanvraag vo
 ### BR-005: Notification Only For A Request From The Application
 
 The Requester has a User Account for this use case only when the request was submitted in the application (UC-001 A1). The contact email address of a public request was confirmed by whoever filled in the form, not by a User Account, so a public request never leads to a notification, also when its contact email address is the email address of a User Account.
+
+### BR-006: Dates In Dutch
+
+A date is written in Dutch as the day without a leading zero, the month written out and the year ("2 november 2026"); the "Periode" of a request is its planned start date and planned end date joined by " – " ("25 oktober 2027 – 29 oktober 2027") (C-012).

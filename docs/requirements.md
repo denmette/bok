@@ -465,3 +465,4 @@ them.
 | OQ-215   | Nothing stored before valid    | NFR-021                                            |
 | OQ-216   | Drafted Dutch texts            | C-012                                              |
 | OQ-217   | Exact duplicate import         | FR-046                                             |
+| OQ-218   | Dates in Dutch                 | C-012                                              |
