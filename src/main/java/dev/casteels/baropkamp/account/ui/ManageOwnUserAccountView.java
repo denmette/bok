@@ -1,0 +1,416 @@
+package dev.casteels.baropkamp.account.ui;
+
+import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.H1;
+import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.html.Image;
+import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.notification.NotificationVariant;
+import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.textfield.EmailField;
+import com.vaadin.flow.component.textfield.PasswordField;
+import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.data.validator.EmailValidator;
+import com.vaadin.flow.router.BeforeEnterEvent;
+import com.vaadin.flow.router.BeforeEnterObserver;
+import com.vaadin.flow.router.HasDynamicTitle;
+import com.vaadin.flow.router.Menu;
+import com.vaadin.flow.router.Route;
+import dev.casteels.baropkamp.Platform;
+import dev.casteels.baropkamp.account.AccountPasskey;
+import dev.casteels.baropkamp.account.EmailAddressAlreadyUsedException;
+import dev.casteels.baropkamp.account.EmailChangeService;
+import dev.casteels.baropkamp.account.LastSignInMethodException;
+import dev.casteels.baropkamp.account.NewPasswordRefusedException;
+import dev.casteels.baropkamp.account.OwnUserAccount;
+import dev.casteels.baropkamp.account.OwnUserAccountService;
+import dev.casteels.baropkamp.account.PasskeyNotConfirmedException;
+import dev.casteels.baropkamp.account.PasskeyRegistration;
+import dev.casteels.baropkamp.account.RecentConfirmation;
+import dev.casteels.baropkamp.account.SecondFactor;
+import dev.casteels.baropkamp.account.SecondFactorRequiredException;
+import dev.casteels.baropkamp.account.SignedInStaffUser;
+import dev.casteels.baropkamp.account.WrongPasswordException;
+import dev.casteels.baropkamp.account.WrongVerificationCodeException;
+import dev.casteels.baropkamp.ui.Bok;
+import jakarta.annotation.security.PermitAll;
+import java.time.format.DateTimeFormatter;
+import java.util.function.Consumer;
+
+/**
+ * UC-048 Manage Own User Account: the name, the email address and the sign-in methods of the signed-in Staff
+ * User. The Identity Providers follow with UC-050 (A6, A7).
+ */
+@Menu(title = "navigation.account", order = 8, icon = "vaadin:user")
+@Route(value = "account", layout = MainLayout.class)
+@PermitAll
+public class ManageOwnUserAccountView extends VerticalLayout implements HasDynamicTitle, BeforeEnterObserver {
+
+    private final OwnUserAccountService service;
+    private final EmailChangeService emailChangeService;
+    private final BrowserDevice device;
+    private final PasskeyDevice passkeyDevice;
+
+    private final Div content = new Div();
+    private SignedInStaffUser staffUser;
+    private OwnUserAccount account;
+
+    public ManageOwnUserAccountView(OwnUserAccountService service, EmailChangeService emailChangeService,
+            BrowserDevice device, PasskeyDevice passkeyDevice) {
+        this.service = service;
+        this.emailChangeService = emailChangeService;
+        this.device = device;
+        this.passkeyDevice = passkeyDevice;
+        setPadding(false);
+        setSpacing(false);
+        addClassName("bok-page");
+        Div head = new Div(new H1(getTranslation("account.title")));
+        head.addClassName("bok-page-head");
+        add(head, content);
+    }
+
+    @Override
+    public void beforeEnter(BeforeEnterEvent event) {
+        showAccount();
+    }
+
+    // UC-048 step 2: the name, the email address and the sign-in methods, each with the changes BR-001 allows
+    private void showAccount() {
+        staffUser = StaffUserSession.staffUser().orElseThrow();
+        account = service.show(staffUser.userAccountId());
+        content.removeAll();
+        content.add(nameAndEmail(), signInMethods());
+    }
+
+    private Div nameAndEmail() {
+        TextField name = new TextField(getTranslation("account.name"));
+        name.setValue(account.name());
+        Button saveName = new Button(getTranslation("account.save-name"), click -> changeName(name));
+        EmailField email = new EmailField(getTranslation("account.email"));
+        email.setValue(account.email());
+        Paragraph emailResult = new Paragraph();
+        emailResult.setId("account-email-result");
+        Button changeEmail = new Button(getTranslation("account.change-email"),
+                click -> changeEmail(email, emailResult));
+        return Bok.card(name, Bok.actions(saveName), email, Bok.alert(Bok.Alert.INFO, emailResult),
+                Bok.actions(changeEmail));
+    }
+
+    private Div signInMethods() {
+        Div methods = Bok.card(new H2(getTranslation("account.sign-in-methods")));
+        if (account.hasPassword()) {
+            Div password = new Div(new Span(getTranslation("account.password")));
+            password.setId("account-password");
+            methods.add(password);
+            Button change = new Button(getTranslation("account.change-password"), click -> showChangePassword());
+            if (account.hasSecondFactor()) {
+                password.add(new Span(getTranslation("account.password-with-second-factor")));
+                Button replace = new Button(getTranslation("account.replace-second-factor"),
+                        click -> withRecentConfirmation(false, this::replaceSecondFactor));
+                Div actions = Bok.actions(change, replace);
+                // UC-048 BR-001: The Second Factor of a Platform Host can be replaced but not removed.
+                if (account.secondFactorRemovable()) {
+                    actions.add(new Button(getTranslation("account.remove-second-factor"),
+                            click -> withRecentConfirmation(false, this::removeSecondFactor)));
+                }
+                methods.add(actions);
+            }
+            else {
+                // UC-048 step 2: the message of UC-011 BR-009 with the choice "Nu instellen" (A15)
+                Paragraph notEnabled = new Paragraph(getTranslation("second-factor.not-enabled"));
+                notEnabled.setId("second-factor-not-enabled");
+                methods.add(Bok.alert(Bok.Alert.WARNING, notEnabled, new Button(
+                        getTranslation("second-factor.set-up-now"),
+                        click -> withRecentConfirmation(false, this::setUpSecondFactor))), Bok.actions(change));
+            }
+        }
+        else {
+            // UC-048 BR-001: a User Account without a password can set one (A14)
+            Paragraph noPassword = new Paragraph(getTranslation("account.no-password"));
+            noPassword.setId("account-no-password");
+            methods.add(Bok.alert(Bok.Alert.INFO, noPassword, new Button(getTranslation("account.set-password"),
+                    click -> withRecentConfirmation(true, this::showSetPassword))));
+        }
+        DateTimeFormatter date = DateTimeFormatter.ofPattern(getTranslation("account.date"), Platform.LOCALE);
+        for (AccountPasskey passkey : account.passkeys()) {
+            // UC-048 step 2: the name its device gave it, or "Passkey", and the date it was added
+            Div row = new Div(new Span(passkey.label() == null ? getTranslation("account.passkey") : passkey.label()),
+                    new Span(getTranslation("account.passkey-added-on",
+                            date.format(passkey.addedAt().atZoneSameInstant(Platform.ZONE)))));
+            row.addClassName("bok-passkey");
+            // UC-048 BR-001: A Passkey can be removed while the User Account keeps another sign-in method.
+            if (account.passkeyRemovable()) {
+                row.add(new Button(getTranslation("account.remove-passkey"),
+                        click -> withRecentConfirmation(false, confirmation -> removePasskey(passkey, confirmation))));
+            }
+            methods.add(row);
+        }
+        methods.add(Bok.actions(new Button(getTranslation("account.add-passkey"),
+                click -> withRecentConfirmation(false, this::addPasskey))));
+        return methods;
+    }
+
+    // UC-048 BR-002: the change goes ahead after a sign-in less than 10 minutes ago, or after the confirmation
+    private void withRecentConfirmation(boolean passkeyOnly, Consumer<RecentConfirmation> change) {
+        if (service.signedInRecently(staffUser)) {
+            change.accept(null);
+            return;
+        }
+        new ConfirmSignInDialog(service, passkeyDevice, staffUser, account, passkeyOnly, change).open();
+    }
+
+    // UC-048 A9: checked as UC-009 A4, stored, and the account shown again
+    private void changeName(TextField name) {
+        String value = name.getValue().strip();
+        // UC-009 A4: A missing name or one longer than 100 characters is refused.
+        if (value.isEmpty() || value.length() > 100) {
+            name.setInvalid(true);
+            name.setErrorMessage(getTranslation(value.isEmpty() ? "account.name-missing" : "account.name-too-long"));
+            return;
+        }
+        StaffUserSession.changed(service.changeName(staffUser, value));
+        UI.getCurrent().refreshCurrentRoute(false);
+    }
+
+    // UC-048 A10 steps 1-3, A16
+    private void changeEmail(EmailField email, Paragraph result) {
+        String value = email.getValue() == null ? "" : email.getValue().strip();
+        // UC-009 A2: A missing, invalid or too long email address is refused.
+        String invalid = value.isEmpty() ? "create-user-account.email-missing"
+                : new EmailValidator("").apply(value, null).isError() ? "create-user-account.email-invalid"
+                : value.length() > 254 ? "create-user-account.email-too-long" : null;
+        if (invalid != null) {
+            email.setInvalid(true);
+            email.setErrorMessage(getTranslation(invalid));
+            return;
+        }
+        withRecentConfirmation(false, confirmation -> {
+            boolean sent;
+            try {
+                sent = emailChangeService.requestChange(staffUser, confirmation, value);
+            }
+            catch (EmailAddressAlreadyUsedException ex) {
+                // UC-048 A10 step 2: an address another User Account uses changes nothing
+                email.setInvalid(true);
+                email.setErrorMessage(getTranslation("create-user-account.email-used-field"));
+                return;
+            }
+            email.setInvalid(false);
+            result.setText(getTranslation(sent ? "account.email-sent" : "account.email-not-sent", value));
+        });
+    }
+
+    // UC-048 step 3: the current password, the code when a Second Factor is set up, and the new password twice
+    private void showChangePassword() {
+        PasswordField current = passwordField("account.current-password", "current-password");
+        TextField code = new TextField(getTranslation("sign-in.verification-code"));
+        code.getElement().setAttribute("autocomplete", "one-time-code");
+        PasswordField newPassword = passwordField("account.new-password", "new-password");
+        PasswordField repeated = passwordField("account.repeat-password", "new-password");
+        Button save = new Button(getTranslation("account.save-password"), click -> {
+            current.setInvalid(false);
+            code.setInvalid(false);
+            newPassword.setInvalid(false);
+            try {
+                service.changePassword(staffUser, current.getValue(), code.getValue(), newPassword.getValue(),
+                        repeated.getValue(), device.userAgent());
+            }
+            catch (WrongPasswordException ex) {
+                // UC-048 A1: nothing changes, and the wrong field is marked
+                mark(current, "account.wrong-password");
+                return;
+            }
+            catch (WrongVerificationCodeException ex) {
+                mark(code, "second-factor.wrong-code");
+                return;
+            }
+            catch (NewPasswordRefusedException ex) {
+                // UC-048 A2: nothing changes, and the new password is marked with the reason
+                mark(newPassword, reason(ex));
+                return;
+            }
+            confirmed("account.password-changed");
+        });
+        save.addThemeVariants(ButtonVariant.PRIMARY);
+        Div form = Bok.card(new H2(getTranslation("account.change-password")), current);
+        if (account.hasSecondFactor()) {
+            form.add(code);
+        }
+        form.add(newPassword, repeated, Bok.actions(save, cancel()));
+        content.removeAll();
+        content.add(form);
+    }
+
+    // UC-048 A14 steps 2-4
+    private void showSetPassword(RecentConfirmation confirmation) {
+        PasswordField newPassword = passwordField("account.new-password", "new-password");
+        PasswordField repeated = passwordField("account.repeat-password", "new-password");
+        Button save = new Button(getTranslation("account.save-password"), click -> {
+            try {
+                service.setPassword(staffUser, confirmation, newPassword.getValue(), repeated.getValue(),
+                        device.userAgent());
+            }
+            catch (NewPasswordRefusedException ex) {
+                // UC-048 A14 step 3: nothing changes, and the new password is marked with the reason
+                mark(newPassword, reason(ex));
+                return;
+            }
+            confirmed("account.password-set");
+        });
+        save.addThemeVariants(ButtonVariant.PRIMARY);
+        content.removeAll();
+        content.add(Bok.card(new H2(getTranslation("account.set-password")), newPassword, repeated,
+                Bok.actions(save, cancel())));
+    }
+
+    // UC-048 A15: the setup of UC-046 steps 1 to 4 and A1, with "Later"
+    private void setUpSecondFactor(RecentConfirmation confirmation) {
+        showSecondFactorSetUp(confirmation, "second-factor.later", (secret, code) -> {
+            service.setUpSecondFactor(staffUser, confirmation, secret, code, device.userAgent());
+            confirmed("second-factor.enabled");
+        });
+    }
+
+    // UC-048 A3: the setup of UC-046 steps 1 to 4 and A1, with "Annuleren" in place of "Later"
+    private void replaceSecondFactor(RecentConfirmation confirmation) {
+        showSecondFactorSetUp(confirmation, "account.cancel", (secret, code) -> {
+            service.replaceSecondFactor(staffUser, confirmation, secret, code, device.userAgent());
+            confirmed("account.second-factor-replaced");
+        });
+    }
+
+    private interface SecondFactorChange {
+        void store(String secret, String code);
+    }
+
+    private void showSecondFactorSetUp(RecentConfirmation confirmation, String leaveKey, SecondFactorChange change) {
+        String secret = service.newSecondFactorSecret(staffUser, confirmation);
+        Image qrCode = new Image(SetUpSecondFactorView.qrCode(SecondFactor.keyUri(secret, account.email())),
+                getTranslation("second-factor.qr-code"));
+        qrCode.setId("second-factor-qr-code");
+        Span secretText = new Span(secret.replaceAll("(.{4})(?!$)", "$1 "));
+        secretText.setId("second-factor-secret");
+        secretText.addClassName("bok-secret");
+        Paragraph help = new Paragraph(getTranslation("second-factor.help"));
+        help.addClassName("bok-help");
+        TextField code = new TextField(getTranslation("sign-in.verification-code"));
+        code.getElement().setAttribute("autocomplete", "one-time-code");
+        code.getElement().setAttribute("inputmode", "numeric");
+        code.setWidth("16em");
+        Button enable = new Button(getTranslation("second-factor.enable"), click -> {
+            try {
+                change.store(secret, code.getValue());
+            }
+            catch (WrongVerificationCodeException ex) {
+                // UC-046 A1: nothing stored, the same secret stays
+                mark(code, "second-factor.wrong-code");
+            }
+        });
+        enable.addThemeVariants(ButtonVariant.PRIMARY);
+        // UC-046 A2, UC-048 A3: nothing stored, no event, no notification; the account is shown again
+        Button leave = new Button(getTranslation(leaveKey), click -> showAccount());
+        Div secretColumn = new Div(secretText, help);
+        secretColumn.addClassName("bok-setup-secret");
+        Div setup = new Div(qrCode, secretColumn);
+        setup.addClassName("bok-setup");
+        Div actions = Bok.actions(enable, leave);
+        actions.addClassName("bok-start");
+        content.removeAll();
+        content.add(Bok.card(new H2(getTranslation("second-factor.set-up-title")),
+                new Paragraph(getTranslation("second-factor.instruction")), setup, code, actions));
+    }
+
+    // UC-048 A4
+    private void removeSecondFactor(RecentConfirmation confirmation) {
+        try {
+            service.removeSecondFactor(staffUser, confirmation, device.userAgent());
+        }
+        catch (SecondFactorRequiredException ex) {
+            // UC-048 A4 step 1: refused for a User Account with the Platform Host role (BR-001)
+            refused("account.platform-host-second-factor");
+            return;
+        }
+        confirmed("account.second-factor-removed");
+    }
+
+    // UC-048 A5, A13
+    private void addPasskey(RecentConfirmation confirmation) {
+        PasskeyRegistration registration = service.startPasskey(staffUser, confirmation);
+        passkeyDevice.register(registration.optionsJson(), answer -> {
+            if (answer.isEmpty()) {
+                // UC-048 A13: the device did not create the Passkey; nothing is stored
+                refused("account.passkey-not-added");
+                return;
+            }
+            try {
+                service.addPasskey(staffUser, confirmation, registration, answer.get(), device.userAgent());
+            }
+            catch (PasskeyNotConfirmedException ex) {
+                refused("account.passkey-not-added");
+                return;
+            }
+            confirmed("account.passkey-added");
+        });
+    }
+
+    // UC-048 A8
+    private void removePasskey(AccountPasskey passkey, RecentConfirmation confirmation) {
+        try {
+            service.removePasskey(staffUser, confirmation, passkey.credentialId(), device.userAgent());
+        }
+        catch (LastSignInMethodException ex) {
+            // UC-048 A8 step 1: the last sign-in method stays (BR-001)
+            refused("account.last-sign-in-method");
+            return;
+        }
+        confirmed("account.passkey-removed");
+    }
+
+    private PasswordField passwordField(String labelKey, String autocomplete) {
+        PasswordField field = new PasswordField(getTranslation(labelKey));
+        field.getElement().setAttribute("autocomplete", autocomplete);
+        return field;
+    }
+
+    private Button cancel() {
+        return new Button(getTranslation("account.cancel"), click -> showAccount());
+    }
+
+    private static String reason(NewPasswordRefusedException ex) {
+        return switch (ex.reason()) {
+            case ENTRIES_DIFFER -> "account.passwords-differ";
+            // UC-048 BR-004: at least 12 characters, as in UC-010
+            case TOO_SHORT -> "invitation.password-too-short";
+            // UC-048 BR-004: different from the current password
+            case SAME_AS_CURRENT -> "account.password-same";
+        };
+    }
+
+    private void mark(com.vaadin.flow.component.HasValidation field, String key) {
+        field.setInvalid(true);
+        field.setErrorMessage(getTranslation(key));
+    }
+
+    // UC-048 step 5, C-012: the account is shown again with a confirmation
+    private void confirmed(String key) {
+        Notification.show(getTranslation(key), 8000, Notification.Position.TOP_CENTER)
+                .addThemeVariants(NotificationVariant.SUCCESS);
+        showAccount();
+    }
+
+    private void refused(String key) {
+        Notification.show(getTranslation(key), 8000, Notification.Position.TOP_CENTER)
+                .addThemeVariants(NotificationVariant.ERROR);
+        showAccount();
+    }
+
+    @Override
+    public String getPageTitle() {
+        return getTranslation("account.title");
+    }
+}

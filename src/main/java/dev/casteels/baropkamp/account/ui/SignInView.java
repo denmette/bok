@@ -15,13 +15,17 @@ import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.HasDynamicTitle;
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.server.VaadinSession;
+import com.vaadin.flow.server.WrappedSession;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
+import com.vaadin.flow.server.auth.NavigationAccessControl;
 import dev.casteels.baropkamp.account.PasskeyChallenge;
 import dev.casteels.baropkamp.account.PasswordSignIn;
 import dev.casteels.baropkamp.account.PendingSecondFactor;
 import dev.casteels.baropkamp.account.SignInOutcome;
 import dev.casteels.baropkamp.account.SignInService;
 import dev.casteels.baropkamp.ui.Bok;
+import java.util.Optional;
 
 /**
  * UC-011 Sign In with a Passkey, or with a password and then the code of the Second Factor when the password has
@@ -196,8 +200,20 @@ public class SignInView extends VerticalLayout implements HasDynamicTitle, Befor
             UI.getCurrent().navigate(SecondFactorReminderView.class);
         }
         else {
-            UI.getCurrent().navigate(DashboardView.class);
+            confirmationLinkOpenedSignedOut().ifPresentOrElse(link -> UI.getCurrent().navigate(link),
+                    () -> UI.getCurrent().navigate(DashboardView.class));
         }
+    }
+
+    // UC-048 BR-005: a confirmation link opened signed out asks for the sign-in first and then confirms
+    private static Optional<String> confirmationLinkOpenedSignedOut() {
+        WrappedSession session = VaadinSession.getCurrent().getSession();
+        Object path = session == null ? null : session.getAttribute(NavigationAccessControl.SESSION_STORED_REDIRECT);
+        if (path instanceof String link && link.startsWith(ConfirmEmailChangeView.ROUTE + "/")) {
+            session.removeAttribute(NavigationAccessControl.SESSION_STORED_REDIRECT);
+            return Optional.of(link);
+        }
+        return Optional.empty();
     }
 
     @Override

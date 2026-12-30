@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -73,6 +74,28 @@ public final class StaffUserSession {
             if (request.getHttpServletRequest().getSession(false) != null) {
                 request.getHttpServletRequest().changeSessionId();
             }
+            new HttpSessionSecurityContextRepository().saveContext(context, request.getHttpServletRequest(),
+                    response.getHttpServletResponse());
+        }
+    }
+
+    /**
+     * UC-048 A9, A10 step 4: the same sign-in with the name and email address the User Account has now; the
+     * principal name follows the new email address, the access stays as it was.
+     */
+    public static void changed(SignedInStaffUser staffUser) {
+        VaadinSession.getCurrent().setAttribute(STAFF_USER, staffUser);
+        Authentication current = SecurityContextHolder.getContext().getAuthentication();
+        if (current == null) {
+            return;
+        }
+        SecurityContext context = SecurityContextHolder.createEmptyContext();
+        context.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(staffUser.email(), null,
+                current.getAuthorities()));
+        SecurityContextHolder.setContext(context);
+        VaadinServletRequest request = VaadinServletRequest.getCurrent();
+        VaadinServletResponse response = VaadinServletResponse.getCurrent();
+        if (request != null && response != null) {
             new HttpSessionSecurityContextRepository().saveContext(context, request.getHttpServletRequest(),
                     response.getHttpServletResponse());
         }
