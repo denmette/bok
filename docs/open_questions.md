@@ -1152,12 +1152,13 @@ Whether a Family left with one Participant after a removal or unlinking stays a 
 **Element:** UC-037 step 3  
 **Raised by:** /entity-model, 2026-12-28  
 **Blocking:** No  
-**Status:** Answered  
+**Status:** Resolved  
 
 FR-097 lists what Anonymisation removes; Categories, Products, Activity roles and Pending Assignments are not listed and are kept.
 
 **Answer:** Categories, Products and Activity roles are kept, because they hold no Participant data and the closed Activity's history needs them; Pending Assignments that were never claimed are deleted at Anonymisation, because they hold an email address.  
-**Answered by:** Maarten Casteels, 2026-12-30
+**Answered by:** Maarten Casteels, 2026-12-30  
+**Resolved in:** UC-037 step 3
 
 ## OQ-090: Who grants the Platform Host role?
 
