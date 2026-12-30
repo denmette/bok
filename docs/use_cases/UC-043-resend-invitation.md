@@ -7,10 +7,10 @@
 **Primary Actor:** Supervisor, Platform Host  
 **Secondary Actors:** Email Service  
 **Goal:** Send a new Invitation or access message when the earlier one expired or got lost, so that the person can still claim their access.  
-**Trigger:** A person reports that their Invitation expired or never arrived.  
+**Trigger:** A person reports that their Invitation expired or never arrived, or the Invitation email of a new User Account could not be sent (UC-009 A3).  
 **Status:** Draft  
 
-**Requirements:** [FR-112, NFR-016](../requirements.md)
+**Requirements:** [FR-112, FR-018, NFR-016](../requirements.md)
 
 ## Preconditions
 
@@ -21,17 +21,17 @@
 1. Supervisor opens the team of the Selected Activity, selects a Pending Assignment and chooses to resend the message.
 2. System checks the state of the User Account for the email address of the Pending Assignment.
 3. Email Service delivers a new Invitation naming the Activity when the User Account is invited, or a message asking to sign in when it is active.
-4. System makes any earlier Invitation link of that User Account invalid and confirms to the Supervisor that the message was sent.
+4. System records the new Invitation when one was sent (BR-003), makes any earlier Invitation link of that User Account invalid and confirms to the Supervisor that the message was sent.
 
 ## Alternative Flows
 
 ### A1: Resent By The Platform Host
 
-**Trigger:** Platform Host selects a User Account in status invited instead of a Pending Assignment (step 1)  
+**Trigger:** Platform Host selects a User Account in status invited instead of a Pending Assignment, for example after UC-009 A3 (step 1)  
 **Flow:**
 
-1. System checks the User Account as in step 2.
-2. Use case continues at step 3.
+1. Email Service delivers a new Invitation without an Activity, as in UC-009.
+2. Use case continues at step 4.
 
 ### A2: Disabled User Account
 
@@ -40,6 +40,15 @@
 
 1. System sends no email; it confirms to the Supervisor as in step 4 and adds a notification to the Notification Centre of every Platform Host as a Platform-Level Notification (UC-008 BR-004).
 2. Use case ends.
+
+### A3: Email Not Sent
+
+**Trigger:** Email Service does not accept the new Invitation or message when System hands it over (step 3)  
+**Flow:**
+
+1. System records no new Invitation and keeps any earlier Invitation link as it was (BR-002).
+2. For the Platform Host, System shows the message "De uitnodigingsmail aan <e-mailadres> kon niet verstuurd worden. Verstuur ze later opnieuw."; for a Supervisor, System confirms as in step 4 (BR-001) and adds a notification to the Notification Centre of every Platform Host as a Platform-Level Notification, so that a Platform Host can resend it later.
+3. Use case ends.
 
 ## Postconditions
 
@@ -61,3 +70,7 @@ The confirmation to a Supervisor is identical whatever the state of the User Acc
 ### BR-002: Newest Link Only
 
 A resent Invitation makes every earlier Invitation link of the User Account invalid; the new one is valid for 14 days (UC-010 BR-001).
+
+### BR-003: Invitation Rules Of UC-009
+
+The expiry of a resent Invitation and its recording after the hand-over follow UC-009 BR-003 and UC-009 BR-004: only an Invitation the Email Service accepted is recorded and makes earlier links invalid.
