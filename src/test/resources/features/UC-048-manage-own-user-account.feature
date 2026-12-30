@@ -202,6 +202,7 @@ Feature: UC-048 Manage Own User Account
     Given "mara.mijn@example.test" has signed in
     And the Staff User chooses "Mijn account" in the navigation
     When the Staff User chooses to remove the Second Factor
+    And the Staff User confirms with the password and its code
     Then the account shows the message "Je hebt tweestapsverificatie nog niet ingeschakeld." with the choice "Nu instellen"
     And the password sign-in method of "mara.mijn@example.test" has no Second Factor
     And "mara.mijn@example.test" has no Recovery Codes
@@ -251,6 +252,7 @@ Feature: UC-048 Manage Own User Account
     Given "mara.mijn@example.test" has signed in
     And the Staff User chooses "Mijn account" in the navigation
     When the Staff User removes the Passkey "MacBook van Mara"
+    And the Staff User confirms with the password and its code
     Then the account is shown again with a confirmation
     And "mara.mijn@example.test" has 0 Passkeys
     And the Security Audit Log records the event "Sign-in Method Removed" of "mara.mijn@example.test"
@@ -408,9 +410,27 @@ Feature: UC-048 Manage Own User Account
   Scenario: A sign-in less than 10 minutes ago needs no confirmation
     Given "mara.mijn@example.test" has signed in 9 minutes and 50 seconds ago
     And the Staff User chooses "Mijn account" in the navigation
-    When the Staff User chooses to remove the Second Factor
+    When the Staff User chooses "Nieuwe herstelcodes maken" on the screen
     Then no confirmation with a sign-in method is asked for
-    And the password sign-in method of "mara.mijn@example.test" has no Second Factor
+    And "mara.mijn@example.test" has 10 unused Recovery Codes
+
+  @BR-002 @A4
+  Scenario: Removing the Second Factor asks for the confirmation, also right after signing in
+    Given "mara.mijn@example.test" has signed in
+    And the Staff User chooses "Mijn account" in the navigation
+    When the Staff User chooses to remove the Second Factor
+    Then a confirmation with a sign-in method is asked for
+    When the Staff User does not confirm
+    Then the password sign-in method of "mara.mijn@example.test" has a Second Factor
+
+  @BR-002 @A8
+  Scenario: Removing a Passkey asks for the confirmation, also right after signing in
+    Given "mara.mijn@example.test" has signed in
+    And the Staff User chooses "Mijn account" in the navigation
+    When the Staff User removes the Passkey "MacBook van Mara"
+    Then a confirmation with a sign-in method is asked for
+    When the Staff User does not confirm
+    Then "mara.mijn@example.test" has 1 Passkey
 
   @BR-002
   Scenario: A sign-in 10 minutes ago needs a confirmation with the password and its code
