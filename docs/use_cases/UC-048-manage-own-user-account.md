@@ -8,7 +8,7 @@
 **Secondary Actors:** Email Service  
 **Goal:** Keep one's own name, email address and sign-in methods up to date, without ever locking oneself out.  
 **Trigger:** Staff User chooses "Mijn account" in the navigation of the operational application.  
-**Status:** Draft  
+**Status:** Reviewed  
 
 **Requirements:** [FR-124, FR-125, NFR-009, NFR-012, NFR-013, NFR-021, C-012, C-024](../requirements.md)
 
