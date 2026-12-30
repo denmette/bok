@@ -96,7 +96,7 @@ public class SignInView extends VerticalLayout implements HasDynamicTitle, Befor
         step.add(passkey, email, password, signIn);
     }
 
-    // UC-011 A1 step 1: the Staff User confirms the Passkey on the device
+    // UC-011 step 4: the Staff User confirms the Passkey on the device
     private void signInWithPasskey() {
         signedOut.setText("");
         PasskeyChallenge challenge = signInService.startPasskeySignIn();

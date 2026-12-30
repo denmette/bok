@@ -130,7 +130,7 @@ public class InvitationService {
     }
 
     /**
-     * UC-010 A1 step 1: the options the device registers a Passkey with, for the User Account of a valid
+     * UC-010 step 4: the options the device registers a Passkey with, for the User Account of a valid
      * Invitation. Nothing is stored: a new user handle comes with the options and is stored in step 5 (BR-004).
      * @throws InvitationRefusedException A3, A5 or A6 when the Invitation is no longer valid
      */
@@ -147,7 +147,7 @@ public class InvitationService {
     }
 
     /**
-     * UC-010 A1 step 2 and steps 5–7: checks the Invitation again and only then stores the Passkey the device
+     * UC-010 steps 5–7: checks the Invitation again and only then stores the Passkey the device
      * registered, activates the User Account and its Pending Assignments, and signs the Staff User in.
      * @throws InvitationRefusedException A3 (or A5) when the check again fails; nothing is stored then
      * @throws PasskeyNotConfirmedException A4 when the registration of the device does not hold; nothing is

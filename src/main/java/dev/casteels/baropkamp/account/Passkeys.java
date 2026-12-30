@@ -63,7 +63,7 @@ class Passkeys {
     }
 
     /**
-     * UC-010 A1 step 1: the options to register a Passkey for a User Account, by its user handle and name; the
+     * UC-010 step 4: the options to register a Passkey for a User Account, by its user handle and name; the
      * same defaults as Spring Security's own registration, a discoverable Passkey.
      */
     PasskeyRegistration startRegistration(String userHandle, String email, String name) {
@@ -102,7 +102,7 @@ class Passkeys {
         }
     }
 
-    /** UC-011 A1 step 1: the options to sign in with any Passkey of the platform the device holds. */
+    /** UC-011 step 4: the options to sign in with any Passkey of the platform the device holds. */
     PasskeyChallenge startSignIn() {
         PublicKeyCredentialRequestOptions options = relyingParty.createCredentialRequestOptions(
                 new ImmutablePublicKeyCredentialRequestOptionsRequest(null));
@@ -110,7 +110,7 @@ class Passkeys {
     }
 
     /**
-     * UC-011 A1 step 1: what the device answered.
+     * UC-011 step 4: what the device answered.
      * @throws PasskeyNotConfirmedException when it is no answer of a device (A8)
      */
     PublicKeyCredential<AuthenticatorAssertionResponse> readAnswer(String credentialJson) {
@@ -123,7 +123,7 @@ class Passkeys {
     }
 
     /**
-     * UC-011 A1: checks the signature of a known Passkey and stores its new signature counter.
+     * UC-011 steps 3-4: checks the signature of a known Passkey and stores its new signature counter.
      * @return whether the Passkey is synchronised between devices now
      * @throws PasskeyNotConfirmedException when the Passkey did not confirm the sign-in (A8)
      */

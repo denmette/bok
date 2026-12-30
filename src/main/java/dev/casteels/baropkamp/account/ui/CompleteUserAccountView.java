@@ -119,7 +119,7 @@ public class CompleteUserAccountView extends VerticalLayout implements HasUrlPar
         step.add(name, address, passkey, password, next);
     }
 
-    // UC-010 A1 step 1: the device registers the Passkey; it is kept aside until step 5 (BR-004)
+    // UC-010 step 4: the device registers the Passkey; it is kept aside until step 5 (BR-004)
     private void choosePasskey() {
         PasskeyRegistration registration;
         try {
@@ -138,7 +138,7 @@ public class CompleteUserAccountView extends VerticalLayout implements HasUrlPar
         result.setText(getTranslation("sign-in.not-completed"));
     }
 
-    // UC-010 A1 step 2 and steps 5 to 8
+    // UC-010 steps 5 to 8
     private void completeWithPasskey(PasskeyRegistration registration, String credential) {
         SignInOutcome.SignedIn signedIn;
         try {

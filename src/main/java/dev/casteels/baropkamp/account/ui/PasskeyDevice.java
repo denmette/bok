@@ -4,7 +4,7 @@ import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
- * UC-010 A1, UC-011 A1: the Passkey device of the Staff User, reached through the browser (WebAuthn). Each
+ * UC-010 steps 3-4, UC-011 steps 3-4: the Passkey device of the Staff User, reached through the browser (WebAuthn). Each
  * method answers with what the device answered, as JSON, or empty when the Staff User did not complete it.
  */
 public interface PasskeyDevice {

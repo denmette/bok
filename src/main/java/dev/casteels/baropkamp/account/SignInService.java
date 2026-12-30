@@ -118,7 +118,7 @@ public class SignInService {
     }
 
     /**
-     * UC-011 A1 to step 7: checks the Passkey the device confirmed and signs the Staff User in, through the same
+     * UC-011 steps 3 to 7: checks the Passkey the device confirmed and signs the Staff User in, through the same
      * step 6 as a password sign-in. A4 when no active User Account is linked to the Passkey, A8 when the Passkey
      * did not confirm the sign-in.
      * @param credentialJson what the device answered, as the browser gives it
@@ -152,7 +152,7 @@ public class SignInService {
             auditFailedSignIn(Optional.empty(), null, now);
             return Optional.empty();
         }
-        // UC-011 A1: the device confirms the Passkey, and its signature counter is stored
+        // UC-011 steps 3-4: the device confirms the Passkey, and its signature counter is stored
         boolean backedUp = passkeys.confirm(challenge, answer);
         passkeyCredentialRepository.setBackedUp(answer.getRawId(), backedUp);
         PasskeySignInMethod found = method.get();

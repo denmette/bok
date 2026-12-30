@@ -85,7 +85,7 @@ class PasskeyCredentialRepository implements UserCredentialRepository {
 
     /**
      * Stores a registered Passkey (UC-010 step 5) as an enabled sign-in method of the User Account whose user
-     * handle it carries, or the signature counter of a known one after a sign-in (UC-011 A1).
+     * handle it carries, or the signature counter of a known one after a sign-in (UC-011 steps 3-4).
      */
     @Override
     public void save(CredentialRecord credential) {
