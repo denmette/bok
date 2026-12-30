@@ -35,6 +35,8 @@ public class ActivityRegistrationRequestView extends VerticalLayout implements H
         setPadding(false);
         setSpacing(false);
         addClassNames("bok-auth", "bok-public");
+        // NFR-008: a screen without a layout is the main landmark itself
+        getElement().setAttribute("role", "main");
         Paragraph intro = new Paragraph(getTranslation("activity-registration-request.intro"));
         intro.addClassName("bok-lead");
         add(Bok.brand(), Bok.card(new H1(getTranslation("activity-registration-request.title")), intro, form,

@@ -72,6 +72,8 @@ public class SignInView extends VerticalLayout implements HasDynamicTitle, Befor
         setPadding(false);
         setSpacing(false);
         addClassName("bok-auth");
+        // NFR-008: a screen without a layout is the main landmark itself
+        getElement().setAttribute("role", "main");
         add(Bok.brand(), Bok.card(new H1(getTranslation("sign-in.title")), Bok.alert(Bok.Alert.INFO, signedOut),
                 step));
         showEmailStep();

@@ -181,15 +181,16 @@ public class ManageOwnUserAccountSteps {
         signIn.openWindow().getUI().navigate("account");
     }
 
+    // the entry shows the name and the email address, its accessible name (NFR-008); its title names it
     @Then("the navigation offers {string}")
     public void navigationOffers(String menuEntry) {
-        assertThat(window().find(RouterLink.class).withAttribute("aria-label", menuEntry).exists()).isTrue();
+        assertThat(window().find(RouterLink.class).withAttribute("title", menuEntry).exists()).isTrue();
     }
 
     @When("the Staff User chooses {string} in the navigation")
     public void chooseInNavigation(String menuEntry) {
         BrowserlessUIContext window = window();
-        RouterLink item = window.find(RouterLink.class).withAttribute("aria-label", menuEntry).single();
+        RouterLink item = window.find(RouterLink.class).withAttribute("title", menuEntry).single();
         window.getUI().navigate(item.getHref());
         assertThat(window.find(ManageOwnUserAccountView.class).exists()).as("Mijn account").isTrue();
     }

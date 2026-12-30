@@ -5,7 +5,10 @@ import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.applayout.DrawerToggle;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.HasElement;
 import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.Header;
+import com.vaadin.flow.component.html.Nav;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -71,18 +74,20 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver, Be
         navigation.addClassName("bok-nav-items");
         user.addClassName("bok-nav-user");
         user.setRoute(ManageOwnUserAccountView.class);
-        user.getElement().setAttribute("aria-label", getTranslation("navigation.account"));
+        // NFR-008: the name and email address it shows are its accessible name; the title says where it leads
         user.getElement().setAttribute("title", getTranslation("navigation.account"));
         Div footer = new Div(user, signOut);
         footer.addClassName("bok-nav-footer");
-        Div drawer = new Div(Bok.brand(), activitySelector, navigation, footer);
+        // NFR-008: the side navigation is a landmark of its own
+        Nav drawer = new Nav(Bok.brand(), activitySelector, navigation, footer);
+        drawer.getElement().setAttribute("aria-label", getTranslation("navigation.menu"));
         drawer.addClassName("bok-nav");
         addToDrawer(drawer);
 
         // on narrow screens a top bar with the menu button replaces the side navigation
         DrawerToggle toggle = new DrawerToggle();
         toggle.setAriaLabel(getTranslation("navigation.menu"));
-        Div topBar = new Div(toggle, Bok.brand());
+        Header topBar = new Header(toggle, Bok.brand());
         topBar.addClassName("bok-topbar");
         addToNavbar(topBar);
         setPrimarySection(Section.DRAWER);
@@ -94,6 +99,15 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver, Be
         if (StaffUserSession.secondFactorRequired()
                 && !SetUpSecondFactorView.class.equals(event.getNavigationTarget())) {
             event.forwardTo(SetUpSecondFactorView.class);
+        }
+    }
+
+    // NFR-008: the screen itself is the main landmark
+    @Override
+    public void showRouterLayoutContent(HasElement content) {
+        super.showRouterLayoutContent(content);
+        if (content != null) {
+            content.getElement().setAttribute("role", "main");
         }
     }
 

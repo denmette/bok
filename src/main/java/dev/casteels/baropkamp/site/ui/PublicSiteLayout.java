@@ -8,6 +8,7 @@ import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Footer;
 import com.vaadin.flow.component.html.Header;
+import com.vaadin.flow.component.html.Main;
 import com.vaadin.flow.component.html.Nav;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -29,7 +30,8 @@ public class PublicSiteLayout extends Div implements RouterLayout {
 
     private final Header header = new Header();
     private final Button toggle = new Button(VaadinIcon.MENU.create());
-    private final Div page = new Div();
+    // NFR-008: the page itself is the main landmark
+    private final Main page = new Main();
 
     public PublicSiteLayout(@Value("${baropkamp.platform.contact-email}") String contactEmail) {
         addClassName("bok-site");

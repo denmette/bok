@@ -29,6 +29,8 @@ public class FrequentlyAskedQuestionsView extends Div implements HasDynamicTitle
         Accordion questions = new Accordion();
         questions.setId("faq-questions");
         questions.addClassName("bok-site-faq");
+        // NFR-008: the questions are headings under the H1 of the page
+        questions.setHeadingLevel(2);
         for (int i = 1; i <= QUESTIONS; i++) {
             questions.add(getTranslation("faq." + i + ".question"), new Paragraph(getTranslation("faq." + i + ".answer")));
         }

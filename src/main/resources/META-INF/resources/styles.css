@@ -62,6 +62,9 @@ html {
   --aura-base-font-size: 16;
   --aura-base-line-height: 1.5;
 
+  /* NFR-008: the helper texts of fields in the muted ink, 5.9:1 on white; Aura's own grey is 4.4:1 */
+  --vaadin-input-field-helper-color: var(--bok-ink-muted);
+
   /* Base styles shared by all themes */
   --vaadin-radius-s: var(--bok-radius-sm);
   --vaadin-radius-m: var(--bok-radius-md);
