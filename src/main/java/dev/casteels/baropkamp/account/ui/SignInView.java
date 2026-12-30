@@ -16,6 +16,7 @@ import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.HasDynamicTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
+import dev.casteels.baropkamp.account.PasskeyChallenge;
 import dev.casteels.baropkamp.account.PasswordSignIn;
 import dev.casteels.baropkamp.account.PendingSecondFactor;
 import dev.casteels.baropkamp.account.SignInOutcome;
@@ -23,8 +24,8 @@ import dev.casteels.baropkamp.account.SignInService;
 import dev.casteels.baropkamp.ui.Bok;
 
 /**
- * UC-011 Sign In with a password, and then the code of the Second Factor when the password has one; also the
- * screen UC-045 Sign Out ends on.
+ * UC-011 Sign In with a Passkey, or with a password and then the code of the Second Factor when the password has
+ * one; also the screen UC-045 Sign Out ends on.
  */
 @Route("sign-in")
 @AnonymousAllowed
@@ -36,6 +37,7 @@ public class SignInView extends VerticalLayout implements HasDynamicTitle, Befor
     private final SignInService signInService;
     private final BrowserDevice device;
     private final SignInMarker signInMarker;
+    private final PasskeyDevice passkeyDevice;
 
     private final EmailField email = new EmailField();
     private final PasswordField password = new PasswordField();
@@ -45,10 +47,12 @@ public class SignInView extends VerticalLayout implements HasDynamicTitle, Befor
     private final Div step = new Div();
     private PendingSecondFactor pending;
 
-    public SignInView(SignInService signInService, BrowserDevice device, SignInMarker signInMarker) {
+    public SignInView(SignInService signInService, BrowserDevice device, SignInMarker signInMarker,
+            PasskeyDevice passkeyDevice) {
         this.signInService = signInService;
         this.device = device;
         this.signInMarker = signInMarker;
+        this.passkeyDevice = passkeyDevice;
 
         email.setLabel(getTranslation("sign-in.email"));
         email.setI18n(new EmailField.EmailFieldI18n()
@@ -81,14 +85,26 @@ public class SignInView extends VerticalLayout implements HasDynamicTitle, Befor
         }
     }
 
-    // UC-011 A2 step 1
+    // UC-011 step 2: the Passkey (A1) and the password (A2 step 1)
     private void showPasswordStep() {
         pending = null;
+        Button passkey = new Button(getTranslation("sign-in.passkey"), event -> signInWithPasskey());
         Button signIn = new Button(getTranslation("sign-in.submit"), event -> signIn());
         signIn.addThemeVariants(ButtonVariant.PRIMARY);
         signIn.addClickShortcut(com.vaadin.flow.component.Key.ENTER);
         step.removeAll();
-        step.add(email, password, signIn);
+        step.add(passkey, email, password, signIn);
+    }
+
+    // UC-011 A1 step 1: the Staff User confirms the Passkey on the device
+    private void signInWithPasskey() {
+        signedOut.setText("");
+        PasskeyChallenge challenge = signInService.startPasskeySignIn();
+        passkeyDevice.confirm(challenge.optionsJson(), answer -> handle(answer
+                .map(credential -> signInService.signInWithPasskey(challenge, credential,
+                        device.deviceIdentifier().orElse(null), device.userAgent()))
+                // UC-011 A8: the Staff User did not confirm the Passkey
+                .orElseGet(SignInOutcome.NotConfirmed::new)));
     }
 
     // UC-011 A2 step 3
@@ -134,6 +150,11 @@ public class SignInView extends VerticalLayout implements HasDynamicTitle, Befor
                 // UC-011 BR-005: The same message whatever was wrong, and whether or not the account exists.
                 // UC-011 A3 step 2: after a wrong code, the code is asked for again.
                 result.setText(getTranslation("sign-in.failed"));
+            }
+            case SignInOutcome.NotConfirmed notConfirmed -> {
+                // UC-011 A8 step 2: back to the sign-in methods
+                result.setText(getTranslation("sign-in.not-completed"));
+                showPasswordStep();
             }
             case SignInOutcome.Blocked blocked -> {
                 // UC-011 A7 step 3: back to the sign-in methods

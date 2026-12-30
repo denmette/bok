@@ -44,21 +44,22 @@ public class KnownDevices {
     }
 
     /** Keeps a known device known; notifies the Staff User of a new one (A5). Runs after the sign-in commits. */
-    public void recognise(PasswordSignInMethod method, String deviceIdentifier, String userAgent,
+    public void recognise(SignedInStaffUser staffUser, String deviceIdentifier, String userAgent,
             OffsetDateTime now) {
         OffsetDateTime signedInAt = now.truncatedTo(ChronoUnit.SECONDS);
         String fingerprint = fingerprint(deviceIdentifier);
         String device = signInMailer.deviceDescription(userAgent);
         boolean known = Boolean.TRUE.equals(transactionTemplate.execute(status -> {
-            if (!knownDeviceRepository.isKnown(method.userAccountId(), fingerprint, now.minus(DEVICE_VALIDITY))) {
+            if (!knownDeviceRepository.isKnown(staffUser.userAccountId(), fingerprint,
+                    now.minus(DEVICE_VALIDITY))) {
                 return false;
             }
             // UC-011 BR-006: A sign-in from a known device keeps it known for another year.
-            knownDeviceRepository.recordSeen(method.userAccountId(), fingerprint, device, signedInAt);
+            knownDeviceRepository.recordSeen(staffUser.userAccountId(), fingerprint, device, signedInAt);
             return true;
         }));
         if (!known) {
-            notifyNewDevice(method, fingerprint, device, signedInAt);
+            notifyNewDevice(staffUser, fingerprint, device, signedInAt);
         }
     }
 
@@ -72,18 +73,18 @@ public class KnownDevices {
     }
 
     // UC-011 A5: A new device gets the sign-in notification, and is known once the Email Service accepted it.
-    private void notifyNewDevice(PasswordSignInMethod method, String fingerprint, String device,
+    private void notifyNewDevice(SignedInStaffUser staffUser, String fingerprint, String device,
             OffsetDateTime signedInAt) {
         try {
-            signInMailer.sendSignInNotification(method.name(), method.email(), signedInAt, device);
+            signInMailer.sendSignInNotification(staffUser.name(), staffUser.email(), signedInAt, device);
         }
         catch (MailException ex) {
             // UC-011 A10: the device stays unknown, so the next sign-in from it sends the notification again
-            LOG.warn("Sign-in notification for User Account {} was not sent", method.userAccountId(), ex);
+            LOG.warn("Sign-in notification for User Account {} was not sent", staffUser.userAccountId(), ex);
             return;
         }
         transactionTemplate.executeWithoutResult(status ->
-                knownDeviceRepository.recordSeen(method.userAccountId(), fingerprint, device, signedInAt));
+                knownDeviceRepository.recordSeen(staffUser.userAccountId(), fingerprint, device, signedInAt));
     }
 
     private String newDeviceIdentifier() {

@@ -20,7 +20,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.validation.annotation.Validated;
 
 /**
- * UC-011 Sign In with a password, and with the code of a Second Factor when the password has one. Claiming the
+ * UC-011 Sign In with a Passkey, or with a password and the code of a Second Factor when it has one. Claiming the
  * Pending Assignments and recognising the device are left to {@link PendingAssignmentClaim} and
  * {@link KnownDevices}.
  */
@@ -42,6 +42,8 @@ public class SignInService {
     private final SecurityAuditLogRepository securityAuditLogRepository;
     private final BlockReporter blockReporter;
     private final SecondFactorSecrets secondFactorSecrets;
+    private final Passkeys passkeys;
+    private final PasskeyCredentialRepository passkeyCredentialRepository;
     private final PasswordEncoder passwordEncoder;
     private final TransactionTemplate transactionTemplate;
     private final Clock clock;
@@ -51,7 +53,8 @@ public class SignInService {
             PasswordSignInGuardRepository guardRepository, ActivitySelection activitySelection,
             PendingAssignmentClaim pendingAssignmentClaim, KnownDevices knownDevices,
             SecurityAuditLogRepository securityAuditLogRepository, BlockReporter blockReporter,
-            SecondFactorSecrets secondFactorSecrets, PasswordEncoder passwordEncoder,
+            SecondFactorSecrets secondFactorSecrets, Passkeys passkeys,
+            PasskeyCredentialRepository passkeyCredentialRepository, PasswordEncoder passwordEncoder,
             TransactionTemplate transactionTemplate, Clock clock) {
         this.userAccountRepository = userAccountRepository;
         this.signInMethodRepository = signInMethodRepository;
@@ -62,6 +65,8 @@ public class SignInService {
         this.securityAuditLogRepository = securityAuditLogRepository;
         this.blockReporter = blockReporter;
         this.secondFactorSecrets = secondFactorSecrets;
+        this.passkeys = passkeys;
+        this.passkeyCredentialRepository = passkeyCredentialRepository;
         this.passwordEncoder = passwordEncoder;
         this.transactionTemplate = transactionTemplate;
         this.clock = clock;
@@ -107,6 +112,59 @@ public class SignInService {
         return outcome(attempt, deviceIdentifier, userAgent, now);
     }
 
+    /** UC-011 step 2 and A1 step 1: the options a device confirms a Passkey sign-in with. */
+    public PasskeyChallenge startPasskeySignIn() {
+        return passkeys.startSignIn();
+    }
+
+    /**
+     * UC-011 A1 to step 7: checks the Passkey the device confirmed and signs the Staff User in, through the same
+     * step 6 as a password sign-in. A4 when no active User Account is linked to the Passkey, A8 when the Passkey
+     * did not confirm the sign-in.
+     * @param credentialJson what the device answered, as the browser gives it
+     */
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    public SignInOutcome signInWithPasskey(PasskeyChallenge challenge, String credentialJson,
+            String deviceIdentifier, String userAgent) {
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        Optional<SignedInStaffUser> confirmed;
+        try {
+            confirmed = transactionTemplate.execute(status -> passkeyAttempt(challenge, credentialJson, now));
+        }
+        catch (PasskeyNotConfirmedException ex) {
+            // UC-011 A8: nothing is recorded, and the attempt does not count toward a block (BR-002)
+            return new SignInOutcome.NotConfirmed();
+        }
+        if (confirmed.isEmpty()) {
+            // UC-011 BR-005: the same message as a wrong password
+            return new SignInOutcome.Failed();
+        }
+        // UC-011 BR-009: A sign-in with a Passkey shows no reminder.
+        return signIn(confirmed.get(), false, deviceIdentifier, userAgent, now);
+    }
+
+    private Optional<SignedInStaffUser> passkeyAttempt(PasskeyChallenge challenge, String credentialJson,
+            OffsetDateTime now) {
+        var answer = passkeys.readAnswer(credentialJson);
+        Optional<PasskeySignInMethod> method = passkeyCredentialRepository.findPasskey(answer.getRawId());
+        if (method.isEmpty()) {
+            // UC-011 A4: no User Account is linked to the Passkey
+            auditFailedSignIn(Optional.empty(), null, now);
+            return Optional.empty();
+        }
+        // UC-011 A1: the device confirms the Passkey, and its signature counter is stored
+        boolean backedUp = passkeys.confirm(challenge, answer);
+        passkeyCredentialRepository.setBackedUp(answer.getRawId(), backedUp);
+        PasskeySignInMethod found = method.get();
+        // UC-011 A4: The User Account linked to the Passkey must be active.
+        if (found.status() != UserAccountStatus.ACTIVE || !found.enabled()) {
+            auditFailedSignIn(Optional.of(new UserAccountSummary(found.userAccountId(), found.name(),
+                    found.email(), found.status())), found.email().toLowerCase(Locale.ROOT), now);
+            return Optional.empty();
+        }
+        return Optional.of(new SignedInStaffUser(found.userAccountId(), found.name(), found.email(), false));
+    }
+
     private SignInOutcome outcome(Attempt attempt, String deviceIdentifier, String userAgent, OffsetDateTime now) {
         return switch (attempt) {
             case Refused refused -> {
@@ -118,7 +176,12 @@ public class SignInService {
             }
             case CodeRequired required -> new SignInOutcome.SecondFactorRequired(new PendingSecondFactor(
                     required.method().userAccountId(), required.method().email().toLowerCase(Locale.ROOT)));
-            case Verified verified -> signIn(verified.method(), deviceIdentifier, userAgent, now);
+            case Verified verified -> {
+                PasswordSignInMethod method = verified.method();
+                // UC-011 BR-009: A password sign-in without Second Factor is followed by the reminder (A12).
+                yield signIn(new SignedInStaffUser(method.userAccountId(), method.name(), method.email(), false),
+                        !method.hasSecondFactor(), deviceIdentifier, userAgent, now);
+            }
         };
     }
 
@@ -188,23 +251,23 @@ public class SignInService {
                 owner.map(UserAccountSummary::id).orElse(null), null, null, address, null, null, now));
     }
 
-    private SignInOutcome signIn(PasswordSignInMethod method, String browserIdentifier, String userAgent,
-            OffsetDateTime now) {
+    // UC-011 step 6 for every sign-in method
+    private SignInOutcome signIn(SignedInStaffUser account, boolean secondFactorReminder, String browserIdentifier,
+            String userAgent, OffsetDateTime now) {
         OffsetDateTime signedInAt = now.truncatedTo(ChronoUnit.SECONDS);
         String deviceIdentifier = knownDevices.identifier(browserIdentifier);
+        long id = account.userAccountId();
         SignInOutcome.SignedIn signedIn = transactionTemplate.execute(status -> {
-            long id = method.userAccountId();
-            pendingAssignmentClaim.claim(id, method.email(), now);
+            pendingAssignmentClaim.claim(id, account.email(), now);
             securityAuditLogRepository.insert(SecurityAuditLogEntry.of(SecurityAuditEventType.SIGN_IN, id, id, null, null, now));
             userAccountRepository.setLastSignIn(id, signedInAt);
             // UC-011 BR-002: Every successful sign-in sets the count of its email address back to zero.
-            guardRepository.removeFailures(method.email().toLowerCase(Locale.ROOT));
-            SignedInStaffUser staffUser = new SignedInStaffUser(id, method.name(), method.email(),
+            guardRepository.removeFailures(account.email().toLowerCase(Locale.ROOT));
+            SignedInStaffUser staffUser = new SignedInStaffUser(id, account.name(), account.email(),
                     userAccountRepository.isPlatformHost(id));
-            // UC-011 BR-009: A password sign-in without Second Factor is followed by the reminder (A12).
-            return activitySelection.signedIn(staffUser, deviceIdentifier, !method.hasSecondFactor());
+            return activitySelection.signedIn(staffUser, deviceIdentifier, secondFactorReminder);
         });
-        knownDevices.recognise(method, deviceIdentifier, userAgent, now);
+        knownDevices.recognise(signedIn.staffUser(), deviceIdentifier, userAgent, now);
         return signedIn;
     }
 }

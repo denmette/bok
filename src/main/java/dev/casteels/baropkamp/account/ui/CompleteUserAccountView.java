@@ -18,10 +18,13 @@ import com.vaadin.flow.router.HasDynamicTitle;
 import com.vaadin.flow.router.HasUrlParameter;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
+import dev.casteels.baropkamp.account.CompleteWithPasskey;
 import dev.casteels.baropkamp.account.CompleteWithPassword;
 import dev.casteels.baropkamp.account.InvitationRefusedException;
 import dev.casteels.baropkamp.account.InvitationService;
 import dev.casteels.baropkamp.account.OpenedInvitation;
+import dev.casteels.baropkamp.account.PasskeyNotConfirmedException;
+import dev.casteels.baropkamp.account.PasskeyRegistration;
 import dev.casteels.baropkamp.account.SecondFactor;
 import dev.casteels.baropkamp.account.SecondFactorService;
 import dev.casteels.baropkamp.account.SignInOutcome;
@@ -29,8 +32,8 @@ import dev.casteels.baropkamp.account.WrongVerificationCodeException;
 import dev.casteels.baropkamp.ui.Bok;
 
 /**
- * UC-010 Complete User Account, through the link of the Invitation, with a password and, when set up, a Second
- * Factor. The Identity Provider (OQ-219) and the Passkey are not offered yet.
+ * UC-010 Complete User Account, through the link of the Invitation, with a Passkey, or with a password and, when
+ * set up, a Second Factor. The Identity Provider (OQ-219) is not offered yet.
  */
 @Route("invitation")
 @AnonymousAllowed
@@ -40,6 +43,7 @@ public class CompleteUserAccountView extends VerticalLayout implements HasUrlPar
     private final SecondFactorService secondFactorService;
     private final BrowserDevice device;
     private final SignInMarker signInMarker;
+    private final PasskeyDevice passkeyDevice;
 
     private final Paragraph result = new Paragraph();
     private final Div step = new Div();
@@ -52,11 +56,12 @@ public class CompleteUserAccountView extends VerticalLayout implements HasUrlPar
     private String secret;
 
     public CompleteUserAccountView(InvitationService invitationService, SecondFactorService secondFactorService,
-            BrowserDevice device, SignInMarker signInMarker) {
+            BrowserDevice device, SignInMarker signInMarker, PasskeyDevice passkeyDevice) {
         this.invitationService = invitationService;
         this.secondFactorService = secondFactorService;
         this.device = device;
         this.signInMarker = signInMarker;
+        this.passkeyDevice = passkeyDevice;
         password.setLabel(getTranslation("sign-in.password"));
         password.getElement().setAttribute("autocomplete", "new-password");
         code.setLabel(getTranslation("sign-in.verification-code"));
@@ -96,7 +101,7 @@ public class CompleteUserAccountView extends VerticalLayout implements HasUrlPar
         }
     }
 
-    // UC-010 step 2 and A2 step 1: the password is the sign-in method offered for now
+    // UC-010 step 2: the Passkey (A1) and the password (A2 step 1); the Identity Provider is not offered yet
     private void showSignInMethods(OpenedInvitation.Valid invitation) {
         Paragraph name = new Paragraph(invitation.name());
         name.setId("invitation-name");
@@ -107,7 +112,46 @@ public class CompleteUserAccountView extends VerticalLayout implements HasUrlPar
         Button next = new Button(getTranslation("invitation.next"), click -> choosePassword());
         next.addThemeVariants(ButtonVariant.PRIMARY);
         next.addClickShortcut(Key.ENTER);
-        step.add(name, address, password, next);
+        Button passkey = new Button(getTranslation("invitation.passkey"), click -> choosePasskey());
+        step.add(name, address, passkey, password, next);
+    }
+
+    // UC-010 A1 step 1: the device registers the Passkey; it is kept aside until step 5 (BR-004)
+    private void choosePasskey() {
+        PasskeyRegistration registration;
+        try {
+            registration = invitationService.startPasskey(token);
+        }
+        catch (InvitationRefusedException ex) {
+            show(ex.refusal());
+            return;
+        }
+        passkeyDevice.register(registration.optionsJson(), answer -> answer.ifPresentOrElse(
+                credential -> completeWithPasskey(registration, credential), this::passkeyNotCompleted));
+    }
+
+    // UC-010 A4: nothing stored, and the Staff User chooses again (step 3)
+    private void passkeyNotCompleted() {
+        result.setText(getTranslation("sign-in.not-completed"));
+    }
+
+    // UC-010 A1 step 2 and steps 5 to 8
+    private void completeWithPasskey(PasskeyRegistration registration, String credential) {
+        SignInOutcome.SignedIn signedIn;
+        try {
+            signedIn = invitationService.completeWithPasskey(new CompleteWithPasskey(token, registration,
+                    credential, device.deviceIdentifier().orElse(null), device.userAgent()));
+        }
+        catch (InvitationRefusedException ex) {
+            // UC-010 A3: the Passkey kept aside is discarded
+            show(ex.refusal());
+            return;
+        }
+        catch (PasskeyNotConfirmedException ex) {
+            passkeyNotCompleted();
+            return;
+        }
+        signIn(signedIn);
     }
 
     private void choosePassword() {
@@ -180,6 +224,11 @@ public class CompleteUserAccountView extends VerticalLayout implements HasUrlPar
         }
         chosenPassword = null;
         secret = null;
+        signIn(signedIn);
+    }
+
+    // UC-010 step 8
+    private void signIn(SignInOutcome.SignedIn signedIn) {
         StaffUserSession.signIn(signedIn.staffUser());
         // UC-011 BR-006: the browser keeps its identifier for one year
         device.storeDeviceIdentifier(signedIn.deviceIdentifier());

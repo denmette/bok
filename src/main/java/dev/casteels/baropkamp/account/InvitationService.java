@@ -18,8 +18,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.validation.annotation.Validated;
 
 /**
- * UC-010 Complete User Account with a password, with or without a Second Factor. The Identity Provider (OQ-219)
- * and the Passkey are not built yet, and no Invitation of a Platform Bootstrap exists yet (UC-000).
+ * UC-010 Complete User Account with a Passkey, or with a password with or without a Second Factor. The Identity
+ * Provider (OQ-219) is not built yet, and no Invitation of a Platform Bootstrap exists yet (UC-000).
  */
 @Service
 @Validated
@@ -35,6 +35,8 @@ public class InvitationService {
     private final KnownDevices knownDevices;
     private final SecurityAuditLogRepository securityAuditLogRepository;
     private final SecondFactorSecrets secondFactorSecrets;
+    private final Passkeys passkeys;
+    private final PasskeyUserRepository passkeyUserRepository;
     private final PasswordEncoder passwordEncoder;
     private final TransactionTemplate transactionTemplate;
     private final Clock clock;
@@ -43,8 +45,8 @@ public class InvitationService {
             SignInMethodRepository signInMethodRepository, PasswordSignInGuardRepository guardRepository,
             PendingAssignmentClaim pendingAssignmentClaim, ActivitySelection activitySelection,
             KnownDevices knownDevices, SecurityAuditLogRepository securityAuditLogRepository,
-            SecondFactorSecrets secondFactorSecrets, PasswordEncoder passwordEncoder,
-            TransactionTemplate transactionTemplate, Clock clock) {
+            SecondFactorSecrets secondFactorSecrets, Passkeys passkeys, PasskeyUserRepository passkeyUserRepository,
+            PasswordEncoder passwordEncoder, TransactionTemplate transactionTemplate, Clock clock) {
         this.invitationRepository = invitationRepository;
         this.userAccountRepository = userAccountRepository;
         this.signInMethodRepository = signInMethodRepository;
@@ -54,6 +56,8 @@ public class InvitationService {
         this.knownDevices = knownDevices;
         this.securityAuditLogRepository = securityAuditLogRepository;
         this.secondFactorSecrets = secondFactorSecrets;
+        this.passkeys = passkeys;
+        this.passkeyUserRepository = passkeyUserRepository;
         this.passwordEncoder = passwordEncoder;
         this.transactionTemplate = transactionTemplate;
         this.clock = clock;
@@ -105,21 +109,65 @@ public class InvitationService {
             if (!(check(invitation, now) instanceof OpenedInvitation.Valid)) {
                 throw new InvitationRefusedException(check(invitation, now));
             }
-            return complete(invitation.get(), passwordHash, encryptedSecondFactor, deviceIdentifier,
-                    command.userAgent(), now);
+            long id = invitation.get().userAccountId();
+            signInMethodRepository.insertPassword(id, passwordHash, encryptedSecondFactor, now);
+            if (encryptedSecondFactor != null) {
+                // UC-010 step 5: Second Factor Set Up is recorded as UC-046 step 5 does (NFR-021)
+                securityAuditLogRepository.insert(SecurityAuditLogEntry.of(
+                        SecurityAuditEventType.SECOND_FACTOR_SET_UP, id, id, null, null, now));
+            }
+            return complete(invitation.get(), deviceIdentifier, command.userAgent(), now);
         });
     }
 
-    private SignInOutcome.SignedIn complete(InvitationOfAccount invitation, String passwordHash,
-            String encryptedSecondFactor, String deviceIdentifier, String userAgent, OffsetDateTime now) {
+    /**
+     * UC-010 A1 step 1: the options the device registers a Passkey with, for the User Account of a valid
+     * Invitation. Nothing is stored: a new user handle comes with the options and is stored in step 5 (BR-004).
+     * @throws InvitationRefusedException A3, A5 or A6 when the Invitation is no longer valid
+     */
+    public PasskeyRegistration startPasskey(String token) {
+        Optional<InvitationOfAccount> invitation = invitationRepository.findByTokenHash(InvitationToken.hash(token));
+        OpenedInvitation opened = check(invitation, OffsetDateTime.now(clock));
+        if (!(opened instanceof OpenedInvitation.Valid)) {
+            throw new InvitationRefusedException(opened);
+        }
+        long id = invitation.get().userAccountId();
+        return passkeys.startRegistration(
+                passkeyUserRepository.findUserHandle(id).orElseGet(passkeys::newUserHandle),
+                invitation.get().name());
+    }
+
+    /**
+     * UC-010 A1 step 2 and steps 5–7: checks the Invitation again and only then stores the Passkey the device
+     * registered, activates the User Account and its Pending Assignments, and signs the Staff User in.
+     * @throws InvitationRefusedException A3 (or A5) when the check again fails; nothing is stored then
+     * @throws PasskeyNotConfirmedException A4 when the registration of the device does not hold; nothing is
+     *     stored then
+     */
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    public SignInOutcome.SignedIn completeWithPasskey(@Valid CompleteWithPasskey command) {
+        String deviceIdentifier = knownDevices.identifier(command.deviceIdentifier());
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        return transactionTemplate.execute(status -> {
+            Optional<InvitationOfAccount> invitation =
+                    invitationRepository.lockByTokenHash(InvitationToken.hash(command.token()));
+            // UC-010 BR-004: Nothing is stored before the check again of BR-001 passes (A3).
+            if (!(check(invitation, now) instanceof OpenedInvitation.Valid)) {
+                throw new InvitationRefusedException(check(invitation, now));
+            }
+            // UC-010 BR-004: the user handle and the Passkey kept aside are stored only now
+            passkeyUserRepository.storeUserHandle(invitation.get().userAccountId(),
+                    command.registration().options().getUser().getId().toBase64UrlString());
+            passkeys.register(command.registration(), command.credentialJson());
+            return complete(invitation.get(), deviceIdentifier, command.userAgent(), now);
+        });
+    }
+
+    // UC-010 steps 5–7 after the sign-in method is stored
+    private SignInOutcome.SignedIn complete(InvitationOfAccount invitation, String deviceIdentifier,
+            String userAgent, OffsetDateTime now) {
         long id = invitation.userAccountId();
         OffsetDateTime moment = now.truncatedTo(ChronoUnit.SECONDS);
-        signInMethodRepository.insertPassword(id, passwordHash, encryptedSecondFactor, now);
-        if (encryptedSecondFactor != null) {
-            // UC-010 step 5: Second Factor Set Up is recorded as UC-046 step 5 does (NFR-021)
-            securityAuditLogRepository.insert(SecurityAuditLogEntry.of(SecurityAuditEventType.SECOND_FACTOR_SET_UP,
-                    id, id, null, null, now));
-        }
         if (!userAccountRepository.activate(id, moment)) {
             throw new IllegalStateException("User Account " + id + " is not invited");
         }
