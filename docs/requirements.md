@@ -484,6 +484,9 @@ them.
 | OQ-230   | Leaked password check          | NFR-026, FR-124                                    |
 | OQ-231   | Lost Second Factor             | FR-127, FR-128, NFR-021                            |
 | OQ-234   | Passkey names                  | FR-124                                             |
+| OQ-232   | Identity check left to host    | FR-128                                             |
+| OQ-233   | Lone Platform Host advice      | FR-128                                             |
+| OQ-235   | Passkey rename unlogged        | FR-124                                             |
 | OQ-083   | Removed Participants in trends | FR-096                                             |
 | OQ-086   | Repeated Top-up Corrections    | FR-057                                             |
 | OQ-087   | One Family Wallet per Family   | FR-054                                             |

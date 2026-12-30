@@ -88,7 +88,7 @@ A Platform Host never resets the Second Factor of their own User Account, so tha
 
 ### BR-002: Identity Checked
 
-The reset requires the confirmation of the Platform Host of having checked that the request comes from the person of the User Account. How the Platform Host checks the identity is open (OQ-232); this use case records only the confirmation.
+The reset requires the confirmation of the Platform Host of having checked that the request comes from the person of the User Account. How the Platform Host checks the identity, by a call, in person or otherwise, is left to the Platform Host (OQ-232); this use case records only the confirmation.
 
 ### BR-003: What The Reset Changes
 

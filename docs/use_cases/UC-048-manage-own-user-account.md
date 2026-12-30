@@ -18,8 +18,8 @@
 
 ## Main Success Scenario
 
-1. Staff User chooses "Mijn account" in the navigation.
-2. System shows, with the Dutch texts of BR-006, the name and email address of the User Account and its sign-in methods, each with the changes BR-001 allows: the password, with or without a Second Factor, and every Passkey with its name (BR-007), the date it was added and the date it was last used, or "Nog niet gebruikt" before its first sign-in, with the choice "Naam wijzigen" (A18); the linked Identity Providers are shown here when UC-050 is built, which describes them (UC-050 BR-004). For a User Account without a password, System shows "Je account heeft nog geen wachtwoord." with the choice "Wachtwoord instellen" (A14); for a password without a Second Factor, it shows "Je hebt tweestapsverificatie nog niet ingeschakeld." of UC-011 BR-009 with the choice "Nu instellen" (A15); for a password with a Second Factor, it shows "Nog <aantal> ongebruikte herstelcodes." with the choice "Nieuwe herstelcodes maken" (A17). Steps 3 to 5 apply to a User Account with a password.
+1. Staff User chooses their name in the navigation, the link "Mijn account".
+2. System shows, with the Dutch texts of BR-006, the name and email address of the User Account and its sign-in methods, each with the changes BR-001 allows: the password, with or without a Second Factor, and every Passkey with its name (BR-007), the date it was added and the date it was last used, or "Nog niet gebruikt" before its first sign-in, with the choice "Naam wijzigen" (A18); the linked Identity Providers are shown here when UC-050 is built, which describes them (UC-050 BR-004). For a User Account without a password, System shows "Je account heeft nog geen wachtwoord." with the choice "Wachtwoord instellen" (A14); for a password without a Second Factor, it shows "Je hebt tweestapsverificatie nog niet ingeschakeld." of UC-011 BR-009 with the choice "Nu instellen" (A15); for a password with a Second Factor, it shows "Nog <aantal> ongebruikte herstelcodes." with the choice "Nieuwe herstelcodes maken" (A17). Steps 3 to 5 apply to a User Account with a password. For a Platform Host who is the only active Platform Host and has no Passkey, System also shows "Je bent de enige Platform Host en hebt geen passkey. Voeg een passkey toe of vraag een tweede Platform Host aan, zodat je altijd terug binnen kunt." (OQ-233).
 3. Staff User chooses to change the password and enters the current password, the verification code when a Second Factor is set up, and the new password twice.
 4. System checks the current password and the code (UC-046 BR-001), and that the two entries of the new password are the same and meet the password rule (BR-004).
 5. System stores the new password securely (NFR-012), records the event Password Changed in the Security Audit Log (NFR-021), sends the change notification (BR-003), and shows the account again with a confirmation (C-012).
@@ -183,9 +183,9 @@
 **Trigger:** Staff User chooses "Naam wijzigen" for a Passkey (step 2)  
 **Flow:**
 
-1. Staff User enters a new name; whether this asks for the recent confirmation of BR-002 is open (OQ-235).
+1. Staff User enters a new name; renaming needs no recent confirmation (BR-002).
 2. System checks the name as BR-007 says; an invalid name is marked with its message, nothing changes, and the flow continues at step 1 of this flow.
-3. System stores the name and shows the account again; whether this records an event and sends the change notification of BR-003 is open (OQ-235).
+3. System stores the name and shows the account again; it records no event in the Security Audit Log and sends no change notification (BR-003).
 4. Use case ends.
 
 ## Postconditions
@@ -209,11 +209,11 @@ The password of a User Account cannot be removed, only changed; a User Account w
 
 ### BR-002: Recent Confirmation
 
-Every change of a sign-in method or of the email address in this use case, setting a first password (A14), setting up a Second Factor (A15) and making new Recovery Codes (A17) included, requires that the Staff User signed in less than 10 minutes ago, or first confirms with a current sign-in method: the password with its code, or a Passkey; UC-050 BR-004 adds a linked Identity Provider. A password change asks for the current password itself (step 3).
+Every change of a sign-in method or of the email address in this use case, setting a first password (A14), setting up a Second Factor (A15) and making new Recovery Codes (A17) included, requires that the Staff User signed in less than 10 minutes ago, or first confirms with a current sign-in method: the password with its code, or a Passkey; UC-050 BR-004 adds a linked Identity Provider. A password change asks for the current password itself (step 3). Renaming a Passkey (A18) is no change of a sign-in method in this sense: a name changes nothing about signing in.
 
 ### BR-003: Change Notification
 
-Every change of a sign-in method or of the email address in this use case sends an email to the address of the User Account, for an email change to the previous address. It names what changed, when, and the device that requested the change, described as in UC-011 BR-007, for an email change the device on which the change was requested in A10, not the one that opened the link, and what to do when it was not the Staff User (NFR-009). When the Email Service does not accept it, the change stays, as for the sign-in notification of UC-011 A10.
+Every change of a sign-in method or of the email address in this use case sends an email to the address of the User Account, for an email change to the previous address. It names what changed, when, and the device that requested the change, described as in UC-011 BR-007, for an email change the device on which the change was requested in A10, not the one that opened the link, and what to do when it was not the Staff User (NFR-009). When the Email Service does not accept it, the change stays, as for the sign-in notification of UC-011 A10. Renaming a Passkey (A18) is no change of a sign-in method in this sense: a name changes nothing about signing in.
 
 ### BR-004: Password Rule
 

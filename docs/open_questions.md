@@ -3035,18 +3035,28 @@ A password sign-in with a Second Factor succeeds only with its code (UC-011 BR-0
 **Element:** UC-051 BR-002  
 **Raised by:** Maarten Casteels, 2026-12-30  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Resolved  
 
 UC-051 step 3 records only that the Platform Host confirms having checked the identity; the method is not decided. Whoever convinces a Platform Host to reset can sign in with the password alone, so the check decides how strong the Second Factor is. Readings: (a) left to the Platform Host, who knows the person and checks in person or by a video call, as now written; (b) a fixed check named in the use case, such as a call back on a phone number known beforehand; (c) the platform first sends a confirmation link to the email address of the User Account, and the reset takes effect only once the person opens it; (d) a Supervisor of an Activity of the person confirms who it is.
+
+**Answer:** (a): left to the Platform Host, by a call, in person or otherwise; the reset takes effect at once after the confirmation of having checked it.  
+**Answered by:** Maarten Casteels, 2026-12-30  
+**Resolved in:** UC-051 BR-002
+
 
 ## OQ-233: What happens when the only Platform Host loses the Second Factor and the Recovery Codes?
 
 **Element:** UC-051 BR-001  
 **Raised by:** Maarten Casteels, 2026-12-30  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Resolved  
 
 A Platform Host never resets their own Second Factor (UC-051 BR-001). A Platform Host with a Passkey still signs in and can replace the Second Factor in "Mijn account" (UC-048 A3, with the recent confirmation of a Passkey). Without a Passkey, the only Platform Host cannot sign in. UC-000 does not cover it: the Platform Bootstrap runs once in the life of the platform and only while no User Account has the Platform Host role (UC-000 BR-001, BR-002), and the Deployment Operator acts only through the installation settings and the reports of the start-up (UC-000 BR-004). Readings: (a) not covered by the application: the platform recommends a second Platform Host (UC-049) or a Passkey, and the Deployment Operator restores access outside the application; (b) a new installation setting with which the Deployment Operator resets the Second Factor of a named Platform Host at start-up, recorded in the Security Audit Log and announced by email, without a screen or a public entry point; (c) the platform requires at least two Platform Hosts, or a Passkey for the only one.
+
+**Answer:** (a): handled outside the application by the Deployment Operator; "Mijn account" advises a lone Platform Host without a Passkey to add one or to ask for a second Platform Host. No new screen, role or endpoint.  
+**Answered by:** Maarten Casteels, 2026-12-30  
+**Resolved in:** UC-048 step 2
+
 
 ## OQ-234: Which name does a Passkey get, and what does the list of Passkeys show?
 
@@ -3066,6 +3076,10 @@ UC-048 step 2 showed the name the device gave a Passkey, or "Passkey", and the d
 **Element:** UC-048 A18  
 **Raised by:** Maarten Casteels, 2026-12-30  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Resolved  
 
 UC-048 BR-002 asks the recent confirmation for "every change of a sign-in method", and BR-003 sends the change notification and UC-048 records an event for every such change. A new name changes no credential and grants no access, but the wording covers it. Readings: (a) renaming is not a change of a sign-in method in the sense of BR-002 and BR-003: no recent confirmation, no change notification, no Security Audit Log event, and both rules say so; (b) renaming is such a change: recent confirmation, change notification and an event, like every other change of a sign-in method; (c) no recent confirmation, but an event in the Security Audit Log.
+
+**Answer:** (a): renaming is no change of a sign-in method in the sense of BR-002 and BR-003: no recent confirmation, no change notification and no Security Audit Log event.  
+**Answered by:** Maarten Casteels, 2026-12-30  
+**Resolved in:** UC-048 A18, BR-002, BR-003
