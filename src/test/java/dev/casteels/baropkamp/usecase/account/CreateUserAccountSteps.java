@@ -111,8 +111,11 @@ public class CreateUserAccountSteps {
 
     @Then("the message {string} is shown")
     public void messageIsShown(String message) {
-        // the message area of the screen: the result of the last action
-        assertThat(actor.window().findInView(Paragraph.class).all().stream().filter(Paragraph::isVisible).map(Paragraph::getText)
+        // the result of the last action: a toast for a success, the message area of the screen otherwise
+        var window = actor.window();
+        assertThat(java.util.stream.Stream.concat(
+                window.find(Notification.class).all().stream().map(n -> window.test(n).getText()),
+                window.findInView(Paragraph.class).all().stream().filter(Paragraph::isVisible).map(Paragraph::getText))
                 .filter(text -> !text.isEmpty())).contains(message);
     }
 

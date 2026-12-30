@@ -186,9 +186,13 @@ public class AppointPrimarySupervisorSteps {
 
     @Then("the screen states {string}")
     public void screenStates(String text) {
-        Paragraph result = window().find(Paragraph.class).id("appoint-result");
-        assertThat(result.isVisible()).isTrue();
-        assertThat(result.getText()).isEqualTo(text);
+        // a success is a toast; a refusal or a warning stays on the screen
+        java.util.List<String> shown = new java.util.ArrayList<>(window().find(
+                com.vaadin.flow.component.notification.Notification.class).all().stream()
+                .map(n -> window().test(n).getText()).toList());
+        // only a visible message area is found
+        window().find(Paragraph.class).withId("appoint-result").all().forEach(result -> shown.add(result.getText()));
+        assertThat(shown).contains(text);
     }
 
     @Then("the screen shows {string}")
