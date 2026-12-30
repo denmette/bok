@@ -3,8 +3,13 @@ package dev.casteels.baropkamp.notification;
 import static dev.casteels.baropkamp.db.Sequences.NOTIFICATION_GROUP_SEQ;
 import static dev.casteels.baropkamp.db.Tables.NOTIFICATION;
 
+import static org.jooq.impl.DSL.selectDistinct;
+import static org.jooq.impl.DSL.selectOne;
+
+import dev.casteels.baropkamp.db.tables.Notification;
 import java.time.OffsetDateTime;
 import org.jooq.DSLContext;
+import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -73,6 +78,33 @@ public class NotificationRepository {
                 .set(NOTIFICATION.CREATED_AT, createdAt)
                 .returning(NOTIFICATION.ID)
                 .fetchSingle(NOTIFICATION.ID);
+    }
+
+    /**
+     * Adds to the Notification Centre of a new Platform Host a copy of every open Platform-Level Notification:
+     * one per notification group that has an open copy which is not hidden, unless the recipient has one already.
+     */
+    public void copyOpenPlatformLevel(long recipientId) {
+        Notification other = NOTIFICATION.as("other");
+        ctx.insertInto(NOTIFICATION, NOTIFICATION.RECIPIENT_ID, NOTIFICATION.ACTIVITY_ID,
+                        NOTIFICATION.APPROVAL_REQUEST_ID, NOTIFICATION.NOTIFICATION_TYPE, NOTIFICATION.MESSAGE,
+                        NOTIFICATION.ACTION_REQUIRED, NOTIFICATION.PLATFORM_LEVEL, NOTIFICATION.NOTIFICATION_GROUP,
+                        NOTIFICATION.DEADLINE, NOTIFICATION.CREATED_AT, NOTIFICATION.DECLINED)
+                .select(selectDistinct(DSL.val(recipientId), NOTIFICATION.ACTIVITY_ID, NOTIFICATION.APPROVAL_REQUEST_ID,
+                        NOTIFICATION.NOTIFICATION_TYPE, NOTIFICATION.MESSAGE, NOTIFICATION.ACTION_REQUIRED,
+                        DSL.inline(true), NOTIFICATION.NOTIFICATION_GROUP, NOTIFICATION.DEADLINE,
+                        NOTIFICATION.CREATED_AT, DSL.inline(false))
+                        .on(NOTIFICATION.NOTIFICATION_GROUP)
+                        .from(NOTIFICATION)
+                        .where(NOTIFICATION.PLATFORM_LEVEL.isTrue())
+                        // UC-049 BR-004: Handled ones are not copied.
+                        .and(NOTIFICATION.HANDLED_AT.isNull())
+                        .and(NOTIFICATION.HIDDEN_AT.isNull())
+                        .andNotExists(selectOne().from(other)
+                                .where(other.NOTIFICATION_GROUP.eq(NOTIFICATION.NOTIFICATION_GROUP))
+                                .and(other.RECIPIENT_ID.eq(recipientId)))
+                        .orderBy(NOTIFICATION.NOTIFICATION_GROUP, NOTIFICATION.ID))
+                .execute();
     }
 
     public void markEmailSent(long id, OffsetDateTime sentAt) {

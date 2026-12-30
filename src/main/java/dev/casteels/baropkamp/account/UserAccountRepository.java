@@ -58,6 +58,20 @@ public class UserAccountRepository {
         return ctx.fetchExists(USER_ACCOUNT, USER_ACCOUNT.ID.eq(id).and(USER_ACCOUNT.PLATFORM_HOST.isTrue()));
     }
 
+    /**
+     * Gives the User Account the Platform Host role (UC-049 step 4).
+     * @return false when the User Account is not active or invited, or already has the role
+     */
+    boolean grantPlatformHost(long id) {
+        return ctx.update(USER_ACCOUNT)
+                .set(USER_ACCOUNT.PLATFORM_HOST, true)
+                .where(USER_ACCOUNT.ID.eq(id))
+                // UC-049 BR-001: Only an active or invited User Account receives the role.
+                .and(USER_ACCOUNT.STATUS.in(UserAccountStatus.ACTIVE.value(), UserAccountStatus.INVITED.value()))
+                .and(USER_ACCOUNT.PLATFORM_HOST.isFalse())
+                .execute() == 1;
+    }
+
     public void setLastSignIn(long id, OffsetDateTime signedInAt) {
         ctx.update(USER_ACCOUNT).set(USER_ACCOUNT.LAST_SIGN_IN_AT, signedInAt).where(USER_ACCOUNT.ID.eq(id))
                 .execute();
