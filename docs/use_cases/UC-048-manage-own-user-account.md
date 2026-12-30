@@ -58,7 +58,7 @@
 **Flow:**
 
 1. System refuses the removal for a User Account with the Platform Host role (BR-001); the use case then continues at step 2 of the main success scenario.
-2. System asks for the recent confirmation of BR-002, removes the Second Factor and voids its Recovery Codes (UC-046 BR-004), records the event Second Factor Removed, and sends the change notification (BR-003).
+2. System always asks for the confirmation of BR-002, removes the Second Factor and voids its Recovery Codes (UC-046 BR-004), records the event Second Factor Removed, and sends the change notification (BR-003).
 3. System shows the account again; every later password sign-in shows the reminder of UC-011 BR-009.
 4. Use case ends.
 
@@ -93,7 +93,7 @@
 **Flow:**
 
 1. System refuses to remove the Passkey when it is the last sign-in method of the User Account (BR-001); the use case then continues at step 2 of the main success scenario.
-2. System asks for the recent confirmation of BR-002, removes the Passkey, records the event Sign-in Method Removed, sends the change notification (BR-003), and shows the account again; unlinking an Identity Provider moved to UC-050 A8.
+2. System always asks for the confirmation of BR-002, removes the Passkey, records the event Sign-in Method Removed, sends the change notification (BR-003), and shows the account again; unlinking an Identity Provider moved to UC-050 A8.
 3. Use case ends.
 
 ### A9: Name Changed
@@ -209,7 +209,7 @@ The password of a User Account cannot be removed, only changed; a User Account w
 
 ### BR-002: Recent Confirmation
 
-Every change of a sign-in method or of the email address in this use case, setting a first password (A14), setting up a Second Factor (A15) and making new Recovery Codes (A17) included, requires that the Staff User signed in less than 10 minutes ago, or first confirms with a current sign-in method: the password with its code, or a Passkey; UC-050 BR-004 adds a linked Identity Provider. A password change asks for the current password itself (step 3). Renaming a Passkey (A18) is no change of a sign-in method in this sense: a name changes nothing about signing in.
+Every change of a sign-in method or of the email address in this use case, setting a first password (A14), setting up a Second Factor (A15) and making new Recovery Codes (A17) included, requires that the Staff User signed in less than 10 minutes ago, or first confirms with a current sign-in method: the password with its code, or a Passkey; UC-050 BR-004 adds a linked Identity Provider. Removing a sign-in method or the Second Factor (A4, A8) always asks for that confirmation, however recently the Staff User signed in (OQ-236). A password change asks for the current password itself (step 3). Renaming a Passkey (A18) is no change of a sign-in method in this sense: a name changes nothing about signing in.
 
 ### BR-003: Change Notification
 

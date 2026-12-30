@@ -3083,3 +3083,16 @@ UC-048 BR-002 asks the recent confirmation for "every change of a sign-in method
 **Answer:** (a): renaming is no change of a sign-in method in the sense of BR-002 and BR-003: no recent confirmation, no change notification and no Security Audit Log event.  
 **Answered by:** Maarten Casteels, 2026-12-30  
 **Resolved in:** UC-048 A18, BR-002, BR-003
+
+## OQ-236: Does removing a sign-in method or the Second Factor ask for the confirmation within 10 minutes of signing in?
+
+**Element:** UC-048 BR-002  
+**Raised by:** Maarten Casteels, 2026-12-30  
+**Blocking:** No  
+**Status:** Resolved  
+
+UC-048 BR-002 skips the confirmation when the Staff User signed in less than 10 minutes ago, also for removing the Second Factor (A4) or a Passkey (A8). Readings: (a) keep the 10 minutes for every change; (b) a removal always asks for the confirmation, every other change keeps the 10 minutes; (c) every change always asks; (d) a shorter window.
+
+**Answer:** (b): removing a sign-in method or the Second Factor always asks for the confirmation with a current sign-in method, however recently the Staff User signed in; every other change of BR-002 keeps the 10 minutes.  
+**Answered by:** Maarten Casteels, 2026-12-30  
+**Resolved in:** UC-048 BR-002, A4, A8
