@@ -18,7 +18,11 @@ public enum SecurityAuditEventType {
     ACCESS_REMOVED("Access Removed"),
     ERASURE("Erasure"),
     PLATFORM_BOOTSTRAP_COMPLETED("Platform Bootstrap Completed"),
-    SECOND_FACTOR_SET_UP("Second Factor Set Up");
+    SECOND_FACTOR_SET_UP("Second Factor Set Up"),
+    SECOND_FACTOR_REMOVED("Second Factor Removed"),
+    SIGN_IN_METHOD_ADDED("Sign-in Method Added"),
+    SIGN_IN_METHOD_REMOVED("Sign-in Method Removed"),
+    EMAIL_CHANGED("Email Changed");
 
     private final String value;
 

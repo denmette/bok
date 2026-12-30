@@ -199,7 +199,7 @@ public class InvitationService {
         // UC-011 BR-006: The device a User Account is completed on becomes known.
         knownDevices.completedOn(id, deviceIdentifier, userAgent, now);
         SignedInStaffUser staffUser = new SignedInStaffUser(id, invitation.name(), invitation.email(),
-                userAccountRepository.isPlatformHost(id));
+                userAccountRepository.isPlatformHost(id), now);
         // UC-010 step 8: no reminder of UC-011 A12 after completing; it comes at the next password sign-in
         return activitySelection.signedIn(staffUser, deviceIdentifier, false);
     }
