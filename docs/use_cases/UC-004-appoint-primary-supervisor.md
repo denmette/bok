@@ -105,7 +105,7 @@
 **Trigger:** Email Service does not accept the appointment email, or the Invitation of A1, A2 or A7, when System hands it over (step 6)  
 **Flow:**
 
-1. System keeps the appointment or the Pending Assignment; for a refused Invitation it records no Invitation and leaves every earlier Invitation link of the User Account as it was, so that the Platform Host can resend the Invitation (UC-043).
+1. System keeps the appointment or the Pending Assignment; for a refused Invitation it records no Invitation and leaves every earlier Invitation link of the User Account as it was (UC-009 BR-004), so that the Platform Host can resend the Invitation (UC-043 A1).
 2. System states the message of step 7, A1, A2 or A7, followed by "De e-mail kon niet verstuurd worden; probeer het later opnieuw.".
 3. Use case ends.
 
@@ -180,4 +180,4 @@ The Platform Host can search all User Accounts of the platform by name or email 
 
 ### BR-008: Appointment Emails
 
-The emails of this use case are written in Dutch (C-012) and name the Activity. The appointment email of step 6 has the subject "Je bent hoofdleiding van <activiteit>" and the text "Dag <naam>, je bent nu hoofdleiding van <activiteit> op Bar op Kamp. Meld je aan via <link> om de activiteit voor te bereiden.". The Invitation of A1, A2 and A7 has the subject "Uitnodiging: hoofdleiding van <activiteit>" and the text of the Invitation of UC-009 BR-002 with "Je wordt hoofdleiding van <activiteit>." after its first sentence.
+The emails of this use case are written in Dutch (C-012) and name the Activity. The appointment email of step 6 has the subject "Je bent hoofdleiding van <activiteit>" and the text "Dag <naam>, je bent nu hoofdleiding van <activiteit> op Bar op Kamp. Meld je aan via <link> om de activiteit voor te bereiden.". The Invitation of A1, A2 and A7 has the expiry moment of UC-009 BR-003, is recorded only after the Email Service accepted it (UC-009 BR-004), and has the subject "Uitnodiging: hoofdleiding van <activiteit>" and the text of the Invitation of UC-009 BR-002 with "Je wordt hoofdleiding van <activiteit>." after its first sentence.

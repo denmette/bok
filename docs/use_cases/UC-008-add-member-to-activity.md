@@ -88,7 +88,7 @@
 **Trigger:** Email Service does not accept the message of step 4, or the Invitation of A1 or A2, when System hands it over (step 4)  
 **Flow:**
 
-1. System keeps the Pending Assignment and a User Account created in A1; for a refused Invitation it records no Invitation and leaves every earlier Invitation link of the User Account as it was, so that the Supervisor can resend the message from the team of the Activity (UC-043).
+1. System keeps the Pending Assignment and a User Account created in A1; for a refused Invitation it records no Invitation and leaves every earlier Invitation link of the User Account as it was (UC-009 BR-004), and adds the Platform-Level Notification "De uitnodiging voor <naam> voor het team van <activiteit> kon niet verstuurd worden. Verstuur de uitnodiging later opnieuw." as an action-required notification (NFR-009) to the Notification Centre of every Platform Host, naming the person with the name of their User Account (BR-006, UC-040 BR-004), so that a Platform Host can resend it (UC-043 A1); the Supervisor can resend the message from the team of the Activity (UC-043).
 2. Use case continues at step 5, with the same confirmation as without the refusal (BR-002).
 
 ### A9: Already A Role In The Activity
@@ -107,7 +107,7 @@
 - The Supervisor received the same confirmation whatever the state of a User Account with that address.
 - The Pending Assignment is recorded in the Security Audit Log.
 - A User Account created in A1 carries the entered name; an existing User Account keeps its own name.
-- After A8 the Pending Assignment and a User Account created in A1 are in place as without the refusal, and no Invitation is recorded for the refused hand-over.
+- After A8 the Pending Assignment and a User Account created in A1 are in place as without the refusal, no Invitation is recorded for the refused hand-over, and every Platform Host has the Platform-Level Notification of the refused Invitation.
 
 ### Failure Postconditions
 
@@ -145,4 +145,4 @@ The entered name is required and at most 100 characters, whatever the state of a
 
 ### BR-007: Emails
 
-The emails of this use case are written in Dutch (C-012) and name the Activity. The message of step 4 has the subject "Je bent toegevoegd aan <activiteit>" and the text "Dag <naam>, je bent nu lid van het team van <activiteit> op Bar op Kamp. Meld je aan via <link> om de activiteit te openen." The Invitation of A1 and A2 is the Invitation of UC-009 BR-002, with the expiry moment of UC-009 BR-003, with the subject "Uitnodiging: team van <activiteit>" and with the sentence "Je wordt lid van het team van <activiteit>." after its first sentence.
+The emails of this use case are written in Dutch (C-012) and name the Activity. The message of step 4 has the subject "Je bent toegevoegd aan <activiteit>" and the text "Dag <naam>, je bent nu lid van het team van <activiteit> op Bar op Kamp. Meld je aan via <link> om de activiteit te openen." The Invitation of A1 and A2 is the Invitation of UC-009 BR-002, with the expiry moment of UC-009 BR-003 and recorded only after the Email Service accepted it (UC-009 BR-004), with the subject "Uitnodiging: team van <activiteit>" and with the sentence "Je wordt lid van het team van <activiteit>." after its first sentence.
