@@ -1,7 +1,5 @@
 package dev.casteels.baropkamp.account;
 
-import dev.casteels.baropkamp.activity.ActivityOfStaffUser;
-import dev.casteels.baropkamp.activity.ActivityRoleRepository;
 import dev.casteels.baropkamp.activity.PendingAssignmentClaim;
 import dev.casteels.baropkamp.audit.SecurityAuditEventType;
 import dev.casteels.baropkamp.audit.SecurityAuditLogEntry;
@@ -11,7 +9,6 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
-import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
@@ -39,7 +36,7 @@ public class SignInService {
     private final UserAccountRepository userAccountRepository;
     private final SignInMethodRepository signInMethodRepository;
     private final PasswordSignInGuardRepository guardRepository;
-    private final ActivityRoleRepository activityRoleRepository;
+    private final ActivitySelection activitySelection;
     private final PendingAssignmentClaim pendingAssignmentClaim;
     private final KnownDevices knownDevices;
     private final SecurityAuditLogRepository securityAuditLogRepository;
@@ -51,7 +48,7 @@ public class SignInService {
     private final String standInPasswordHash;
 
     public SignInService(UserAccountRepository userAccountRepository, SignInMethodRepository signInMethodRepository,
-            PasswordSignInGuardRepository guardRepository, ActivityRoleRepository activityRoleRepository,
+            PasswordSignInGuardRepository guardRepository, ActivitySelection activitySelection,
             PendingAssignmentClaim pendingAssignmentClaim, KnownDevices knownDevices,
             SecurityAuditLogRepository securityAuditLogRepository, BlockReporter blockReporter,
             SecondFactorSecrets secondFactorSecrets, PasswordEncoder passwordEncoder,
@@ -59,7 +56,7 @@ public class SignInService {
         this.userAccountRepository = userAccountRepository;
         this.signInMethodRepository = signInMethodRepository;
         this.guardRepository = guardRepository;
-        this.activityRoleRepository = activityRoleRepository;
+        this.activitySelection = activitySelection;
         this.pendingAssignmentClaim = pendingAssignmentClaim;
         this.knownDevices = knownDevices;
         this.securityAuditLogRepository = securityAuditLogRepository;
@@ -205,26 +202,9 @@ public class SignInService {
             SignedInStaffUser staffUser = new SignedInStaffUser(id, method.name(), method.email(),
                     userAccountRepository.isPlatformHost(id));
             // UC-011 BR-009: A password sign-in without Second Factor is followed by the reminder (A12).
-            return selectActivity(staffUser, deviceIdentifier, !method.hasSecondFactor());
+            return activitySelection.signedIn(staffUser, deviceIdentifier, !method.hasSecondFactor());
         });
         knownDevices.recognise(method, deviceIdentifier, userAgent, now);
         return signedIn;
-    }
-
-    // UC-011 BR-004: The Activity selected last, else the only one; with several, the Staff User chooses (A9).
-    private SignInOutcome.SignedIn selectActivity(SignedInStaffUser staffUser, String deviceIdentifier,
-            boolean secondFactorReminder) {
-        long id = staffUser.userAccountId();
-        List<ActivityOfStaffUser> activities = activityRoleRepository.findActivities(id);
-        Optional<Long> last = userAccountRepository.findLastSelectedActivity(id);
-        Optional<ActivityOfStaffUser> selected = activities.stream()
-                .filter(activity -> last.filter(lastId -> lastId == activity.id()).isPresent())
-                .findFirst();
-        if (selected.isEmpty() && activities.size() == 1) {
-            selected = Optional.of(activities.getFirst());
-            userAccountRepository.setLastSelectedActivity(id, selected.get().id());
-        }
-        List<ActivityOfStaffUser> toChoose = selected.isEmpty() && activities.size() > 1 ? activities : List.of();
-        return new SignInOutcome.SignedIn(staffUser, selected, toChoose, deviceIdentifier, secondFactorReminder);
     }
 }
