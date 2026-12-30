@@ -6,7 +6,6 @@ import dev.casteels.baropkamp.audit.SecurityAuditLogEntry;
 import dev.casteels.baropkamp.audit.SecurityAuditLogRepository;
 import jakarta.validation.Valid;
 import java.time.Clock;
-import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Locale;
@@ -29,18 +28,14 @@ import org.springframework.validation.annotation.Validated;
 @Transactional(readOnly = true)
 public class SignInService {
 
-    private static final Duration FAILURE_WINDOW = Duration.ofMinutes(15);
-    private static final Duration BLOCK = Duration.ofMinutes(15);
-    private static final int FAILURES_BEFORE_BLOCK = 4;
-
     private final UserAccountRepository userAccountRepository;
     private final SignInMethodRepository signInMethodRepository;
     private final PasswordSignInGuardRepository guardRepository;
+    private final PasswordSignInGuard guard;
     private final ActivitySelection activitySelection;
     private final PendingAssignmentClaim pendingAssignmentClaim;
     private final KnownDevices knownDevices;
     private final SecurityAuditLogRepository securityAuditLogRepository;
-    private final BlockReporter blockReporter;
     private final SecondFactorSecrets secondFactorSecrets;
     private final Passkeys passkeys;
     private final PasskeyCredentialRepository passkeyCredentialRepository;
@@ -50,20 +45,20 @@ public class SignInService {
     private final String standInPasswordHash;
 
     public SignInService(UserAccountRepository userAccountRepository, SignInMethodRepository signInMethodRepository,
-            PasswordSignInGuardRepository guardRepository, ActivitySelection activitySelection,
-            PendingAssignmentClaim pendingAssignmentClaim, KnownDevices knownDevices,
-            SecurityAuditLogRepository securityAuditLogRepository, BlockReporter blockReporter,
+            PasswordSignInGuardRepository guardRepository, PasswordSignInGuard guard,
+            ActivitySelection activitySelection, PendingAssignmentClaim pendingAssignmentClaim,
+            KnownDevices knownDevices, SecurityAuditLogRepository securityAuditLogRepository,
             SecondFactorSecrets secondFactorSecrets, Passkeys passkeys,
             PasskeyCredentialRepository passkeyCredentialRepository, PasswordEncoder passwordEncoder,
             TransactionTemplate transactionTemplate, Clock clock) {
         this.userAccountRepository = userAccountRepository;
         this.signInMethodRepository = signInMethodRepository;
         this.guardRepository = guardRepository;
+        this.guard = guard;
         this.activitySelection = activitySelection;
         this.pendingAssignmentClaim = pendingAssignmentClaim;
         this.knownDevices = knownDevices;
         this.securityAuditLogRepository = securityAuditLogRepository;
-        this.blockReporter = blockReporter;
         this.secondFactorSecrets = secondFactorSecrets;
         this.passkeys = passkeys;
         this.passkeyCredentialRepository = passkeyCredentialRepository;
@@ -77,7 +72,8 @@ public class SignInService {
     private sealed interface Attempt {
     }
 
-    private record Refused(SignInOutcome outcome, String blockedAccountName) implements Attempt {
+    /** @param failure the failure that may have started a block, or null for an attempt during a block */
+    private record Refused(SignInOutcome outcome, PasswordSignInGuard.Failure failure) implements Attempt {
     }
 
     private record Verified(PasswordSignInMethod method) implements Attempt {
@@ -149,7 +145,7 @@ public class SignInService {
         Optional<PasskeySignInMethod> method = passkeyCredentialRepository.findPasskey(answer.getRawId());
         if (method.isEmpty()) {
             // UC-011 A4: no User Account is linked to the Passkey
-            auditFailedSignIn(Optional.empty(), null, now);
+            guard.auditFailedSignIn(Optional.empty(), null, now);
             return Optional.empty();
         }
         // UC-011 steps 3-4: the device confirms the Passkey, and its signature counter is stored
@@ -158,7 +154,7 @@ public class SignInService {
         PasskeySignInMethod found = method.get();
         // UC-011 A4: The User Account linked to the Passkey must be active.
         if (found.status() != UserAccountStatus.ACTIVE || !found.enabled()) {
-            auditFailedSignIn(Optional.of(new UserAccountSummary(found.userAccountId(), found.name(),
+            guard.auditFailedSignIn(Optional.of(new UserAccountSummary(found.userAccountId(), found.name(),
                     found.email(), found.status())), found.email().toLowerCase(Locale.ROOT), now);
             return Optional.empty();
         }
@@ -168,9 +164,8 @@ public class SignInService {
     private SignInOutcome outcome(Attempt attempt, String deviceIdentifier, String userAgent, OffsetDateTime now) {
         return switch (attempt) {
             case Refused refused -> {
-                if (refused.blockedAccountName() != null) {
-                    // UC-011 BR-002: A block is reported only when the address belongs to a User Account.
-                    blockReporter.report(refused.blockedAccountName(), now.truncatedTo(ChronoUnit.SECONDS));
+                if (refused.failure() != null) {
+                    guard.report(refused.failure(), now);
                 }
                 yield refused.outcome();
             }
@@ -187,12 +182,9 @@ public class SignInService {
     }
 
     private Attempt attempt(String address, PasswordSignIn command, OffsetDateTime now) {
-        guardRepository.lock(address);
-        guardRepository.removePassed(address, now.minus(FAILURE_WINDOW), now);
         Optional<UserAccountSummary> owner = userAccountRepository.findByEmail(address);
         // UC-011 A7: During a block no password is checked, and the attempt does not count.
-        if (guardRepository.isBlocked(address, now)) {
-            auditFailedSignIn(owner, address, now);
+        if (guard.blocked(owner, address, now)) {
             return new Refused(new SignInOutcome.Blocked(), null);
         }
         Optional<PasswordSignInMethod> method = signInMethodRepository.findEnabledPassword(address)
@@ -206,12 +198,9 @@ public class SignInService {
 
     private Attempt codeAttempt(PendingSecondFactor pending, String code, OffsetDateTime now) {
         String address = pending.address();
-        guardRepository.lock(address);
-        guardRepository.removePassed(address, now.minus(FAILURE_WINDOW), now);
         Optional<UserAccountSummary> owner = userAccountRepository.findByEmail(address);
         // UC-011 A2 step 3: the address must still not be blocked; during a block no code is checked.
-        if (guardRepository.isBlocked(address, now)) {
-            auditFailedSignIn(owner, address, now);
+        if (guard.blocked(owner, address, now)) {
             return new Refused(new SignInOutcome.Blocked(), null);
         }
         Optional<PasswordSignInMethod> method = signInMethodRepository.findEnabledPassword(address)
@@ -228,15 +217,8 @@ public class SignInService {
 
     // UC-011 BR-002: A wrong password and a wrong code count alike toward the block of the address.
     private Attempt fail(Optional<UserAccountSummary> owner, String address, OffsetDateTime now) {
-        auditFailedSignIn(owner, address, now);
-        // UC-011 BR-002: The fifth failure while four earlier ones are under 15 minutes old blocks for 15 minutes.
-        if (guardRepository.countFailures(address) >= FAILURES_BEFORE_BLOCK) {
-            guardRepository.removeFailures(address);
-            guardRepository.insertBlock(address, now.plus(BLOCK));
-            return new Refused(new SignInOutcome.Blocked(), owner.map(UserAccountSummary::name).orElse(null));
-        }
-        guardRepository.insertFailure(address, now);
-        return new Refused(new SignInOutcome.Failed(), null);
+        PasswordSignInGuard.Failure failure = guard.fail(owner, address, now);
+        return new Refused(failure.blocked() ? new SignInOutcome.Blocked() : new SignInOutcome.Failed(), failure);
     }
 
     // UC-011 BR-005: Every attempt checks a password, so its time does not show whether an account exists.
@@ -245,11 +227,6 @@ public class SignInService {
         boolean matches = passwordEncoder.matches(password,
                 method.map(PasswordSignInMethod::passwordHash).orElse(standInPasswordHash));
         return method.isPresent() && matches;
-    }
-
-    private void auditFailedSignIn(Optional<UserAccountSummary> owner, String address, OffsetDateTime now) {
-        securityAuditLogRepository.insert(new SecurityAuditLogEntry(SecurityAuditEventType.FAILED_SIGN_IN,
-                owner.map(UserAccountSummary::id).orElse(null), null, null, address, null, null, now));
     }
 
     // UC-011 step 6 for every sign-in method
