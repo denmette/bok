@@ -89,11 +89,11 @@
 
 ### A8: Sign-In Method Removed
 
-**Trigger:** Staff User chooses to remove a Passkey or the password (step 3)  
+**Trigger:** Staff User chooses to remove a Passkey (step 3)  
 **Flow:**
 
-1. System refuses to remove the last sign-in method of the User Account (BR-001); the use case then continues at step 2.
-2. System asks for the recent confirmation of BR-002, removes the sign-in method, records the event Sign-in Method Removed, sends the change notification (BR-003), and shows the account again; unlinking an Identity Provider moved to UC-050 A8.
+1. System refuses to remove the Passkey when it is the last sign-in method of the User Account (BR-001); the use case then continues at step 2.
+2. System asks for the recent confirmation of BR-002, removes the Passkey, records the event Sign-in Method Removed, sends the change notification (BR-003), and shows the account again; unlinking an Identity Provider moved to UC-050 A8.
 3. Use case ends.
 
 ### A9: Name Changed
@@ -149,14 +149,14 @@
 ### Failure Postconditions
 
 - No sign-in method or email address changes without the current password and code, or the recent confirmation of BR-002.
-- A User Account never loses its last sign-in method, and a User Account with the Platform Host role never loses the Second Factor of its password.
+- A User Account never loses its password or its last sign-in method, and a User Account with the Platform Host role never loses the Second Factor of its password.
 - The email address never changes without a valid confirmation link opened from the new address (BR-005).
 
 ## Business Rules
 
 ### BR-001: Never Locked Out
 
-The last sign-in method of a User Account, its password or a Passkey, cannot be removed. UC-050 adds a linked Identity Provider as a sign-in method that counts here (UC-050 BR-004). The Second Factor of the password of a User Account with the Platform Host role can be replaced but not removed (NFR-013).
+The password of a User Account cannot be removed, only changed. A Passkey can be removed while the User Account keeps another sign-in method: its password or another Passkey; UC-050 adds a linked Identity Provider as a sign-in method that counts here (UC-050 BR-004). The Second Factor of the password of a User Account with the Platform Host role can be replaced but not removed (NFR-013).
 
 ### BR-002: Recent Confirmation
 

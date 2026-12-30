@@ -2919,3 +2919,17 @@ UC-048 held linking an Identity Provider (A6), Identity Not Linkable (A7), unlin
 **Answer:** "move social logins to another usecase": linking and unlinking an Identity Provider from "Mijn account" move to UC-050 as alternative flows, texts and messages verbatim; UC-048 keeps the password, Second Factor, Passkeys, name and email, and its BR-001 counts the password and Passkeys, with one sentence that UC-050 adds a linked Identity Provider as a sign-in method.  
 **Answered by:** Maarten Casteels, 2026-12-30  
 **Resolved in:** UC-048 step 2, UC-048 A6, UC-048 A7, UC-048 A8, UC-048 BR-001, UC-048 BR-002, UC-050 A6, UC-050 A7, UC-050 A8, UC-050 BR-004  
+
+## OQ-224: Can a Staff User remove their password?
+
+**Element:** UC-048 A8  
+**Raised by:** /use-case-spec, 2026-12-30  
+**Blocking:** No  
+**Status:** Resolved  
+
+UC-048 A8 let a Staff User remove the password while a Passkey remained, taking its Second Factor with it, while the failure postconditions promised that a Platform Host never loses the Second Factor of their password.
+
+**Answer:** The password can never be removed, only changed. A Staff User can remove a Passkey while another sign-in method remains, and the Second Factor, except a Platform Host, who can only replace it.  
+**Answered by:** Maarten Casteels, 2026-12-30  
+**Resolved in:** UC-048 A8, BR-001, failure postconditions
+
