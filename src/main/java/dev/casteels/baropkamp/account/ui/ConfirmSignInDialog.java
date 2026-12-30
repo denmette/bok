@@ -31,7 +31,7 @@ class ConfirmSignInDialog extends Dialog {
     private final SignedInStaffUser staffUser;
     private final Consumer<RecentConfirmation> change;
     private final PasswordField password = new PasswordField();
-    private final TextField code = new TextField();
+    private final TextField code = CodeFields.verificationCode();
 
     /**
      * @param passkeyOnly UC-048 A14 step 1: only a Passkey confirms
@@ -53,12 +53,11 @@ class ConfirmSignInDialog extends Dialog {
         if (account.hasPassword() && !passkeyOnly) {
             password.setLabel(getTranslation("sign-in.password"));
             password.setWidthFull();
-            content.add(password);
+            CodeFields.currentPassword(password);
+            // no email address is shown here, so the password manager pairs the password with this one
+            content.add(CodeFields.hiddenUsername(account.email()), password);
             if (account.hasSecondFactor()) {
-                code.setLabel(getTranslation("sign-in.verification-code"));
                 code.setWidthFull();
-                code.getElement().setAttribute("autocomplete", "one-time-code");
-                code.getElement().setAttribute("inputmode", "numeric");
                 content.add(code);
             }
         }

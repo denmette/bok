@@ -29,6 +29,7 @@ import dev.casteels.baropkamp.account.LastSignInMethodException;
 import dev.casteels.baropkamp.account.NewPasswordRefusedException;
 import dev.casteels.baropkamp.account.OwnUserAccount;
 import dev.casteels.baropkamp.account.OwnUserAccountService;
+import dev.casteels.baropkamp.account.PasskeyNameRefusedException;
 import dev.casteels.baropkamp.account.PasskeyNotConfirmedException;
 import dev.casteels.baropkamp.account.PasskeyRegistration;
 import dev.casteels.baropkamp.account.PasswordSignInBlockedException;
@@ -41,6 +42,7 @@ import dev.casteels.baropkamp.account.WrongVerificationCodeException;
 import dev.casteels.baropkamp.ui.Bok;
 import jakarta.annotation.security.PermitAll;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.function.Consumer;
 
 /**
@@ -133,6 +135,12 @@ public class ManageOwnUserAccountView extends VerticalLayout implements HasDynam
                 // UC-048 BR-001: The Second Factor of a Platform Host can be replaced but not removed.
                 methods.add(account.secondFactorRemovable() ? methodRow(new Div(password), change, replace, remove)
                         : methodRow(new Div(password), change, replace));
+                // UC-048 step 2: the number of unused Recovery Codes with the choice of A17
+                Paragraph unused = new Paragraph(getTranslation("account.unused-recovery-codes",
+                        account.unusedRecoveryCodes()));
+                unused.setId("account-recovery-codes");
+                methods.add(Bok.alert(Bok.Alert.INFO, unused, new Button(getTranslation("account.new-recovery-codes"),
+                        click -> withRecentConfirmation(false, this::newRecoveryCodes))));
             }
             else {
                 methods.add(methodRow(new Div(password), change));
@@ -153,18 +161,29 @@ public class ManageOwnUserAccountView extends VerticalLayout implements HasDynam
         }
         DateTimeFormatter date = DateTimeFormatter.ofPattern(getTranslation("account.date"), Platform.LOCALE);
         for (AccountPasskey passkey : account.passkeys()) {
-            // UC-048 step 2: the name its device gave it, or "Passkey", and the date it was added
+            // UC-048 step 2: its name (BR-007), the date it was added and the date it was last used
             Div row = new Div(new Span(passkey.label() == null ? getTranslation("account.passkey") : passkey.label()),
                     new Span(getTranslation("account.passkey-added-on",
-                            date.format(passkey.addedAt().atZoneSameInstant(Platform.ZONE)))));
+                            date.format(passkey.addedAt().atZoneSameInstant(Platform.ZONE)))),
+                    new Span(passkey.lastUsedAt() == null ? getTranslation("account.passkey-not-used")
+                            : getTranslation("account.passkey-last-used",
+                                    date.format(passkey.lastUsedAt().atZoneSameInstant(Platform.ZONE)))));
             row.addClassName("bok-passkey");
+            // UC-048 A18: renaming needs no recent confirmation (BR-002)
+            Button rename = new Button(getTranslation("account.rename-passkey"), click -> showRenamePasskey(passkey));
             Button remove = new Button(getTranslation("account.remove-passkey"),
                     click -> withRecentConfirmation(false, confirmation -> removePasskey(passkey, confirmation)));
             // UC-048 BR-001: A Passkey can be removed while the User Account keeps another sign-in method.
-            methods.add(account.passkeyRemovable() ? methodRow(row, remove) : methodRow(row));
+            methods.add(account.passkeyRemovable() ? methodRow(row, rename, remove) : methodRow(row, rename));
         }
         methods.add(Bok.actions(new Button(getTranslation("account.add-passkey"),
                 click -> withRecentConfirmation(false, this::addPasskey))));
+        if (account.lonePlatformHostAdvice()) {
+            // UC-048 step 2: the only active Platform Host without a Passkey is advised (OQ-233)
+            Paragraph advice = new Paragraph(getTranslation("account.lone-platform-host"));
+            advice.setId("account-lone-platform-host");
+            methods.add(Bok.alert(Bok.Alert.WARNING, advice));
+        }
         return methods;
     }
 
@@ -220,9 +239,9 @@ public class ManageOwnUserAccountView extends VerticalLayout implements HasDynam
 
     // UC-048 step 3: the current password, the code when a Second Factor is set up, and the new password twice
     private void showChangePassword() {
-        PasswordField current = passwordField("account.current-password", "current-password");
-        TextField code = new TextField(getTranslation("sign-in.verification-code"));
-        code.getElement().setAttribute("autocomplete", "one-time-code");
+        PasswordField current = new PasswordField(getTranslation("account.current-password"));
+        CodeFields.currentPassword(current);
+        TextField code = CodeFields.verificationCode();
         PasswordField newPassword = NewPasswordField.create("account.new-password");
         PasswordField repeated = NewPasswordField.create("account.repeat-password");
         Button save = new Button(getTranslation("account.save-password"), click -> {
@@ -255,7 +274,8 @@ public class ManageOwnUserAccountView extends VerticalLayout implements HasDynam
             confirmed("account.password-changed");
         });
         save.addThemeVariants(ButtonVariant.PRIMARY);
-        Div form = Bok.card(new H2(getTranslation("account.change-password")), current);
+        Div form = Bok.card(new H2(getTranslation("account.change-password")),
+                CodeFields.hiddenUsername(account.email()), current);
         if (account.hasSecondFactor()) {
             form.add(code);
         }
@@ -289,17 +309,33 @@ public class ManageOwnUserAccountView extends VerticalLayout implements HasDynam
     // UC-048 A15: the setup of UC-046 steps 1 to 4 and A1, with "Later"
     private void setUpSecondFactor(RecentConfirmation confirmation) {
         showSecondFactorSetUp(confirmation, "second-factor.later", (secret, code) -> {
-            service.setUpSecondFactor(staffUser, confirmation, secret, code, device.userAgent());
-            confirmed("second-factor.enabled");
+            List<String> codes = service.setUpSecondFactor(staffUser, confirmation, secret, code,
+                    device.userAgent());
+            // UC-048 A15 step 3: the confirmation of UC-046 step 5 with the Recovery Codes, then the account
+            Notification.show(getTranslation("second-factor.enabled")).addThemeVariants(NotificationVariant.SUCCESS);
+            showRecoveryCodes(codes, this::showAccount);
         });
     }
 
     // UC-048 A3: the setup of UC-046 steps 1 to 4 and A1, with "Annuleren" in place of "Later"
     private void replaceSecondFactor(RecentConfirmation confirmation) {
         showSecondFactorSetUp(confirmation, "account.cancel", (secret, code) -> {
-            service.replaceSecondFactor(staffUser, confirmation, secret, code, device.userAgent());
-            confirmed("account.second-factor-replaced");
+            List<String> codes = service.replaceSecondFactor(staffUser, confirmation, secret, code,
+                    device.userAgent());
+            // UC-048 A3 step 3: the new Recovery Codes, then the account again with a confirmation
+            showRecoveryCodes(codes, () -> confirmed("account.second-factor-replaced"));
         });
+    }
+
+    // UC-048 A17: a new set of Recovery Codes, shown once, then the account with the number of unused codes
+    private void newRecoveryCodes(RecentConfirmation confirmation) {
+        showRecoveryCodes(service.newRecoveryCodes(staffUser, confirmation, device.userAgent()), this::showAccount);
+    }
+
+    // UC-046 BR-004: shown once, until "Ik heb mijn herstelcodes bewaard"
+    private void showRecoveryCodes(List<String> codes, Runnable saved) {
+        content.removeAll();
+        content.add(Bok.card(RecoveryCodesPanel.create(codes, saved)));
     }
 
     private interface SecondFactorChange {
@@ -316,9 +352,7 @@ public class ManageOwnUserAccountView extends VerticalLayout implements HasDynam
         secretText.addClassName("bok-secret");
         Paragraph help = new Paragraph(getTranslation("second-factor.help"));
         help.addClassName("bok-help");
-        TextField code = new TextField(getTranslation("sign-in.verification-code"));
-        code.getElement().setAttribute("autocomplete", "one-time-code");
-        code.getElement().setAttribute("inputmode", "numeric");
+        TextField code = CodeFields.verificationCode();
         code.setWidth("16em");
         Button enable = new Button(getTranslation("second-factor.enable"), click -> {
             try {
@@ -340,7 +374,8 @@ public class ManageOwnUserAccountView extends VerticalLayout implements HasDynam
         actions.addClassName("bok-start");
         content.removeAll();
         content.add(Bok.card(new H2(getTranslation("second-factor.set-up-title")),
-                new Paragraph(getTranslation("second-factor.instruction")), setup, code, actions));
+                new Paragraph(getTranslation("second-factor.instruction")), setup,
+                CodeFields.hiddenUsername(account.email()), code, actions));
     }
 
     // UC-048 A4
@@ -358,22 +393,60 @@ public class ManageOwnUserAccountView extends VerticalLayout implements HasDynam
 
     // UC-048 A5, A13
     private void addPasskey(RecentConfirmation confirmation) {
-        PasskeyRegistration registration = service.startPasskey(staffUser, confirmation);
+        PasskeyRegistration registration = service.startPasskey(staffUser, confirmation, device.userAgent());
         passkeyDevice.register(registration.optionsJson(), answer -> {
             if (answer.isEmpty()) {
                 // UC-048 A13: the device did not create the Passkey; nothing is stored
                 refused("account.passkey-not-added");
                 return;
             }
-            try {
-                service.addPasskey(staffUser, confirmation, registration, answer.get(), device.userAgent());
-            }
-            catch (PasskeyNotConfirmedException ex) {
-                refused("account.passkey-not-added");
-                return;
-            }
-            confirmed("account.passkey-added");
+            showPasskeyName(registration.suggestedName(), "account.save-passkey", name -> {
+                try {
+                    service.addPasskey(staffUser, confirmation, registration, answer.get(), name,
+                            device.userAgent());
+                }
+                catch (PasskeyNotConfirmedException ex) {
+                    refused("account.passkey-not-added");
+                    return;
+                }
+                confirmed("account.passkey-added");
+            });
         });
+    }
+
+    // UC-048 A18
+    private void showRenamePasskey(AccountPasskey passkey) {
+        showPasskeyName(passkey.label() == null ? "" : passkey.label(), "account.save-name", name -> {
+            service.renamePasskey(staffUser, passkey.credentialId(), name);
+            showAccount();
+        });
+    }
+
+    // UC-048 A5 step 1, A18 step 1: the name of the Passkey, suggested or current, which the Staff User changes
+    private void showPasskeyName(String suggested, String saveKey, Consumer<String> store) {
+        TextField name = new TextField(getTranslation("account.passkey-name"));
+        name.setValue(suggested);
+        name.setId("passkey-name");
+        Button save = new Button(getTranslation(saveKey), click -> {
+            try {
+                store.accept(name.getValue());
+            }
+            catch (PasskeyNameRefusedException ex) {
+                // UC-048 BR-007: an invalid name is marked with its message, and nothing is stored
+                markPasskeyName(name, ex);
+            }
+        });
+        save.addThemeVariants(ButtonVariant.PRIMARY);
+        content.removeAll();
+        content.add(Bok.card(new H2(getTranslation("account.passkey-name")), name, Bok.actions(save, cancel())));
+        name.focus();
+    }
+
+    // UC-048 BR-007: "Geef de passkey een naam" for an empty name, "De naam is maximaal 50 tekens" for a long one
+    static void markPasskeyName(TextField name, PasskeyNameRefusedException refusal) {
+        name.setInvalid(true);
+        name.setErrorMessage(name.getTranslation(refusal.empty() ? "account.passkey-name-missing"
+                : "account.passkey-name-too-long"));
     }
 
     // UC-048 A8
@@ -387,12 +460,6 @@ public class ManageOwnUserAccountView extends VerticalLayout implements HasDynam
             return;
         }
         confirmed("account.passkey-removed");
-    }
-
-    private PasswordField passwordField(String labelKey, String autocomplete) {
-        PasswordField field = new PasswordField(getTranslation(labelKey));
-        field.getElement().setAttribute("autocomplete", autocomplete);
-        return field;
     }
 
     private Button cancel() {

@@ -20,10 +20,12 @@ import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 import dev.casteels.baropkamp.account.CompleteWithPasskey;
 import dev.casteels.baropkamp.account.CompleteWithPassword;
+import dev.casteels.baropkamp.account.CompletedWithPassword;
 import dev.casteels.baropkamp.account.InvitationRefusedException;
 import dev.casteels.baropkamp.account.InvitationService;
 import dev.casteels.baropkamp.account.NewPasswordRefusedException;
 import dev.casteels.baropkamp.account.OpenedInvitation;
+import dev.casteels.baropkamp.account.PasskeyNameRefusedException;
 import dev.casteels.baropkamp.account.PasskeyNotConfirmedException;
 import dev.casteels.baropkamp.account.PasskeyRegistration;
 import dev.casteels.baropkamp.account.SecondFactor;
@@ -50,7 +52,7 @@ public class CompleteUserAccountView extends VerticalLayout implements HasUrlPar
     private final Paragraph result = new Paragraph();
     private final Div step = new Div();
     private final PasswordField password = NewPasswordField.create("sign-in.password");
-    private final TextField code = new TextField();
+    private final TextField code = CodeFields.verificationCode();
     private String token;
     private String email;
     private boolean secondFactorRequired;
@@ -65,9 +67,6 @@ public class CompleteUserAccountView extends VerticalLayout implements HasUrlPar
         this.device = device;
         this.signInMarker = signInMarker;
         this.passkeyDevice = passkeyDevice;
-        code.setLabel(getTranslation("sign-in.verification-code"));
-        code.getElement().setAttribute("autocomplete", "one-time-code");
-        code.getElement().setAttribute("inputmode", "numeric");
         result.setId("invitation-result");
         step.addClassName("bok-sign-in-step");
         setPadding(false);
@@ -122,14 +121,28 @@ public class CompleteUserAccountView extends VerticalLayout implements HasUrlPar
     private void choosePasskey() {
         PasskeyRegistration registration;
         try {
-            registration = invitationService.startPasskey(token);
+            registration = invitationService.startPasskey(token, device.userAgent());
         }
         catch (InvitationRefusedException ex) {
             show(ex.refusal());
             return;
         }
         passkeyDevice.register(registration.optionsJson(), answer -> answer.ifPresentOrElse(
-                credential -> completeWithPasskey(registration, credential), this::passkeyNotCompleted));
+                credential -> showPasskeyName(registration, credential), this::passkeyNotCompleted));
+    }
+
+    // UC-010 step 4: the suggested name of UC-048 BR-007, which the Staff User keeps or changes
+    private void showPasskeyName(PasskeyRegistration registration, String credential) {
+        TextField name = new TextField(getTranslation("account.passkey-name"));
+        name.setValue(registration.suggestedName());
+        name.setId("passkey-name");
+        Button next = new Button(getTranslation("invitation.next"),
+                click -> completeWithPasskey(registration, credential, name));
+        next.addThemeVariants(ButtonVariant.PRIMARY);
+        next.addClickShortcut(Key.ENTER);
+        step.removeAll();
+        step.add(name, next);
+        name.focus();
     }
 
     // UC-010 A4: nothing stored, and the Staff User chooses again (step 3)
@@ -138,11 +151,16 @@ public class CompleteUserAccountView extends VerticalLayout implements HasUrlPar
     }
 
     // UC-010 steps 5 to 8
-    private void completeWithPasskey(PasskeyRegistration registration, String credential) {
+    private void completeWithPasskey(PasskeyRegistration registration, String credential, TextField name) {
         SignInOutcome.SignedIn signedIn;
         try {
             signedIn = invitationService.completeWithPasskey(new CompleteWithPasskey(token, registration,
-                    credential, device.deviceIdentifier().orElse(null), device.userAgent()));
+                    credential, name.getValue(), device.deviceIdentifier().orElse(null), device.userAgent()));
+        }
+        catch (PasskeyNameRefusedException ex) {
+            // UC-010 step 4: the invalid name is marked, and the Passkey stays aside (UC-048 BR-007)
+            ManageOwnUserAccountView.markPasskeyName(name, ex);
+            return;
         }
         catch (InvitationRefusedException ex) {
             // UC-010 A3: the Passkey kept aside is discarded
@@ -197,7 +215,8 @@ public class CompleteUserAccountView extends VerticalLayout implements HasUrlPar
         secretColumn.addClassName("bok-setup-secret");
         Div setup = new Div(qrCode, secretColumn);
         setup.addClassName("bok-setup");
-        step.add(new H2(getTranslation("second-factor.set-up-title")), instruction, setup, code,
+        step.add(new H2(getTranslation("second-factor.set-up-title")), instruction, setup,
+                CodeFields.hiddenUsername(email), code,
                 // UC-010 BR-002: "Later" is not offered to a User Account granted the Platform Host role
                 secondFactorRequired ? Bok.actions(enable) : Bok.actions(enable, later));
     }
@@ -217,9 +236,9 @@ public class CompleteUserAccountView extends VerticalLayout implements HasUrlPar
 
     // UC-010 steps 5 to 8; the confirmation of UC-046 step 5 is not shown (A2 step 4)
     private void complete() {
-        SignInOutcome.SignedIn signedIn;
+        CompletedWithPassword completed;
         try {
-            signedIn = invitationService.completeWithPassword(new CompleteWithPassword(token, chosenPassword,
+            completed = invitationService.completeWithPassword(new CompleteWithPassword(token, chosenPassword,
                     secret, device.deviceIdentifier().orElse(null), device.userAgent()));
         }
         catch (InvitationRefusedException ex) {
@@ -234,7 +253,14 @@ public class CompleteUserAccountView extends VerticalLayout implements HasUrlPar
         }
         chosenPassword = null;
         secret = null;
-        signIn(signedIn);
+        if (completed.recoveryCodes().isEmpty()) {
+            signIn(completed.signedIn());
+            return;
+        }
+        // UC-010 step 8: first the Recovery Codes stored in step 5, as UC-046 BR-004 describes
+        result.setText("");
+        step.removeAll();
+        step.add(RecoveryCodesPanel.create(completed.recoveryCodes(), () -> signIn(completed.signedIn())));
     }
 
     // UC-010 step 8

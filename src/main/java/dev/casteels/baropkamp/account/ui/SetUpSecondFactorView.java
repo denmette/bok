@@ -30,6 +30,7 @@ import dev.casteels.baropkamp.ui.Bok;
 import jakarta.annotation.security.PermitAll;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -40,7 +41,7 @@ import java.util.Map;
 public class SetUpSecondFactorView extends VerticalLayout implements HasDynamicTitle, BeforeEnterObserver {
 
     private final SecondFactorService secondFactorService;
-    private final TextField code = new TextField();
+    private final TextField code = CodeFields.verificationCode();
     private String secret;
 
     public SetUpSecondFactorView(SecondFactorService secondFactorService) {
@@ -48,9 +49,6 @@ public class SetUpSecondFactorView extends VerticalLayout implements HasDynamicT
         setPadding(false);
         setSpacing(false);
         addClassName("bok-page");
-        code.setLabel(getTranslation("sign-in.verification-code"));
-        code.getElement().setAttribute("autocomplete", "one-time-code");
-        code.getElement().setAttribute("inputmode", "numeric");
     }
 
     @Override
@@ -96,7 +94,7 @@ public class SetUpSecondFactorView extends VerticalLayout implements HasDynamicT
         // UC-011 A13: a Platform Host gets no choice "Later" (BR-001)
         Div actions = required ? Bok.actions(enable) : Bok.actions(enable, later);
         actions.addClassName("bok-start");
-        Div card = Bok.card(setup, code, actions);
+        Div card = Bok.card(setup, CodeFields.hiddenUsername(staffUser.email()), code, actions);
         card.getStyle().set("max-width", "720px");
         Div head = new Div(new H1(getTranslation("second-factor.set-up-title")));
         if (required) {
@@ -111,8 +109,9 @@ public class SetUpSecondFactorView extends VerticalLayout implements HasDynamicT
     }
 
     private void enable(SignedInStaffUser staffUser) {
+        List<String> recoveryCodes;
         try {
-            secondFactorService.setUp(staffUser.userAccountId(), secret, code.getValue());
+            recoveryCodes = secondFactorService.setUp(staffUser.userAccountId(), secret, code.getValue());
         }
         catch (WrongVerificationCodeException ex) {
             // UC-046 A1: nothing stored, the same secret stays
@@ -125,8 +124,10 @@ public class SetUpSecondFactorView extends VerticalLayout implements HasDynamicT
         StaffUserSession.secondFactorSetUp();
         Notification notification = Notification.show(getTranslation("second-factor.enabled"));
         notification.addThemeVariants(NotificationVariant.SUCCESS);
-        // UC-046 step 5: back to where the setup started; the dashboard shows A6 or A9 when the sign-in reached them
-        UI.getCurrent().navigate(DashboardView.class);
+        // UC-046 step 5: the Recovery Codes once (BR-004), then back to where the setup started; the dashboard
+        // shows A6 or A9 when the sign-in reached them
+        removeAll();
+        add(Bok.card(RecoveryCodesPanel.create(recoveryCodes, () -> UI.getCurrent().navigate(DashboardView.class))));
     }
 
     static String qrCode(String content) {

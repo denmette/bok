@@ -46,7 +46,8 @@ public class SignInView extends VerticalLayout implements HasDynamicTitle, Befor
 
     private final EmailField email = new EmailField();
     private final PasswordField password = new PasswordField();
-    private final TextField code = new TextField();
+    private final TextField code = CodeFields.verificationCode();
+    private final TextField recoveryCode = CodeFields.recoveryCode();
     private final Paragraph signedOut = new Paragraph();
     private final Paragraph result = new Paragraph();
     private final Div step = new Div();
@@ -64,11 +65,8 @@ public class SignInView extends VerticalLayout implements HasDynamicTitle, Befor
                 .setPatternErrorMessage(getTranslation("sign-in.email-invalid")));
         // UC-011 step 2: Passkey autofill on the email field (WebAuthn conditional mediation)
         email.getElement().setAttribute("autocomplete", "username webauthn");
-        password.getElement().setAttribute("autocomplete", "current-password");
+        CodeFields.currentPassword(password);
         password.setLabel(getTranslation("sign-in.password"));
-        code.setLabel(getTranslation("sign-in.verification-code"));
-        code.getElement().setAttribute("autocomplete", "one-time-code");
-        code.getElement().setAttribute("inputmode", "numeric");
         signedOut.setId("signed-out-message");
         result.setId("sign-in-result");
         step.addClassName("bok-sign-in-step");
@@ -175,9 +173,35 @@ public class SignInView extends VerticalLayout implements HasDynamicTitle, Befor
         Button confirm = new Button(getTranslation("sign-in.submit"), event -> confirmCode());
         confirm.addThemeVariants(ButtonVariant.PRIMARY);
         confirm.addClickShortcut(com.vaadin.flow.component.Key.ENTER);
+        // UC-011 A14: "Herstelcode gebruiken" in place of the verification code
+        Button useRecoveryCode = new Button(getTranslation("sign-in.use-recovery-code"),
+                event -> showRecoveryCodeStep());
         step.removeAll();
-        step.add(code, confirm);
+        step.add(CodeFields.hiddenUsername(enteredEmail()), code, confirm, useRecoveryCode);
         code.focus();
+    }
+
+    // UC-011 A14 step 1: a Recovery Code with the label "Herstelcode"
+    private void showRecoveryCodeStep() {
+        result.setText("");
+        recoveryCode.clear();
+        Button confirm = new Button(getTranslation("sign-in.submit"), event -> confirmRecoveryCode());
+        confirm.addThemeVariants(ButtonVariant.PRIMARY);
+        confirm.addClickShortcut(com.vaadin.flow.component.Key.ENTER);
+        step.removeAll();
+        step.add(CodeFields.hiddenUsername(enteredEmail()), recoveryCode, confirm);
+        recoveryCode.focus();
+    }
+
+    private void confirmRecoveryCode() {
+        SignInOutcome outcome = signInService.signInWithRecoveryCode(pending, recoveryCode.getValue(),
+                device.deviceIdentifier().orElse(null), device.userAgent());
+        recoveryCode.clear();
+        // UC-011 A3 step 2: after a wrong Recovery Code, A2 step 3 asks for the code again
+        if (outcome instanceof SignInOutcome.Failed) {
+            showCodeStep(pending);
+        }
+        handle(outcome);
     }
 
     // UC-011 A2 step 1: the password for the email address entered in step 2

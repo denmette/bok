@@ -1426,3 +1426,17 @@ vaadin-grid::part(body-cell) {
 vaadin-grid::part(bok-strong) {
   font-weight: 700;
 }
+
+/* UC-046 BR-004: the Recovery Codes, shown once */
+.bok-recovery-codes {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 6px 32px;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+  background: var(--bok-cream-deep);
+  border-radius: var(--bok-radius-sm);
+  padding: 12px 16px;
+  margin: 12px 0;
+}
