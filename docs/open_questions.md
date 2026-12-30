@@ -1165,12 +1165,13 @@ FR-097 lists what Anonymisation removes; Categories, Products, Activity roles an
 **Element:** Entity: USER_ACCOUNT.platform_host  
 **Raised by:** /entity-model, 2026-12-28  
 **Blocking:** No  
-**Status:** Answered  
+**Status:** Resolved  
 
 No use case grants the Platform Host role; only removing it is specified (UC-015).
 
-**Answer:** A Platform Host grants it: a new use case lets a Platform Host give the Platform Host role to an active User Account, recorded in the Security Audit Log. The Platform Bootstrap (UC-000) stays the way to the first Platform Host.  
-**Answered by:** Maarten Casteels, 2026-12-30
+**Answer:** A Platform Host grants it: a new use case lets a Platform Host give the Platform Host role to an active or invited User Account, recorded in the Security Audit Log and announced to the person by email; a password without a Second Factor must get one at the next sign-in. The Platform Bootstrap (UC-000) stays the way to the first Platform Host.  
+**Answered by:** Maarten Casteels, 2026-12-30  
+**Resolved in:** UC-049
 
 ## OQ-091: What happens when a Primary Supervisor is appointed for another email address while one is pending?
 
