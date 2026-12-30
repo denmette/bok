@@ -21,7 +21,7 @@
 1. Supervisor opens the Family Wallets of the Selected Activity, which System offers only to a Supervisor of the Selected Activity and never to a Member (BR-004).
 2. System lists the Family Wallets that have not ended (BR-006) with their linked Participants and balances.
 3. Supervisor creates a Family Wallet with a name and selects the Participants who share it.
-4. System checks that the name is entered and has at most 100 characters, that at least two Participants are selected (BR-002), that all selected Participants are linked as members of one Family and that none is linked to another Family Wallet.
+4. System checks that the name is entered and has at most 100 characters, that at least two Participants are selected (BR-002), that all selected Participants are linked as members of one Family, that none is linked to another Family Wallet, and that the Family has no Family Wallet that has not ended (BR-007).
 5. System creates the Family Wallet with balance 0.00, links the Participants and shows the Family Wallet with them at the bar.
 
 ## Alternative Flows
@@ -109,6 +109,14 @@
 2. System stores the new name; the balance and the links do not change.
 3. Use case ends.
 
+### A11: Family Already Has A Family Wallet
+
+**Trigger:** The Family of the selected Participants already has a Family Wallet that has not ended (step 4)  
+**Flow:**
+
+1. System creates nothing and shows "Dit gezin heeft al een gezinsportemonnee: <naam gezinsportemonnee>. Koppel de deelnemers aan die gezinsportemonnee.", with the name of that Family Wallet (BR-007).
+2. Use case continues at step 3.
+
 ## Postconditions
 
 ### Success Postconditions
@@ -120,6 +128,7 @@
 - No Participant is linked to more than one Family Wallet.
 - No Family Wallet is created without a name of at most 100 characters or with fewer than two Participants.
 - No Family Wallet links Participants who are not members of one Family.
+- No Family has more than one Family Wallet that has not ended.
 - No Family Wallet with a balance, an open Reservation or financial entries is left without a linked Participant or removed, and no Family Wallet stays without a linked Participant unless it ended when its Family dissolved (BR-006).
 
 ## Business Rules
@@ -147,3 +156,7 @@ A Participant stays linked to a Family Wallet while an Approval Request of that 
 ### BR-006: Family Dissolves
 
 A Family has at least two Participants. When the removal (UC-023 A3) or erasure (UC-041) of a Participant, or an unlink (UC-023 A2), leaves a Family with a single Participant, the Family dissolves in the same operation: the Family relationship of that Participant and every link to its Family Wallet end. A Family Wallet with balance 0.00, no open Reservation and no financial entries is then removed as in A5. Any other Family Wallet ends: its financial entries stay on it unchanged (NFR-017), it is renamed "Gezinsportemonnee <n>" as in UC-023 BR-003, and System records a Family Wallet Transfer that takes its whole balance, also 0.00 or a negative one, to the Individual Wallet of the remaining Participant, so that the ended Family Wallet keeps balance 0.00 and the history of that Individual Wallet shows the Family Wallet Transfer with the entries of the ended Family Wallet. A Family Wallet Transfer moves no money into or out of the totals of the Activity and is never changed or deleted before Anonymisation. A later Correction of an entry of the ended Family Wallet (UC-026) returns money to or takes money from that Individual Wallet instead, so that the ended Family Wallet keeps balance 0.00. A Family Wallet with an open Reservation does not end (BR-005): the removal or unlink that would dissolve its Family is refused until the Approval Request is decided (UC-031) or cancelled (UC-033). A Family left with no Participant ends as well; it has no Family Wallet, because a linked Participant cannot be unlinked from its Family (UC-023 BR-005).
+
+### BR-007: One Family Wallet Per Family
+
+A Family has at most one Family Wallet that has not ended (BR-006), which every Participant of the Family can be linked to (A3). A new Family Wallet is refused for a Family that already has one (OQ-087).

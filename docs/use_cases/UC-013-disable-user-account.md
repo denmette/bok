@@ -89,7 +89,7 @@ Disabling ends every open session of the User Account at once; the stored sign-i
 
 ### BR-002: Keep One Platform Host
 
-The last active Platform Host cannot be disabled or lose the Platform Host role; another active Platform Host must exist first. How a User Account is given the Platform Host role is not specified yet (OQ-090).
+The last active Platform Host cannot be disabled or lose the Platform Host role; another active Platform Host must exist first. A User Account is given the Platform Host role through UC-049.
 
 ### BR-003: Primary Supervisor Kept Until Anonymisation
 

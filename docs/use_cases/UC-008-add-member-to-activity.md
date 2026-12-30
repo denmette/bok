@@ -88,7 +88,7 @@
 **Trigger:** Email Service does not accept the message of step 4, or the Invitation of A1 or A2, when System hands it over (step 4)  
 **Flow:**
 
-1. System keeps the Pending Assignment and a User Account created in A1; for a refused Invitation it records no Invitation and leaves every earlier Invitation link of the User Account as it was (UC-009 BR-004), and adds the Platform-Level Notification "De uitnodiging voor <naam> voor het team van <activiteit> kon niet verstuurd worden. Verstuur de uitnodiging later opnieuw." as an action-required notification (NFR-009) to the Notification Centre of every Platform Host, naming the person with the name of their User Account (BR-006, UC-040 BR-004), so that a Platform Host can resend it (UC-043 A1); the Supervisor can resend the message from the team of the Activity (UC-043).
+1. System keeps the Pending Assignment and a User Account created in A1. For a refused Invitation of A1 or A2, System records no Invitation, leaves every earlier Invitation link of the User Account as it was (UC-009 BR-004), and adds the Platform-Level Notification "De uitnodiging voor <naam> voor het team van <activiteit> kon niet verstuurd worden. Verstuur de uitnodiging later opnieuw." as an action-required notification (NFR-009) to the Notification Centre of every Platform Host, naming the person with the name of their User Account (BR-006, UC-040 BR-004), so that a Platform Host can resend it (UC-043 A1). For a refused message of step 4 to an active User Account, System adds no Platform-Level Notification: the Member reaches the Activity at their next sign-in anyway (BR-003). In both cases the Supervisor can resend the message from the team of the Activity (UC-043).
 2. Use case continues at step 5, with the same confirmation as without the refusal (BR-002).
 
 ### A9: Already A Role In The Activity
@@ -107,7 +107,7 @@
 - The Supervisor received the same confirmation whatever the state of a User Account with that address.
 - The Pending Assignment is recorded in the Security Audit Log.
 - A User Account created in A1 carries the entered name; an existing User Account keeps its own name.
-- After A8 the Pending Assignment and a User Account created in A1 are in place as without the refusal, no Invitation is recorded for the refused hand-over, and every Platform Host has the Platform-Level Notification of the refused Invitation.
+- After A8 the Pending Assignment and a User Account created in A1 are in place as without the refusal, and no Invitation is recorded for the refused hand-over; every Platform Host has the Platform-Level Notification of a refused Invitation, and no Platform-Level Notification is added for a refused message of step 4 to an active User Account.
 
 ### Failure Postconditions
 

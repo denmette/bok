@@ -10,7 +10,7 @@
 **Trigger:** A person reports that their Invitation expired or never arrived, or the Invitation email of a new User Account could not be sent (UC-009 A3).  
 **Status:** Draft  
 
-**Requirements:** [FR-112, FR-018, NFR-016](../requirements.md)
+**Requirements:** [FR-112, FR-018, NFR-009, NFR-016, C-012](../requirements.md)
 
 ## Preconditions
 
@@ -20,7 +20,7 @@
 
 1. Supervisor opens the team of the Selected Activity, selects a Pending Assignment and chooses to resend the message.
 2. System checks the state of the User Account for the email address of the Pending Assignment.
-3. Email Service delivers a new Invitation naming the Activity when the User Account is invited, or a message asking to sign in when it is active.
+3. Email Service delivers a new Invitation naming the Activity when the User Account is invited, or a message asking to sign in when it is active: the Invitation and the sign-in message of the use case that created the Pending Assignment, UC-008 BR-007 for a Member and UC-004 BR-008 for a Primary Supervisor.
 4. System records the new Invitation when one was sent (BR-003), makes any earlier Invitation link of that User Account invalid and confirms to the Supervisor that the message was sent.
 
 ## Alternative Flows
@@ -30,7 +30,7 @@
 **Trigger:** Platform Host selects a User Account in status invited instead of a Pending Assignment, for example after UC-009 A3 (step 1)  
 **Flow:**
 
-1. Email Service delivers a new Invitation without an Activity, as in UC-009.
+1. Email Service delivers a new Invitation without an Activity: the Invitation of UC-009 BR-002.
 2. Use case continues at step 4.
 
 ### A2: Disabled User Account
@@ -46,8 +46,8 @@
 **Trigger:** Email Service does not accept the new Invitation or message when System hands it over (step 3)  
 **Flow:**
 
-1. System records no new Invitation and keeps any earlier Invitation link as it was (BR-002).
-2. For the Platform Host, System shows the message "De uitnodigingsmail aan <e-mailadres> kon niet verstuurd worden. Verstuur ze later opnieuw."; for a Supervisor, System confirms as in step 4 (BR-001) and adds a notification to the Notification Centre of every Platform Host as a Platform-Level Notification, so that a Platform Host can resend it later.
+1. System records no new Invitation and keeps any earlier Invitation link as it was (BR-003).
+2. For the Platform Host, System shows the message "De uitnodigingsmail aan <e-mailadres> kon niet verstuurd worden. Verstuur ze later opnieuw."; for a Supervisor, System confirms as in step 4 (BR-001). When the refused message was an Invitation, System also adds the Platform-Level Notification of UC-008 A8 as an action-required notification (NFR-009) to the Notification Centre of every Platform Host, so that a Platform Host can resend it later (A1); a refused sign-in message to an active User Account adds no Platform-Level Notification, because the person reaches the Activity at their next sign-in anyway (UC-008 BR-003).
 3. Use case ends.
 
 ## Postconditions
@@ -65,7 +65,7 @@
 
 ### BR-001: Same Response
 
-The confirmation to a Supervisor is identical whatever the state of the User Account (UC-008 BR-002).
+The confirmation to a Supervisor is identical in content and timing, within 100 ms, whatever the state of the User Account, as in UC-008 BR-002: a disabled User Account (A2) and a refused email (A3) get the same confirmation as step 4, and the system never reveals or confirms to the Supervisor whether a User Account exists or in which state it is.
 
 ### BR-002: Newest Link Only
 

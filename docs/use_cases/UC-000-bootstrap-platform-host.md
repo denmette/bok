@@ -98,7 +98,7 @@
 
 ### BR-001: Only Without A Platform Host
 
-The Platform Bootstrap is available only while no User Account has the Platform Host role and no Platform Bootstrap was completed. Afterwards User Accounts and the Platform Host role are managed only through the Platform Host use cases (UC-009, UC-013, UC-014, UC-015).
+The Platform Bootstrap is available only while no User Account has the Platform Host role and no Platform Bootstrap was completed. Afterwards User Accounts and the Platform Host role are managed only through the Platform Host use cases (UC-009, UC-013, UC-014, UC-015); a further Platform Host is granted the role only through UC-049.
 
 ### BR-002: One Time Only
 

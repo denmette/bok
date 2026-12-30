@@ -10,7 +10,7 @@
 **Trigger:** Platform Host decides that another Staff User shares the platform work.  
 **Status:** Draft  
 
-**Requirements:** [FR-126, NFR-013, NFR-021, C-009, C-012](../requirements.md)
+**Requirements:** [FR-126, NFR-009, NFR-013, NFR-021, C-009, C-012](../requirements.md)
 
 ## Preconditions
 
@@ -21,7 +21,7 @@
 1. Platform Host selects a User Account and chooses to grant it the Platform Host role.
 2. System checks that the User Account is active or invited and does not have the Platform Host role yet, and asks for confirmation with the text "<naam> (<e-mailadres>) wordt Platform Host en krijgt toegang tot alle platformfuncties."
 3. Platform Host confirms.
-4. System grants the Platform Host role, records the Role Change in the Security Audit Log, and hands the email of BR-003 to the Email Service.
+4. System grants the Platform Host role, records the Role Change in the Security Audit Log, adds for an active User Account a copy of every open Platform-Level Notification to its Notification Centre (BR-004), and hands the email of BR-003 to the Email Service.
 5. System shows the message "<naam> is nu Platform Host."
 
 ## Alternative Flows
@@ -31,7 +31,7 @@
 **Trigger:** The selected User Account is in status invited (step 2)  
 **Flow:**
 
-1. System adds to the confirmation that the role takes effect once the person completes the Invitation (UC-010).
+1. System adds to the confirmation the sentence "De rol gaat pas in wanneer <naam> het account vervolledigt via de uitnodiging." (BR-001); in step 4 System adds no Platform-Level Notification yet, because the copies of BR-004 follow when the role takes effect (UC-010), and the email of step 4 is the one of BR-003 for an invited User Account.
 2. Use case continues at step 3.
 
 ### A2: Disabled Or Deleted User Account
@@ -73,6 +73,7 @@
 - The User Account has the Platform Host role, which gives access from its next sign-in (BR-002).
 - The Role Change is recorded in the Security Audit Log with the Platform Host who granted it.
 - The person received the email of BR-003, unless the Email Service refused it (A5).
+- An active User Account has a copy of every open Platform-Level Notification (BR-004); an invited one receives them when the role takes effect (UC-010).
 
 ### Failure Postconditions
 
@@ -91,4 +92,8 @@ The Platform Host role gives access from the next sign-in of the User Account, n
 
 ### BR-003: Email To The New Platform Host
 
-The email has the subject "Je bent Platform Host" and the text "<naam Platform Host> heeft je de rol Platform Host gegeven. Je krijgt toegang tot alle platformfuncties bij je volgende aanmelding. Herken je dit niet? Neem dan contact op via <contactadres van het platform>."
+The email has the subject "Je bent Platform Host" and the text "<naam Platform Host> heeft je de rol Platform Host gegeven. Je krijgt toegang tot alle platformfuncties bij je volgende aanmelding. Herken je dit niet? Neem dan contact op via <contactadres van het platform>." For an invited User Account (A1), the second sentence is "Je krijgt toegang tot alle platformfuncties zodra je je account vervolledigt via de uitnodiging." The email names what happened and the action required (NFR-009).
+
+### BR-004: Open Platform-Level Notifications For The New Platform Host
+
+When the Platform Host role takes effect, at the grant in step 4 for an active User Account and on completing the Invitation for an invited one (UC-010 step 6), the new Platform Host receives a copy of every open Platform-Level Notification, so that every Platform-Level Notification goes to every active Platform Host (UC-040 BR-007), as UC-015 step 4 hands them on when the role is removed. Handled ones are not copied.
