@@ -66,7 +66,7 @@ class Passkeys {
      * UC-010 A1 step 1: the options to register a Passkey for a User Account, by its user handle and name; the
      * same defaults as Spring Security's own registration, a discoverable Passkey.
      */
-    PasskeyRegistration startRegistration(String userHandle, String name) {
+    PasskeyRegistration startRegistration(String userHandle, String email, String name) {
         PublicKeyCredentialCreationOptions options = PublicKeyCredentialCreationOptions.builder()
                 .attestation(AttestationConveyancePreference.NONE)
                 .pubKeyCredParams(PublicKeyCredentialParameters.EdDSA, PublicKeyCredentialParameters.ES256,
@@ -79,7 +79,7 @@ class Passkeys {
                 .extensions(new ImmutableAuthenticationExtensionsClientInputs(
                         ImmutableAuthenticationExtensionsClientInput.credProps))
                 .timeout(Duration.ofMinutes(5))
-                .user(PasskeyUserRepository.userEntity(userHandle, name))
+                .user(PasskeyUserRepository.userEntity(userHandle, email, name))
                 .rp(relyingPartyEntity)
                 .build();
         return new PasskeyRegistration(options, json.writeValueAsString(options));

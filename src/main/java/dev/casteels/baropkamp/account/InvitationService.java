@@ -134,7 +134,7 @@ public class InvitationService {
         long id = invitation.get().userAccountId();
         return passkeys.startRegistration(
                 passkeyUserRepository.findUserHandle(id).orElseGet(passkeys::newUserHandle),
-                invitation.get().name());
+                invitation.get().email(), invitation.get().name());
     }
 
     /**
