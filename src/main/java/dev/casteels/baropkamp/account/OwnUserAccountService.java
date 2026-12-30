@@ -28,7 +28,6 @@ import org.springframework.validation.annotation.Validated;
 @Transactional(readOnly = true)
 public class OwnUserAccountService {
 
-    private static final int MIN_PASSWORD_LENGTH = 12;
     private static final String PASSWORD = "Password";
     private static final String PASSKEY = "Passkey";
 
@@ -43,6 +42,7 @@ public class OwnUserAccountService {
     private final SecurityAuditLogRepository securityAuditLogRepository;
     private final AccountChangeMailer mailer;
     private final PasswordEncoder passwordEncoder;
+    private final PasswordRule passwordRule;
     private final TransactionTemplate transactionTemplate;
     private final Clock clock;
 
@@ -51,8 +51,8 @@ public class OwnUserAccountService {
             PasskeyUserRepository passkeyUserRepository, Passkeys passkeys, SecondFactorService secondFactorService,
             SecondFactorSecrets secondFactorSecrets, PasswordSignInGuard guard,
             SecurityAuditLogRepository securityAuditLogRepository,
-            AccountChangeMailer mailer, PasswordEncoder passwordEncoder, TransactionTemplate transactionTemplate,
-            Clock clock) {
+            AccountChangeMailer mailer, PasswordEncoder passwordEncoder, PasswordRule passwordRule,
+            TransactionTemplate transactionTemplate, Clock clock) {
         this.userAccountRepository = userAccountRepository;
         this.signInMethodRepository = signInMethodRepository;
         this.passkeyCredentialRepository = passkeyCredentialRepository;
@@ -64,6 +64,7 @@ public class OwnUserAccountService {
         this.securityAuditLogRepository = securityAuditLogRepository;
         this.mailer = mailer;
         this.passwordEncoder = passwordEncoder;
+        this.passwordRule = passwordRule;
         this.transactionTemplate = transactionTemplate;
         this.clock = clock;
     }
@@ -337,14 +338,8 @@ public class OwnUserAccountService {
         if (!password.equals(repeatedPassword)) {
             throw new NewPasswordRefusedException(Reason.ENTRIES_DIFFER);
         }
-        // UC-048 BR-004: A new password has at least 12 characters.
-        if (password.length() < MIN_PASSWORD_LENGTH) {
-            throw new NewPasswordRefusedException(Reason.TOO_SHORT);
-        }
-        // UC-048 BR-004: A new password differs from the current password.
-        if (currentHash != null && passwordEncoder.matches(password, currentHash)) {
-            throw new NewPasswordRefusedException(Reason.SAME_AS_CURRENT);
-        }
+        // UC-048 BR-004: the Password Rule
+        passwordRule.check(password, currentHash);
         return passwordEncoder.encode(password);
     }
 

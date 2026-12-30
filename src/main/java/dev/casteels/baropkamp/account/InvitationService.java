@@ -40,6 +40,7 @@ public class InvitationService {
     private final Passkeys passkeys;
     private final PasskeyUserRepository passkeyUserRepository;
     private final PasswordEncoder passwordEncoder;
+    private final PasswordRule passwordRule;
     private final TransactionTemplate transactionTemplate;
     private final Clock clock;
 
@@ -48,7 +49,8 @@ public class InvitationService {
             NotificationRepository notificationRepository, PendingAssignmentClaim pendingAssignmentClaim, ActivitySelection activitySelection,
             KnownDevices knownDevices, SecurityAuditLogRepository securityAuditLogRepository,
             SecondFactorSecrets secondFactorSecrets, Passkeys passkeys, PasskeyUserRepository passkeyUserRepository,
-            PasswordEncoder passwordEncoder, TransactionTemplate transactionTemplate, Clock clock) {
+            PasswordEncoder passwordEncoder, PasswordRule passwordRule, TransactionTemplate transactionTemplate,
+            Clock clock) {
         this.invitationRepository = invitationRepository;
         this.userAccountRepository = userAccountRepository;
         this.signInMethodRepository = signInMethodRepository;
@@ -62,6 +64,7 @@ public class InvitationService {
         this.passkeys = passkeys;
         this.passkeyUserRepository = passkeyUserRepository;
         this.passwordEncoder = passwordEncoder;
+        this.passwordRule = passwordRule;
         this.transactionTemplate = transactionTemplate;
         this.clock = clock;
     }
@@ -90,6 +93,17 @@ public class InvitationService {
         }
         // UC-010 BR-002: A User Account granted the Platform Host role while invited needs a Second Factor.
         return new OpenedInvitation.Valid(found.name(), found.email(), found.platformHost());
+    }
+
+    /**
+     * UC-010 A2 step 1: checks the chosen password against the password rule of UC-048 BR-004, for a User Account
+     * without a current password.
+     * @throws NewPasswordRefusedException when the password is too short or known from a data leak
+     */
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    public void checkPassword(String password) {
+        // UC-048 BR-004: at least 12 characters and not known from a data leak; no current password
+        passwordRule.check(password, null);
     }
 
     /**
