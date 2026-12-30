@@ -1137,9 +1137,12 @@ A Participant is linked to at most one Family Wallet, but whether one Family may
 **Element:** Entity: FAMILY  
 **Raised by:** /entity-model, 2026-12-28  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Answered  
 
 Whether a Family left with one Participant after a removal or unlinking stays a Family is not specified.
+
+**Answer:** No, it dissolves: when a Family is left with one Participant, the Family and its Family Wallet end, and the balance and history of the Family Wallet move to that Participant's Individual Wallet. UC-024 BR-001, UC-023 and the entity model change accordingly.  
+**Answered by:** Maarten Casteels, 2026-12-30
 
 ## OQ-089: What happens to the catalogue, roles and Pending Assignments at Anonymisation?
 
