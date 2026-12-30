@@ -28,7 +28,7 @@ rectangle "Bar op Kamp" {
     usecase "UC-001\nSubmit Activity Registration Request" as UC001 #Khaki
     usecase "UC-002\nDecide Activity Registration Request" as UC002 #Khaki
     usecase "UC-003\nCreate Activity" as UC003 #Khaki
-    usecase "UC-004\nAppoint Primary Supervisor" as UC004 #Thistle
+    usecase "UC-004\nAppoint Primary Supervisor" as UC004 #Khaki
     usecase "UC-005\nConfigure Activity Settings" as UC005 #PaleTurquoise
     usecase "UC-006\nAdvance Activity Status" as UC006 #PaleTurquoise
     usecase "UC-007\nManage Activity Termination" as UC007
