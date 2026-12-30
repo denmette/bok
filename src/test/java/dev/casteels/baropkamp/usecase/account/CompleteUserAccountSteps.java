@@ -33,21 +33,22 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 public class CompleteUserAccountSteps {
 
     // the tokens the Invitation links of the test data carry (R__uc010_complete_user_account.sql)
-    private static final Map<String, String> TOKENS = Map.of(
-            "ivo.uitgenodigd@example.test", "uc010-ivo",
-            "iris.uitgenodigd@example.test", "uc010-iris",
-            "evi.verlopen@example.test", "uc010-evi",
-            "uma.gebruikt@example.test", "uc010-uma",
-            "dirk.uitgeschakeld@example.test", "uc010-dirk",
-            "paula.primair@example.test", "uc010-paula",
-            "nora.nogmaals@example.test", "uc010-nora",
-            "wout.uitgenodigd@example.test", "uc010-wout",
-            "fien.uitgenodigd@example.test", "uc010-fien",
-            "greet.uitgenodigd@example.test", "uc010-greet");
+    private static final Map<String, String> TOKENS = Map.ofEntries(
+            Map.entry("ivo.uitgenodigd@example.test", "uc010-ivo"),
+            Map.entry("iris.uitgenodigd@example.test", "uc010-iris"),
+            Map.entry("evi.verlopen@example.test", "uc010-evi"),
+            Map.entry("uma.gebruikt@example.test", "uc010-uma"),
+            Map.entry("dirk.uitgeschakeld@example.test", "uc010-dirk"),
+            Map.entry("paula.primair@example.test", "uc010-paula"),
+            Map.entry("nora.nogmaals@example.test", "uc010-nora"),
+            Map.entry("wout.uitgenodigd@example.test", "uc010-wout"),
+            Map.entry("fien.uitgenodigd@example.test", "uc010-fien"),
+            Map.entry("greet.uitgenodigd@example.test", "uc010-greet"),
+            Map.entry("helga.host@example.test", "uc010-helga"));
     private static final Pattern ARGON2ID =
             Pattern.compile("\\$argon2id\\$v=19\\$m=(\\d+),t=(\\d+),p=(\\d+)\\$[^$]+\\$[^$]+");
     private static final List<Long> INVITED = List.of(900150L, 900151L, 900152L, 900153L, 900157L, 900159L, 900160L, 900161L,
-            900163L);
+            900163L, 900164L);
 
     private final SignInSteps signIn;
     private final JdbcClient jdbcClient;
@@ -76,6 +77,8 @@ public class CompleteUserAccountSteps {
         jdbcClient.sql("delete from sign_in_method where user_account_id in (:ids)").param("ids", INVITED).update();
         jdbcClient.sql("delete from known_device where user_account_id in (:ids)").param("ids", INVITED).update();
         jdbcClient.sql("delete from activity_role where user_account_id in (:ids)").param("ids", INVITED).update();
+        // UC-049 BR-004: the copies of the open Platform-Level Notifications a new Platform Host received
+        jdbcClient.sql("delete from notification where recipient_id in (:ids)").param("ids", INVITED).update();
         jdbcClient.sql("delete from invitation where user_account_id in (:ids) and id < 900000")
                 .param("ids", INVITED).update();
         jdbcClient.sql("""
@@ -85,7 +88,7 @@ public class CompleteUserAccountSteps {
         jdbcClient.sql("""
                 update invitation set handover_at = now() - interval '1 day', expires_at = now() + interval '13 days',
                     used_at = null, invalidated_at = null
-                where id in (900150, 900151, 900154, 900156, 900157, 900159, 900160, 900161, 900163)""").update();
+                where id in (900150, 900151, 900154, 900156, 900157, 900159, 900160, 900161, 900163, 900164)""").update();
         jdbcClient.sql("""
                 update invitation set handover_at = now() - interval '15 days', expires_at = now() - interval '1 day'
                 where id = 900152""").update();
@@ -304,6 +307,13 @@ public class CompleteUserAccountSteps {
         BrowserlessUIContext window = signIn.window();
         assertThat(secretShown()).matches("[A-Z2-7]{32}");
         assertThat(window.find(Button.class, view()).withText(choice).exists()).isTrue();
+    }
+
+    @Then("the setup of a Second Factor is offered, without the choice {string}")
+    public void setUpOfferedWithout(String choice) {
+        BrowserlessUIContext window = signIn.window();
+        assertThat(secretShown()).matches("[A-Z2-7]{32}");
+        assertThat(window.find(Button.class, view()).withText(choice).exists()).isFalse();
     }
 
     @Then("the verification code in the setup is marked with the message {string}")

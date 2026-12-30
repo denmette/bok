@@ -236,3 +236,27 @@ Feature: UC-010 Complete User Account
     When the Staff User opens an Invitation link that matches no Invitation
     Then the Invitation is refused with the message "Deze uitnodiging is niet meer geldig. Vraag wie je uitnodigde om je een nieuwe uitnodiging te sturen."
     And no name or email address is shown
+
+  @A2 @BR-002
+  Scenario: A User Account granted the Platform Host role while invited is not offered "Later" for a password
+    Given "helga.host@example.test" has a valid Invitation
+    When the Staff User opens the link of the Invitation of "helga.host@example.test"
+    And the Staff User chooses the password "Kampvuur-2027!"
+    Then the setup of a Second Factor is offered, without the choice "Later"
+    And "helga.host@example.test" has no sign-in method
+    And the User Account of "helga.host@example.test" is still in status "Invited"
+
+  @A2 @BR-002 @NFR-013 @NFR-021
+  Scenario: The Platform Host role granted while invited takes effect on completion, with the open Platform-Level Notifications
+    Given "helga.host@example.test" has a valid Invitation
+    And an open Platform-Level Notification and a handled one exist
+    When the Staff User opens the link of the Invitation of "helga.host@example.test"
+    And the Staff User chooses the password "Kampvuur-2027!"
+    And the Staff User sets up the Second Factor with the verification code of the secret shown
+    Then the Staff User is signed in and sees the message "Er is je nog geen activiteit toegewezen."
+    And the platform functions are offered
+    And the User Account of "helga.host@example.test" is active, with the moment its Invitation was completed
+    And the Second Factor of "helga.host@example.test" is stored encrypted, never as it was shown
+    And the Security Audit Log records the Role Change of "helga.host@example.test" to Platform Host
+    And "helga.host@example.test" has a copy of every open Platform-Level Notification
+    And "helga.host@example.test" has no copy of a handled Platform-Level Notification

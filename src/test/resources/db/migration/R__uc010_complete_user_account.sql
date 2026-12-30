@@ -128,3 +128,15 @@ INSERT INTO notification (id, recipient_id, activity_id, notification_type, mess
 VALUES (900561, 900001, 900211, 'No Primary Supervisor', 'Najaarskamp 2027 heeft geen hoofdverantwoordelijke.', TRUE,
         TRUE, 900561, TIMESTAMP WITH TIME ZONE '2026-03-05 10:00:00+01', FALSE)
 ON CONFLICT DO NOTHING;
+
+-- UC-010 step 6, A2, BR-002: Helga Host was granted the Platform Host role while invited (UC-049 A1).
+INSERT INTO user_account (id, public_id, email, name, status, platform_host, completed_at, disabled_reason, disabled_at,
+                          created_at)
+VALUES (900164, '00000000-0000-4000-8000-000000900164', 'helga.host@example.test', 'Helga Host', 'Invited', TRUE, NULL,
+        NULL, NULL, TIMESTAMP WITH TIME ZONE '2026-12-01 10:00:00+01')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO invitation (id, user_account_id, token_hash, handover_at, expires_at, used_at, invalidated_at)
+VALUES (900164, 900164, encode(sha256(convert_to('uc010-helga', 'UTF8')), 'hex'), now() - INTERVAL '1 day',
+        now() + INTERVAL '13 days', NULL, NULL)
+ON CONFLICT DO NOTHING;
