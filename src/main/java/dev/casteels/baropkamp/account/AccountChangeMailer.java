@@ -43,18 +43,24 @@ class AccountChangeMailer {
      * UC-048 BR-003: names what changed, when, from which device, and what to do when it was not the Staff User
      * (NFR-009). When the Email Service does not accept it, the change stays, as in UC-011 A10.
      * @param detail the new email address for {@link Change#EMAIL_CHANGED}, otherwise null
+     * @param deviceDescription the device that requested the change, as {@link #deviceDescription} names it
      */
     void sendChangeNotification(String name, String email, Change change, String detail, OffsetDateTime changedAt,
-            String userAgent) {
+            String deviceDescription) {
         String what = translations.getTranslation("account-change." + change.name(), Platform.LOCALE, detail);
         try {
             emailSender.send(email, translations.getTranslation("account-change-email.subject", Platform.LOCALE),
                     translations.getTranslation("account-change-email.text", Platform.LOCALE, name, what,
-                            moment(changedAt), signInMailer.deviceDescription(userAgent)));
+                            moment(changedAt), deviceDescription));
         }
         catch (MailException ex) {
             LOG.warn("Change notification {} was not sent", change, ex);
         }
+    }
+
+    /** UC-048 BR-003: the device that requested a change, described as in UC-011 BR-007. */
+    String deviceDescription(String userAgent) {
+        return signInMailer.deviceDescription(userAgent);
     }
 
     /**

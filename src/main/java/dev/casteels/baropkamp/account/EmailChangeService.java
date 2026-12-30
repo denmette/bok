@@ -56,7 +56,8 @@ public class EmailChangeService {
 
     /**
      * UC-048 A10 steps 1–3: sends the confirmation link to the new address and keeps it once the Email Service
-     * accepted it; nothing changes yet.
+     * accepted it, with the device it was requested from (BR-003); nothing changes yet.
+     * @param userAgent what the browser reports about itself, for the change notification (BR-003)
      * @return false for A16, when the Email Service does not accept the email; nothing is kept then
      * @throws EmailAddressAlreadyUsedException A10 step 2, when another User Account uses the address
      * @throws RecentConfirmationRequiredException A11
@@ -64,7 +65,7 @@ public class EmailChangeService {
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public boolean requestChange(SignedInStaffUser staffUser, RecentConfirmation confirmation,
             // UC-009 A2: A missing, invalid or too long email address is refused.
-            @NotBlank @Email @Size(max = 254) String newEmail) {
+            @NotBlank @Email @Size(max = 254) String newEmail, String userAgent) {
         long id = staffUser.userAccountId();
         OffsetDateTime now = OffsetDateTime.now(clock);
         RecentConfirmation.require(staffUser, confirmation, now);
@@ -87,24 +88,26 @@ public class EmailChangeService {
             LOG.warn("Email change confirmation for User Account {} was not sent", id, ex);
             return false;
         }
+        // UC-048 BR-003: the notification names the device the change was requested from, not the one opening
+        String device = mailer.deviceDescription(userAgent);
         // UC-048 BR-005: kept only once the Email Service accepted its email, in place of an earlier one
         transactionTemplate.executeWithoutResult(status ->
-                emailChangeRequestRepository.replace(id, email, token.hash(), requestedAt, expiresAt));
+                emailChangeRequestRepository.replace(id, email, token.hash(), requestedAt, expiresAt, device));
         return true;
     }
 
     /**
      * UC-048 A10 step 4: checks the link, changes the email address, records Email Changed and sends the change
      * notification to the previous address; A12 when the link is not valid.
-     * @param userAgent what the browser reports about itself, for the change notification (BR-003)
      */
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
-    public EmailChangeOutcome confirm(SignedInStaffUser staffUser, String token, String userAgent) {
+    public EmailChangeOutcome confirm(SignedInStaffUser staffUser, String token) {
         OffsetDateTime now = OffsetDateTime.now(clock);
         String previousEmail = userAccountRepository.findById(staffUser.userAccountId()).orElseThrow().email();
+        String[] requestedFrom = new String[1];
         EmailChangeOutcome outcome;
         try {
-            outcome = transactionTemplate.execute(status -> change(staffUser, token, now));
+            outcome = transactionTemplate.execute(status -> change(staffUser, token, now, requestedFrom));
         }
         catch (DuplicateKeyException ex) {
             // a concurrent change took the address after the check of UC-009 BR-001
@@ -114,16 +117,17 @@ public class EmailChangeService {
             throw ex;
         }
         if (outcome instanceof EmailChangeOutcome.Changed changed) {
-            // UC-048 BR-003: For an email change, the notification goes to the previous address.
+            // UC-048 BR-003: to the previous address, naming the device that requested the change in A10
             mailer.sendChangeNotification(changed.staffUser().name(), previousEmail, Change.EMAIL_CHANGED,
-                    changed.staffUser().email(), now, userAgent);
+                    changed.staffUser().email(), now, requestedFrom[0]);
         }
         // UC-048 A12: a refused link records no event and sends no change notification
         return outcome;
     }
 
     // UC-048 BR-005: single-use, before its expiry, the latest request, of the same User Account, the address free
-    private EmailChangeOutcome change(SignedInStaffUser staffUser, String token, OffsetDateTime now) {
+    private EmailChangeOutcome change(SignedInStaffUser staffUser, String token, OffsetDateTime now,
+            String[] requestedFrom) {
         long id = staffUser.userAccountId();
         Optional<EmailChangeRequest> found = emailChangeRequestRepository.lockByTokenHash(InvitationToken.hash(token));
         if (found.isEmpty()) {
@@ -145,6 +149,7 @@ public class EmailChangeService {
         if (otherUserAccount(request.newEmail(), id).isPresent()) {
             return new EmailChangeOutcome.Refused(Reason.ADDRESS_TAKEN);
         }
+        requestedFrom[0] = request.deviceDescription();
         userAccountRepository.updateEmail(id, request.newEmail());
         emailChangeRequestRepository.markUsed(request.id(), now);
         securityAuditLogRepository.insert(SecurityAuditLogEntry.of(SecurityAuditEventType.EMAIL_CHANGED, id, id,

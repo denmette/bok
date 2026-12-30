@@ -22,7 +22,7 @@ class EmailChangeRequestRepository {
 
     /** Records the request whose email the Email Service accepted, in place of the earlier open one. */
     void replace(long userAccountId, String newEmail, String tokenHash, OffsetDateTime requestedAt,
-            OffsetDateTime expiresAt) {
+            OffsetDateTime expiresAt, String deviceDescription) {
         // UC-048 BR-005: A new email change makes the link of the earlier one invalid.
         ctx.deleteFrom(EMAIL_CHANGE_REQUEST)
                 .where(EMAIL_CHANGE_REQUEST.USER_ACCOUNT_ID.eq(userAccountId))
@@ -34,13 +34,15 @@ class EmailChangeRequestRepository {
                 .set(EMAIL_CHANGE_REQUEST.TOKEN_HASH, tokenHash)
                 .set(EMAIL_CHANGE_REQUEST.REQUESTED_AT, requestedAt)
                 .set(EMAIL_CHANGE_REQUEST.EXPIRES_AT, expiresAt)
+                .set(EMAIL_CHANGE_REQUEST.DEVICE_DESCRIPTION, deviceDescription)
                 .execute();
     }
 
     /** The request whose link carries the token with this hash, locked until the transaction ends. */
     Optional<EmailChangeRequest> lockByTokenHash(String tokenHash) {
         return ctx.select(EMAIL_CHANGE_REQUEST.ID, EMAIL_CHANGE_REQUEST.USER_ACCOUNT_ID,
-                        EMAIL_CHANGE_REQUEST.NEW_EMAIL, EMAIL_CHANGE_REQUEST.EXPIRES_AT, EMAIL_CHANGE_REQUEST.USED_AT)
+                        EMAIL_CHANGE_REQUEST.NEW_EMAIL, EMAIL_CHANGE_REQUEST.EXPIRES_AT, EMAIL_CHANGE_REQUEST.USED_AT,
+                        EMAIL_CHANGE_REQUEST.DEVICE_DESCRIPTION)
                 .from(EMAIL_CHANGE_REQUEST)
                 .where(EMAIL_CHANGE_REQUEST.TOKEN_HASH.eq(tokenHash))
                 .forUpdate()

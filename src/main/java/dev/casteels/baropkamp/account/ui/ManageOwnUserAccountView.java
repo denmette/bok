@@ -31,6 +31,7 @@ import dev.casteels.baropkamp.account.OwnUserAccount;
 import dev.casteels.baropkamp.account.OwnUserAccountService;
 import dev.casteels.baropkamp.account.PasskeyNotConfirmedException;
 import dev.casteels.baropkamp.account.PasskeyRegistration;
+import dev.casteels.baropkamp.account.PasswordSignInBlockedException;
 import dev.casteels.baropkamp.account.RecentConfirmation;
 import dev.casteels.baropkamp.account.SecondFactor;
 import dev.casteels.baropkamp.account.SecondFactorRequiredException;
@@ -192,7 +193,7 @@ public class ManageOwnUserAccountView extends VerticalLayout implements HasDynam
         withRecentConfirmation(false, confirmation -> {
             boolean sent;
             try {
-                sent = emailChangeService.requestChange(staffUser, confirmation, value);
+                sent = emailChangeService.requestChange(staffUser, confirmation, value, device.userAgent());
             }
             catch (EmailAddressAlreadyUsedException ex) {
                 // UC-048 A10 step 2: an address another User Account uses changes nothing
@@ -227,6 +228,11 @@ public class ManageOwnUserAccountView extends VerticalLayout implements HasDynam
             }
             catch (WrongVerificationCodeException ex) {
                 mark(code, "second-factor.wrong-code");
+                return;
+            }
+            catch (PasswordSignInBlockedException ex) {
+                // UC-048 A1: during a block nothing is checked, with the message of UC-011 A7
+                mark(current, "sign-in.blocked");
                 return;
             }
             catch (NewPasswordRefusedException ex) {

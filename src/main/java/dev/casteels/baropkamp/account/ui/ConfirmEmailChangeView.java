@@ -27,12 +27,10 @@ public class ConfirmEmailChangeView extends VerticalLayout implements HasUrlPara
     public static final String ROUTE = "account/email";
 
     private final EmailChangeService emailChangeService;
-    private final BrowserDevice device;
     private final Paragraph result = new Paragraph();
 
-    public ConfirmEmailChangeView(EmailChangeService emailChangeService, BrowserDevice device) {
+    public ConfirmEmailChangeView(EmailChangeService emailChangeService) {
         this.emailChangeService = emailChangeService;
-        this.device = device;
         result.setId("email-change-result");
         setPadding(false);
         setSpacing(false);
@@ -45,7 +43,7 @@ public class ConfirmEmailChangeView extends VerticalLayout implements HasUrlPara
 
     @Override
     public void setParameter(BeforeEvent event, String token) {
-        switch (emailChangeService.confirm(StaffUserSession.staffUser().orElseThrow(), token, device.userAgent())) {
+        switch (emailChangeService.confirm(StaffUserSession.staffUser().orElseThrow(), token)) {
             case EmailChangeOutcome.Changed changed -> {
                 StaffUserSession.changed(changed.staffUser());
                 result.setText(getTranslation("email-change.changed", changed.staffUser().email()));

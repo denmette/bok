@@ -13,6 +13,7 @@ import dev.casteels.baropkamp.account.OwnUserAccount;
 import dev.casteels.baropkamp.account.OwnUserAccountService;
 import dev.casteels.baropkamp.account.PasskeyChallenge;
 import dev.casteels.baropkamp.account.PasskeyNotConfirmedException;
+import dev.casteels.baropkamp.account.PasswordSignInBlockedException;
 import dev.casteels.baropkamp.account.RecentConfirmation;
 import dev.casteels.baropkamp.account.SignedInStaffUser;
 import dev.casteels.baropkamp.account.WrongPasswordException;
@@ -80,6 +81,13 @@ class ConfirmSignInDialog extends Dialog {
             password.setInvalid(false);
             code.setInvalid(true);
             code.setErrorMessage(getTranslation("second-factor.wrong-code"));
+            return;
+        }
+        catch (PasswordSignInBlockedException ex) {
+            // UC-048 A11: during a block nothing is checked, with the message of UC-011 A7
+            code.setInvalid(false);
+            password.setInvalid(true);
+            password.setErrorMessage(getTranslation("sign-in.blocked"));
             return;
         }
         close();

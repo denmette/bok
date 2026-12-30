@@ -1,5 +1,6 @@
 package dev.casteels.baropkamp.account;
 
+import dev.casteels.baropkamp.BusinessRuleException;
 import dev.casteels.baropkamp.account.AccountChangeMailer.Change;
 import dev.casteels.baropkamp.account.NewPasswordRefusedException.Reason;
 import dev.casteels.baropkamp.audit.SecurityAuditEventType;
@@ -9,6 +10,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.time.Clock;
 import java.time.OffsetDateTime;
+import java.util.Locale;
+import java.util.Optional;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -36,6 +39,7 @@ public class OwnUserAccountService {
     private final Passkeys passkeys;
     private final SecondFactorService secondFactorService;
     private final SecondFactorSecrets secondFactorSecrets;
+    private final PasswordSignInGuard guard;
     private final SecurityAuditLogRepository securityAuditLogRepository;
     private final AccountChangeMailer mailer;
     private final PasswordEncoder passwordEncoder;
@@ -45,7 +49,8 @@ public class OwnUserAccountService {
     public OwnUserAccountService(UserAccountRepository userAccountRepository,
             SignInMethodRepository signInMethodRepository, PasskeyCredentialRepository passkeyCredentialRepository,
             PasskeyUserRepository passkeyUserRepository, Passkeys passkeys, SecondFactorService secondFactorService,
-            SecondFactorSecrets secondFactorSecrets, SecurityAuditLogRepository securityAuditLogRepository,
+            SecondFactorSecrets secondFactorSecrets, PasswordSignInGuard guard,
+            SecurityAuditLogRepository securityAuditLogRepository,
             AccountChangeMailer mailer, PasswordEncoder passwordEncoder, TransactionTemplate transactionTemplate,
             Clock clock) {
         this.userAccountRepository = userAccountRepository;
@@ -55,6 +60,7 @@ public class OwnUserAccountService {
         this.passkeys = passkeys;
         this.secondFactorService = secondFactorService;
         this.secondFactorSecrets = secondFactorSecrets;
+        this.guard = guard;
         this.securityAuditLogRepository = securityAuditLogRepository;
         this.mailer = mailer;
         this.passwordEncoder = passwordEncoder;
@@ -81,7 +87,9 @@ public class OwnUserAccountService {
      * UC-048 BR-002: the confirmation with the password and, when it has one, the code of its Second Factor.
      * @throws WrongPasswordException A11 when the password is wrong
      * @throws WrongVerificationCodeException A11 when the code is wrong
+     * @throws PasswordSignInBlockedException A11 during a block of password sign-in (UC-011 A7)
      */
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public RecentConfirmation confirmWithPassword(SignedInStaffUser staffUser, String password, String code) {
         OffsetDateTime now = OffsetDateTime.now(clock);
         checkPasswordAndCode(staffUser.userAccountId(), password, code, now);
@@ -114,6 +122,7 @@ public class OwnUserAccountService {
     /**
      * UC-048 steps 3–5: changes the password after the current password and code; A1 when one is wrong, A2 when
      * the new password is refused.
+     * @throws PasswordSignInBlockedException A1 during a block of password sign-in (UC-011 A7)
      * @param userAgent what the browser reports about itself, for the change notification (BR-003)
      */
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
@@ -283,19 +292,43 @@ public class OwnUserAccountService {
         return staffUser.renamed(stripped, staffUser.email());
     }
 
+    /** What checking the current password and code gave: the method, or the refusal and the failure counted. */
+    private record Check(PasswordSignInMethod method, BusinessRuleException refusal,
+            PasswordSignInGuard.Failure failure) {
+    }
+
     // UC-048 step 4: the current password, and the code when a Second Factor is set up (UC-046 BR-001)
     private PasswordSignInMethod checkPasswordAndCode(long userAccountId, String password, String code,
             OffsetDateTime now) {
-        PasswordSignInMethod method = signInMethodRepository.findEnabledPassword(userAccountId)
-                .orElseThrow(WrongPasswordException::new);
-        if (!passwordEncoder.matches(password == null ? "" : password, method.passwordHash())) {
-            throw new WrongPasswordException();
+        Optional<UserAccountSummary> account = userAccountRepository.findById(userAccountId);
+        // UC-011 BR-002: counted per email address, ignoring upper and lower case
+        String address = account.orElseThrow().email().toLowerCase(Locale.ROOT);
+        // committed before the refusal is thrown, so that the failure counts
+        Check check = transactionTemplate.execute(status -> {
+            // UC-048 A1: During a block nothing is checked; the message of UC-011 A7 is shown.
+            if (guard.blocked(account, address, now)) {
+                return new Check(null, new PasswordSignInBlockedException(), null);
+            }
+            Optional<PasswordSignInMethod> method = signInMethodRepository.findEnabledPassword(userAccountId);
+            BusinessRuleException wrong = method.isEmpty()
+                    || !passwordEncoder.matches(password == null ? "" : password, method.get().passwordHash())
+                    ? new WrongPasswordException()
+                    : method.get().hasSecondFactor() && !SecondFactor.matches(
+                            secondFactorSecrets.decrypt(method.get().encryptedSecondFactor()), code, now.toInstant())
+                    ? new WrongVerificationCodeException() : null;
+            if (wrong == null) {
+                return new Check(method.get(), null, null);
+            }
+            // UC-048 A1: A wrong password or code counts toward the block of UC-011 BR-002.
+            return new Check(null, wrong, guard.fail(account, address, now));
+        });
+        if (check.failure() != null) {
+            guard.report(check.failure(), now);
         }
-        if (method.hasSecondFactor() && !SecondFactor.matches(
-                secondFactorSecrets.decrypt(method.encryptedSecondFactor()), code, now.toInstant())) {
-            throw new WrongVerificationCodeException();
+        if (check.refusal() != null) {
+            throw check.refusal();
         }
-        return method;
+        return check.method();
     }
 
     // UC-048 A2, A14 step 3: both entries the same and the password rule; NFR-012: only the Argon2id hash is kept
@@ -323,6 +356,7 @@ public class OwnUserAccountService {
     // UC-048 BR-003: Every change of a sign-in method sends the change notification to the User Account.
     private void notify(SignedInStaffUser staffUser, Change change, OffsetDateTime now, String userAgent) {
         UserAccountSummary account = userAccountRepository.findById(staffUser.userAccountId()).orElseThrow();
-        mailer.sendChangeNotification(account.name(), account.email(), change, null, now, userAgent);
+        mailer.sendChangeNotification(account.name(), account.email(), change, null, now,
+                mailer.deviceDescription(userAgent));
     }
 }
