@@ -4,7 +4,7 @@
 # The test password of every test User Account is in src/test/resources/db/migration/R__uc011_sign_in.sql;
 # the steps compute the code of the Second Factor from the secret stored there (encrypted, C-024). The Passkeys of
 # the test data are held by the test device of TestBrowser, which answers the WebAuthn ceremony as a browser does.
-# Sign-in through an Identity Provider (the main success scenario, and its triggers of A4 and A8) is not built yet.
+# Sign-in through an Identity Provider is UC-050 (OQ-220).
 @UC-011
 Feature: UC-011 Sign In
   As a Staff User, I get access to the operational application with my own User Account.
