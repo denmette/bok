@@ -4,6 +4,7 @@ import dev.casteels.baropkamp.activity.PendingAssignmentClaim;
 import dev.casteels.baropkamp.audit.SecurityAuditEventType;
 import dev.casteels.baropkamp.audit.SecurityAuditLogEntry;
 import dev.casteels.baropkamp.audit.SecurityAuditLogRepository;
+import dev.casteels.baropkamp.notification.NotificationRepository;
 import jakarta.validation.Valid;
 import java.time.Clock;
 import java.time.OffsetDateTime;
@@ -30,6 +31,7 @@ public class InvitationService {
     private final UserAccountRepository userAccountRepository;
     private final SignInMethodRepository signInMethodRepository;
     private final PasswordSignInGuardRepository guardRepository;
+    private final NotificationRepository notificationRepository;
     private final PendingAssignmentClaim pendingAssignmentClaim;
     private final ActivitySelection activitySelection;
     private final KnownDevices knownDevices;
@@ -43,7 +45,7 @@ public class InvitationService {
 
     public InvitationService(InvitationRepository invitationRepository, UserAccountRepository userAccountRepository,
             SignInMethodRepository signInMethodRepository, PasswordSignInGuardRepository guardRepository,
-            PendingAssignmentClaim pendingAssignmentClaim, ActivitySelection activitySelection,
+            NotificationRepository notificationRepository, PendingAssignmentClaim pendingAssignmentClaim, ActivitySelection activitySelection,
             KnownDevices knownDevices, SecurityAuditLogRepository securityAuditLogRepository,
             SecondFactorSecrets secondFactorSecrets, Passkeys passkeys, PasskeyUserRepository passkeyUserRepository,
             PasswordEncoder passwordEncoder, TransactionTemplate transactionTemplate, Clock clock) {
@@ -51,6 +53,7 @@ public class InvitationService {
         this.userAccountRepository = userAccountRepository;
         this.signInMethodRepository = signInMethodRepository;
         this.guardRepository = guardRepository;
+        this.notificationRepository = notificationRepository;
         this.pendingAssignmentClaim = pendingAssignmentClaim;
         this.activitySelection = activitySelection;
         this.knownDevices = knownDevices;
@@ -85,13 +88,15 @@ public class InvitationService {
         if (!found.isValid(now)) {
             return new OpenedInvitation.NoLongerValid();
         }
-        return new OpenedInvitation.Valid(found.name(), found.email());
+        // UC-010 BR-002: A User Account granted the Platform Host role while invited needs a Second Factor.
+        return new OpenedInvitation.Valid(found.name(), found.email(), found.platformHost());
     }
 
     /**
      * UC-010 A2 step 4 and steps 5–7: checks the Invitation again and only then stores the password and the
      * Second Factor, activates the User Account and its Pending Assignments, and signs the Staff User in.
      * @throws InvitationRefusedException A3 (or A5) when the check again fails; nothing is stored then
+     * @throws SecondFactorRequiredException BR-002 when a Platform Host chose no Second Factor; nothing is stored
      */
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public SignInOutcome.SignedIn completeWithPassword(@Valid CompleteWithPassword command) {
@@ -110,6 +115,10 @@ public class InvitationService {
                 throw new InvitationRefusedException(check(invitation, now));
             }
             long id = invitation.get().userAccountId();
+            // UC-010 BR-002: A password of a Platform Host is completed only with a Second Factor.
+            if (invitation.get().platformHost() && encryptedSecondFactor == null) {
+                throw new SecondFactorRequiredException();
+            }
             signInMethodRepository.insertPassword(id, passwordHash, encryptedSecondFactor, now);
             if (encryptedSecondFactor != null) {
                 // UC-010 step 5: Second Factor Set Up is recorded as UC-046 step 5 does (NFR-021)
@@ -174,6 +183,13 @@ public class InvitationService {
         invitationRepository.markUsed(invitation.id(), now);
         // UC-010 BR-003: Completing turns every Pending Assignment of the email address into an active role.
         pendingAssignmentClaim.claim(id, invitation.email(), now);
+        if (invitation.platformHost()) {
+            // UC-049 BR-001: The role granted while invited takes effect on completion (step 6).
+            securityAuditLogRepository.insert(SecurityAuditLogEntry.of(SecurityAuditEventType.ROLE_CHANGE, id, id,
+                    null, PlatformHostRoleService.PLATFORM_HOST_ROLE, now));
+            // UC-049 BR-004: The new Platform Host receives a copy of every open Platform-Level Notification.
+            notificationRepository.copyOpenPlatformLevel(id);
+        }
         // UC-010 step 7: the completion is a successful sign-in, as UC-011 step 6
         securityAuditLogRepository.insert(SecurityAuditLogEntry.of(SecurityAuditEventType.SIGN_IN, id, id, null,
                 null, now));

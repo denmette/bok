@@ -26,6 +26,7 @@ import dev.casteels.baropkamp.account.OpenedInvitation;
 import dev.casteels.baropkamp.account.PasskeyNotConfirmedException;
 import dev.casteels.baropkamp.account.PasskeyRegistration;
 import dev.casteels.baropkamp.account.SecondFactor;
+import dev.casteels.baropkamp.account.SecondFactorRequiredException;
 import dev.casteels.baropkamp.account.SecondFactorService;
 import dev.casteels.baropkamp.account.SignInOutcome;
 import dev.casteels.baropkamp.account.WrongVerificationCodeException;
@@ -51,6 +52,7 @@ public class CompleteUserAccountView extends VerticalLayout implements HasUrlPar
     private final TextField code = new TextField();
     private String token;
     private String email;
+    private boolean secondFactorRequired;
     // UC-010 BR-004: the password and the secret are kept aside here until step 5
     private String chosenPassword;
     private String secret;
@@ -91,6 +93,7 @@ public class CompleteUserAccountView extends VerticalLayout implements HasUrlPar
             case OpenedInvitation.Valid valid -> {
                 result.setText("");
                 email = valid.email();
+                secondFactorRequired = valid.secondFactorRequired();
                 showSignInMethods(valid);
             }
             // UC-010 A3, A6: no name or email address, only the message
@@ -194,7 +197,8 @@ public class CompleteUserAccountView extends VerticalLayout implements HasUrlPar
         Div setup = new Div(qrCode, secretColumn);
         setup.addClassName("bok-setup");
         step.add(new H2(getTranslation("second-factor.set-up-title")), instruction, setup, code,
-                Bok.actions(enable, later));
+                // UC-010 BR-002: "Later" is not offered to a User Account granted the Platform Host role
+                secondFactorRequired ? Bok.actions(enable) : Bok.actions(enable, later));
     }
 
     private void enable() {
@@ -220,6 +224,11 @@ public class CompleteUserAccountView extends VerticalLayout implements HasUrlPar
         catch (InvitationRefusedException ex) {
             // UC-010 A3: the password and the secret kept aside are discarded
             show(ex.refusal());
+            return;
+        }
+        catch (SecondFactorRequiredException ex) {
+            // UC-010 BR-002: granted the Platform Host role meanwhile; the choice starts again without "Later"
+            show(invitationService.open(token));
             return;
         }
         chosenPassword = null;

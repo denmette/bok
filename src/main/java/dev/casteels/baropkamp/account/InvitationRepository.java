@@ -6,7 +6,7 @@ import static dev.casteels.baropkamp.db.Tables.USER_ACCOUNT;
 import java.time.OffsetDateTime;
 import java.util.Optional;
 import org.jooq.DSLContext;
-import org.jooq.Record8;
+import org.jooq.Record9;
 import org.jooq.SelectForUpdateStep;
 import org.springframework.stereotype.Repository;
 
@@ -65,18 +65,20 @@ public class InvitationRepository {
         ctx.update(INVITATION).set(INVITATION.USED_AT, usedAt).where(INVITATION.ID.eq(id)).execute();
     }
 
-    private SelectForUpdateStep<Record8<Long, Long, String, String, String, OffsetDateTime, OffsetDateTime,
-            OffsetDateTime>> byTokenHash(String tokenHash) {
+    private SelectForUpdateStep<Record9<Long, Long, String, String, String, OffsetDateTime, OffsetDateTime,
+            OffsetDateTime, Boolean>> byTokenHash(String tokenHash) {
         return ctx.select(INVITATION.ID, INVITATION.USER_ACCOUNT_ID, USER_ACCOUNT.NAME, USER_ACCOUNT.EMAIL,
-                        USER_ACCOUNT.STATUS, INVITATION.EXPIRES_AT, INVITATION.USED_AT, INVITATION.INVALIDATED_AT)
+                        USER_ACCOUNT.STATUS, INVITATION.EXPIRES_AT, INVITATION.USED_AT, INVITATION.INVALIDATED_AT,
+                        USER_ACCOUNT.PLATFORM_HOST)
                 .from(INVITATION)
                 .join(USER_ACCOUNT).on(USER_ACCOUNT.ID.eq(INVITATION.USER_ACCOUNT_ID))
                 .where(INVITATION.TOKEN_HASH.eq(tokenHash));
     }
 
-    private static InvitationOfAccount invitationOfAccount(Record8<Long, Long, String, String, String,
-            OffsetDateTime, OffsetDateTime, OffsetDateTime> record) {
+    private static InvitationOfAccount invitationOfAccount(Record9<Long, Long, String, String, String,
+            OffsetDateTime, OffsetDateTime, OffsetDateTime, Boolean> record) {
         return new InvitationOfAccount(record.value1(), record.value2(), record.value3(), record.value4(),
-                UserAccountStatus.of(record.value5()), record.value6(), record.value7(), record.value8());
+                UserAccountStatus.of(record.value5()), record.value6(), record.value7(), record.value8(),
+                record.value9());
     }
 }
