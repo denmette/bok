@@ -44,27 +44,32 @@ class ConfirmSignInDialog extends Dialog {
         this.staffUser = staffUser;
         this.change = change;
         setHeaderTitle(getTranslation("confirm-sign-in.title"));
+        // the choices sit together in the footer, the primary one last
+        getFooter().add(new Button(getTranslation("account.cancel"), click -> close()));
         VerticalLayout content = new VerticalLayout(new Paragraph(getTranslation("confirm-sign-in.instruction")));
         content.setPadding(false);
+        Button confirm = new Button(getTranslation("confirm-sign-in.submit"), click -> confirmWithPassword());
+        confirm.addThemeVariants(ButtonVariant.PRIMARY);
         if (account.hasPassword() && !passkeyOnly) {
             password.setLabel(getTranslation("sign-in.password"));
+            password.setWidthFull();
             content.add(password);
             if (account.hasSecondFactor()) {
                 code.setLabel(getTranslation("sign-in.verification-code"));
+                code.setWidthFull();
                 code.getElement().setAttribute("autocomplete", "one-time-code");
                 code.getElement().setAttribute("inputmode", "numeric");
                 content.add(code);
             }
-            Button confirm = new Button(getTranslation("confirm-sign-in.submit"), click -> confirmWithPassword());
-            confirm.addThemeVariants(ButtonVariant.PRIMARY);
-            content.add(confirm);
         }
         if (!account.passkeys().isEmpty()) {
-            content.add(new Button(getTranslation("confirm-sign-in.passkey"), click -> confirmWithPasskey()));
+            getFooter().add(new Button(getTranslation("confirm-sign-in.passkey"), click -> confirmWithPasskey()));
+        }
+        if (account.hasPassword() && !passkeyOnly) {
+            getFooter().add(confirm);
         }
         add(content);
-        // UC-048 A11: without the confirmation nothing changes
-        getFooter().add(new Button(getTranslation("account.cancel"), click -> close()));
+        // UC-048 A11: without the confirmation nothing changes, through Annuleren
     }
 
     private void confirmWithPassword() {
