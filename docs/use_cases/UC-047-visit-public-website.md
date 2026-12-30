@@ -7,7 +7,7 @@
 **Primary Actor:** Requester, Staff User  
 **Goal:** Learn what the platform does for the Supervisors and Members of an Activity and go on to request an Activity, to sign in or to read the Privacy Information.  
 **Trigger:** A person wants to know what the platform offers before requesting an Activity or signing in.  
-**Status:** Implemented  
+**Status:** Tested  
 
 **Requirements:** [FR-122, FR-123, FR-001, NFR-007, C-012](../requirements.md)
 
