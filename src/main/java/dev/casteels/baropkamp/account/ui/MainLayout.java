@@ -11,6 +11,8 @@ import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.router.AfterNavigationEvent;
 import com.vaadin.flow.router.AfterNavigationObserver;
+import com.vaadin.flow.router.BeforeEnterEvent;
+import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.RouterLink;
 import com.vaadin.flow.server.menu.MenuConfiguration;
 import com.vaadin.flow.server.menu.MenuEntry;
@@ -27,7 +29,7 @@ import java.util.Optional;
  * The frame of every screen after sign-in: the activity selector (UC-016) and "Afmelden" (UC-045).
  */
 @PermitAll
-public class MainLayout extends AppLayout implements AfterNavigationObserver {
+public class MainLayout extends AppLayout implements AfterNavigationObserver, BeforeEnterObserver {
 
     private final SelectedActivityService selectedActivityService;
     private final AuthenticationContext authenticationContext;
@@ -77,9 +79,20 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver {
     }
 
     @Override
+    public void beforeEnter(BeforeEnterEvent event) {
+        // UC-011 A13 step 2: until the Second Factor is set up, nothing but its setup is shown
+        if (StaffUserSession.secondFactorRequired()
+                && !SetUpSecondFactorView.class.equals(event.getNavigationTarget())) {
+            event.forwardTo(SetUpSecondFactorView.class);
+        }
+    }
+
+    @Override
     public void afterNavigation(AfterNavigationEvent event) {
+        // UC-011 A13 step 2: no Activity and no navigation while the Second Factor is not set up
+        boolean secondFactorRequired = StaffUserSession.secondFactorRequired();
         Optional<SignedInStaffUser> staffUser = StaffUserSession.staffUser();
-        List<ActivityOfStaffUser> activities = staffUser
+        List<ActivityOfStaffUser> activities = secondFactorRequired ? List.<ActivityOfStaffUser>of() : staffUser
                 .map(user -> selectedActivityService.activities(user.userAccountId()))
                 .orElse(List.of());
         updating = true;
@@ -94,7 +107,7 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver {
 
         navigation.removeAll();
         // each view declares its own menu entry (@Menu); only the views the Staff User may open are listed
-        for (MenuEntry entry : MenuConfiguration.getMenuEntries()) {
+        for (MenuEntry entry : secondFactorRequired ? List.<MenuEntry>of() : MenuConfiguration.getMenuEntries()) {
             navigation.add(item(getTranslation(entry.title()), entry.menuClass(), entry.icon()));
         }
         // design system Navigation: the current item is marked

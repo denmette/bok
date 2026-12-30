@@ -170,7 +170,13 @@ public class SignInView extends VerticalLayout implements HasDynamicTitle, Befor
     }
 
     private void signedIn(SignInOutcome.SignedIn signedIn) {
-        StaffUserSession.signIn(signedIn.staffUser());
+        if (signedIn.secondFactorRequired()) {
+            // UC-011 A13: nothing of the application before the Second Factor is set up
+            StaffUserSession.signInUntilSecondFactor(signedIn.staffUser());
+        }
+        else {
+            StaffUserSession.signIn(signedIn.staffUser());
+        }
         // UC-011 BR-006: The browser keeps its identifier for another year.
         device.storeDeviceIdentifier(signedIn.deviceIdentifier());
         signInMarker.markSignedIn();
@@ -181,8 +187,12 @@ public class SignInView extends VerticalLayout implements HasDynamicTitle, Befor
             // UC-011 A9 with several Activities to choose from, A6 without any
             StaffUserSession.askToChoose(signedIn.activitiesToChoose());
         }
+        // UC-011 A13: the setup of a Second Factor without "Later", before anything else
+        if (signedIn.secondFactorRequired()) {
+            UI.getCurrent().navigate(SetUpSecondFactorView.class);
+        }
         // UC-011 A12: the reminder comes before the dashboard, the message of A6 and the choice of A9
-        if (signedIn.secondFactorReminder()) {
+        else if (signedIn.secondFactorReminder()) {
             UI.getCurrent().navigate(SecondFactorReminderView.class);
         }
         else {

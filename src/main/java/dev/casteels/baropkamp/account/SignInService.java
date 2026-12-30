@@ -178,7 +178,8 @@ public class SignInService {
                     required.method().userAccountId(), required.method().email().toLowerCase(Locale.ROOT)));
             case Verified verified -> {
                 PasswordSignInMethod method = verified.method();
-                // UC-011 BR-009: A password sign-in without Second Factor is followed by the reminder (A12).
+                // UC-011 BR-009: A password sign-in without Second Factor is followed by the reminder (A12),
+                // or for a Platform Host by the setup without "Later" (A13).
                 yield signIn(new SignedInStaffUser(method.userAccountId(), method.name(), method.email(), false),
                         !method.hasSecondFactor(), deviceIdentifier, userAgent, now);
             }
@@ -252,7 +253,7 @@ public class SignInService {
     }
 
     // UC-011 step 6 for every sign-in method
-    private SignInOutcome signIn(SignedInStaffUser account, boolean secondFactorReminder, String browserIdentifier,
+    private SignInOutcome signIn(SignedInStaffUser account, boolean withoutSecondFactor, String browserIdentifier,
             String userAgent, OffsetDateTime now) {
         OffsetDateTime signedInAt = now.truncatedTo(ChronoUnit.SECONDS);
         String deviceIdentifier = knownDevices.identifier(browserIdentifier);
@@ -263,9 +264,10 @@ public class SignInService {
             userAccountRepository.setLastSignIn(id, signedInAt);
             // UC-011 BR-002: Every successful sign-in sets the count of its email address back to zero.
             guardRepository.removeFailures(account.email().toLowerCase(Locale.ROOT));
+            // UC-049 BR-002: The Platform Host role gives access from the next sign-in after the grant.
             SignedInStaffUser staffUser = new SignedInStaffUser(id, account.name(), account.email(),
                     userAccountRepository.isPlatformHost(id));
-            return activitySelection.signedIn(staffUser, deviceIdentifier, secondFactorReminder);
+            return activitySelection.signedIn(staffUser, deviceIdentifier, withoutSecondFactor);
         });
         knownDevices.recognise(signedIn.staffUser(), deviceIdentifier, userAgent, now);
         return signedIn;

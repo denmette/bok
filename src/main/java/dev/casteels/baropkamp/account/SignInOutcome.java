@@ -33,10 +33,21 @@ public sealed interface SignInOutcome {
      * @param selectedActivity the Selected Activity of BR-004; empty for A6 and A9
      * @param activitiesToChoose the Activities of A9; empty otherwise
      * @param deviceIdentifier the identifier to store in the browser for another year (BR-006)
-     * @param secondFactorReminder whether the reminder of A12 follows: a password sign-in without Second Factor
+     * @param withoutSecondFactor a password sign-in whose password sign-in method has no Second Factor
      */
     record SignedIn(SignedInStaffUser staffUser, Optional<ActivityOfStaffUser> selectedActivity,
-            List<ActivityOfStaffUser> activitiesToChoose, String deviceIdentifier, boolean secondFactorReminder)
+            List<ActivityOfStaffUser> activitiesToChoose, String deviceIdentifier, boolean withoutSecondFactor)
             implements SignInOutcome {
+
+        /** A12: the reminder follows, for a User Account without the Platform Host role. */
+        public boolean secondFactorReminder() {
+            return withoutSecondFactor && !staffUser.platformHost();
+        }
+
+        /** A13: a Platform Host must set up the Second Factor first, without "Later". */
+        // UC-011 BR-001: A Platform Host without a Second Factor must set one up before continuing.
+        public boolean secondFactorRequired() {
+            return withoutSecondFactor && staffUser.platformHost();
+        }
     }
 }

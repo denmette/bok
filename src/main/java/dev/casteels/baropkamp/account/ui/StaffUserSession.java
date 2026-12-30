@@ -22,6 +22,7 @@ public final class StaffUserSession {
     private static final String SELECTED_ACTIVITY = StaffUserSession.class.getName() + ".selectedActivity";
     private static final String STAFF_USER = StaffUserSession.class.getName() + ".staffUser";
     private static final String ACTIVITIES_TO_CHOOSE = StaffUserSession.class.getName() + ".activitiesToChoose";
+    private static final String SECOND_FACTOR_REQUIRED = StaffUserSession.class.getName() + ".secondFactorRequired";
 
     private StaffUserSession() {
     }
@@ -30,9 +31,32 @@ public final class StaffUserSession {
      * UC-011 step 7: signs the Staff User in. The principal name is the email address of the User Account.
      */
     public static void signIn(SignedInStaffUser staffUser) {
+        signIn(staffUser, false);
+    }
+
+    /**
+     * UC-011 A13: signs a Platform Host in who must set up a Second Factor first; until {@link #secondFactorSetUp}
+     * the session has no Platform Host access and {@link MainLayout} shows only the setup.
+     */
+    public static void signInUntilSecondFactor(SignedInStaffUser staffUser) {
+        signIn(staffUser, true);
+    }
+
+    /** UC-011 A13 step 3: the Second Factor is set up, and the Platform Host access follows. */
+    public static void secondFactorSetUp() {
+        staffUser().filter(staffUser -> secondFactorRequired()).ifPresent(StaffUserSession::signIn);
+    }
+
+    public static boolean secondFactorRequired() {
+        return Boolean.TRUE.equals(VaadinSession.getCurrent().getAttribute(SECOND_FACTOR_REQUIRED));
+    }
+
+    private static void signIn(SignedInStaffUser staffUser, boolean secondFactorRequired) {
         List<SimpleGrantedAuthority> authorities = new ArrayList<>();
         authorities.add(new SimpleGrantedAuthority("ROLE_STAFF_USER"));
-        if (staffUser.platformHost()) {
+        // UC-049 BR-002: the role as it was at this sign-in; a later grant gives access from the next one
+        // UC-011 BR-001: no Platform Host access before the Second Factor is set up (A13)
+        if (staffUser.platformHost() && !secondFactorRequired) {
             authorities.add(new SimpleGrantedAuthority("ROLE_PLATFORM_HOST"));
         }
         var authentication = UsernamePasswordAuthenticationToken.authenticated(staffUser.email(), null,
@@ -41,6 +65,7 @@ public final class StaffUserSession {
         context.setAuthentication(authentication);
         SecurityContextHolder.setContext(context);
         VaadinSession.getCurrent().setAttribute(STAFF_USER, staffUser);
+        VaadinSession.getCurrent().setAttribute(SECOND_FACTOR_REQUIRED, secondFactorRequired ? Boolean.TRUE : null);
         VaadinServletRequest request = VaadinServletRequest.getCurrent();
         VaadinServletResponse response = VaadinServletResponse.getCurrent();
         if (request != null && response != null) {

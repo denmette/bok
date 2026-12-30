@@ -58,6 +58,8 @@ public class SetUpSecondFactorView extends VerticalLayout implements HasDynamicT
         SignedInStaffUser staffUser = StaffUserSession.staffUser().orElseThrow();
         // UC-046 precondition: a password sign-in method without a Second Factor
         if (!secondFactorService.canSetUp(staffUser.userAccountId())) {
+            // UC-011 A13: a Second Factor that exists already lifts the requirement
+            StaffUserSession.secondFactorSetUp();
             event.forwardTo(DashboardView.class);
             return;
         }
@@ -66,6 +68,7 @@ public class SetUpSecondFactorView extends VerticalLayout implements HasDynamicT
         removeAll();
         Paragraph instruction = new Paragraph(getTranslation("second-factor.instruction"));
         instruction.addClassName("bok-lead");
+        boolean required = StaffUserSession.secondFactorRequired();
         Image qrCode = new Image(qrCode(SecondFactor.keyUri(secret, staffUser.email())),
                 getTranslation("second-factor.qr-code"));
         qrCode.setId("second-factor-qr-code");
@@ -90,11 +93,19 @@ public class SetUpSecondFactorView extends VerticalLayout implements HasDynamicT
         Div setup = new Div(qrCode, secretColumn);
         setup.addClassName("bok-setup");
         code.setWidth("16em");
-        Div actions = Bok.actions(enable, later);
+        // UC-011 A13: a Platform Host gets no choice "Later" (BR-001)
+        Div actions = required ? Bok.actions(enable) : Bok.actions(enable, later);
         actions.addClassName("bok-start");
         Div card = Bok.card(setup, code, actions);
         card.getStyle().set("max-width", "720px");
-        Div head = new Div(new H1(getTranslation("second-factor.set-up-title")), instruction);
+        Div head = new Div(new H1(getTranslation("second-factor.set-up-title")));
+        if (required) {
+            // UC-011 A13 step 1
+            Paragraph mustSetUp = new Paragraph(getTranslation("second-factor.platform-host-required"));
+            mustSetUp.setId("second-factor-required");
+            head.add(Bok.alert(Bok.Alert.WARNING, mustSetUp));
+        }
+        head.add(instruction);
         head.addClassName("bok-page-head");
         add(head, card);
     }
@@ -110,6 +121,8 @@ public class SetUpSecondFactorView extends VerticalLayout implements HasDynamicT
             return;
         }
         secret = null;
+        // UC-011 A13 step 3: with the Second Factor set up, the Platform Host access follows
+        StaffUserSession.secondFactorSetUp();
         Notification notification = Notification.show(getTranslation("second-factor.enabled"), 8000,
                 Notification.Position.TOP_CENTER);
         notification.addThemeVariants(NotificationVariant.SUCCESS);

@@ -23,7 +23,7 @@ class ActivitySelection {
 
     // UC-011 BR-004: The Activity selected last, else the only one; with several, the Staff User chooses (A9).
     SignInOutcome.SignedIn signedIn(SignedInStaffUser staffUser, String deviceIdentifier,
-            boolean secondFactorReminder) {
+            boolean withoutSecondFactor) {
         long id = staffUser.userAccountId();
         List<ActivityOfStaffUser> activities = activityRoleRepository.findActivities(id);
         Optional<Long> last = userAccountRepository.findLastSelectedActivity(id);
@@ -35,6 +35,6 @@ class ActivitySelection {
             userAccountRepository.setLastSelectedActivity(id, selected.get().id());
         }
         List<ActivityOfStaffUser> toChoose = selected.isEmpty() && activities.size() > 1 ? activities : List.of();
-        return new SignInOutcome.SignedIn(staffUser, selected, toChoose, deviceIdentifier, secondFactorReminder);
+        return new SignInOutcome.SignedIn(staffUser, selected, toChoose, deviceIdentifier, withoutSecondFactor);
     }
 }
