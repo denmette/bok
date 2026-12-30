@@ -92,3 +92,7 @@ reference and corrects them. Do not edit the rows by hand; rerun the layer skill
 Known wrong label: `V003__create_sign_in_role_and_notification_tables.sql` marks the index
 `activity_role_primary_supervisor_uk` as `UC-004 BR-003`; it enforces UC-004 BR-001. The migration is committed and
 stays as it is.
+
+Known wrong label: `V003__create_sign_in_role_and_notification_tables.sql` marks the check
+`sign_in_method_password_ck` as `UC-011 BR-001: A password always comes with a second factor.`; BR-001 no longer
+says so, and V004 replaced the check. The migration is committed and stays as it is.
