@@ -47,6 +47,9 @@ erDiagram
     WALLET o|--o{ REFUND : "returns money through"
     WALLET o|--o{ RESERVATION : "sets aside"
     WALLET o|--o{ CORRECTION_PAYMENT : "is changed by"
+    ACTIVITY ||--o{ FAMILY_WALLET_TRANSFER : "records"
+    WALLET ||--o| FAMILY_WALLET_TRANSFER : "ends with"
+    WALLET o|--o{ FAMILY_WALLET_TRANSFER : "takes over balance through"
     BAR_SESSION ||--o{ SALE : "contains"
     BAR_SESSION ||--o{ APPROVAL_REQUEST : "contains"
     PARTICIPANT o|--o{ SALE : "buys"
@@ -68,6 +71,7 @@ erDiagram
     USER_ACCOUNT ||--o{ SALE : "records"
     USER_ACCOUNT ||--o{ REFUND : "records"
     USER_ACCOUNT ||--o{ CORRECTION : "records"
+    USER_ACCOUNT ||--o{ FAMILY_WALLET_TRANSFER : "records"
     USER_ACCOUNT ||--o{ APPROVAL_REQUEST : "creates or decides"
     ACTIVITY ||--o| ACTIVITY_TOTAL : "keeps"
     ACTIVITY ||--o{ PRODUCT_STATISTIC : "keeps"
@@ -535,6 +539,7 @@ A group of Participants of one Activity linked as Family members; it moves no mo
 #### Constraints
 
 - Every Participant and every Family Wallet linked to the Family belongs to the same Activity as the Family.
+- A Family has at least two Participants: it is created with at least two, and when a removal, an erasure or an unlink leaves it with fewer, it is removed in the same operation and its Family Wallet is removed or ends (UC-024 BR-006).
 
 ### WALLET
 
@@ -552,11 +557,12 @@ The digital record of real money held for one Participant (Individual Wallet) or
 
 #### Constraints
 
-- A Family Wallet has family_id and name; an Individual Wallet has neither.
+- A Family Wallet has a name, and family_id until it ends; an Individual Wallet has neither.
+- A Family Wallet has ended when a FAMILY_WALLET_TRANSFER refers to it as family_wallet_id; an ended Family Wallet keeps balance 0.00, has no FAMILY_WALLET_MEMBERSHIP and no open Reservation, receives no new Top-up, Sale payment, Refund or Reservation, and is not listed among the Family Wallets (UC-024 BR-006).
 - An Individual Wallet is referenced by exactly one PARTICIPANT.individual_wallet_id of the same Activity and never has a FAMILY_WALLET_MEMBERSHIP.
-- A Family Wallet has at least one FAMILY_WALLET_MEMBERSHIP: it is created together with the memberships of at least two Participants, keeps them while at least one stays linked, and is removed only with balance 0.00, no open Reservation and no financial entry; a released Reservation on it then keeps its amount and its wallet_id is emptied (UC-024 BR-002).
-- When a Participant linked to a Family Wallet is removed or erased, a Family Wallet that stays with other Participants is renamed "Gezinsportemonnee <n>", with n a number that makes the name unique among the Family Wallets of the Activity; a Supervisor may rename it afterwards (UC-023 BR-003, UC-024 A10).
-- A Wallet's financial entries are its TOP_UP, SALE_PAYMENT, REFUND and CORRECTION_PAYMENT rows; Reservations are named separately (UC-024 BR-002).
+- A Family Wallet that has not ended has at least one FAMILY_WALLET_MEMBERSHIP: it is created together with the memberships of at least two Participants, keeps them while at least one stays linked, ends when its Family dissolves (UC-024 BR-006), and is removed only with balance 0.00, no open Reservation and no financial entry; a released Reservation on it then keeps its amount and its wallet_id is emptied (UC-024 BR-002).
+- When a Participant linked to a Family Wallet is removed or erased, a Family Wallet that stays with other Participants, and a Family Wallet that ends, is renamed "Gezinsportemonnee <n>", with n a number that makes the name unique among the Family Wallets of the Activity; a Supervisor may rename it afterwards (UC-023 BR-003, UC-024 A10).
+- A Wallet's financial entries are its TOP_UP, SALE_PAYMENT, REFUND, CORRECTION_PAYMENT and FAMILY_WALLET_TRANSFER rows; Reservations are named separately (UC-024 BR-002).
 - Every Wallet starts with balance 0.00; balance always equals the sum given in "Wallet Balance And Money".
 
 ### PARTICIPANT
@@ -601,7 +607,7 @@ The link of a Participant to the Family Wallet they share, separate from the Fam
 - A Participant has at most one membership (participant_id is unique), so it is linked to at most one Family Wallet (UC-024 BR-001).
 - wallet_id refers to a Wallet of type Family, and the Participant's family_id equals the Wallet's family_id (UC-024 BR-003).
 - A membership is not removed while its Participant has a Waiting Approval Request with an open Reservation on the Family Wallet (UC-024 BR-005).
-- The last membership of a Family Wallet is removed only together with the Family Wallet, and only while it has balance 0.00, no open Reservation and no financial entry; a released Reservation does not block it (UC-024 BR-002).
+- The last membership of a Family Wallet is removed only together with the Family Wallet, and only while it has balance 0.00, no open Reservation and no financial entry; a released Reservation does not block it (UC-024 BR-002). When the Family dissolves, the membership of the remaining Participant is removed and the Family Wallet ends, also with a balance or financial entries, but never with an open Reservation (UC-024 BR-006).
 
 ## Bar And Money
 
@@ -835,6 +841,28 @@ The amount a Correction returns to or takes from one Wallet.
 - Only a Top-up Reversal or a lower Top-up Amount takes money (negative amount); every other Correction returns money (positive amount).
 - Which Wallet gets which amount follows "Financial Invariants".
 
+### FAMILY_WALLET_TRANSFER
+
+The record that takes the whole balance of a Family Wallet that ends when its Family dissolves to the Individual Wallet of the remaining Participant (UC-024 BR-006).
+
+| Attribute            | Description                                                                         | Data Type | Length/Precision | Validation Rules                            |
+|----------------------|-------------------------------------------------------------------------------------|-----------|------------------|---------------------------------------------|
+| id                   | Unique identifier                                                                   | Long      | 19               | Primary Key, Sequence                       |
+| activity_id          | Activity of the Family Wallet Transfer                                              | Long      | 19               | Not Null, Foreign Key (ACTIVITY.id)         |
+| family_wallet_id     | Family Wallet that ended                                                            | Long      | 19               | Not Null, Unique, Foreign Key (WALLET.id)   |
+| individual_wallet_id | Individual Wallet that takes over the balance; empty after removal or erasure       | Long      | 19               | Optional, Foreign Key (WALLET.id)           |
+| amount               | Balance of the Family Wallet when it ended, in euro; may be 0.00 or negative        | Decimal   | 10,2             | Not Null                                    |
+| recorded_at          | Time the Family dissolved                                                           | DateTime  | -                | Not Null                                    |
+| recorded_by_id       | Supervisor or Platform Host whose removal, erasure or unlink dissolved the Family   | Long      | 19               | Not Null, Foreign Key (USER_ACCOUNT.id)     |
+
+#### Constraints
+
+- family_wallet_id refers to a Wallet of type Family and individual_wallet_id to the Individual Wallet of the Participant who remained in the Family, both of the same Activity.
+- amount equals the balance of the Family Wallet just before it ended; the transfer, the end of the Family Wallet and the removal of the Family are one operation under the lock of both Wallets, and leave the Family Wallet with balance 0.00 (UC-024 BR-006).
+- A Family Wallet Transfer moves no money into or out of the totals of the Activity.
+- It is never updated or deleted before Anonymisation; the only permitted change is emptying individual_wallet_id when the Participant of that Individual Wallet is removed or erased (NFR-017).
+- A Correction that returns money to or takes money from an ended Family Wallet changes the Individual Wallet in individual_wallet_id instead, so that the ended Family Wallet keeps balance 0.00 (UC-024 BR-006).
+
 ## Aggregated Results
 
 ### ACTIVITY_TOTAL
@@ -945,6 +973,7 @@ audit or prove a rule; no business decision is taken on them alone. **Derived** 
 | CORRECTION                    | Core       | FR-057, FR-070, FR-086, NFR-017                                                         | UC-026, UC-027                                                                         |
 | CORRECTION_LINE               | Core       | FR-070                                                                                  | UC-026                                                                                 |
 | CORRECTION_PAYMENT            | Core       | FR-057, FR-070, FR-086                                                                  | UC-026                                                                                 |
+| FAMILY_WALLET_TRANSFER        | Core       | FR-054, FR-055, FR-108, FR-109, NFR-017                                                 | UC-023, UC-024, UC-041                                                                 |
 | ACTIVITY_TOTAL                | Derived    | FR-095                                                                                  | UC-037                                                                                 |
 | PRODUCT_STATISTIC             | Derived    | FR-095                                                                                  | UC-037                                                                                 |
 | AGE_BAND_TREND                | Derived    | FR-096                                                                                  | UC-037                                                                                 |
@@ -974,18 +1003,18 @@ anonymisation decides the entity's end.
 | EXTENSION, RETENTION_WARNING                      | ACTIVITY                  | UC-038, UC-039                                  | Kept with the Activity                                                                   |
 | SCHEDULER_RUN                                     | Platform                  | Scheduler                                       | Kept as operational history                                                              |
 | CATEGORY, PRODUCT                                 | ACTIVITY                  | UC-021                                          | Removed only while no Sale or Approval Request refers to them; kept after Anonymisation (Open point 7)       |
-| FAMILY                                            | ACTIVITY                  | UC-023 A2                                       | Removed at Anonymisation                                                                 |
+| FAMILY                                            | ACTIVITY                  | UC-023 A2                                       | Removed when it dissolves (UC-024 BR-006), or at Anonymisation                           |
 | PARTICIPANT                                       | ACTIVITY                  | UC-022, UC-023                                  | UC-023 A3, UC-041, or Anonymisation (UC-037)                                             |
 | WALLET (Individual)                               | PARTICIPANT               | With the Participant                            | Removed with the Participant                                                             |
-| WALLET (Family)                                   | ACTIVITY                  | UC-024                                          | UC-024 A5 when unused, or Anonymisation                                                  |
-| FAMILY_WALLET_MEMBERSHIP                          | PARTICIPANT and WALLET    | UC-024                                          | UC-024 A4 and A5; with the Participant                                                   |
+| WALLET (Family)                                   | ACTIVITY                  | UC-024                                          | UC-024 A5 when unused; ends when its Family dissolves (UC-024 BR-006); removed at Anonymisation |
+| FAMILY_WALLET_MEMBERSHIP                          | PARTICIPANT and WALLET    | UC-024                                          | UC-024 A4 and A5; with the Participant; when its Family dissolves (UC-024 BR-006)        |
 | BAR_SESSION                                       | ACTIVITY                  | First Sale or Approval Request                  | Closed by UC-029; removed at Anonymisation                                               |
-| Financial records¹                                | ACTIVITY                  | UC-025, UC-026, UC-028, UC-030, UC-031, UC-034  | Never changed; Participant and Wallet links emptied on removal or erasure; removed at Anonymisation |
+| Financial records¹                                | ACTIVITY                  | UC-023, UC-025, UC-026, UC-028, UC-030, UC-031, UC-034, UC-041 | Never changed; Participant and Wallet links emptied on removal or erasure; removed at Anonymisation |
 | ACTIVITY_TOTAL, PRODUCT_STATISTIC, AGE_BAND_TREND | ACTIVITY                  | UC-037 step 2                                   | Kept after Anonymisation                                                                 |
 | ERASURE_EXCLUSION                                 | Platform                  | UC-041                                          | After the longest backup retention                                                       |
 
 ¹ TOP_UP, SALE, SALE_LINE, SALE_PAYMENT, APPROVAL_REQUEST, RESERVATION, REFUND, CORRECTION, CORRECTION_LINE,
-CORRECTION_PAYMENT.
+CORRECTION_PAYMENT, FAMILY_WALLET_TRANSFER.
 
 ## State Models
 
@@ -1082,9 +1111,9 @@ Deleted is final.
 ## Wallet Balance And Money
 
 **Source of truth.** The financial entries are the source of truth for money: TOP_UP, SALE_PAYMENT, REFUND and
-CORRECTION_PAYMENT. WALLET.balance is a cached projection of them:
+CORRECTION_PAYMENT and FAMILY_WALLET_TRANSFER. WALLET.balance is a cached projection of them:
 
-`balance = Σ TOP_UP.amount − Σ SALE_PAYMENT.amount − Σ REFUND.amount + Σ CORRECTION_PAYMENT.amount`
+`balance = Σ TOP_UP.amount − Σ SALE_PAYMENT.amount − Σ REFUND.amount + Σ CORRECTION_PAYMENT.amount + Σ FAMILY_WALLET_TRANSFER.amount (as individual_wallet_id) − Σ FAMILY_WALLET_TRANSFER.amount (as family_wallet_id)`
 
 It is updated in the same transaction as the entry that changes it, while the Wallet row is locked, so that
 concurrent Sales and Approval Requests on one Wallet are serialised (NFR-018). A consistency check can recalculate it
@@ -1107,7 +1136,7 @@ from the entries at any time; on a difference, the entries win and the differenc
    paid (UC-026 BR-005).
 6. Open Reservations reduce the Available Balance; they are released or turned into a Sale in the same operation as
    the decision, cancellation or automatic rejection.
-7. Only a Correction can make a balance negative, and only a Top-up Reversal or a lower Top-up Amount takes money
+7. Only a Correction can make a balance negative, or a FAMILY_WALLET_TRANSFER that takes the negative balance of an ended Family Wallet to an Individual Wallet (UC-024 BR-006), and only a Top-up Reversal or a lower Top-up Amount takes money
    (UC-026 BR-003). While an Individual Wallet is negative, its Participant gets no Sale and no Approval Request, also
    not paid from the Family Wallet (UC-028 BR-005). A negative Wallet is listed apart, never as a refund task
    (UC-035 BR-002).
@@ -1132,8 +1161,8 @@ Personal data per field, and what each event does to it. "—" means the event d
 |-------------------------------------------------------------------------------------------------------------|-------------------------------|-----------------------------------------------|-----------------------------------------------------|------------------------------------------|-------------------------------|
 | PARTICIPANT first_name, surname, date_of_birth, family_id                                                   | Row removed                   | Row removed                                   | —                                                   | —                                        | As Participant removal        |
 | Individual WALLET, FAMILY_WALLET_MEMBERSHIP                                                                 | Removed                       | Removed                                       | —                                                   | —                                        | As Participant removal        |
-| Family WALLET name, FAMILY                                                                                  | Removed                       | Name replaced by a neutral name; kept while other members remain | —                                                   | —                                        | As Participant removal        |
-| participant_id of SALE, APPROVAL_REQUEST; wallet_id of TOP_UP, SALE_PAYMENT, REFUND, RESERVATION, CORRECTION_PAYMENT | Rows removed          | Emptied where they refer to the Participant or its Individual Wallet; Family Wallet links stay; amounts, dates and Products unchanged | —                                                  | —                                        | As Participant removal        |
+| Family WALLET name, FAMILY                                                                                  | Removed                       | Name replaced by a neutral name; kept while other members remain; with a single member left, FAMILY removed and the Family WALLET removed or ended (UC-024 BR-006) | —                                                   | —                                        | As Participant removal        |
+| participant_id of SALE, APPROVAL_REQUEST; wallet_id of TOP_UP, SALE_PAYMENT, REFUND, RESERVATION, CORRECTION_PAYMENT; FAMILY_WALLET_TRANSFER.individual_wallet_id | Rows removed          | Emptied where they refer to the Participant or its Individual Wallet; Family Wallet links stay; amounts, dates and Products unchanged | —                                                  | —                                        | As Participant removal        |
 | SALE.participant_age                                                                                        | Removed after aggregation     | Kept, without link (Open point 1)             | —                                                   | —                                        | As Participant removal        |
 | Free text: TOP_UP.note, REFUND.note, CORRECTION.explanation, APPROVAL_REQUEST explanation and decision_reason | Removed                     | Replaced by a neutral text; Family Wallet notes only when confirmed after a whole-word first-name or surname match that ignores case and accents; other notes unchanged (UC-023 BR-003, BR-008) | —                                                   | —                                        | As Participant removal        |
 | USER_ACCOUNT email, name, disabled_reason, last_selected_activity_id                                        | —                             | —                                             | Emptied; the row stays as anonymous record, status Deleted | Kept                              | As account deletion           |
@@ -1150,7 +1179,8 @@ Personal data per field, and what each event does to it. "—" means the event d
   Extensions and Retention Warnings remain, and notifications about Approval Requests are removed with them; none of them links to a Participant (UC-037 BR-004).
 - **Blocking conditions.** A Participant is removed or erased only while the Individual Wallet balance is 0.00, no
   Reservation is open, no Approval Request is Waiting, and the Participant is not the last member of a Family Wallet
-  with a balance, an open Reservation or a financial entry (UC-023 BR-003, BR-006). A User Account is deleted or
+  with a balance, an open Reservation or a financial entry while at least two other Participants stay in its Family; a removal
+  that leaves a Family with a single Participant is refused only while its Family Wallet has an open Reservation (UC-023 BR-003, BR-006, UC-024 BR-006). A User Account is deleted or
   erased only when it is not the Primary Supervisor of a protected Activity and not the last active Platform Host.
 - **Security Audit Log.** Entries keep their content and point to the anonymous User Account after deletion; they
   are removed when the documented retention period ends (NFR-021).

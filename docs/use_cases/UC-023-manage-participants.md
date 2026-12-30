@@ -41,8 +41,8 @@
 **Flow:**
 
 1. Supervisor selects the Participants that belong to one Family, adds a Participant to an existing Family, such as a sibling registered later, or unlinks a Participant from its Family.
-2. System checks that a Participant to link is not already a member of a Family other than the one it joins, and that a Participant to unlink is not linked to a Family Wallet.
-3. System stores the Family relationship; no Wallet changes.
+2. System checks that a Participant to link is not already a member of a Family other than the one it joins, that a new Family gets at least two Participants, that a Participant to unlink is not linked to a Family Wallet, and that an unlink that leaves the Family with a single Participant does not end a Family Wallet with an open Reservation (UC-024 BR-006).
+3. System stores the Family relationship; no Wallet changes, except that a Family left with a single Participant dissolves and its Family Wallet is removed or ends with a Family Wallet Transfer to the Individual Wallet of that Participant (UC-024 BR-006).
 4. Use case ends.
 
 ### A3: Remove A Participant
@@ -50,11 +50,11 @@
 **Trigger:** Supervisor chooses to remove a Participant (step 3)  
 **Flow:**
 
-1. System checks that the Individual Wallet has balance 0.00, that no Approval Request of the Participant is Waiting and no open Reservation for the Participant exists on any of their wallets, and that the Participant is not the last Participant linked to a Family Wallet that has a balance, an open Reservation or financial entries.
-2. System asks for confirmation, states that the personal and financial references of the Participant are anonymised first, and lists as possible matches the notes of Top-ups and Refunds and the explanations of Corrections on a Family Wallet the Participant is linked to that contain the first name or surname of the Participant (BR-008).
+1. System checks that the Individual Wallet has balance 0.00, that no Approval Request of the Participant is Waiting and no open Reservation for the Participant exists on any of their wallets, that the Participant is not the last Participant linked to a Family Wallet that has a balance, an open Reservation or financial entries while at least two other Participants stay in its Family, and that a removal that leaves the Family with a single Participant does not end a Family Wallet with an open Reservation (UC-024 BR-006).
+2. System asks for confirmation, states that the personal and financial references of the Participant are anonymised first, and lists as possible matches the notes of Top-ups and Refunds and the explanations of Corrections on a Family Wallet of the Participant that contain the first name or surname of the Participant (BR-008).
 3. Supervisor marks which possible matches refer to the Participant, if any, and confirms.
 4. System removes or anonymises the link to the Participant in Sales, Top-ups, Refunds, Corrections, Approval Requests, Reservations and Exceptions, and replaces the free text linked to the Participant by a neutral text: the notes of Top-ups and Refunds on the Individual Wallet, the Family Wallet notes and explanations the Supervisor marked in step 3, the explanations of Corrections of the Participant's entries, and the explanations and reasons of the Participant's Approval Requests; unmarked possible matches, notes of other Participants and other Family Wallet notes stay unchanged, the Family Wallet balance does not change, and their amounts, dates and Products stay unchanged and count in the totals and audit as before (NFR-017); a released Reservation on the Individual Wallet keeps its amount and loses its link to the Individual Wallet, as in UC-024 A5.
-5. System removes the Participant, the Individual Wallet, the Family relationship and the link to a Family Wallet; a Family Wallet and its balance stay with the remaining linked Participants and System renames it "Gezinsportemonnee <n>", with n a number that makes the name unique among the Family Wallets of the Activity, which the Supervisor may rename afterwards (UC-024 A10); an unused Family Wallet left without a linked Participant is removed (UC-024 A5).
+5. System removes the Participant, the Individual Wallet, the Family relationship and the link to a Family Wallet; when the Family is left with a single Participant, it dissolves and its Family Wallet is removed or ends with a Family Wallet Transfer to the Individual Wallet of that Participant (UC-024 BR-006); otherwise a Family Wallet and its balance stay with the remaining linked Participants and System renames it "Gezinsportemonnee <n>", with n a number that makes the name unique among the Family Wallets of the Activity, which the Supervisor may rename afterwards (UC-024 A10); an unused Family Wallet left without a linked Participant is removed (UC-024 A5).
 6. Use case ends.
 
 ### A4: Participant Still In A Family Wallet
@@ -67,7 +67,7 @@
 
 ### A5: Last Participant Of A Used Family Wallet
 
-**Trigger:** The check of A3 step 1 finds that the Participant to remove is the last Participant linked to a Family Wallet that has a balance, an open Reservation or financial entries (step 3)  
+**Trigger:** The check of A3 step 1 finds that the Participant to remove is the last Participant linked to a Family Wallet that has a balance, an open Reservation or financial entries, while at least two other Participants stay in its Family (step 3)  
 **Flow:**
 
 1. System refuses the removal and names the Family Wallet.
@@ -138,18 +138,36 @@
 1. System removes, anonymises and renames nothing, and the Participant stays as stored.
 2. Use case ends.
 
+### A14: Family Wallet With An Open Reservation
+
+**Trigger:** The check of A2 step 2 or A3 step 1 finds that the unlink or removal leaves a Family with a single Participant while its Family Wallet has an open Reservation (step 3)  
+**Flow:**
+
+1. System refuses the unlink or removal, names the Family Wallet and the Approval Request of the open Reservation, and states that it is decided (UC-031) or cancelled (UC-033) first; no Participant is unlinked or removed.
+2. Use case ends.
+
+### A15: Too Few Participants For A Family
+
+**Trigger:** The check of A2 step 2 finds that a new Family would get a single Participant (step 3)  
+**Flow:**
+
+1. System links no Participant and states that a Family links at least two Participants.
+2. Use case ends.
+
 ## Postconditions
 
 ### Success Postconditions
 
 - The Participant exists in the Activity with an Individual Wallet, or the stored change or Family relationship applies, or the removed Participant has no identifiable trace left.
+- A Family left with a single Participant is dissolved, and the balance of its Family Wallet is on the Individual Wallet of that Participant (UC-024 BR-006).
 
 ### Failure Postconditions
 
 - No Participant is stored before the entry window opens.
 - Participants are never merged, and no exact duplicate is stored.
 - No identifiable financial history stays linked to a removed Participant, and no amount, date or Product of a financial entry changes.
-- No Family Wallet is left without a linked Participant.
+- No Family Wallet is left without a linked Participant, unless it ended when its Family dissolved, with its balance on the Individual Wallet of the remaining Participant (UC-024 BR-006).
+- No Family Wallet with an open Reservation ends.
 - No Participant is removed while the Individual Wallet has a balance other than 0.00, an Approval Request of the Participant is Waiting, or an open Reservation for the Participant exists on any of their wallets.
 - No Participant is removed, and nothing is anonymised, without the Supervisor's confirmation.
 - A refused or cancelled change leaves the stored Participant unchanged.
@@ -176,11 +194,11 @@ The duplicate definitions of UC-022 BR-003 apply to manual entry too. An exact d
 
 ### BR-005: Family Relationship
 
-Participants can be linked as Family members without sharing a Family Wallet; a Family relationship moves no money. A Participant is a member of at most one Family; a member of another Family is unlinked from it first. The Family relationship of a Participant cannot be removed while the Participant is linked to a Family Wallet.
+Participants can be linked as Family members without sharing a Family Wallet; a Family relationship moves no money, except when its Family dissolves (UC-024 BR-006). A Family has at least two Participants; a Family left with a single Participant dissolves (UC-024 BR-006). A Participant is a member of at most one Family; a member of another Family is unlinked from it first. The Family relationship of a Participant cannot be removed while the Participant is linked to a Family Wallet.
 
 ### BR-006: Last Participant Of A Family Wallet
 
-UC-024 BR-002 applies: a Participant cannot be removed while they are the last Participant linked to a Family Wallet that has a balance, an open Reservation or financial entries.
+UC-024 BR-002 applies: a Participant cannot be removed while they are the last Participant linked to a Family Wallet that has a balance, an open Reservation or financial entries and at least two other Participants stay in its Family. When the removal leaves the Family with a single Participant, the Family dissolves and the balance of its Family Wallet goes to the Individual Wallet of that Participant (UC-024 BR-006); the removal is then refused only while the Family Wallet has an open Reservation (A14).
 
 ### BR-007: One Activity
 
@@ -188,7 +206,7 @@ A Participant belongs to one Activity and is never linked to Participants of oth
 
 ### BR-008: Possible Family Wallet Note Matches
 
-When a Participant is removed or erased, System suggests as possible matches the notes of Top-ups and Refunds and the explanations of Corrections on a Family Wallet the Participant is linked to that contain the first name or surname of the Participant as a whole word, ignoring upper and lower case and accents, never as part of a longer word: "Jan" matches "Jan is mentioned" but not "January". Letters and digits form words; spaces, hyphens, apostrophes and punctuation separate them, so "Jan" also matches "Jan-Pieter" and "Jan's". A first name or surname of several words, such as "Van den Berg", matches only as that whole sequence of words. A match is only a suggestion, never proof that a note refers to the Participant: System replaces a Family Wallet note by a neutral text only after the actor doing the removal confirmed it refers to the Participant (the Supervisor in A3, the Platform Host in an erasure, UC-041), and never changes an unconfirmed note, an amount, a date or a Product.
+When a Participant is removed or erased, System suggests as possible matches the notes of Top-ups and Refunds and the explanations of Corrections on a Family Wallet the Participant is linked to, or on a Family Wallet that ended with a Family Wallet Transfer to their Individual Wallet (UC-024 BR-006), that contain the first name or surname of the Participant as a whole word, ignoring upper and lower case and accents, never as part of a longer word: "Jan" matches "Jan is mentioned" but not "January". Letters and digits form words; spaces, hyphens, apostrophes and punctuation separate them, so "Jan" also matches "Jan-Pieter" and "Jan's". A first name or surname of several words, such as "Van den Berg", matches only as that whole sequence of words. A match is only a suggestion, never proof that a note refers to the Participant: System replaces a Family Wallet note by a neutral text only after the actor doing the removal confirmed it refers to the Participant (the Supervisor in A3, the Platform Host in an erasure, UC-041), and never changes an unconfirmed note, an amount, a date or a Product.
 
 ### BR-009: Only Supervisors Manage Participants
 

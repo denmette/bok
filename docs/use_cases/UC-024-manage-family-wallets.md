@@ -9,7 +9,7 @@
 **Trigger:** Supervisor learns that money is brought for several Participants together, or that a Family Wallet, its name or its links must change.  
 **Status:** Approved  
 
-**Requirements:** [FR-054, FR-055](../requirements.md)
+**Requirements:** [FR-054, FR-055, FR-108, FR-109, NFR-017](../requirements.md)
 
 ## Preconditions
 
@@ -19,7 +19,7 @@
 ## Main Success Scenario
 
 1. Supervisor opens the Family Wallets of the Selected Activity, which System offers only to a Supervisor of the Selected Activity and never to a Member (BR-004).
-2. System lists the Family Wallets with their linked Participants and balances.
+2. System lists the Family Wallets that have not ended (BR-006) with their linked Participants and balances.
 3. Supervisor creates a Family Wallet with a name and selects the Participants who share it.
 4. System checks that the name is entered and has at most 100 characters, that at least two Participants are selected (BR-002), that all selected Participants are linked as members of one Family and that none is linked to another Family Wallet.
 5. System creates the Family Wallet with balance 0.00, links the Participants and shows the Family Wallet with them at the bar.
@@ -120,17 +120,17 @@
 - No Participant is linked to more than one Family Wallet.
 - No Family Wallet is created without a name of at most 100 characters or with fewer than two Participants.
 - No Family Wallet links Participants who are not members of one Family.
-- No Family Wallet with a balance, an open Reservation or financial entries is left without a linked Participant or removed, and no Family Wallet stays without a linked Participant.
+- No Family Wallet with a balance, an open Reservation or financial entries is left without a linked Participant or removed, and no Family Wallet stays without a linked Participant unless it ended when its Family dissolved (BR-006).
 
 ## Business Rules
 
 ### BR-001: One Family Wallet Per Participant
 
-A Participant belongs to at most one Family (UC-023 BR-005), is linked to at most one Family Wallet and always keeps an Individual Wallet.
+A Participant belongs to at most one Family (UC-023 BR-005), is linked to at most one Family Wallet and always keeps an Individual Wallet, which takes over the balance of the Family Wallet when the Family dissolves (BR-006).
 
 ### BR-002: Participants Of A Family Wallet
 
-A new Family Wallet is created for at least two Participants. A Participant can be removed from a Family Wallet while at least one other Participant stays linked; the Family Wallet and its balance stay with the remaining Participants. A Family Wallet with one Participant left stays. Removing the last Participant, or the Family Wallet itself, is refused while the Family Wallet has a balance, an open Reservation or financial entries; a released Reservation does not block it. Removing or erasing a linked Participant from the Activity follows UC-023 A3, UC-023 BR-003, UC-023 BR-008 and UC-041.
+A new Family Wallet is created for at least two Participants. A Participant can be removed from a Family Wallet while at least one other Participant stays linked; the Family Wallet and its balance stay with the remaining Participants. A Family Wallet with one linked Participant left stays while its Family has at least two Participants; it ends when its Family dissolves (BR-006). Removing the last Participant, or the Family Wallet itself, is refused while the Family Wallet has a balance, an open Reservation or financial entries; a released Reservation does not block it. Removing or erasing a linked Participant from the Activity follows UC-023 A3, UC-023 BR-003, UC-023 BR-008, UC-041 and BR-006.
 
 ### BR-003: Separate From Family Relationship
 
@@ -144,3 +144,6 @@ Only a Supervisor links Participants to a Family Wallet or removes them; a Membe
 
 A Participant stays linked to a Family Wallet while an Approval Request of that Participant waits for decision with a Reservation on the Family Wallet (UC-030 A2), so that an approval never takes money from a Family Wallet the Participant no longer shares.
 
+### BR-006: Family Dissolves
+
+A Family has at least two Participants. When the removal (UC-023 A3) or erasure (UC-041) of a Participant, or an unlink (UC-023 A2), leaves a Family with a single Participant, the Family dissolves in the same operation: the Family relationship of that Participant and every link to its Family Wallet end. A Family Wallet with balance 0.00, no open Reservation and no financial entries is then removed as in A5. Any other Family Wallet ends: its financial entries stay on it unchanged (NFR-017), it is renamed "Gezinsportemonnee <n>" as in UC-023 BR-003, and System records a Family Wallet Transfer that takes its whole balance, also 0.00 or a negative one, to the Individual Wallet of the remaining Participant, so that the ended Family Wallet keeps balance 0.00 and the history of that Individual Wallet shows the Family Wallet Transfer with the entries of the ended Family Wallet. A Family Wallet Transfer moves no money into or out of the totals of the Activity and is never changed or deleted before Anonymisation. A later Correction of an entry of the ended Family Wallet (UC-026) returns money to or takes money from that Individual Wallet instead, so that the ended Family Wallet keeps balance 0.00. A Family Wallet with an open Reservation does not end (BR-005): the removal or unlink that would dissolve its Family is refused until the Approval Request is decided (UC-031) or cancelled (UC-033). A Family left with no Participant ends as well; it has no Family Wallet, because a linked Participant cannot be unlinked from its Family (UC-023 BR-005).
