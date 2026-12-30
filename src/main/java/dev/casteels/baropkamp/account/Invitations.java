@@ -48,7 +48,7 @@ public class Invitations {
         }
         catch (MailException ex) {
             // UC-009 A3: the User Account stays invited; the Platform Host can resend later (UC-043)
-            // OQ-183: the Pending Assignment stays, the earlier Invitation links too
+            // UC-004 A9: The Pending Assignment stays, the earlier Invitation links too.
             LOG.warn("Invitation email for User Account {} was not sent", account.id(), ex);
             return false;
         }

@@ -44,8 +44,8 @@ class InvitationMailer {
     }
 
     /**
-     * UC-004 A1, A2, A7: the Invitation that names the Activity the person becomes Primary Supervisor of (OQ-182).
-     * @throws MailException when the Email Service does not accept the email (OQ-183)
+     * UC-004 A1, A2, A7: the Invitation that names the Activity the person becomes Primary Supervisor of (BR-008).
+     * @throws MailException when the Email Service does not accept the email (UC-004 A9)
      */
     void sendPrimarySupervisorInvitation(String name, String email, String token, OffsetDateTime expiresAt,
             String activityName) {
@@ -57,8 +57,8 @@ class InvitationMailer {
     }
 
     /**
-     * UC-004 step 6: tells the new Primary Supervisor which Activity they lead now (OQ-182).
-     * @throws MailException when the Email Service does not accept the email (OQ-183)
+     * UC-004 step 6: tells the new Primary Supervisor which Activity they lead now (UC-004 BR-008).
+     * @throws MailException when the Email Service does not accept the email (UC-004 A9)
      */
     void sendAppointed(String name, String email, String activityName) {
         String link = baseUrl + "/sign-in";

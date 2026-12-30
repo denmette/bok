@@ -11,7 +11,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * UC-004 step 6: the emails of an appointment, sent after it is stored. A refused email keeps the appointment
- * (OQ-183); an Invitation is recorded only once its email was accepted.
+ * (UC-004 A9); an Invitation is recorded only once its email was accepted.
  */
 @Component
 public class PrimarySupervisorEmails {
@@ -39,7 +39,7 @@ public class PrimarySupervisorEmails {
             mailer.sendAppointed(account.name(), account.email(), activityName);
         }
         catch (MailException ex) {
-            // OQ-183: the appointment stays; the Platform Host sees that the email was not sent
+            // UC-004 A9: The appointment stays; the Platform Host sees that the email was not sent.
             LOG.warn("Appointment email for User Account {} was not sent", account.id(), ex);
             return false;
         }

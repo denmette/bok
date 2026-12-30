@@ -1,7 +1,7 @@
 package dev.casteels.baropkamp.account;
 
 /**
- * The result of UC-004: what happened to the appointed person and whether the email was sent (OQ-183).
+ * The result of UC-004: what happened to the appointed person and whether the email was sent (UC-004 A9).
  */
 public record PrimarySupervisorAppointment(Outcome outcome, String name, String activityName, boolean emailSent) {
 
@@ -13,7 +13,7 @@ public record PrimarySupervisorAppointment(Outcome outcome, String name, String 
         INVITED,
         /** A3, A7: a disabled User Account has a Pending Assignment; no email. */
         DISABLED,
-        /** OQ-184: the User Account already is the Primary Supervisor; nothing changed. */
+        /** UC-004 A10: the User Account already is the Primary Supervisor; nothing changed. */
         ALREADY_PRIMARY
     }
 }

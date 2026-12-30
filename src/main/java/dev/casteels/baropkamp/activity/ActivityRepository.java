@@ -15,13 +15,11 @@ import static dev.casteels.baropkamp.db.Tables.ACTIVITY;
 @Repository
 public class ActivityRepository {
 
-    /** C-022: the time zone of a new Activity in the MVP. */
+    // UC-003 BR-003: A new Activity starts in Europe/Brussels (C-022), with Bar Sessions of 90 minutes (FR-012),
+    // one unit of a Product per Sale (UC-005 BR-004) and the End-of-Activity Policy Refund.
     static final String DEFAULT_TIME_ZONE = "Europe/Brussels";
-    /** FR-012, UC-005 BR-001: the Bar Session duration of a new Activity. */
     static final int DEFAULT_BAR_SESSION_DURATION_MINUTES = 90;
-    /** OQ-166, until answered: several units of one Product per Sale are not allowed. */
     static final boolean DEFAULT_MULTIPLE_UNITS_ALLOWED = false;
-    /** OQ-167, until answered: remaining balance is refunded. */
     static final String DEFAULT_END_OF_ACTIVITY_POLICY = "Refund";
 
     private static final List<String> APPOINTABLE = List.of(ActivityStatus.PREPARATION, ActivityStatus.ACTIVE,
@@ -46,6 +44,7 @@ public class ActivityRepository {
                 .set(ACTIVITY.LOCATION, location)
                 .set(ACTIVITY.PLANNED_START_DATE, plannedStartDate)
                 .set(ACTIVITY.PLANNED_END_DATE, plannedEndDate)
+                // UC-003 BR-003: Settings of a new Activity.
                 .set(ACTIVITY.TIME_ZONE, DEFAULT_TIME_ZONE)
                 .set(ACTIVITY.STATUS, ActivityStatus.PREPARATION)
                 .set(ACTIVITY.BAR_SESSION_DURATION_MINUTES, DEFAULT_BAR_SESSION_DURATION_MINUTES)

@@ -27,7 +27,7 @@ import jakarta.annotation.security.RolesAllowed;
 
 /**
  * UC-003 Create Activity: the Platform Host creates an Activity directly, without an Activity Registration
- * Request. Texts of OQ-168, until answered.
+ * Request. Texts of UC-003 steps 2, 3 and 5; labels and field messages of UC-001 (UC-003 A1).
  */
 @Menu(title = "platform.create-activity", order = 2, icon = "vaadin:plus-circle-o")
 @Route(value = "activities/new", layout = MainLayout.class)
