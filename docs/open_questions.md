@@ -1075,12 +1075,13 @@ Only notes on the Individual Wallet were covered; a Family Wallet note could sti
 **Element:** Entity: AGE_BAND_TREND  
 **Raised by:** /entity-model, 2026-12-28  
 **Blocking:** No  
-**Status:** Answered  
+**Status:** Resolved  
 
 Sales of a removed Participant keep the age without a link to the Participant; the specification does not say whether they count toward the Age Band trends, nor how their distinct Participants count toward the Minimum Group Size.
 
 **Answer:** Yes for the trends, no for the Minimum Group Size: Sales of a removed Participant count in the Age Band trend figures, but the removed Participant does not count as a distinct Participant toward the Minimum Group Size, so a band that is too small is dropped sooner, never kept wrongly.  
-**Answered by:** Maarten Casteels, 2026-12-30
+**Answered by:** Maarten Casteels, 2026-12-30  
+**Resolved in:** Entity: AGE_BAND_TREND
 
 ## OQ-084: How long are the contact details of a decided Activity Registration Request kept?
 
@@ -1113,24 +1114,26 @@ NFR-021 requires a documented retention period but sets no length.
 **Element:** Entity: CORRECTION  
 **Raised by:** /entity-model, 2026-12-28  
 **Blocking:** No  
-**Status:** Answered  
+**Status:** Resolved  
 
 Whether a Top-up can be corrected more than once, and whether a corrected amount then relates to the original or to the last corrected amount, is not specified.
 
 **Answer:** Yes: a Top-up can be corrected more than once, and each Correction states the new amount compared to the amount after the previous Correction, so the history shows every step.  
-**Answered by:** Maarten Casteels, 2026-12-30
+**Answered by:** Maarten Casteels, 2026-12-30  
+**Resolved in:** Entity: CORRECTION
 
 ## OQ-087: Can one Family have more than one Family Wallet?
 
 **Element:** Entity: WALLET  
 **Raised by:** /entity-model, 2026-12-28  
 **Blocking:** No  
-**Status:** Answered  
+**Status:** Resolved  
 
 A Participant is linked to at most one Family Wallet, but whether one Family may have several Family Wallets is not specified.
 
 **Answer:** No: a Family has at most one Family Wallet, which every Participant of the Family can use.  
-**Answered by:** Maarten Casteels, 2026-12-30
+**Answered by:** Maarten Casteels, 2026-12-30  
+**Resolved in:** Entity: WALLET.family_id
 
 ## OQ-088: Does a Family with a single Participant remain?
 

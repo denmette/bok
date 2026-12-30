@@ -545,7 +545,7 @@ The digital record of real money held for one Participant (Individual Wallet) or
 | id          | Unique identifier                                                    | Long      | 19               | Primary Key, Sequence                |
 | activity_id | Activity of the Wallet                                               | Long      | 19               | Not Null, Foreign Key (ACTIVITY.id)  |
 | wallet_type | Kind of Wallet                                                       | String    | 20               | Not Null, Values: Individual, Family |
-| family_id   | Family whose members share a Family Wallet                           | Long      | 19               | Optional, Foreign Key (FAMILY.id)    |
+| family_id   | Family whose members share a Family Wallet; a Family has at most one Family Wallet (OQ-087) | Long | 19 | Optional, Unique, Foreign Key (FAMILY.id) |
 | name        | Name of a Family Wallet                                              | String    | 100              | Optional                             |
 | balance     | Cached balance in euro, derived from the Wallet's financial entries | Decimal   | 10,2             | Not Null                             |
 | created_at  | Time the Wallet was created                                          | DateTime  | -                | Not Null                             |
@@ -797,6 +797,7 @@ A financial entry that cancels, reverses or reduces an earlier Top-up or Sale, o
 
 - Exactly one of top_up_id, sale_id and refund_id is set, matching correction_type: every Correction refers to the original entry.
 - corrected_amount is set only for Top-up Amount, and then is greater than 0.00 with at most 2 decimals (UC-026 BR-006).
+- A Top-up can be corrected more than once; each Top-up Amount Correction states the new amount compared to the amount after the previous Correction of that Top-up (OQ-086).
 - A Sale Reduction has at least one CORRECTION_LINE; the other types have none.
 - When the Participant of the corrected entry is removed or erased, or a Correction on its Family Wallet was confirmed as referring to that Participant (UC-023 BR-008), explanation is replaced by a neutral text, so that it stays set (UC-023 A3).
 - A Correction is recorded only while its Activity is Active, Completed, Cancelled or Interrupted (UC-026 BR-004).
@@ -882,6 +883,7 @@ Units of one Product sold in one Age Band of an Anonymised Activity.
 
 - activity_id, product_id and age_band are unique together, and the Product belongs to the Activity.
 - A trend is stored only for an Age Band with Sales to at least 10 distinct Participants (the Minimum Group Size); the count itself is not stored (UC-037 BR-003).
+- Sales of a removed Participant count in the trend, but the removed Participant does not count as a distinct Participant toward the Minimum Group Size (OQ-083).
 
 ## Privacy Support
 

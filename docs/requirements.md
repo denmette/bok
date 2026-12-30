@@ -466,3 +466,6 @@ them.
 | OQ-216   | Drafted Dutch texts            | C-012                                              |
 | OQ-217   | Exact duplicate import         | FR-046                                             |
 | OQ-218   | Dates in Dutch                 | C-012                                              |
+| OQ-083   | Removed Participants in trends | FR-096                                             |
+| OQ-086   | Repeated Top-up Corrections    | FR-057                                             |
+| OQ-087   | One Family Wallet per Family   | FR-054                                             |
