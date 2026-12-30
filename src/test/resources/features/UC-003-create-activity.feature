@@ -1,7 +1,7 @@
 # Scenarios of docs/use_cases/UC-003-create-activity.md.
 # Tags: @UC-XXX for the use case, @A1 ... for an alternative flow, @BR-XXX for a business rule of this
 # use case, @NFR-XXX and @C-XXX for a requirement whose limit the scenario checks.
-# UC-003 states no texts: the screen texts are those of OQ-168, until it is answered.
+# The screen texts are those of UC-003 steps 2, 3 and 5; the labels and field messages those of UC-001 (A1).
 @UC-003
 Feature: UC-003 Create Activity
   As a Platform Host, I create an Activity directly, without an Activity Registration Request.
@@ -69,6 +69,7 @@ Feature: UC-003 Create Activity
   Scenario: A Platform Host reaches Create Activity
     When the Platform Host opens Create Activity
     Then Create Activity is shown
+    And the form "Activiteit aanmaken" is shown, confirmed with "Activiteit aanmaken"
 
   Scenario: Only a Platform Host reaches Create Activity
     Given a member with email address "mia.member@example.test" is signed in

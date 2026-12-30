@@ -6,6 +6,7 @@ import com.vaadin.browserless.BrowserlessUIContext;
 import com.vaadin.flow.component.HasValidation;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.datepicker.DatePicker;
+import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.textfield.TextField;
 import dev.casteels.baropkamp.activity.ui.CreateActivityView;
 import dev.casteels.baropkamp.usecase.ActorSteps;
@@ -77,6 +78,13 @@ public class CreateActivitySteps {
     @When("the Platform Host opens Create Activity")
     public void openCreateActivity() {
         actor.window().getUI().navigate("activities/new");
+    }
+
+    @Then("the form {string} is shown, confirmed with {string}")
+    public void formIsShown(String title, String confirmation) {
+        BrowserlessUIContext window = actor.window();
+        assertThat(window.find(H1.class).single().getText()).isEqualTo(title);
+        assertThat(window.find(Button.class).id("create-activity").getText()).isEqualTo(confirmation);
     }
 
     @When("they open Create Activity")
