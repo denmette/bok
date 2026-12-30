@@ -43,10 +43,9 @@ class VaadinBrowser implements BrowserDevice, SignInMarker, PasskeyDevice {
                 authenticatorAttachment: credential.authenticatorAttachment
             }));
             """;
-    private static final String CONFIRM = WEBAUTHN + """
-            options.allowCredentials = (options.allowCredentials || [])
-                .map(credential => ({ ...credential, id: decode(credential.id) }));
-            return navigator.credentials.get({ publicKey: options }).then(credential => JSON.stringify({
+    // the answer of navigator.credentials.get as Spring Security reads it
+    private static final String ANSWER = """
+            credential => JSON.stringify({
                 id: credential.id,
                 rawId: encode(credential.rawId),
                 response: {
@@ -60,6 +59,31 @@ class VaadinBrowser implements BrowserDevice, SignInMarker, PasskeyDevice {
                 authenticatorAttachment: credential.authenticatorAttachment
             }));
             """;
+    // a pending autofill would hold the device, so another ceremony ends it first
+    private static final String END_AUTOFILL = """
+            if (window.bokPasskeyAutofill) {
+                window.bokPasskeyAutofill.abort();
+                window.bokPasskeyAutofill = undefined;
+            }
+            """;
+    private static final String CONFIRM = WEBAUTHN + END_AUTOFILL + """
+            options.allowCredentials = (options.allowCredentials || [])
+                .map(credential => ({ ...credential, id: decode(credential.id) }));
+            return navigator.credentials.get({ publicKey: options }).then(""" + ANSWER;
+    // UC-011 step 2: the conditional request behind autocomplete="username webauthn" (WebAuthn Level 3)
+    private static final String AUTOFILL = WEBAUTHN + END_AUTOFILL + """
+            options.allowCredentials = [];
+            if (!window.PublicKeyCredential || !PublicKeyCredential.isConditionalMediationAvailable) {
+                return Promise.reject(new Error('no Passkey autofill'));
+            }
+            return PublicKeyCredential.isConditionalMediationAvailable().then(available => {
+                if (!available) {
+                    throw new Error('no Passkey autofill');
+                }
+                const offer = new AbortController();
+                window.bokPasskeyAutofill = offer;
+                return navigator.credentials.get({ publicKey: options, mediation: 'conditional', signal: offer.signal });
+            }).then(""" + ANSWER;
 
     static final String COOKIE = "bok-device";
     static final String SIGNED_IN_COOKIE = "bok-signed-in";
@@ -116,6 +140,11 @@ class VaadinBrowser implements BrowserDevice, SignInMarker, PasskeyDevice {
     @Override
     public void confirm(String optionsJson, Consumer<Optional<String>> answer) {
         run(CONFIRM, optionsJson, answer);
+    }
+
+    @Override
+    public void autofill(String optionsJson, Consumer<Optional<String>> answer) {
+        run(AUTOFILL, optionsJson, answer);
     }
 
     // a refusal or a cancel on the device rejects the promise: the Staff User did not complete it

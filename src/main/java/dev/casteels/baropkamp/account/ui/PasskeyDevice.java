@@ -14,4 +14,11 @@ public interface PasskeyDevice {
 
     /** Asks the device to confirm a sign-in with a Passkey, with the request options. */
     void confirm(String optionsJson, Consumer<Optional<String>> answer);
+
+    /**
+     * UC-011 step 2: offers the Passkeys the device holds in the autofill of the email field (WebAuthn
+     * conditional mediation), until one is chosen or another ceremony starts; answers empty when the device
+     * offers no autofill or the offer ended without a choice.
+     */
+    void autofill(String optionsJson, Consumer<Optional<String>> answer);
 }

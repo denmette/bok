@@ -28,8 +28,9 @@ import dev.casteels.baropkamp.ui.Bok;
 import java.util.Optional;
 
 /**
- * UC-011 Sign In with a Passkey, or with a password and then the code of the Second Factor when the password has
- * one; also the screen UC-045 Sign Out ends on.
+ * UC-011 Sign In: the email address first, with Passkey autofill, then the same screen for every address with
+ * the Passkey and the password, and the code of the Second Factor when the password has one; also the screen
+ * UC-045 Sign Out ends on.
  */
 @Route("sign-in")
 @AnonymousAllowed
@@ -61,6 +62,9 @@ public class SignInView extends VerticalLayout implements HasDynamicTitle, Befor
         email.setLabel(getTranslation("sign-in.email"));
         email.setI18n(new EmailField.EmailFieldI18n()
                 .setPatternErrorMessage(getTranslation("sign-in.email-invalid")));
+        // UC-011 step 2: Passkey autofill on the email field (WebAuthn conditional mediation)
+        email.getElement().setAttribute("autocomplete", "username webauthn");
+        password.getElement().setAttribute("autocomplete", "current-password");
         password.setLabel(getTranslation("sign-in.password"));
         code.setLabel(getTranslation("sign-in.verification-code"));
         code.getElement().setAttribute("autocomplete", "one-time-code");
@@ -73,7 +77,8 @@ public class SignInView extends VerticalLayout implements HasDynamicTitle, Befor
         addClassName("bok-auth");
         add(Bok.brand(), Bok.card(new H1(getTranslation("sign-in.title")), Bok.alert(Bok.Alert.INFO, signedOut),
                 Bok.alert(Bok.Alert.DANGER, result), step));
-        showPasswordStep();
+        showEmailStep();
+        offerPasskeyAutofill();
     }
 
     @Override
@@ -89,26 +94,78 @@ public class SignInView extends VerticalLayout implements HasDynamicTitle, Befor
         }
     }
 
-    // UC-011 step 2: the Passkey (A1) and the password (A2 step 1)
-    private void showPasswordStep() {
+    // UC-011 step 2: the email address first
+    private void showEmailStep() {
         pending = null;
+        password.clear();
+        Button next = new Button(getTranslation("sign-in.continue"), event -> {
+            if (validEmail()) {
+                showMethodsStep();
+            }
+        });
+        next.addThemeVariants(ButtonVariant.PRIMARY);
+        next.addClickShortcut(com.vaadin.flow.component.Key.ENTER);
+        step.removeAll();
+        step.add(email, next);
+    }
+
+    // UC-011 BR-010: the same screen for every address, the Passkey (step 3) and the password (A2 step 1)
+    private void showMethodsStep() {
         Button passkey = new Button(getTranslation("sign-in.passkey"), event -> signInWithPasskey());
         Button signIn = new Button(getTranslation("sign-in.submit"), event -> signIn());
         signIn.addThemeVariants(ButtonVariant.PRIMARY);
         signIn.addClickShortcut(com.vaadin.flow.component.Key.ENTER);
         step.removeAll();
-        step.add(passkey, email, password, signIn);
+        step.add(email, passkey, password, signIn);
+        password.focus();
+    }
+
+    // UC-011 BR-010: the device offers its own Passkeys in the autofill, whatever address is entered
+    private void offerPasskeyAutofill() {
+        PasskeyChallenge challenge = signInService.startPasskeySignIn();
+        // an offer that ends without a choice signs nobody in and shows nothing
+        passkeyDevice.autofill(challenge.optionsJson(),
+                answer -> answer.ifPresent(credential -> passkeyAnswered(challenge, answer)));
     }
 
     // UC-011 step 4: the Staff User confirms the Passkey on the device
     private void signInWithPasskey() {
         signedOut.setText("");
         PasskeyChallenge challenge = signInService.startPasskeySignIn();
-        passkeyDevice.confirm(challenge.optionsJson(), answer -> handle(answer
+        passkeyDevice.confirm(challenge.optionsJson(), answer -> passkeyAnswered(challenge, answer));
+    }
+
+    // UC-011 steps 4-5, for the Passkey chosen with the button or from the autofill
+    private void passkeyAnswered(PasskeyChallenge challenge, Optional<String> answer) {
+        SignInOutcome outcome = answer
                 .map(credential -> signInService.signInWithPasskey(challenge, credential,
                         device.deviceIdentifier().orElse(null), device.userAgent()))
                 // UC-011 A8: the Staff User did not confirm the Passkey
-                .orElseGet(SignInOutcome.NotConfirmed::new)));
+                .orElseGet(SignInOutcome.NotConfirmed::new);
+        handle(outcome);
+        if (!(outcome instanceof SignInOutcome.SignedIn)) {
+            // UC-011 A4, A8: back at step 2, where the autofill is offered again
+            offerPasskeyAutofill();
+        }
+    }
+
+    // UC-011 A11: A missing, invalid or too long email address is marked; no password is checked.
+    private boolean validEmail() {
+        signedOut.setText("");
+        String entered = enteredEmail();
+        if (entered.isEmpty() || entered.length() > 254
+                || new EmailValidator("").apply(entered, null).isError()) {
+            email.setInvalid(true);
+            email.setErrorMessage(getTranslation("sign-in.email-invalid"));
+            result.setText("");
+            return false;
+        }
+        email.setInvalid(false);
+        return true;
+    }
+
+    private String enteredEmail() {
+        return email.getValue() == null ? "" : email.getValue().strip();
     }
 
     // UC-011 A2 step 3
@@ -123,20 +180,13 @@ public class SignInView extends VerticalLayout implements HasDynamicTitle, Befor
         code.focus();
     }
 
+    // UC-011 A2 step 1: the password for the email address entered in step 2
     private void signIn() {
-        signedOut.setText("");
-        String entered = email.getValue() == null ? "" : email.getValue().strip();
-        // UC-011 A11: A missing, invalid or too long email address is marked; no password is checked.
-        if (entered.isEmpty() || entered.length() > 254
-                || new EmailValidator("").apply(entered, null).isError()) {
-            email.setInvalid(true);
-            email.setErrorMessage(getTranslation("sign-in.email-invalid"));
-            result.setText("");
+        if (!validEmail()) {
             return;
         }
-        email.setInvalid(false);
-        SignInOutcome outcome = signInService.signInWithPassword(new PasswordSignIn(entered, password.getValue(),
-                device.deviceIdentifier().orElse(null), device.userAgent()));
+        SignInOutcome outcome = signInService.signInWithPassword(new PasswordSignIn(enteredEmail(),
+                password.getValue(), device.deviceIdentifier().orElse(null), device.userAgent()));
         password.clear();
         handle(outcome);
     }
@@ -158,12 +208,12 @@ public class SignInView extends VerticalLayout implements HasDynamicTitle, Befor
             case SignInOutcome.NotConfirmed notConfirmed -> {
                 // UC-011 A8 step 2: back to the sign-in methods
                 result.setText(getTranslation("sign-in.not-completed"));
-                showPasswordStep();
+                showEmailStep();
             }
             case SignInOutcome.Blocked blocked -> {
                 // UC-011 A7 step 3: back to the sign-in methods
                 result.setText(getTranslation("sign-in.blocked"));
-                showPasswordStep();
+                showEmailStep();
             }
             case SignInOutcome.SecondFactorRequired required -> {
                 result.setText("");
