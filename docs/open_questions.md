@@ -2850,3 +2850,12 @@ Step 2 names the columns "Ingediend op" and "Periode" and step 4 the labels "Gep
 **Answer:** As the application shows it: the day without a leading zero, the Dutch month written out and the year; a period is the start and end date joined by " – ".  
 **Answered by:** Maarten Casteels, 2026-12-29  
 **Resolved in:** UC-002 BR-006
+
+## OQ-219: Identity Provider in UC-010 built by the product owner
+
+**Element:** UC-010 step 3  
+**Raised by:** /use-case-implement, 2026-12-30  
+**Blocking:** No  
+**Status:** Open  
+
+The product owner connects the Identity Provider himself (ADR-004), so this implementation of UC-010 leaves out the choice of an Identity Provider in steps 2 and 3, steps 3 and 4, linking the identity in step 5, the Identity Provider trigger of A4, and A7. They are built and tested with his Identity Provider work.
