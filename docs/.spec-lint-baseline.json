@@ -2,11 +2,18 @@
   "version": 1,
   "findings": [
     {
-      "fingerprint": "c856a901a15f6cef553592edf4119d4631a485fa",
+      "fingerprint": "8a2e2ae0f3d910364a42cce35eccbffc093165ae",
       "code": "SPEC_CHANGED_AFTER_STATUS",
-      "path": "use_cases/UC-016-switch-selected-activity.md",
-      "element": "UC-016",
-      "message": "UC-016 is Implemented, but it changed after that status was set in e13c473 (Step 1); audit Step 1 again (state 01e55b32)"
+      "path": "use_cases/UC-001-submit-activity-registration-request.md",
+      "element": "UC-001",
+      "message": "UC-001 is Tested, but it changed after that status was set in ffe0279 (Step 2); audit Step 2 again (state f39e0b23)"
+    },
+    {
+      "fingerprint": "f9e05ee08eb24d8de87033ed0b57370ccbcce4b7",
+      "code": "SPEC_CHANGED_AFTER_STATUS",
+      "path": "use_cases/UC-002-decide-activity-registration-request.md",
+      "element": "UC-002",
+      "message": "UC-002 is Tested, but it changed after that status was set in 77b1fc8 (Step 2; Step 4; BR-006 new); audit Step 2, Step 4, BR-006, A3 again (state 0aac2e2c)"
     }
   ]
 }
