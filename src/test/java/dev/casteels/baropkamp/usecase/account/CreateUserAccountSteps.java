@@ -164,8 +164,10 @@ public class CreateUserAccountSteps {
                 join user_account u on u.id = a.user_account_id
                 join user_account actor on actor.id = a.actor_id
                 where u.email = :email and a.event_type = 'Account Created'
-                  and a.occurred_at between now() - interval '1 minute' and now()""")
-                .param("email", email).query(String.class).single()).isEqualTo(platformHostEmail);
+                  and a.occurred_at between :from and :to""")
+                // the JVM's clock, not the database's: the two may differ on a container host
+                .param("email", email).param("from", OffsetDateTime.now().minusMinutes(1))
+                .param("to", OffsetDateTime.now()).query(String.class).single()).isEqualTo(platformHostEmail);
     }
 
     @Then("an Invitation email is sent to {string}")
