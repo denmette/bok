@@ -8,7 +8,7 @@
 **Secondary Actors:** Email Service  
 **Goal:** Give another Staff User the Platform Host role, so that more than one person can run the platform.  
 **Trigger:** Platform Host decides that another Staff User shares the platform work.  
-**Status:** Approved  
+**Status:** Implemented  
 
 **Requirements:** [FR-126, NFR-009, NFR-013, NFR-021, C-009, C-012](../requirements.md)
 
