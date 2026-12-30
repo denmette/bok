@@ -9,7 +9,7 @@
 **Trigger:** Supervisor receives the participant list of the Activity as a file.  
 **Status:** Approved  
 
-**Requirements:** [FR-046, FR-047, FR-048, FR-049, FR-053, C-016, C-019, C-022, C-026](../requirements.md)
+**Requirements:** [FR-046, FR-047, FR-048, FR-049, FR-053, NFR-008, C-016, C-019, C-022, C-026](../requirements.md)
 
 ## Preconditions
 

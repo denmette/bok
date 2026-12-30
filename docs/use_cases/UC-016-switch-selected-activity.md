@@ -9,7 +9,7 @@
 **Trigger:** Staff User wants to work in another of their activities.  
 **Status:** Tested  
 
-**Requirements:** [FR-028, FR-029, FR-030, NFR-015](../requirements.md)
+**Requirements:** [FR-028, FR-029, FR-030, NFR-008, NFR-015](../requirements.md)
 
 ## Preconditions
 

@@ -9,7 +9,7 @@
 **Trigger:** A person wants to know how the platform handles personal data.  
 **Status:** Tested  
 
-**Requirements:** [FR-088, C-012, C-013, C-016, C-017, C-018, C-019, C-020, C-021, C-025, C-026, FR-123](../requirements.md)
+**Requirements:** [FR-088, FR-123, NFR-008, C-012, C-013, C-016, C-017, C-018, C-019, C-020, C-021, C-025, C-026](../requirements.md)
 
 ## Preconditions
 

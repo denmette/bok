@@ -10,7 +10,7 @@
 **Trigger:** Staff User reports that they forgot their password.  
 **Status:** Draft  
 
-**Requirements:** [FR-023, NFR-012, NFR-021, NFR-026](../requirements.md)
+**Requirements:** [FR-023, NFR-008, NFR-012, NFR-021, NFR-026](../requirements.md)
 
 ## Preconditions
 

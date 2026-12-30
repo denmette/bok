@@ -10,7 +10,7 @@
 **Trigger:** Staff User chooses to sign in through an Identity Provider, on the sign-in screen (UC-011 step 2) or on the screen of an Invitation (UC-010 step 2), or chooses to link or unlink an Identity Provider in "Mijn account" (UC-048 step 3).  
 **Status:** Draft  
 
-**Requirements:** [FR-019, FR-020, FR-024, FR-035, FR-119, FR-124, FR-126, NFR-009, NFR-021, C-012](../requirements.md)
+**Requirements:** [FR-019, FR-020, FR-024, FR-035, FR-119, FR-124, FR-126, NFR-008, NFR-009, NFR-021, C-012](../requirements.md)
 
 ## Preconditions
 

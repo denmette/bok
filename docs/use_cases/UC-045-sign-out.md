@@ -9,7 +9,7 @@
 **Trigger:** Staff User chooses "Afmelden", or does nothing in the operational application for 30 minutes.  
 **Status:** Approved  
 
-**Requirements:** [FR-121, NFR-025, C-012](../requirements.md)
+**Requirements:** [FR-121, NFR-008, NFR-025, C-012](../requirements.md)
 
 ## Preconditions
 

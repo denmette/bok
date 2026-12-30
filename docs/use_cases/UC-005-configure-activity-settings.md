@@ -9,7 +9,7 @@
 **Trigger:** Supervisor chooses to configure the settings of the Selected Activity.  
 **Status:** Approved  
 
-**Requirements:** [FR-011, FR-012, FR-013, FR-014, NFR-015, C-022](../requirements.md)
+**Requirements:** [FR-011, FR-012, FR-013, FR-014, NFR-008, NFR-015, C-022](../requirements.md)
 
 ## Preconditions
 

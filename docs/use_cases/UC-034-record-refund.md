@@ -9,7 +9,7 @@
 **Trigger:** Supervisor returns remaining money to a Participant or Family.  
 **Status:** Draft  
 
-**Requirements:** [FR-085, NFR-017, NFR-022, C-011](../requirements.md)
+**Requirements:** [FR-085, NFR-008, NFR-017, NFR-022, C-011](../requirements.md)
 
 ## Preconditions
 

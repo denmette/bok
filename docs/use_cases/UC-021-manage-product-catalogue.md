@@ -9,7 +9,7 @@
 **Trigger:** Supervisor chooses to work on the catalogue of the Selected Activity.  
 **Status:** Approved  
 
-**Requirements:** [FR-038, FR-039, FR-040, FR-041, FR-042, FR-043, FR-044, FR-045, C-011, C-014, NFR-022, FR-118](../requirements.md)
+**Requirements:** [FR-038, FR-039, FR-040, FR-041, FR-042, FR-043, FR-044, FR-045, FR-118, NFR-008, NFR-022, C-011, C-014](../requirements.md)
 
 ## Preconditions
 

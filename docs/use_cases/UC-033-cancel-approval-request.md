@@ -9,7 +9,7 @@
 **Trigger:** The Participant of a waiting Approval Request leaves the bar or gives up the Product.  
 **Status:** Draft  
 
-**Requirements:** [FR-080](../requirements.md)
+**Requirements:** [FR-080, NFR-008](../requirements.md)
 
 ## Preconditions
 

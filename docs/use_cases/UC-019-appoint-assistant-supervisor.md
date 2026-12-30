@@ -9,7 +9,7 @@
 **Trigger:** Primary Supervisor chooses to appoint an Assistant Supervisor.  
 **Status:** Approved  
 
-**Requirements:** [FR-033, FR-101, NFR-009, NFR-021, C-012](../requirements.md)
+**Requirements:** [FR-033, FR-101, NFR-008, NFR-009, NFR-021, C-012](../requirements.md)
 
 ## Preconditions
 

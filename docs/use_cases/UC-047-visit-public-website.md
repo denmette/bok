@@ -9,7 +9,7 @@
 **Trigger:** A person wants to know what the platform offers before requesting an Activity or signing in.  
 **Status:** Tested  
 
-**Requirements:** [FR-122, FR-123, FR-001, NFR-007, C-012](../requirements.md)
+**Requirements:** [FR-001, FR-122, FR-123, NFR-007, NFR-008, C-012](../requirements.md)
 
 ## Preconditions
 

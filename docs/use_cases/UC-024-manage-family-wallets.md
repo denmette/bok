@@ -9,7 +9,7 @@
 **Trigger:** Supervisor learns that money is brought for several Participants together, or that a Family Wallet, its name or its links must change.  
 **Status:** Approved  
 
-**Requirements:** [FR-054, FR-055, FR-108, FR-109, NFR-017](../requirements.md)
+**Requirements:** [FR-054, FR-055, FR-108, FR-109, NFR-008, NFR-017](../requirements.md)
 
 ## Preconditions
 

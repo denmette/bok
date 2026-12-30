@@ -9,7 +9,7 @@
 **Trigger:** Supervisor prepares the closing of the Activity.  
 **Status:** Draft  
 
-**Requirements:** [FR-087, FR-110](../requirements.md)
+**Requirements:** [FR-087, FR-110, NFR-008](../requirements.md)
 
 ## Preconditions
 

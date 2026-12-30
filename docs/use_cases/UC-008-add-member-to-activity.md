@@ -10,7 +10,7 @@
 **Trigger:** Supervisor chooses to add a Member to the Selected Activity.  
 **Status:** Approved  
 
-**Requirements:** [FR-017, FR-034, FR-035, FR-036, FR-113, NFR-009, NFR-015, NFR-016, NFR-021, C-012](../requirements.md)
+**Requirements:** [FR-017, FR-034, FR-035, FR-036, FR-113, NFR-008, NFR-009, NFR-015, NFR-016, NFR-021, C-012](../requirements.md)
 
 ## Preconditions
 

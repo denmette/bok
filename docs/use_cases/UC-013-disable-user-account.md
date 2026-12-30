@@ -10,7 +10,7 @@
 **Trigger:** Platform Host decides that a person no longer needs access.  
 **Status:** Draft  
 
-**Requirements:** [FR-025, FR-027, FR-099, FR-115, NFR-021](../requirements.md)
+**Requirements:** [FR-025, FR-027, FR-099, FR-115, NFR-008, NFR-021](../requirements.md)
 
 ## Preconditions
 

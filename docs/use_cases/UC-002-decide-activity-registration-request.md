@@ -10,7 +10,7 @@
 **Trigger:** Platform Host decides to review the Activity Registration Requests.  
 **Status:** Tested  
 
-**Requirements:** [FR-004, FR-005, FR-006, FR-007, FR-012, NFR-009, C-012, C-022](../requirements.md)
+**Requirements:** [FR-004, FR-005, FR-006, FR-007, FR-012, NFR-008, NFR-009, C-012, C-022](../requirements.md)
 
 ## Preconditions
 

@@ -9,7 +9,7 @@
 **Trigger:** Platform Host receives an Erasure Request and has found it valid.  
 **Status:** Draft  
 
-**Requirements:** [FR-103, FR-108, FR-111, FR-115, NFR-017, NFR-020, NFR-021, NFR-024](../requirements.md)
+**Requirements:** [FR-103, FR-108, FR-111, FR-115, NFR-008, NFR-017, NFR-020, NFR-021, NFR-024](../requirements.md)
 
 ## Preconditions
 

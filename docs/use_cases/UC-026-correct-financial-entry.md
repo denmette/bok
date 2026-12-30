@@ -9,7 +9,7 @@
 **Trigger:** Supervisor finds a mistake in a Top-up, Sale or Refund.  
 **Status:** Draft  
 
-**Requirements:** [FR-057, FR-070, FR-086, NFR-017, NFR-022](../requirements.md)
+**Requirements:** [FR-057, FR-070, FR-086, NFR-008, NFR-017, NFR-022](../requirements.md)
 
 ## Preconditions
 

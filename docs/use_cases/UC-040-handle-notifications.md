@@ -9,7 +9,7 @@
 **Trigger:** Staff User sees that new notifications are waiting.  
 **Status:** Draft  
 
-**Requirements:** [FR-007, FR-030, FR-098, FR-100, NFR-009, NFR-015](../requirements.md)
+**Requirements:** [FR-007, FR-030, FR-098, FR-100, NFR-008, NFR-009, NFR-015](../requirements.md)
 
 ## Preconditions
 

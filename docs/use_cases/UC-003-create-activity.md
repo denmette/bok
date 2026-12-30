@@ -9,7 +9,7 @@
 **Trigger:** Platform Host decides to set up an Activity that was agreed outside the platform.  
 **Status:** Tested  
 
-**Requirements:** [FR-008, FR-012, C-012, C-022](../requirements.md)
+**Requirements:** [FR-008, FR-012, NFR-008, C-012, C-022](../requirements.md)
 
 ## Preconditions
 

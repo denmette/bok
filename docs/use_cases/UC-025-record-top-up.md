@@ -9,7 +9,7 @@
 **Trigger:** Supervisor has received and checked cash for a Participant or Family.  
 **Status:** Approved  
 
-**Requirements:** [FR-056, NFR-015, NFR-017, NFR-022, C-010, C-011](../requirements.md)
+**Requirements:** [FR-056, NFR-008, NFR-015, NFR-017, NFR-022, C-010, C-011](../requirements.md)
 
 ## Preconditions
 

@@ -9,7 +9,7 @@
 **Trigger:** Supervisor needs to explain or check the balance of a Wallet.  
 **Status:** Draft  
 
-**Requirements:** [FR-058](../requirements.md)
+**Requirements:** [FR-058, NFR-008](../requirements.md)
 
 ## Preconditions
 

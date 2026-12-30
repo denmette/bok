@@ -10,7 +10,7 @@
 **Trigger:** A person reports that their Invitation expired or never arrived, or the Invitation email of a new User Account could not be sent (UC-009 A3).  
 **Status:** Approved  
 
-**Requirements:** [FR-112, FR-018, NFR-009, NFR-016, C-012](../requirements.md)
+**Requirements:** [FR-018, FR-112, NFR-008, NFR-009, NFR-016, C-012](../requirements.md)
 
 ## Preconditions
 

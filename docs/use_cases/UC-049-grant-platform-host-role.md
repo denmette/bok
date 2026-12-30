@@ -10,7 +10,7 @@
 **Trigger:** Platform Host decides that another Staff User shares the platform work.  
 **Status:** Tested  
 
-**Requirements:** [FR-126, NFR-009, NFR-013, NFR-021, C-009, C-012](../requirements.md)
+**Requirements:** [FR-126, NFR-008, NFR-009, NFR-013, NFR-021, C-009, C-012](../requirements.md)
 
 ## Preconditions
 

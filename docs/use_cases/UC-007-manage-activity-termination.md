@@ -9,7 +9,7 @@
 **Trigger:** Platform Host or Primary Supervisor learns that the Activity will not take place or will not continue.  
 **Status:** Draft  
 
-**Requirements:** [FR-016, FR-102, FR-106, FR-107, FR-115, C-012, C-017](../requirements.md)
+**Requirements:** [FR-016, FR-102, FR-106, FR-107, FR-115, NFR-008, C-012, C-017](../requirements.md)
 
 ## Preconditions
 

@@ -10,7 +10,7 @@
 **Trigger:** Platform Host chooses to appoint or replace the Primary Supervisor of an Activity.  
 **Status:** Tested  
 
-**Requirements:** [FR-009, FR-010, FR-105, FR-113, FR-115, NFR-009, NFR-021, C-012](../requirements.md)
+**Requirements:** [FR-009, FR-010, FR-105, FR-113, FR-115, NFR-008, NFR-009, NFR-021, C-012](../requirements.md)
 
 ## Preconditions
 

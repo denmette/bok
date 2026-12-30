@@ -9,7 +9,7 @@
 **Trigger:** Staff User chooses "Nu instellen" in the reminder of UC-011 BR-009, on the dashboard, or on the screen of UC-011 A6.  
 **Status:** Tested  
 
-**Requirements:** [FR-120, FR-127, NFR-013, NFR-021, C-012, C-024](../requirements.md)
+**Requirements:** [FR-120, FR-127, NFR-008, NFR-013, NFR-021, C-012, C-024](../requirements.md)
 
 ## Preconditions
 

@@ -10,7 +10,7 @@
 **Trigger:** Staff User chooses "Mijn account" in the navigation of the operational application.  
 **Status:** Tested  
 
-**Requirements:** [FR-124, FR-125, FR-127, NFR-009, NFR-012, NFR-013, NFR-021, NFR-026, C-012, C-024](../requirements.md)
+**Requirements:** [FR-124, FR-125, FR-127, NFR-008, NFR-009, NFR-012, NFR-013, NFR-021, NFR-026, C-012, C-024](../requirements.md)
 
 ## Preconditions
 

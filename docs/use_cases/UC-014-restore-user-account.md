@@ -10,7 +10,7 @@
 **Trigger:** Platform Host decides to restore a disabled User Account.  
 **Status:** Draft  
 
-**Requirements:** [FR-026, FR-099, FR-114, NFR-021](../requirements.md)
+**Requirements:** [FR-026, FR-099, FR-114, NFR-008, NFR-021](../requirements.md)
 
 ## Preconditions
 

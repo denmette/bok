@@ -10,7 +10,7 @@
 **Trigger:** A Staff User asks a Platform Host to reset the Second Factor of their User Account.  
 **Status:** Tested  
 
-**Requirements:** [FR-128, NFR-009, NFR-013, NFR-021, C-012](../requirements.md)
+**Requirements:** [FR-128, NFR-008, NFR-009, NFR-013, NFR-021, C-012](../requirements.md)
 
 ## Preconditions
 

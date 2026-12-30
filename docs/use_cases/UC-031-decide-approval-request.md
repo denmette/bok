@@ -9,7 +9,7 @@
 **Trigger:** Supervisor receives the notification of a new Approval Request.  
 **Status:** Draft  
 
-**Requirements:** [FR-076, FR-077, FR-078, FR-084, NFR-017, FR-118](../requirements.md)
+**Requirements:** [FR-076, FR-077, FR-078, FR-084, FR-118, NFR-008, NFR-017](../requirements.md)
 
 ## Preconditions
 

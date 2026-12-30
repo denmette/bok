@@ -9,7 +9,7 @@
 **Trigger:** Platform Host decides that a Staff User no longer needs a role.  
 **Status:** Draft  
 
-**Requirements:** [FR-027, FR-115, NFR-021](../requirements.md)
+**Requirements:** [FR-027, FR-115, NFR-008, NFR-021](../requirements.md)
 
 ## Preconditions
 

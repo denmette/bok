@@ -10,7 +10,7 @@
 **Trigger:** Supervisor needs more time to finish the closing tasks of the Activity.  
 **Status:** Draft  
 
-**Requirements:** [FR-091, FR-093, FR-094, FR-101, C-017](../requirements.md)
+**Requirements:** [FR-091, FR-093, FR-094, FR-101, NFR-008, C-017](../requirements.md)
 
 ## Preconditions
 

@@ -10,7 +10,7 @@
 **Trigger:** A Purchase Rule blocks a Product in a Sale and the Participant asks for an Exception (UC-028 A11).  
 **Status:** Draft  
 
-**Requirements:** [FR-072, FR-073, FR-074, FR-075, FR-081, FR-101, NFR-018](../requirements.md)
+**Requirements:** [FR-072, FR-073, FR-074, FR-075, FR-081, FR-101, NFR-008, NFR-018](../requirements.md)
 
 ## Preconditions
 

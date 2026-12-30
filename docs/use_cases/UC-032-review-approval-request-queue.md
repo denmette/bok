@@ -9,7 +9,7 @@
 **Trigger:** Member wants to know the state of the Approval Requests at the bar.  
 **Status:** Draft  
 
-**Requirements:** [FR-079](../requirements.md)
+**Requirements:** [FR-079, NFR-008](../requirements.md)
 
 ## Preconditions
 

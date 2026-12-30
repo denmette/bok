@@ -10,7 +10,7 @@
 **Trigger:** Staff User decides to stop using the platform.  
 **Status:** Draft  
 
-**Requirements:** [FR-111, FR-115, NFR-021, C-018](../requirements.md)
+**Requirements:** [FR-111, FR-115, NFR-008, NFR-021, C-018](../requirements.md)
 
 ## Preconditions
 

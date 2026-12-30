@@ -10,7 +10,7 @@
 **Trigger:** Platform Host decides that a new person needs access to the platform.  
 **Status:** Tested  
 
-**Requirements:** [FR-018, FR-099, NFR-009, NFR-021, C-012](../requirements.md)
+**Requirements:** [FR-018, FR-099, NFR-008, NFR-009, NFR-021, C-012](../requirements.md)
 
 ## Preconditions
 

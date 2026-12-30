@@ -9,7 +9,7 @@
 **Trigger:** Supervisor decides that a team member no longer needs access.  
 **Status:** Draft  
 
-**Requirements:** [FR-037, NFR-021](../requirements.md)
+**Requirements:** [FR-037, NFR-008, NFR-021](../requirements.md)
 
 ## Preconditions
 

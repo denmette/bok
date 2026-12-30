@@ -10,7 +10,7 @@
 **Trigger:** A Requester asks to run a new Activity on the platform.  
 **Status:** Tested  
 
-**Requirements:** [FR-001, FR-002, FR-003, FR-104, NFR-009, C-012](../requirements.md)
+**Requirements:** [FR-001, FR-002, FR-003, FR-104, NFR-008, NFR-009, C-012](../requirements.md)
 
 ## Preconditions
 
