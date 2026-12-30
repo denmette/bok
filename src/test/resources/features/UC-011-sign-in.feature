@@ -148,9 +148,10 @@ Feature: UC-011 Sign In
     And the User Account of "dora.disabled@example.test" is still in status "Disabled"
 
   @A11 @BR-002
-  Scenario Outline: An invalid email address is marked, and no password is checked
-    When the Staff User asks to sign in with the email address "<email address>"
+  Scenario Outline: An invalid email address is marked at once, and no password is asked for or checked
+    When the Staff User enters the email address "<email address>"
     Then the email address is marked with the message "Geef een geldig e-mailadres in"
+    And the password is not asked for
     And no Failed Sign-in is recorded for "<email address>"
     And 0 failed password sign-ins count for "<email address>"
 
@@ -169,6 +170,52 @@ Feature: UC-011 Sign In
   Scenario: An email address of 255 characters is marked
     When the Staff User asks to sign in with an email address of 255 characters
     Then the email address is marked with the message "Geef een geldig e-mailadres in"
+    And the password is not asked for
+
+  @BR-010 @BR-005
+  Scenario Outline: The screen after the email address is the same for every address
+    When the Staff User enters the email address "<email address>"
+    Then the screen offers the Passkey and the password
+    And the screen is the same as after the email address "niemand@example.test"
+
+    Examples:
+      | email address              | the address                                   |
+      | sam.staff@example.test     | has an active User Account without a Passkey  |
+      | pia.passkey@example.test   | has an active User Account with a Passkey     |
+      | iris.idp@example.test      | has a User Account without a password         |
+      | dora.disabled@example.test | has a User Account that is not active         |
+      | nog.niemand@example.test   | has no User Account                           |
+
+  @BR-010
+  Scenario: The email address offers the Passkeys of the device, and a Passkey chosen there signs in
+    Given this device holds the Passkey of "pia.passkey@example.test"
+    When a visitor who is not signed in opens the operational application
+    Then the sign-in is offered
+    And the email address offers the Passkeys of this device
+    And the password is not asked for
+    When the Staff User chooses the Passkey that this device offers on the email address
+    Then the dashboard of "Zomerkamp 2027" is shown
+    And no reminder is shown
+    And the Security Audit Log records the sign-in of "pia.passkey@example.test"
+    And the moment of the last sign-in of "pia.passkey@example.test" is set
+
+  @BR-010
+  Scenario: The device chooses the Passkey among its own, not from the email address entered
+    Given this device holds the Passkey of "pia.passkey@example.test"
+    When the Staff User enters the email address "sam.staff@example.test"
+    And the Staff User chooses the Passkey that this device offers on the email address
+    Then the dashboard of "Zomerkamp 2027" is shown
+    And the Security Audit Log records the sign-in of "pia.passkey@example.test"
+    And the Security Audit Log records no sign-in of "sam.staff@example.test"
+
+  @BR-010 @A4 @BR-005
+  Scenario: A Passkey chosen in the autofill that no User Account is linked to is refused as a wrong password
+    Given this device holds a Passkey the platform does not know
+    When a visitor who is not signed in opens the operational application
+    And the Staff User chooses the Passkey that this device offers on the email address
+    Then the sign-in is refused with the message "Aanmelden mislukt. Controleer je gegevens en probeer opnieuw."
+    And no dashboard is shown
+    And the email address offers the Passkeys of this device
 
   @A7 @BR-002 @BR-008 @C-012 @NFR-014
   Scenario: The fifth failure within 15 minutes blocks password sign-in and is reported to every Platform Host

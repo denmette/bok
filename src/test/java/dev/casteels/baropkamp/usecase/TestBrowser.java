@@ -21,6 +21,8 @@ public class TestBrowser implements BrowserDevice, SignInMarker, PasskeyDevice {
     private boolean signedIn;
     private int timesStored;
     private final TestAuthenticator authenticator = new TestAuthenticator();
+    private String autofillOptions;
+    private Consumer<Optional<String>> autofillAnswer;
 
     @Override
     public Optional<String> deviceIdentifier() {
@@ -60,7 +62,37 @@ public class TestBrowser implements BrowserDevice, SignInMarker, PasskeyDevice {
 
     @Override
     public void confirm(String optionsJson, Consumer<Optional<String>> answer) {
+        endAutofill();
         answer.accept(authenticator.confirm(optionsJson));
+    }
+
+    @Override
+    public void autofill(String optionsJson, Consumer<Optional<String>> answer) {
+        endAutofill();
+        autofillOptions = optionsJson;
+        autofillAnswer = answer;
+    }
+
+    /** Whether the email field offers the Passkeys of the device in its autofill (UC-011 step 2). */
+    public boolean offersPasskeyAutofill() {
+        return autofillAnswer != null;
+    }
+
+    /** The Staff User chooses the Passkey the device offers in the autofill of the email field. */
+    public void choosePasskeyFromAutofill() {
+        Consumer<Optional<String>> answer = autofillAnswer;
+        String options = autofillOptions;
+        autofillAnswer = null;
+        answer.accept(authenticator.confirm(options));
+    }
+
+    // as in the browser, another ceremony ends a pending autofill without a choice
+    private void endAutofill() {
+        Consumer<Optional<String>> answer = autofillAnswer;
+        autofillAnswer = null;
+        if (answer != null) {
+            answer.accept(Optional.empty());
+        }
     }
 
     /** The Passkey device this browser reaches. */
@@ -87,6 +119,8 @@ public class TestBrowser implements BrowserDevice, SignInMarker, PasskeyDevice {
         deviceIdentifier = null;
         signedIn = false;
         timesStored = 0;
+        autofillOptions = null;
+        autofillAnswer = null;
         authenticator.reset();
     }
 }

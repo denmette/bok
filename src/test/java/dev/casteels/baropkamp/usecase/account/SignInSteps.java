@@ -7,6 +7,8 @@ import static org.mockito.Mockito.verify;
 
 import com.vaadin.browserless.BrowserlessUIContext;
 import com.vaadin.browserless.SecuredBrowserlessApplicationContext;
+import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.HasText;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
@@ -89,6 +91,8 @@ public class SignInSteps {
     private OffsetDateTime auditStart;
     private final List<Map<String, Object>> removedRoles = new ArrayList<>();
     private String lastFailedAddress;
+    // the email address the sign-in with a Passkey enters first (UC-011 step 2)
+    private String passkeyHolder = "niemand@example.test";
     private OffsetDateTime blockEnd;
     private int expectedBlockReports;
     private List<List<Long>> answerTimes;
@@ -215,6 +219,14 @@ public class SignInSteps {
                 .param("email", email).param("activity", activity).update();
     }
 
+    @Given("password sign-in for {string} has failed {int} times from another browser")
+    public void hasFailedElsewhere(String email, int times) {
+        BrowserlessUIContext signedIn = window;
+        hasFailed(email, times);
+        window = signedIn;
+        window.activate();
+    }
+
     @When("password sign-in for {string} becomes blocked from another browser")
     public void becomesBlockedElsewhere(String email) {
         BrowserlessUIContext codeStep = window;
@@ -282,14 +294,20 @@ public class SignInSteps {
         assertThat(codeField()).as("the code is asked for again").isPresent();
     }
 
-    @When("the Staff User asks to sign in with the email address {string}")
-    public void askToSignIn(String email) {
-        signIn(email, TEST_PASSWORD, secondFactor(0));
+    @When("the Staff User enters the email address {string}")
+    public void enterEmailAddress(String email) {
+        enteredAddresses.add(email);
+        openWindow().navigate(SignInView.class);
+        enterEmail(email);
     }
 
     @When("the Staff User asks to sign in with an email address of {int} characters")
     public void askToSignInWithLength(int length) {
-        signIn(emailAddressOfLength(length), TEST_PASSWORD, secondFactor(0));
+        enterEmailAddress(emailAddressOfLength(length));
+        // UC-011 A11: an email address that is not valid gets no password field
+        if (passwordField().isPresent()) {
+            enterPassword(TEST_PASSWORD);
+        }
     }
 
     @When("the Staff User chooses {string}")
@@ -301,6 +319,7 @@ public class SignInSteps {
 
     @Given("this device holds the Passkey of {string}")
     public void deviceHoldsPasskey(String email) {
+        passkeyHolder = email;
         List<String> passkey = PASSKEYS.get(email);
         long counter = jdbcClient.sql("select passkey_signature_count from sign_in_method where passkey_credential_id = :id")
                 .param("id", passkey.getFirst()).query(Long.class).single();
@@ -315,8 +334,59 @@ public class SignInSteps {
 
     @When("the Staff User signs in with the Passkey on this device")
     public void signInWithPasskey() {
-        openWindow().navigate(SignInView.class);
+        signInWithPasskey(passkeyHolder);
+    }
+
+    /** UC-011 steps 2-4: the email address, then the Passkey; the device chooses among its own Passkeys. */
+    public void signInWithPasskey(String email) {
+        enterEmailAddress(email);
         window.test(window.find(Button.class).withText("Aanmelden met een passkey").single()).click();
+    }
+
+    @When("the Staff User chooses the Passkey that this device offers on the email address")
+    public void choosePasskeyFromAutofill() {
+        window();
+        browser.choosePasskeyFromAutofill();
+    }
+
+    // --- BR-010 ---
+
+    @Then("the email address offers the Passkeys of this device")
+    public void emailOffersPasskeys() {
+        EmailField email = window().find(EmailField.class).single();
+        assertThat(email.getElement().getAttribute("autocomplete")).isEqualTo("username webauthn");
+        assertThat(browser.offersPasskeyAutofill()).as("a conditional Passkey request is pending").isTrue();
+    }
+
+    @Then("the screen offers the Passkey and the password")
+    public void offersPasskeyAndPassword() {
+        assertThat(window().find(Button.class).withText("Aanmelden met een passkey").exists()).isTrue();
+        assertThat(passwordField()).isPresent();
+    }
+
+    @Then("the password is not asked for")
+    public void passwordNotAsked() {
+        assertThat(passwordField()).isEmpty();
+        assertThat(window().find(Button.class).withText("Aanmelden met een passkey").exists()).isFalse();
+    }
+
+    @Then("the screen is the same as after the email address {string}")
+    public void sameScreenAs(String other) {
+        List<String> screen = screen();
+        enterEmailAddress(other);
+        assertThat(screen).isEqualTo(screen());
+    }
+
+    // UC-011 BR-010: what the sign-in shows, every component with its label and text, without the entered value
+    private List<String> screen() {
+        BrowserlessUIContext current = window();
+        return current.find(Component.class, current.find(SignInView.class).single()).all().stream()
+                .filter(component -> !component.getElement().isTextNode() && component.isVisible())
+                .map(component -> component.getClass().getSimpleName() + "|"
+                        + component.getElement().getProperty("label", "") + "|"
+                        + (component instanceof HasText text ? text.getText() : "") + "|"
+                        + component.getElement().getAttribute("autocomplete"))
+                .toList();
     }
 
     @When("the Staff User does not confirm the Passkey on this device")
@@ -782,10 +852,31 @@ public class SignInSteps {
     }
 
     public void signInWithPasswordOnly(String email, String password) {
+        enterEmailAddress(email);
+        enterPassword(password);
+    }
+
+    /** UC-011 step 2 and A2 step 1 on the sign-in shown in the window: the email address, then the password. */
+    public void signInHere(String email, String password) {
         enteredAddresses.add(email);
-        openWindow().navigate(SignInView.class);
-        fillIn(email, password);
+        enterEmail(email);
+        enterPassword(password);
+    }
+
+    // UC-011 step 2: the email address first
+    private void enterEmail(String email) {
+        window.test(window.find(EmailField.class).single()).setValue(email);
+        window.test(window.find(Button.class).withText("Verder").single()).click();
+    }
+
+    // UC-011 A2 step 1: the password for the email address of step 2
+    private void enterPassword(String password) {
+        window.test(passwordField().orElseThrow()).setValue(password);
         window.test(window.find(Button.class).withText("Aanmelden").single()).click();
+    }
+
+    private Optional<PasswordField> passwordField() {
+        return window.find(PasswordField.class).all().stream().findFirst();
     }
 
     public void enterCode(String code) {
@@ -800,17 +891,13 @@ public class SignInSteps {
         return window.find(TextField.class).withCaption("Verificatiecode").all().stream().findFirst();
     }
 
-    private void fillIn(String email, String password) {
-        window.test(window.find(EmailField.class).single()).setValue(email);
-        window.test(window.find(PasswordField.class).single()).setValue(password);
-    }
-
     private List<Long> measure(List<String> addresses, String password) {
         List<Long> times = new ArrayList<>();
         for (String address : addresses) {
             enteredAddresses.add(address);
             openWindow().navigate(SignInView.class);
-            fillIn(address, password);
+            enterEmail(address);
+            window.test(passwordField().orElseThrow()).setValue(password);
             Button signIn = window.find(Button.class).withText("Aanmelden").single();
             long start = System.nanoTime();
             window.test(signIn).click();
