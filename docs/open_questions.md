@@ -693,7 +693,6 @@ Only the import rule was decided (OQ-050).
 **Answered by:** Maarten Casteels, 2026-12-27  
 **Resolved in:** UC-022 BR-003, UC-023 A7, UC-023 BR-004, FR-048, FR-050  
 
-
 ## OQ-054: May a Participant with a non-zero Individual Wallet balance be removed?
 
 **Element:** UC-023 BR-003  
@@ -706,7 +705,6 @@ OQ-037 allows removal after anonymising references but says nothing about a rema
 **Answer:** No. A positive balance is refunded or otherwise resolved, a negative balance corrected or otherwise resolved, and pending financial operations resolved first. Then the Participant may be removed with personal and financial references anonymised. No money is silently moved into Activity totals.  
 **Answered by:** Maarten Casteels, 2026-12-27  
 **Resolved in:** UC-023 A3, UC-023 A6, UC-023 BR-003, FR-108  
-
 
 ## OQ-055: Must Participants sharing a Family Wallet be linked as Family members?
 
@@ -721,7 +719,6 @@ OQ-051 made Family relationships and Family Wallets separate concepts.
 **Answered by:** Maarten Casteels, 2026-12-27  
 **Resolved in:** UC-024 step 4, UC-024 A2, UC-024 BR-003, UC-023 BR-005, FR-054, Glossary: Family Wallet  
 
-
 ## OQ-056: Which name fits UC-007 now that it covers cancelling and interrupting?
 
 **Element:** UC-007  
@@ -734,7 +731,6 @@ UC-007 was named Cancel Activity but also interrupts Active activities (OQ-027).
 **Answer:** Manage Activity Termination: cancelling an Activity before it becomes Active, and interrupting it after it has started.  
 **Answered by:** Maarten Casteels, 2026-12-27  
 **Resolved in:** UC-007  
-
 
 ## OQ-057: Which wording replaces 'members of one household'?
 
@@ -1079,9 +1075,12 @@ Only notes on the Individual Wallet were covered; a Family Wallet note could sti
 **Element:** Entity: AGE_BAND_TREND  
 **Raised by:** /entity-model, 2026-12-28  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Answered  
 
 Sales of a removed Participant keep the age without a link to the Participant; the specification does not say whether they count toward the Age Band trends, nor how their distinct Participants count toward the Minimum Group Size.
+
+**Answer:** Yes for the trends, no for the Minimum Group Size: Sales of a removed Participant count in the Age Band trend figures, but the removed Participant does not count as a distinct Participant toward the Minimum Group Size, so a band that is too small is dropped sooner, never kept wrongly.  
+**Answered by:** Maarten Casteels, 2026-12-30
 
 ## OQ-084: How long are the contact details of a decided Activity Registration Request kept?
 
@@ -1114,18 +1113,24 @@ NFR-021 requires a documented retention period but sets no length.
 **Element:** Entity: CORRECTION  
 **Raised by:** /entity-model, 2026-12-28  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Answered  
 
 Whether a Top-up can be corrected more than once, and whether a corrected amount then relates to the original or to the last corrected amount, is not specified.
+
+**Answer:** Yes: a Top-up can be corrected more than once, and each Correction states the new amount compared to the amount after the previous Correction, so the history shows every step.  
+**Answered by:** Maarten Casteels, 2026-12-30
 
 ## OQ-087: Can one Family have more than one Family Wallet?
 
 **Element:** Entity: WALLET  
 **Raised by:** /entity-model, 2026-12-28  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Answered  
 
 A Participant is linked to at most one Family Wallet, but whether one Family may have several Family Wallets is not specified.
+
+**Answer:** No: a Family has at most one Family Wallet, which every Participant of the Family can use.  
+**Answered by:** Maarten Casteels, 2026-12-30
 
 ## OQ-088: Does a Family with a single Participant remain?
 
@@ -1141,18 +1146,24 @@ Whether a Family left with one Participant after a removal or unlinking stays a 
 **Element:** UC-037 step 3  
 **Raised by:** /entity-model, 2026-12-28  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Answered  
 
 FR-097 lists what Anonymisation removes; Categories, Products, Activity roles and Pending Assignments are not listed and are kept.
+
+**Answer:** Categories, Products and Activity roles are kept, because they hold no Participant data and the closed Activity's history needs them; Pending Assignments that were never claimed are deleted at Anonymisation, because they hold an email address.  
+**Answered by:** Maarten Casteels, 2026-12-30
 
 ## OQ-090: Who grants the Platform Host role?
 
 **Element:** Entity: USER_ACCOUNT.platform_host  
 **Raised by:** /entity-model, 2026-12-28  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Answered  
 
 No use case grants the Platform Host role; only removing it is specified (UC-015).
+
+**Answer:** A Platform Host grants it: a new use case lets a Platform Host give the Platform Host role to an active User Account, recorded in the Security Audit Log. The Platform Bootstrap (UC-000) stays the way to the first Platform Host.  
+**Answered by:** Maarten Casteels, 2026-12-30
 
 ## OQ-091: What happens when a Primary Supervisor is appointed for another email address while one is pending?
 
@@ -1469,7 +1480,6 @@ Step 6 said the email states "the date until which the link is valid", while the
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** UC-009 step 6, UC-009 BR-003  
 
-
 ## OQ-115: Which Dutch words does UC-009 A1 use for the status of a User Account?
 
 **Element:** UC-009 A1  
@@ -1482,7 +1492,6 @@ The Dutch message of A1 contains "status <status>", but no document gave Dutch w
 **Answer:** Invited = Uitgenodigd, Active = Actief, Disabled = Uitgeschakeld, the same in the screens, the emails and the test scenarios.  
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** UC-009 A1  
-
 
 ## OQ-116: When is the Invitation of UC-009 recorded?
 
@@ -1510,7 +1519,6 @@ UC-009 BR-003 said UC-010 refuses the link at the stated moment, while UC-010 A3
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** UC-009 BR-003, UC-010 A3, UC-010 BR-001  
 
-
 ## OQ-118: From which moment is the expiry of an Invitation calculated?
 
 **Element:** UC-009 BR-004  
@@ -1537,7 +1545,6 @@ NFR-014 asked for a temporary block after repeated failed password sign-ins with
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** UC-011 A7, UC-011 BR-002, NFR-014  
 
-
 ## OQ-120: Which messages does UC-011 show when a sign-in is refused?
 
 **Element:** UC-011 A3  
@@ -1551,7 +1558,6 @@ A3, A4 and A6 only paraphrased their messages, so a scenario could not quote the
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** UC-011 A3, UC-011 A4, UC-011 A6, UC-011 A7, UC-011 BR-005  
 
-
 ## OQ-121: What happens when the Identity Provider or the Passkey does not confirm the identity in UC-011?
 
 **Element:** UC-011 step 4  
@@ -1564,7 +1570,6 @@ No flow covered a person who cancels at the Identity Provider or does not confir
 **Answer:** System shows "Sign-in was not completed. Choose a sign-in method." ("Aanmelden is niet voltooid. Kies een manier om aan te melden.") and continues at step 2; nothing is recorded and it does not count toward the block.  
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** UC-011 A8, UC-011 BR-002  
-
 
 ## OQ-122: In which language is the sign-in notification of UC-011 sent?
 
@@ -1592,7 +1597,6 @@ BR-004 said System asks the Staff User to choose when there are several Activiti
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** UC-011 A9, UC-011 BR-004  
 
-
 ## OQ-124: How are failed password sign-ins of UC-011 counted?
 
 **Element:** UC-011 BR-002  
@@ -1605,7 +1609,6 @@ BR-002 counted per User Account, so the block message showed whether an account 
 **Answer:** Count per email address entered, also for an unknown address or a User Account that is not active; attempts during a block do not count; a successful sign-in resets the count; Platform Hosts are notified only when the address belongs to a User Account.  
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** UC-011 A7, UC-011 BR-002, UC-011 BR-005, Entity: PASSWORD_SIGN_IN_FAILURE, Entity: PASSWORD_SIGN_IN_BLOCK  
-
 
 ## OQ-125: When is a device known in UC-011, and what if a sign-in email is refused?
 
@@ -1633,7 +1636,6 @@ A7 reported a block to every Platform Host without its content or language, whil
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** UC-011 A7  
 
-
 ## OQ-127: Which sign-in resets the failed password sign-ins of UC-011, and does a failure exactly 15 minutes old count?
 
 **Element:** UC-011 BR-002  
@@ -1646,7 +1648,6 @@ No step applied the reset, BR-002 did not say whether a sign-in through an Ident
 **Answer:** Every successful sign-in of the User Account, by any method, resets the count of its email address at step 6; only failures less than 15 minutes old count.  
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** UC-011 step 6, UC-011 BR-002, NFR-014, Entity: PASSWORD_SIGN_IN_FAILURE  
-
 
 ## OQ-128: How does the sign-in notification of UC-011 name the device?
 
@@ -1700,7 +1701,6 @@ A5 named the content of the new-device email but neither its wording nor the for
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** UC-011 A5, UC-011 BR-007  
 
-
 ## OQ-132: What is the exact text of the block report of UC-011?
 
 **Element:** UC-011 A7  
@@ -1713,7 +1713,6 @@ A7 named the content of the block report but not its wording or the format of th
 **Answer:** The Dutch and English texts and the email subject of UC-011 BR-008; the email gives Dutch first, the in-app notification the language of the screen.  
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** UC-011 A7, UC-011 BR-008  
-
 
 ## OQ-133: Is the Activity that sign-in selects without a choice remembered as selected last?
 
@@ -1759,11 +1758,12 @@ BR-002 said only that the Invitation is written in Dutch, so a scenario could no
 **Element:** UC-043  
 **Raised by:** /spec-review, 2026-12-28  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Answered  
 
 UC-009 A3 lets the Platform Host resend the Invitation later (UC-043), but UC-043 starts when "a person reports" a problem and sends an Invitation naming an Activity, which an account created in UC-009 does not have. UC-009 BR-003 and BR-004 apply to every Invitation through the entity model, yet UC-004, UC-008 and UC-043 neither cite them nor say what happens when the Email Service refuses the hand-over. Readings: (a) UC-043 gains a resend the Platform Host starts on its own, with an Invitation without an Activity, and every sending use case gets a flow like UC-009 A3; (b) the rules of UC-009 stay local to UC-009 and the other use cases define their own.
 
-**Assumption:** (a), to be written when UC-043, UC-004 and UC-008 are specified; UC-009 was approved with this left to them (Maarten Casteels, 2026-12-28).  
+**Answer:** Reading (a): UC-043 gains a resend the Platform Host starts himself, with an Invitation without an Activity, and every use case that sends an Invitation gets a flow like UC-009 A3 for a refused hand-over.  
+**Answered by:** Maarten Casteels, 2026-12-30
 
 ## OQ-137: How does the sign-in notification name the device?
 
@@ -1777,7 +1777,6 @@ UC-009 A3 lets the Platform Host resend the Invitation later (UC-043), but UC-04
 **Answer:** "<browser> op <besturingssysteem>", for example "Firefox op macOS", at most 100 characters, with "onbekende browser" or "onbekend besturingssysteem" for a name the browser does not report.  
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** UC-011 BR-007, Entity: KNOWN_DEVICE  
-
 
 ## OQ-138: What makes a sign-in come from a known device?
 
@@ -1805,7 +1804,6 @@ The identifier was stored for one year when the device became known, but no step
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** UC-011 step 6, UC-011 BR-006, Entity: KNOWN_DEVICE  
 
-
 ## OQ-140: Does opening a notification during the Activity choice count as the choice?
 
 **Element:** UC-011 A9  
@@ -1818,7 +1816,6 @@ While A9 waits for the choice, the Notification Centre is available, and opening
 **Answer:** Yes: it chooses the Activity of the notification, which is remembered as selected last (BR-004), and A9 continues at step 7.  
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** UC-011 A9  
-
 
 ## OQ-141: Does non-disclosure at sign-in also cover the answer time?
 
@@ -1846,7 +1843,6 @@ With one identifier replaced at each sign-in, two Staff Users taking turns on a 
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** UC-011 BR-006  
 
-
 ## OQ-143: Which names does the sign-in notification use for the browser and operating system?
 
 **Element:** UC-011 BR-007  
@@ -1873,7 +1869,6 @@ With one identifier replaced at each sign-in, two Staff Users taking turns on a 
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** UC-011 BR-005  
 
-
 ## OQ-145: How are the browser and operating system names read from what the browser reports?
 
 **Element:** UC-011 BR-007  
@@ -1886,7 +1881,6 @@ Browsers on iOS report other names, other Chromium browsers also report Chrome, 
 **Answer:** The table of UC-011 BR-007, checked from top to bottom; Opera and Samsung Internet are an unknown browser, an iPad reporting a Mac is macOS.  
 **Answered by:** Maarten Casteels, 2026-12-28  
 **Resolved in:** UC-011 BR-007  
-
 
 ## OQ-146: What does the notification say that tells a former Primary Supervisor their access was removed?
 
