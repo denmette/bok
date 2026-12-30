@@ -91,3 +91,4 @@ Always use `./mvnw`, never a locally installed Maven.
   errors.
 - For changes under `docs/`, the AI Unified Process checks pass: the strict use case validator, the specification lint
   and the PlantUML syntax check of `docs/use_cases.puml`.
+  `scripts/check-docs.sh` runs all of them, with the feature file checker.
