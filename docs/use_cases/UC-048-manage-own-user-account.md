@@ -68,7 +68,7 @@
 **Flow:**
 
 1. System asks for the recent confirmation of BR-002 and lets the device of the Staff User create a Passkey, and shows the suggested name of BR-007, which the Staff User can change.
-2. System checks the name as BR-007 says and stores the Passkey with its name and the date it was added, records the event Sign-in Method Added, sends the change notification (BR-003), and shows the account again.
+2. System checks the name as BR-007 says; an invalid name is marked with its message and the Staff User corrects it, while System keeps the new Passkey aside and stores nothing, records no event and sends no change notification. With a valid name, System stores the Passkey with its name and the date it was added, records the event Sign-in Method Added, sends the change notification (BR-003), and shows the account again.
 3. Use case ends.
 
 ### A6: Identity Provider Linked
@@ -198,7 +198,7 @@
 ### Failure Postconditions
 
 - No sign-in method or email address changes without the current password and code, or the recent confirmation of BR-002.
-- A User Account never loses its password or its last sign-in method, and a User Account with the Platform Host role never loses the Second Factor of its password.
+- A User Account never loses its password or its last sign-in method, and in this use case a User Account with the Platform Host role never loses the Second Factor of its password (only UC-051 resets it).
 - The email address never changes without a valid confirmation link from the new address, opened while signed in with the same User Account (BR-005).
 
 ## Business Rules

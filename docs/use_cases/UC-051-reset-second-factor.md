@@ -72,7 +72,7 @@
 
 - The password sign-in method of the User Account has no Second Factor and no Recovery Codes; its password, Passkeys and roles are unchanged.
 - The reset is recorded in the Security Audit Log with the Platform Host who confirmed the check of the identity.
-- The person received the email of BR-004, unless the Email Service refused it (A5).
+- The email of BR-004 was handed to the Email Service, unless the Email Service refused it (A5).
 
 ### Failure Postconditions
 
@@ -84,7 +84,7 @@
 
 ### BR-001: Never One's Own
 
-A Platform Host never resets the Second Factor of their own User Account, so that the Second Factor of a Platform Host is reset only by another Platform Host. A Platform Host who lost the Second Factor signs in with a Recovery Code (UC-011 A14), with a Passkey, or asks another Platform Host. What happens when the only Platform Host lost both the Second Factor and the Recovery Codes is open (OQ-233).
+A Platform Host never resets the Second Factor of their own User Account, so that the Second Factor of a Platform Host is reset only by another Platform Host. A Platform Host who lost the Second Factor signs in with a Recovery Code (UC-011 A14), with a Passkey, or asks another Platform Host. When the only Platform Host lost both the Second Factor and the Recovery Codes, the Deployment Operator handles it outside the application (OQ-233), and UC-048 step 2 advises a lone Platform Host to add a Passkey or a second Platform Host.
 
 ### BR-002: Identity Checked
 
