@@ -106,7 +106,14 @@ public class SignInMethodRepository {
                 .execute() == 1;
     }
 
-    /** Removes the Second Factor of the password (UC-048 A4); false when there is none. */
+    /** Whether the password sign-in method has a Second Factor, enabled or not (UC-051 step 2). */
+    boolean hasSecondFactor(long userAccountId) {
+        return ctx.fetchExists(SIGN_IN_METHOD, SIGN_IN_METHOD.USER_ACCOUNT_ID.eq(userAccountId)
+                .and(SIGN_IN_METHOD.METHOD_TYPE.eq(PASSWORD))
+                .and(SIGN_IN_METHOD.SECOND_FACTOR_CREDENTIAL.isNotNull()));
+    }
+
+    /** Removes the Second Factor of the password (UC-048 A4, UC-051 step 4); false when there is none. */
     boolean removeSecondFactor(long userAccountId) {
         return ctx.update(SIGN_IN_METHOD)
                 .setNull(SIGN_IN_METHOD.SECOND_FACTOR_CREDENTIAL)

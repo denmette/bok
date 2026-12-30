@@ -15,6 +15,7 @@ import com.webauthn4j.data.attestation.authenticator.AuthenticatorData;
 import com.webauthn4j.data.attestation.authenticator.COSEKey;
 import com.webauthn4j.data.attestation.statement.NoneAttestationStatement;
 import com.webauthn4j.data.extension.authenticator.RegistrationExtensionAuthenticatorOutput;
+import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
@@ -60,7 +61,8 @@ class PasskeyCredentialRepository implements UserCredentialRepository {
 
     /** The Passkeys of the User Account, oldest first (UC-048 step 2). */
     List<AccountPasskey> findPasskeys(long userAccountId) {
-        return ctx.select(SIGN_IN_METHOD.PASSKEY_CREDENTIAL_ID, SIGN_IN_METHOD.PASSKEY_LABEL, SIGN_IN_METHOD.CREATED_AT)
+        return ctx.select(SIGN_IN_METHOD.PASSKEY_CREDENTIAL_ID, SIGN_IN_METHOD.PASSKEY_LABEL, SIGN_IN_METHOD.CREATED_AT,
+                        SIGN_IN_METHOD.PASSKEY_LAST_USED_AT)
                 .from(SIGN_IN_METHOD)
                 .where(SIGN_IN_METHOD.USER_ACCOUNT_ID.eq(userAccountId))
                 .and(SIGN_IN_METHOD.METHOD_TYPE.eq(PASSKEY))
@@ -82,6 +84,28 @@ class PasskeyCredentialRepository implements UserCredentialRepository {
                 .andExists(selectOne().from(other).where(other.USER_ACCOUNT_ID.eq(userAccountId))
                         .and(other.ID.ne(SIGN_IN_METHOD.ID)))
                 .execute() == 1;
+    }
+
+    /**
+     * Stores the new name of a Passkey of the User Account (UC-048 A18).
+     * @return false when it is not a Passkey of the User Account
+     */
+    boolean rename(long userAccountId, String credentialId, String label) {
+        return ctx.update(SIGN_IN_METHOD)
+                .set(SIGN_IN_METHOD.PASSKEY_LABEL, label)
+                .where(SIGN_IN_METHOD.USER_ACCOUNT_ID.eq(userAccountId))
+                .and(SIGN_IN_METHOD.METHOD_TYPE.eq(PASSKEY))
+                .and(SIGN_IN_METHOD.PASSKEY_CREDENTIAL_ID.eq(credentialId))
+                .execute() == 1;
+    }
+
+    /** The moment of the last sign-in with the Passkey (UC-011 step 6, UC-010 step 7). */
+    void setLastUsed(String credentialId, OffsetDateTime usedAt) {
+        ctx.update(SIGN_IN_METHOD)
+                .set(SIGN_IN_METHOD.PASSKEY_LAST_USED_AT, usedAt)
+                .where(SIGN_IN_METHOD.PASSKEY_CREDENTIAL_ID.eq(credentialId))
+                .and(SIGN_IN_METHOD.METHOD_TYPE.eq(PASSKEY))
+                .execute();
     }
 
     /** Whether the Passkey was synchronised between devices at the last sign-in. */
@@ -138,7 +162,7 @@ class PasskeyCredentialRepository implements UserCredentialRepository {
                 .set(SIGN_IN_METHOD.PASSKEY_BACKUP_ELIGIBLE, credential.isBackupEligible())
                 .set(SIGN_IN_METHOD.PASSKEY_BACKED_UP, credential.isBackupState())
                 .set(SIGN_IN_METHOD.PASSKEY_USER_VERIFIED, credential.isUvInitialized())
-                // the device gives a Passkey no name of its own, so the label stays empty until it does
+                // UC-048 BR-007: the name chosen when the Passkey is added
                 .set(SIGN_IN_METHOD.PASSKEY_LABEL, credential.getLabel().isEmpty() ? null : credential.getLabel())
                 .set(SIGN_IN_METHOD.ENABLED, true)
                 .set(SIGN_IN_METHOD.CREATED_AT, credential.getCreated().atOffset(ZoneOffset.UTC))
