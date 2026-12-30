@@ -8,7 +8,7 @@
 **Secondary Actors:** Email Service, Platform Host  
 **Goal:** Get access to the operational application with one's own User Account.  
 **Trigger:** Staff User asks to sign in to the operational application.  
-**Status:** Implemented  
+**Status:** Tested  
 
 **Requirements:** [FR-021, FR-022, FR-024, FR-030, FR-035, FR-100, FR-120, FR-126, NFR-009, NFR-013, NFR-014, NFR-015, NFR-021, C-012](../requirements.md)
 
