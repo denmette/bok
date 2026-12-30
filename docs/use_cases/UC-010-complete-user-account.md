@@ -53,7 +53,7 @@
 **Trigger:** The expiry moment of the Invitation has been reached, the Invitation is already used, or replaced by a newer Invitation, and the User Account is not disabled (A5) (step 2), or the Invitation is no longer valid when System checks it again (step 5)  
 **Flow:**
 
-1. System stores nothing (BR-004): it discards the Passkey, password and Second Factor kept aside in step 4 or A2, records nothing in the Security Audit Log, keeps the Invitation unused and the User Account in status invited, and activates no role.
+1. System stores nothing (BR-004): it discards the Passkey, password and Second Factor kept aside in step 4 or A2, records nothing in the Security Audit Log, leaves the Invitation and the User Account as they were (an unused Invitation stays unused, an invited User Account stays invited), and activates no role.
 2. System shows "Deze uitnodiging is niet meer geldig. Vraag wie je uitnodigde om je een nieuwe uitnodiging te sturen.", as the Supervisor or Platform Host who invited the Staff User can resend it (UC-043).
 3. Use case ends.
 

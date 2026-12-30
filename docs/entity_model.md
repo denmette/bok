@@ -140,7 +140,7 @@ A way in which a User Account signs in: an Identity Provider link, a Passkey or 
 
 - An Identity Provider method has provider_name and external_subject; provider_name and external_subject are unique together.
 - A Passkey method has a credential (the public key), a passkey_credential_id, a passkey_signature_count and the three passkey flags; the device knows its User Account by the random user_account.passkey_user_handle, with the email address as username and the name to show, never by the id.
-- A Password method has a credential, stored only as an Argon2id hash (NFR-012); its second_factor_credential is set when a Second Factor is set up (UC-046), and always for a User Account with the Platform Host role (NFR-013).
+- A Password method has a credential, stored only as an Argon2id hash (NFR-012); its second_factor_credential is set when a Second Factor is set up (UC-046), and always for a User Account with the Platform Host role from its first password sign-in after the role was granted (UC-011 A13, UC-049 BR-002; NFR-013).
 
 ### KNOWN_DEVICE
 
