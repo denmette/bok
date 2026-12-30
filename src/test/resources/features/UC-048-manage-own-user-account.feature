@@ -34,7 +34,7 @@ Feature: UC-048 Manage Own User Account
     Then the account is shown again with a confirmation
     And the password of "mara.mijn@example.test" is "Nieuw-Kampvuur-2028!", stored only as an Argon2id hash
     And the Security Audit Log records the event "Password Changed" of "mara.mijn@example.test"
-    And a change notification is sent to "mara.mijn@example.test" that names the moment, the device "Firefox op macOS" and "Was jij dit niet? Neem dan contact op met een Platform Host."
+    And a change notification is sent to "mara.mijn@example.test" that names the change "wachtwoord", the moment, the device "Firefox op macOS" and "Was jij dit niet? Neem dan contact op met een Platform Host."
 
   @A1
   Scenario: A wrong current password changes nothing
@@ -42,6 +42,43 @@ Feature: UC-048 Manage Own User Account
     And the Staff User chooses "Mijn account" in the navigation
     When the Staff User changes the password with a wrong current password to "Nieuw-Kampvuur-2028!" twice
     Then the current password is marked with a message
+    And the password of "mara.mijn@example.test" is still "Kampvuur-2027!"
+    And the Security Audit Log records no event "Password Changed" of "mara.mijn@example.test"
+    And no change notification is sent
+
+  @A1 @NFR-021
+  Scenario: A wrong current password counts toward the block of password sign-in and is recorded
+    Given "mara.mijn@example.test" has signed in
+    And the Staff User chooses "Mijn account" in the navigation
+    When the Staff User changes the password with a wrong current password to "Nieuw-Kampvuur-2028!" twice
+    Then the current password is marked with a message
+    And 1 failed password sign-in counts for "mara.mijn@example.test"
+    And the Security Audit Log records a Failed Sign-in for "mara.mijn@example.test"
+
+  @A1
+  Scenario: A wrong verification code counts toward the block of password sign-in
+    Given "mara.mijn@example.test" has signed in
+    And the Staff User chooses "Mijn account" in the navigation
+    When the Staff User changes the password with the right current password and a wrong code to "Nieuw-Kampvuur-2028!" twice
+    Then 1 failed password sign-in counts for "mara.mijn@example.test"
+    And the Security Audit Log records a Failed Sign-in for "mara.mijn@example.test"
+
+  @A1
+  Scenario: The fifth wrong current password within 15 minutes blocks password sign-in of the email address
+    Given "mara.mijn@example.test" has signed in
+    And the Staff User chooses "Mijn account" in the navigation
+    And password sign-in for "mara.mijn@example.test" has failed 4 times from another browser
+    When the Staff User changes the password with a wrong current password to "Nieuw-Kampvuur-2028!" twice
+    Then password sign-in for "mara.mijn@example.test" is blocked for 15 minutes
+    And the password of "mara.mijn@example.test" is still "Kampvuur-2027!"
+
+  @A1
+  Scenario: During a block of password sign-in nothing is checked, also with the right current password
+    Given "mara.mijn@example.test" has signed in
+    And the Staff User chooses "Mijn account" in the navigation
+    And password sign-in for "mara.mijn@example.test" becomes blocked from another browser
+    When the Staff User changes the password with the right current password and code to "Nieuw-Kampvuur-2028!" twice
+    Then the current password is marked with the message "Te veel mislukte pogingen. Probeer opnieuw over 15 minuten."
     And the password of "mara.mijn@example.test" is still "Kampvuur-2027!"
     And the Security Audit Log records no event "Password Changed" of "mara.mijn@example.test"
     And no change notification is sent
@@ -103,7 +140,7 @@ Feature: UC-048 Manage Own User Account
     Then the account is shown again with a confirmation
     And the Second Factor of "mara.mijn@example.test" is the new secret, stored encrypted
     And the Security Audit Log records the event "Second Factor Set Up" of "mara.mijn@example.test"
-    And a change notification is sent to "mara.mijn@example.test" that names the moment, the device "Firefox op macOS" and "Was jij dit niet? Neem dan contact op met een Platform Host."
+    And a change notification is sent to "mara.mijn@example.test" that names the change "tweestapsverificatie", the moment, the device "Firefox op macOS" and "Was jij dit niet? Neem dan contact op met een Platform Host."
 
   @A3
   Scenario: A wrong code keeps the old Second Factor and the same secret
@@ -134,9 +171,16 @@ Feature: UC-048 Manage Own User Account
     Then the account shows the message "Je hebt tweestapsverificatie nog niet ingeschakeld." with the choice "Nu instellen"
     And the password sign-in method of "mara.mijn@example.test" has no Second Factor
     And the Security Audit Log records the event "Second Factor Removed" of "mara.mijn@example.test"
-    And a change notification is sent to "mara.mijn@example.test" that names the moment, the device "Firefox op macOS" and "Was jij dit niet? Neem dan contact op met een Platform Host."
+    And a change notification is sent to "mara.mijn@example.test" that names the change "tweestapsverificatie", the moment, the device "Firefox op macOS" and "Was jij dit niet? Neem dan contact op met een Platform Host."
     When the Staff User signs in as "mara.mijn@example.test" with the right password
     Then the reminder "Beveilig je account met tweestapsverificatie. Zo kan niemand zich aanmelden met alleen je wachtwoord." is shown with the choices "Nu instellen" and "Later"
+
+  @BR-001
+  Scenario: The password can be changed but not removed
+    Given "mara.mijn@example.test" has signed in
+    When the Staff User chooses "Mijn account" in the navigation
+    Then the account offers to change the password
+    And the account does not offer to remove the password
 
   @A4 @BR-001 @NFR-013
   Scenario: A Platform Host can replace the Second Factor but not remove it
@@ -155,7 +199,7 @@ Feature: UC-048 Manage Own User Account
     And the account shows the Passkey "Passkey" added today
     And "mara.mijn@example.test" has 2 Passkeys, the new one added today
     And the Security Audit Log records the event "Sign-in Method Added" of "mara.mijn@example.test"
-    And a change notification is sent to "mara.mijn@example.test" that names the moment, the device "Firefox op macOS" and "Was jij dit niet? Neem dan contact op met een Platform Host."
+    And a change notification is sent to "mara.mijn@example.test" that names the change "passkey", the moment, the device "Firefox op macOS" and "Was jij dit niet? Neem dan contact op met een Platform Host."
 
   @A13
   Scenario: A Passkey the device does not create is not stored
@@ -174,7 +218,7 @@ Feature: UC-048 Manage Own User Account
     Then the account is shown again with a confirmation
     And "mara.mijn@example.test" has 0 Passkeys
     And the Security Audit Log records the event "Sign-in Method Removed" of "mara.mijn@example.test"
-    And a change notification is sent to "mara.mijn@example.test" that names the moment, the device "Firefox op macOS" and "Was jij dit niet? Neem dan contact op met een Platform Host."
+    And a change notification is sent to "mara.mijn@example.test" that names the change "passkey", the moment, the device "Firefox op macOS" and "Was jij dit niet? Neem dan contact op met een Platform Host."
 
   @A8 @BR-001
   Scenario: The last sign-in method cannot be removed
@@ -222,10 +266,11 @@ Feature: UC-048 Manage Own User Account
     And the account shows that the address changes once the link is opened
     And the email address of "mara.mijn@example.test" is still "mara.mijn@example.test"
     And the confirmation link of "mara.mijn@example.test" is valid until exactly 24 hours after its email was handed over
-    When the Staff User opens the confirmation link
+    When the Staff User uses a browser that reports "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+    And the Staff User opens the confirmation link
     Then the email address of the User Account is "mara.nieuw@example.test"
     And the Security Audit Log records the event "Email Changed" of "mara.nieuw@example.test"
-    And a change notification is sent to "mara.mijn@example.test" that names the moment, the device "Firefox op macOS" and "Was jij dit niet? Neem dan contact op met een Platform Host."
+    And a change notification is sent to "mara.mijn@example.test" that names the change "e-mailadres", the moment, the device "Firefox op macOS" and "Was jij dit niet? Neem dan contact op met een Platform Host."
     And no change notification is sent to "mara.nieuw@example.test"
 
   @A10 @BR-005
@@ -363,6 +408,32 @@ Feature: UC-048 Manage Own User Account
       | the Staff User confirms with a wrong password and its code    |
       | the Staff User confirms with the password and a wrong code    |
 
+  @A11
+  Scenario Outline: A wrong password or code in the recent confirmation counts toward the block and is recorded
+    Given "mara.mijn@example.test" has signed in 10 minutes ago
+    And the Staff User chooses "Mijn account" in the navigation
+    When the Staff User chooses to remove the Second Factor
+    And <confirmation>
+    Then 1 failed password sign-in counts for "mara.mijn@example.test"
+    And the Security Audit Log records a Failed Sign-in for "mara.mijn@example.test"
+    And the password sign-in method of "mara.mijn@example.test" has a Second Factor
+
+    Examples:
+      | confirmation                                                  |
+      | the Staff User confirms with a wrong password and its code    |
+      | the Staff User confirms with the password and a wrong code    |
+
+  @A11
+  Scenario: During a block of password sign-in the recent confirmation checks nothing
+    Given "mara.mijn@example.test" has signed in 10 minutes ago
+    And the Staff User chooses "Mijn account" in the navigation
+    And password sign-in for "mara.mijn@example.test" becomes blocked from another browser
+    When the Staff User chooses to remove the Second Factor
+    And the Staff User confirms with the password and its code
+    Then the confirmation marks the password with the message "Te veel mislukte pogingen. Probeer opnieuw over 15 minuten."
+    And the password sign-in method of "mara.mijn@example.test" has a Second Factor
+    And the Security Audit Log records no event "Second Factor Removed" of "mara.mijn@example.test"
+
   @A14 @BR-001 @BR-003 @NFR-012 @NFR-021 @BR-006 @C-012
   Scenario: A Staff User without a password sets one
     Given "piet.passkey@example.test" has signed in with the Passkey on this device
@@ -373,7 +444,7 @@ Feature: UC-048 Manage Own User Account
     Then the account is shown again with the confirmation "Je wachtwoord is ingesteld."
     And the password of "piet.passkey@example.test" is "Piet-Kampvuur-2028", stored only as an Argon2id hash
     And the Security Audit Log records the event "Sign-in Method Added" of "piet.passkey@example.test"
-    And a change notification is sent to "piet.passkey@example.test" that names the moment, the device "Firefox op macOS" and "Was jij dit niet? Neem dan contact op met een Platform Host."
+    And a change notification is sent to "piet.passkey@example.test" that names the change "wachtwoord", the moment, the device "Firefox op macOS" and "Was jij dit niet? Neem dan contact op met een Platform Host."
 
   @A14 @BR-004 @BR-006 @C-012
   Scenario: A first password that is too short is refused
@@ -406,7 +477,7 @@ Feature: UC-048 Manage Own User Account
     Then the account is shown again with the confirmation "Tweestapsverificatie is ingeschakeld. Voortaan vragen we je bij het aanmelden naast je wachtwoord ook om een verificatiecode."
     And the Second Factor of "olaf.open@example.test" is the new secret, stored encrypted
     And the Security Audit Log records the event "Second Factor Set Up" of "olaf.open@example.test"
-    And a change notification is sent to "olaf.open@example.test" that names the moment, the device "Firefox op macOS" and "Was jij dit niet? Neem dan contact op met een Platform Host."
+    And a change notification is sent to "olaf.open@example.test" that names the change "tweestapsverificatie", the moment, the device "Firefox op macOS" and "Was jij dit niet? Neem dan contact op met een Platform Host."
 
   @A15
   Scenario: "Later" sets up nothing

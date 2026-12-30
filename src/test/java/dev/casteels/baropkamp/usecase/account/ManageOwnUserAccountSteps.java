@@ -136,7 +136,7 @@ public class ManageOwnUserAccountSteps {
     @Given("{string} has signed in with the Passkey on this device")
     public void signedInWithPasskey(String email) {
         holdPasskey(email);
-        signIn.signInWithPasskey();
+        signIn.signInWithPasskey(email);
     }
 
     @Given("{string} has signed in with the Passkey on this device {int} minutes ago")
@@ -281,6 +281,33 @@ public class ManageOwnUserAccountSteps {
     public void currentPasswordMarked() {
         assertMarked(inView(PasswordField.class).withCaption("Huidig wachtwoord").single().isInvalid(),
                 inView(PasswordField.class).withCaption("Huidig wachtwoord").single().getErrorMessage());
+    }
+
+    @Then("the current password is marked with the message {string}")
+    public void currentPasswordMarkedWith(String message) {
+        PasswordField field = inView(PasswordField.class).withCaption("Huidig wachtwoord").single();
+        assertThat(field.isInvalid()).isTrue();
+        assertThat(field.getErrorMessage()).isEqualTo(message);
+    }
+
+    @Then("the account offers to change the password")
+    public void offersPasswordChange() {
+        assertThat(inView(Button.class).withText("Wachtwoord wijzigen").exists()).isTrue();
+    }
+
+    // UC-048 BR-001: The password of a User Account cannot be removed, only changed.
+    @Then("the account does not offer to remove the password")
+    public void doesNotOfferPasswordRemoval() {
+        List<String> choices = inView(Button.class).all().stream().map(Button::getText)
+                .map(text -> text.toLowerCase(Locale.ROOT)).toList();
+        assertThat(choices).noneMatch(text -> text.contains("wachtwoord")
+                && (text.contains("verwijder") || text.contains("uitschakel")));
+        // every remaining choice to remove belongs to a Passkey of the User Account
+        String email = inView(EmailField.class).withCaption("E-mailadres").single().getValue();
+        assertThat(choices.stream().filter(text -> text.contains("verwijder"))).hasSize(jdbcClient.sql("""
+                select count(*) from sign_in_method
+                where method_type = 'Passkey' and user_account_id = (select id from user_account where email = :email)""")
+                .param("email", email).query(Integer.class).single());
     }
 
     @Then("the new password is marked with a message")
@@ -636,10 +663,8 @@ public class ManageOwnUserAccountSteps {
 
     @When("the Staff User signs in there as {string}")
     public void signInThere(String email) {
-        BrowserlessUIContext window = window();
-        window.test(window.find(EmailField.class).single()).setValue(email);
-        window.test(window.find(PasswordField.class).single()).setValue(TEST_PASSWORD);
-        window.test(window.find(Button.class).withText("Aanmelden").single()).click();
+        window();
+        signIn.signInHere(email, TEST_PASSWORD);
         signIn.enterCode(SignInSteps.code(SECOND_FACTOR_SECRET, 0));
     }
 
@@ -719,6 +744,13 @@ public class ManageOwnUserAccountSteps {
         window.test(window.find(Button.class, dialog).withText("Bevestigen").single()).click();
     }
 
+    @Then("the confirmation marks the password with the message {string}")
+    public void confirmationMarksPassword(String message) {
+        PasswordField field = window().find(PasswordField.class, openDialog().orElseThrow()).single();
+        assertThat(field.isInvalid()).isTrue();
+        assertThat(field.getErrorMessage()).isEqualTo(message);
+    }
+
     private Optional<Dialog> openDialog() {
         return window().find(Dialog.class).all().stream().filter(Dialog::isOpened).findFirst();
     }
@@ -750,12 +782,13 @@ public class ManageOwnUserAccountSteps {
                 .query(Integer.class).single();
     }
 
-    @Then("a change notification is sent to {string} that names the moment, the device {string} and {string}")
-    public void changeNotificationSent(String email, String device, String whatToDo) {
+    @Then("a change notification is sent to {string} that names the change {string}, the moment, the device {string} and {string}")
+    public void changeNotificationSent(String email, String change, String device, String whatToDo) {
         List<SimpleMailMessage> notifications = changeNotifications(email);
         assertThat(notifications).as("change notifications to " + email).hasSize(1);
         String text = notifications.getFirst().getText();
-        assertThat(text).contains(device).contains(whatToDo);
+        // UC-048 BR-003: it names what changed (OQ-189: the wording is left to the implementation)
+        assertThat(text).containsIgnoringCase(change).contains(device).contains(whatToDo);
         Matcher moment = MOMENT.matcher(text);
         assertThat(moment.find()).as("the moment of the change").isTrue();
         OffsetDateTime changedAt = LocalDateTime.parse(moment.group(), MOMENT_FORMAT).atZone(BRUSSELS)
