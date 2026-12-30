@@ -29,11 +29,25 @@ public class NotificationRepository {
      */
     public long insertPlatformLevelAcknowledgement(long recipientId, String type, String message, long group,
             OffsetDateTime createdAt) {
+        return insertPlatformLevel(recipientId, type, message, false, group, createdAt);
+    }
+
+    /**
+     * Adds an action-required Platform-Level Notification (NFR-009).
+     * @return the id of the notification
+     */
+    public long insertPlatformLevelActionRequired(long recipientId, String type, String message, long group,
+            OffsetDateTime createdAt) {
+        return insertPlatformLevel(recipientId, type, message, true, group, createdAt);
+    }
+
+    private long insertPlatformLevel(long recipientId, String type, String message, boolean actionRequired,
+            long group, OffsetDateTime createdAt) {
         return ctx.insertInto(NOTIFICATION)
                 .set(NOTIFICATION.RECIPIENT_ID, recipientId)
                 .set(NOTIFICATION.NOTIFICATION_TYPE, type)
                 .set(NOTIFICATION.MESSAGE, message)
-                .set(NOTIFICATION.ACTION_REQUIRED, false)
+                .set(NOTIFICATION.ACTION_REQUIRED, actionRequired)
                 .set(NOTIFICATION.PLATFORM_LEVEL, true)
                 .set(NOTIFICATION.NOTIFICATION_GROUP, group)
                 .set(NOTIFICATION.DECLINED, false)

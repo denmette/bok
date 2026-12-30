@@ -31,7 +31,7 @@ import org.springframework.validation.annotation.Validated;
 /**
  * UC-004 Appoint Primary Supervisor: the Platform Host gives an Activity its one named final responsible person.
  * The emails go out through {@link PrimarySupervisorEmails} after the changes are stored, so a refused email keeps
- * the appointment (OQ-183).
+ * the appointment (UC-004 A9).
  */
 @Service
 @Validated
@@ -123,7 +123,7 @@ public class PrimarySupervisorService {
         Optional<Long> current = activityRoleRepository.findPrimarySupervisor(activityId);
         Optional<UserAccountSummary> found = userAccountRepository.findByEmail(email);
         if (found.isPresent() && current.filter(id -> id == found.get().id()).isPresent()) {
-            // OQ-184: appointing the current Primary Supervisor again changes nothing
+            // UC-004 A10: Appointing the current Primary Supervisor again changes nothing and sends no email.
             return new Stored(Outcome.ALREADY_PRIMARY, found.get(), activityId, activity.name(), 0);
         }
         // UC-004 BR-003: The remaining access of a replaced Primary Supervisor is chosen, never by default.
@@ -203,7 +203,8 @@ public class PrimarySupervisorService {
         String message = translations.getTranslation("appoint-primary.disabled-notification", Platform.LOCALE,
                 account.name(), activityName);
         for (UserAccountSummary host : userAccountRepository.findActivePlatformHosts()) {
-            notificationRepository.insertPlatformLevelAcknowledgement(host.id(),
+            // UC-004 A3: The notification asks the Platform Host to restore the account (action-required, NFR-009).
+            notificationRepository.insertPlatformLevelActionRequired(host.id(),
                     NotificationType.ASSIGNMENT_TO_DISABLED_ACCOUNT, message, group, now);
         }
     }

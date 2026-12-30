@@ -35,7 +35,7 @@ import java.util.Optional;
 /**
  * UC-004 Appoint Primary Supervisor: the Platform Host chooses an Activity and appoints its Primary Supervisor,
  * from a search of all User Accounts or by name and email address, and confirms; one step at a time. Texts of
- * OQ-181, until answered.
+ * UC-004 steps 1-3 and 7, A1-A5 and A9-A11; field messages of UC-009 A2 and A4 (UC-004 A5).
  */
 @Menu(title = "platform.appoint-primary", order = 3, icon = "vaadin:user-star")
 @Route(value = "activities/primary-supervisor", layout = MainLayout.class)
@@ -110,7 +110,6 @@ public class AppointPrimarySupervisorView extends VerticalLayout
 
         name.setLabel(getTranslation("create-user-account.name"));
         name.setId("appoint-name");
-        name.setMaxLength(MAX_NAME);
         email.setLabel(getTranslation("create-user-account.email"));
         email.setId("appoint-email");
         email.setMaxLength(MAX_EMAIL);
@@ -253,7 +252,7 @@ public class AppointPrimarySupervisorView extends VerticalLayout
         boolean emailExpected = appointment.outcome() == PrimarySupervisorAppointment.Outcome.APPOINTED
                 || appointment.outcome() == PrimarySupervisorAppointment.Outcome.INVITED;
         if (emailExpected && !appointment.emailSent()) {
-            // OQ-183: the appointment is kept, the email can be sent again later
+            // UC-004 A9: The appointment is kept; the message says the email was not sent.
             text += " " + getTranslation("appoint-primary.not-sent");
         }
         result.setText(text);
@@ -265,6 +264,7 @@ public class AppointPrimarySupervisorView extends VerticalLayout
     private boolean validPerson() {
         boolean valid = true;
         String nameValue = name.getValue().strip();
+        // UC-004 A5: A missing or too long name is marked with the message of UC-009 A4.
         if (nameValue.isEmpty() || nameValue.length() > MAX_NAME) {
             name.setErrorMessage(getTranslation(nameValue.isEmpty() ? "create-user-account.name-missing"
                     : "create-user-account.name-too-long"));
