@@ -1,0 +1,99 @@
+# Use Case: Sign In With Identity Provider
+
+## Overview
+
+**Use Case ID:** UC-050  
+**Use Case Name:** Sign In With Identity Provider  
+**Primary Actor:** Staff User  
+**Secondary Actors:** Identity Provider  
+**Goal:** Sign in to the operational application, or complete an Invitation, through an Identity Provider.  
+**Trigger:** Staff User chooses to sign in through an Identity Provider, on the sign-in screen (UC-011 step 2) or on the screen of an Invitation (UC-010 step 2).  
+**Status:** Draft  
+
+**Requirements:** [FR-019, FR-020, FR-024, FR-035, FR-119, FR-126, NFR-009, NFR-021, C-012](../requirements.md)
+
+## Preconditions
+
+- The platform offers sign-in through Identity Providers.
+
+## Main Success Scenario
+
+1. Staff User chooses to sign in through an Identity Provider.
+2. Identity Provider confirms the identity of the Staff User.
+3. System checks that a User Account is linked to the identity and that it is active.
+4. System treats the sign-in as a successful sign-in, as UC-011 step 6 does: it activates every Pending Assignment linked to the email address of the User Account (UC-011 BR-003), records the sign-in and every activated role in the Security Audit Log (NFR-021), sets the moment of the last sign-in of the User Account, sets the count of failed password sign-ins for its email address back to zero (UC-011 BR-002), and keeps a known device or browser known (UC-011 BR-006); for a device or browser that is not known, System sends the sign-in notification as in UC-011 A5 and A10.
+5. System signs the Staff User in and shows the dashboard of the Selected Activity (UC-011 BR-004), as UC-011 step 7 does, or what UC-011 A6 or A9 shows; System shows no reminder of UC-011 BR-009 (BR-003).
+
+## Alternative Flows
+
+### A1: Completing An Invitation
+
+**Trigger:** The Staff User chose the Identity Provider on the screen of an Invitation (UC-010 step 2), once the Identity Provider has confirmed the identity (step 3)  
+**Flow:**
+
+1. System checks again that the Invitation is valid, unused and not replaced by a newer Invitation (UC-010 BR-001); only then does it link the identity to the User Account (BR-001, BR-002). System then sets the User Account to active, sets the moment its Invitation was completed (completed_at, as the state table of the entity model names it) and marks the Invitation as used.
+2. System activates the Pending Assignments and grants and records the roles as UC-010 step 6 does, treats the completion as a successful sign-in as UC-010 step 7 does, and signs the Staff User in as UC-010 step 8 does.
+3. Use case ends.
+
+### A2: Identity Not Confirmed
+
+**Trigger:** Identity Provider does not confirm the identity or the Staff User stops (step 2)  
+**Flow:**
+
+1. System shows the message "Aanmelden is niet voltooid. Kies een manier om aan te melden." of UC-011 A8 and records nothing; the attempt does not count toward the block (BR-003). For an Invitation, System also stores nothing, keeps the Invitation unused and activates no role, as UC-010 A4 does.
+2. Use case continues at step 1.
+
+### A3: User Account Not Active
+
+**Trigger:** On the sign-in screen, the User Account linked to the identity is not active, or no User Account is linked to the identity (step 3)  
+**Flow:**
+
+1. System refuses the sign-in with the message "Aanmelden mislukt. Controleer je gegevens en probeer opnieuw." (BR-003) and records the Failed Sign-in in the Security Audit Log.
+2. Use case ends.
+
+### A4: Invitation No Longer Valid
+
+**Trigger:** The Invitation is no longer valid when System checks it again in A1 step 1 (step 3)  
+**Flow:**
+
+1. System stores nothing (BR-001): it links no identity, records nothing in the Security Audit Log, keeps the Invitation unused and the User Account in status invited, and activates no role.
+2. System shows the message of UC-010 A3.
+3. Use case ends.
+
+### A5: Identity Already Linked
+
+**Trigger:** The identity that the Identity Provider confirmed is already linked to another User Account, when completing an Invitation in A1 step 1 (step 3)  
+**Flow:**
+
+1. System links nothing, keeps the Invitation unused and the User Account in status invited, activates no role, and shows "Deze identiteit is al gekoppeld aan een ander account. Kies een andere manier om aan te melden." (BR-002)
+2. Use case continues at step 1.
+
+## Postconditions
+
+### Success Postconditions
+
+- The Staff User is signed in with the permissions of their role in the Selected Activity, or as after UC-011 A6 or A9.
+- The sign-in is recorded in the Security Audit Log.
+- After A1, the identity is linked to the User Account, the User Account is active, the Invitation is used, and every Pending Assignment of the User Account is an active role.
+
+### Failure Postconditions
+
+- No access is granted without a confirmed identity and an active User Account.
+- No identity of an Identity Provider is linked to more than one User Account.
+- An unused Invitation stays unused.
+- No identity is linked, and nothing is recorded in the Security Audit Log, for an Invitation that is no longer valid at A1 step 1.
+- A sign-in that the Identity Provider did not confirm never counts toward a block and never changes the status of the User Account.
+
+## Business Rules
+
+### BR-001: Identity Linked Only When The Invitation Is Valid
+
+The identity of an Identity Provider is linked to the User Account only in A1 step 1, after the check again of UC-010 BR-001 passes, as UC-010 BR-004 does for a Passkey or password. When that check fails (A4), nothing is linked and nothing is recorded in the Security Audit Log.
+
+### BR-002: One User Account Per Identity
+
+An identity of an Identity Provider is linked to at most one User Account.
+
+### BR-003: Identity Provider Sign-in And The Sign-in Rules
+
+A sign-in that the Identity Provider did not confirm does not count toward the block of UC-011 BR-002. An identity without a linked User Account, or linked to a User Account that is not active, is refused with the same message as a wrong password (UC-011 BR-005), so the screen never reveals whether a User Account exists for an identity. A sign-in through an Identity Provider shows no reminder of UC-011 BR-009.

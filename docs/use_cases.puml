@@ -74,6 +74,7 @@ rectangle "Bar op Kamp" {
     usecase "UC-047\nVisit Public Website" as UC047 #Khaki
     usecase "UC-048\nManage Own User Account" as UC048
     usecase "UC-049\nGrant Platform Host Role" as UC049 #Khaki
+    usecase "UC-050\nSign In With Identity Provider" as UC050
 }
 
 ' ---------- Activity registration and setup ----------
@@ -97,6 +98,7 @@ operator --> UC000
 host --> UC009
 staff --> UC010
 staff --> UC011
+staff --> UC050
 staff --> UC012
 host --> UC013
 host --> UC014
@@ -149,8 +151,7 @@ staff --> UC040
 host --> UC041
 
 ' ---------- Secondary actors ----------
-UC011 --> idp
-UC010 --> idp
+UC050 --> idp
 UC001 --> email
 UC002 --> email
 UC004 --> email
