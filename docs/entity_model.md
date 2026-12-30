@@ -1274,15 +1274,15 @@ Recommendations for the migration layer; the unique keys among them are also con
 
 ## Open Points
 
-The specification does not settle these points, and the model does not decide them. Each is tracked in
-docs/open_questions.md; none blocks the model.
+Each point is tracked in docs/open_questions.md; none blocks the model. Points marked resolved are settled in the
+specification and the model, and stay listed for their history.
 
-1. **Age-band counting after removal** (OQ-083).
+1. **Age-band counting after removal** (OQ-083, resolved 2026-12-30).
 2. **Registration request retention** (OQ-084).
 3. **Security Audit Log retention period** (OQ-085).
-4. **Several corrections of one entry** (OQ-086).
-5. **Several Family Wallets per Family** (OQ-087).
-6. **A Family with one member** (OQ-088).
-7. **Catalogue, roles and Pending Assignments after Anonymisation** (OQ-089).
-8. **Granting the Platform Host role** (OQ-090).
+4. **Several corrections of one entry** (OQ-086, resolved 2026-12-30).
+5. **Several Family Wallets per Family** (OQ-087, resolved 2026-12-30).
+6. **A Family with one member** (OQ-088, resolved 2026-12-30).
+7. **Catalogue, roles and Pending Assignments after Anonymisation** (OQ-089, resolved 2026-12-30).
+8. **Granting the Platform Host role** (OQ-090, resolved 2026-12-30).
 9. **A second Primary Supervisor appointment for another email address while one is pending** (OQ-091).
