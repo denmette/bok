@@ -49,6 +49,7 @@ import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import org.mockito.Mockito;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.MimeMessagePreparator;
 import org.springframework.security.core.Authentication;
@@ -98,8 +99,11 @@ public class SignInSteps {
     private int expectedBlockReports;
     private List<List<Long>> answerTimes;
 
+    private final ThreadPoolTaskExecutor taskExecutor;
+
     public SignInSteps(SecuredBrowserlessApplicationContext<Authentication> app, ActorSteps actor,
-            JdbcClient jdbcClient, TestBrowser browser) {
+            JdbcClient jdbcClient, TestBrowser browser, ThreadPoolTaskExecutor taskExecutor) {
+        this.taskExecutor = taskExecutor;
         this.app = app;
         this.actor = actor;
         this.jdbcClient = jdbcClient;
@@ -108,6 +112,8 @@ public class SignInSteps {
 
     @Before
     public void startScenario() {
+        // work a former scenario left running, such as a block report, must not land in this one
+        waitUntilIdle();
         scenarioStart = OffsetDateTime.now().truncatedTo(ChronoUnit.SECONDS).minusSeconds(1);
         auditStart = OffsetDateTime.now();
         browser.reset();
@@ -968,6 +974,20 @@ public class SignInSteps {
     }
 
     /** Waits until the block reports this scenario started have reached the Notification Centres. */
+    private void waitUntilIdle() {
+        long deadline = System.nanoTime() + Duration.ofSeconds(20).toNanos();
+        while (System.nanoTime() < deadline && (taskExecutor.getActiveCount() > 0
+                || !taskExecutor.getThreadPoolExecutor().getQueue().isEmpty())) {
+            try {
+                Thread.sleep(20);
+            }
+            catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+        }
+    }
+
     private void waitForBlockReports() {
         if (expectedBlockReports == 0) {
             return;
