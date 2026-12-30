@@ -2959,3 +2959,13 @@ UC-048 A10 step 4 let the Staff User open the confirmation link, but did not say
 **Answer:** Opening the email confirmation link requires being signed in; only the same User Account can confirm. Opening it signed out asks for a sign-in first (UC-011) and then confirms; signed in as another User Account, it is refused like A12.  
 **Answered by:** Maarten Casteels, 2026-12-30  
 **Resolved in:** UC-048 A10, UC-048 A12, UC-048 BR-005, failure postconditions
+
+## OQ-227: Email first on the sign-in screen
+
+**Element:** UC-011 step 2  
+**Raised by:** /use-case-spec, 2026-12-30  
+**Blocking:** No  
+**Status:** Open  
+
+The product owner knows sign-in screens that ask for the email address first and then offer a Passkey or another way. Offering the Passkey only when that email has one would tell anyone which email addresses have an account, against UC-011 BR-005. Recommended reading: the email address first, then always the same screen with the Passkey and the password, whatever the address, with Passkey autofill on the email field. To decide after UC-048.
+
