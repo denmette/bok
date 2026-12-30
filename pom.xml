@@ -76,6 +76,7 @@
         <!-- Versions not managed by Spring Boot -->
         <vaadin.version>25.4.1</vaadin.version>
         <dramafinder.version>2.4.0</dramafinder.version>
+        <axe-core-playwright.version>4.14.1</axe-core-playwright.version>
         <testcontainers-jooq-codegen.version>0.0.5</testcontainers-jooq-codegen.version>
         <cucumber.version>8.1.0</cucumber.version>
         <!-- ADR-002: Argon2id for passwords through Spring Security -->
@@ -90,6 +91,9 @@
         <jooq.codegen.package>dev.casteels.baropkamp.db</jooq.codegen.package>
         <jooq.codegen.postgres-image>postgres:18-alpine</jooq.codegen.postgres-image>
         <jooq.codegen.skip>false</jooq.codegen.skip>
+
+        <!-- the browser tests of src/test/java/dev/casteels/baropkamp/e2e; the e2e profile compiles them -->
+        <e2e.test-sources.exclude>**/e2e/**</e2e.test-sources.exclude>
     </properties>
 
     <!-- ============================================================== -->
@@ -291,6 +295,17 @@
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
 
+            <!-- The browser tests compile only with the e2e profile, which brings Playwright -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <testExcludes>
+                        <testExclude>${e2e.test-sources.exclude}</testExclude>
+                    </testExcludes>
+                </configuration>
+            </plugin>
+
             <!-- Integration tests (*IT) run in the verify phase -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -415,11 +430,21 @@
         <!-- ./mvnw verify -Pe2e: browser tests of the test cases (Playwright with Drama Finder) -->
         <profile>
             <id>e2e</id>
+            <properties>
+                <e2e.test-sources.exclude>none</e2e.test-sources.exclude>
+            </properties>
             <dependencies>
                 <dependency>
                     <groupId>org.vaadin.addons</groupId>
                     <artifactId>dramafinder</artifactId>
                     <version>${dramafinder.version}</version>
+                    <scope>test</scope>
+                </dependency>
+                <!-- ADR-006: axe-core checks of every view in the browser (NFR-008) -->
+                <dependency>
+                    <groupId>com.deque.html.axe-core</groupId>
+                    <artifactId>playwright</artifactId>
+                    <version>${axe-core-playwright.version}</version>
                     <scope>test</scope>
                 </dependency>
             </dependencies>
@@ -432,6 +457,10 @@
                             <includes>
                                 <include>**/e2e/**/*IT.java</include>
                             </includes>
+                            <!-- the reports name each check after its use case and route (UC-011 NFR-008 /sign-in) -->
+                            <statelessTestsetReporter implementation="org.apache.maven.plugin.surefire.extensions.junit5.JUnit5Xml30StatelessReporter">
+                                <usePhrasedTestCaseMethodName>true</usePhrasedTestCaseMethodName>
+                            </statelessTestsetReporter>
                         </configuration>
                     </plugin>
                 </plugins>
