@@ -709,10 +709,11 @@ public class SignInSteps {
 
     @Then("the notification that {string} has no Primary Supervisor is closed as {string}")
     public void noPrimarySupervisorNotificationClosed(String activity, String outcome) {
+        // every copy of the notification group, none left open
         assertThat(jdbcClient.sql("""
-                select n.outcome from notification n join activity a on a.id = n.activity_id
-                where a.name = :activity and n.handled_at is not null and n.id = 900501""")
-                .param("activity", activity).query(String.class).optional()).contains(outcome);
+                select coalesce(n.outcome, 'open') from notification n join activity a on a.id = n.activity_id
+                where a.name = :activity and n.notification_type = 'No Primary Supervisor'""")
+                .param("activity", activity).query(String.class).list()).isNotEmpty().containsOnly(outcome);
     }
 
     // --- helpers ---

@@ -82,3 +82,49 @@ VALUES (900450, 900208, 'ivo.uitgenodigd@example.test', 'Member', NULL,
        (900454, 900209, 'wout.uitgenodigd@example.test', 'Member', NULL,
         TIMESTAMP WITH TIME ZONE '2026-12-01 10:00:00+01', 900001)
 ON CONFLICT DO NOTHING;
+
+-- UC-010 step 6: Fien Uitgenodigd claims the Primary Supervisor appointment of Oogstkamp 2027, where Frans Vroeger,
+-- the current Primary Supervisor, does not keep the role Member (UC-004 BR-003); Greet Uitgenodigd claims the one
+-- of Najaarskamp 2027, which has no Primary Supervisor and an open notification group that says so (UC-040 BR-008).
+INSERT INTO activity (id, public_id, name, location, planned_start_date, planned_end_date, time_zone, status,
+                      bar_session_duration_minutes, multiple_units_allowed, end_of_activity_policy,
+                      stopped_automatically, extensions_used, anonymised_at, created_at)
+VALUES (900210, '00000000-0000-4000-8000-000000900210', 'Oogstkamp 2027', 'Kampterrein De Heide', DATE '2027-09-10', DATE '2027-09-14', 'Europe/Brussels',
+        'Preparation', 60, FALSE, 'Refund', FALSE, 0, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
+       (900211, '00000000-0000-4000-8000-000000900211', 'Najaarskamp 2027', 'Jeugdherberg Het Woud', DATE '2027-11-01', DATE '2027-11-05', 'Europe/Brussels',
+        'Preparation', 60, FALSE, 'Refund', FALSE, 0, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO user_account (id, public_id, email, name, status, platform_host, completed_at, disabled_reason, disabled_at,
+                          created_at)
+VALUES (900161, '00000000-0000-4000-8000-000000900161', 'fien.uitgenodigd@example.test', 'Fien Uitgenodigd', 'Invited', FALSE, NULL, NULL, NULL,
+        TIMESTAMP WITH TIME ZONE '2026-12-01 10:00:00+01'),
+       (900162, '00000000-0000-4000-8000-000000900162', 'frans.vroeger@example.test', 'Frans Vroeger', 'Active', FALSE,
+        TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01', NULL, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
+       (900163, '00000000-0000-4000-8000-000000900163', 'greet.uitgenodigd@example.test', 'Greet Uitgenodigd', 'Invited', FALSE, NULL, NULL, NULL,
+        TIMESTAMP WITH TIME ZONE '2026-12-01 10:00:00+01')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO invitation (id, user_account_id, token_hash, handover_at, expires_at, used_at, invalidated_at)
+VALUES (900161, 900161, encode(sha256(convert_to('uc010-fien', 'UTF8')), 'hex'), now() - INTERVAL '1 day',
+        now() + INTERVAL '13 days', NULL, NULL),
+       (900163, 900163, encode(sha256(convert_to('uc010-greet', 'UTF8')), 'hex'), now() - INTERVAL '1 day',
+        now() + INTERVAL '13 days', NULL, NULL)
+ON CONFLICT DO NOTHING;
+
+INSERT INTO activity_role (id, activity_id, user_account_id, role, granted_at)
+VALUES (900351, 900210, 900162, 'Primary Supervisor', TIMESTAMP WITH TIME ZONE '2026-03-03 10:00:00+01')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO pending_assignment (id, activity_id, email, role, former_primary_keeps_member, created_at, created_by_id)
+VALUES (900455, 900210, 'fien.uitgenodigd@example.test', 'Primary Supervisor', FALSE,
+        TIMESTAMP WITH TIME ZONE '2026-12-01 10:00:00+01', 900001),
+       (900456, 900211, 'greet.uitgenodigd@example.test', 'Primary Supervisor', NULL,
+        TIMESTAMP WITH TIME ZONE '2026-12-01 10:00:00+01', 900001)
+ON CONFLICT DO NOTHING;
+
+INSERT INTO notification (id, recipient_id, activity_id, notification_type, message, action_required, platform_level,
+                          notification_group, created_at, declined)
+VALUES (900561, 900001, 900211, 'No Primary Supervisor', 'Najaarskamp 2027 heeft geen hoofdverantwoordelijke.', TRUE,
+        TRUE, 900561, TIMESTAMP WITH TIME ZONE '2026-03-05 10:00:00+01', FALSE)
+ON CONFLICT DO NOTHING;

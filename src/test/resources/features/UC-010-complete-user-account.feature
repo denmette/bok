@@ -26,7 +26,7 @@ Feature: UC-010 Complete User Account
     And the screen shows no message about two-step verification
     And the User Account of "ivo.uitgenodigd@example.test" is active, with the moment its Invitation was completed
     And the Invitation of "ivo.uitgenodigd@example.test" is used
-    And the password of "ivo.uitgenodigd@example.test" is stored only as an Argon2id hash
+    And the password of "ivo.uitgenodigd@example.test" is stored only as an Argon2id hash with at least 19456 KiB memory, 2 iterations and 1 lane
     And the Second Factor of "ivo.uitgenodigd@example.test" is stored encrypted, never as it was shown
     And "ivo.uitgenodigd@example.test" holds the role "Member" in "Meikamp 2027"
     And no Pending Assignment remains for "ivo.uitgenodigd@example.test"
@@ -83,7 +83,7 @@ Feature: UC-010 Complete User Account
     Then the Staff User is signed in and sees the message "Er is je nog geen activiteit toegewezen."
     And no reminder is shown
     And the screen shows the message "Je hebt tweestapsverificatie nog niet ingeschakeld." with the choice "Nu instellen"
-    And the password of "iris.uitgenodigd@example.test" is stored only as an Argon2id hash
+    And the password of "iris.uitgenodigd@example.test" is stored only as an Argon2id hash with at least 19456 KiB memory, 2 iterations and 1 lane
     And the password sign-in method of "iris.uitgenodigd@example.test" has no Second Factor
     And no Second Factor Set Up is recorded for "iris.uitgenodigd@example.test"
     And the User Account of "iris.uitgenodigd@example.test" is active, with the moment its Invitation was completed
@@ -123,6 +123,28 @@ Feature: UC-010 Complete User Account
     And "otto.oud@example.test" holds the role "Member" in "Lentekamp 2027"
     And the Security Audit Log records the role change of "paula.primair@example.test" to "Primary Supervisor" in "Lentekamp 2027"
     And the Security Audit Log records the role change of "otto.oud@example.test" to "Member" in "Lentekamp 2027"
+
+  @BR-003 @NFR-021
+  Scenario: A replaced Primary Supervisor who does not keep the role Member loses access to the Activity
+    Given "fien.uitgenodigd@example.test" has a valid Invitation
+    And "fien.uitgenodigd@example.test" has a Pending Assignment as "Primary Supervisor" in "Oogstkamp 2027"
+    And "frans.vroeger@example.test" holds the role "Primary Supervisor" in "Oogstkamp 2027"
+    When "fien.uitgenodigd@example.test" completes the User Account with the password "Kampvuur-2027!" and "Later"
+    Then the dashboard of "Oogstkamp 2027" is shown
+    And "fien.uitgenodigd@example.test" holds the role "Primary Supervisor" in "Oogstkamp 2027"
+    And "frans.vroeger@example.test" holds no role in "Oogstkamp 2027"
+    And no Pending Assignment remains for "fien.uitgenodigd@example.test"
+    And the Security Audit Log records the role change of "fien.uitgenodigd@example.test" to "Primary Supervisor" in "Oogstkamp 2027"
+    And the Security Audit Log records that the access of "frans.vroeger@example.test" to "Oogstkamp 2027" was removed
+
+  @BR-003
+  Scenario: Claiming the Primary Supervisor appointment closes the notification that the Activity has no Primary Supervisor
+    Given "greet.uitgenodigd@example.test" has a valid Invitation
+    And "greet.uitgenodigd@example.test" has a Pending Assignment as "Primary Supervisor" in "Najaarskamp 2027"
+    When "greet.uitgenodigd@example.test" completes the User Account with the password "Kampvuur-2027!" and "Later"
+    Then the dashboard of "Najaarskamp 2027" is shown
+    And "greet.uitgenodigd@example.test" holds the role "Primary Supervisor" in "Najaarskamp 2027"
+    And the notification that "Najaarskamp 2027" has no Primary Supervisor is closed as "Completed Elsewhere"
 
   @BR-003
   Scenario: With several Activities from Pending Assignments, the Staff User is asked to choose one

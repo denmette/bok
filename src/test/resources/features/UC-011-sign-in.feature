@@ -332,9 +332,17 @@ Feature: UC-011 Sign In
     When the Staff User signs in as "lena.leider@example.test" with the right password and second factor
     Then the Staff User is asked to choose one of "Winterkamp 2027" and "Zomerkamp 2027"
     And no dashboard is shown
+    And the platform functions are not offered
     When the Staff User chooses "Winterkamp 2027"
     Then the dashboard of "Winterkamp 2027" is shown
     And "Winterkamp 2027" is remembered as the Activity selected last of "lena.leider@example.test"
+
+  @A9 @NFR-015
+  Scenario: A Platform Host with several Activities keeps the platform functions while choosing one
+    When the Staff User signs in as "hugo.host@example.test" with the right password and second factor
+    Then the Staff User is asked to choose one of "Zomerkamp 2027" and "Winterkamp 2027"
+    And no dashboard is shown
+    And the platform functions are offered
 
   @BR-004
   Scenario: The Activity selected last is selected again

@@ -22,6 +22,8 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
 /**
@@ -39,8 +41,13 @@ public class CompleteUserAccountSteps {
             "dirk.uitgeschakeld@example.test", "uc010-dirk",
             "paula.primair@example.test", "uc010-paula",
             "nora.nogmaals@example.test", "uc010-nora",
-            "wout.uitgenodigd@example.test", "uc010-wout");
-    private static final List<Long> INVITED = List.of(900150L, 900151L, 900152L, 900153L, 900157L, 900159L, 900160L);
+            "wout.uitgenodigd@example.test", "uc010-wout",
+            "fien.uitgenodigd@example.test", "uc010-fien",
+            "greet.uitgenodigd@example.test", "uc010-greet");
+    private static final Pattern ARGON2ID =
+            Pattern.compile("\\$argon2id\\$v=19\\$m=(\\d+),t=(\\d+),p=(\\d+)\\$[^$]+\\$[^$]+");
+    private static final List<Long> INVITED = List.of(900150L, 900151L, 900152L, 900153L, 900157L, 900159L, 900160L, 900161L,
+            900163L);
 
     private final SignInSteps signIn;
     private final JdbcClient jdbcClient;
@@ -78,7 +85,7 @@ public class CompleteUserAccountSteps {
         jdbcClient.sql("""
                 update invitation set handover_at = now() - interval '1 day', expires_at = now() + interval '13 days',
                     used_at = null, invalidated_at = null
-                where id in (900150, 900151, 900154, 900156, 900157, 900159, 900160)""").update();
+                where id in (900150, 900151, 900154, 900156, 900157, 900159, 900160, 900161, 900163)""").update();
         jdbcClient.sql("""
                 update invitation set handover_at = now() - interval '15 days', expires_at = now() - interval '1 day'
                 where id = 900152""").update();
@@ -87,6 +94,12 @@ public class CompleteUserAccountSteps {
                 values (900350, 900207, 900158, 'Primary Supervisor', timestamp with time zone '2026-03-03 10:00:00+01')
                 on conflict (id) do update set role = 'Primary Supervisor'""").update();
         jdbcClient.sql("delete from activity_role where user_account_id = 900158 and id <> 900350").update();
+        jdbcClient.sql("""
+                insert into activity_role (id, activity_id, user_account_id, role, granted_at)
+                values (900351, 900210, 900162, 'Primary Supervisor', timestamp with time zone '2026-03-03 10:00:00+01')
+                on conflict (id) do update set role = 'Primary Supervisor'""").update();
+        jdbcClient.sql("delete from activity_role where user_account_id = 900162 and id <> 900351").update();
+        jdbcClient.sql("update notification set handled_at = null, outcome = null where id = 900561").update();
         jdbcClient.sql("""
                 insert into pending_assignment (id, activity_id, email, role, former_primary_keeps_member, created_at,
                                                 created_by_id)
@@ -99,6 +112,10 @@ public class CompleteUserAccountSteps {
                        (900453, 900208, 'wout.uitgenodigd@example.test', 'Member', null,
                         timestamp with time zone '2026-12-01 10:00:00+01', 900001),
                        (900454, 900209, 'wout.uitgenodigd@example.test', 'Member', null,
+                        timestamp with time zone '2026-12-01 10:00:00+01', 900001),
+                       (900455, 900210, 'fien.uitgenodigd@example.test', 'Primary Supervisor', false,
+                        timestamp with time zone '2026-12-01 10:00:00+01', 900001),
+                       (900456, 900211, 'greet.uitgenodigd@example.test', 'Primary Supervisor', null,
                         timestamp with time zone '2026-12-01 10:00:00+01', 900001)
                 on conflict do nothing""").update();
     }
@@ -331,10 +348,16 @@ public class CompleteUserAccountSteps {
         invitationStillUnused(email);
     }
 
-    @Then("the password of {string} is stored only as an Argon2id hash")
-    public void passwordStoredAsHash(String email) {
-        // NFR-012: only an Argon2id hash, never the password itself
-        assertThat(passwordMethod(email, "credential")).startsWith("$argon2id$").doesNotContain("Kampvuur");
+    @Then("the password of {string} is stored only as an Argon2id hash with at least {int} KiB memory, {int} iterations and {int} lane(s)")
+    public void passwordStoredAsHash(String email, int memory, int iterations, int lanes) {
+        // NFR-012: only an Argon2id hash, never the password itself; the parameters from its PHC string
+        String hash = passwordMethod(email, "credential");
+        Matcher phc = ARGON2ID.matcher(hash);
+        assertThat(phc.matches()).as("Argon2id PHC string: %s", hash).isTrue();
+        assertThat(Integer.parseInt(phc.group(1))).as("memory in KiB").isGreaterThanOrEqualTo(memory);
+        assertThat(Integer.parseInt(phc.group(2))).as("iterations").isGreaterThanOrEqualTo(iterations);
+        assertThat(Integer.parseInt(phc.group(3))).as("lanes").isGreaterThanOrEqualTo(lanes);
+        assertThat(hash).doesNotContain("Kampvuur");
     }
 
     @Then("the Second Factor of {string} is stored encrypted, never as it was shown")
