@@ -22,6 +22,7 @@ import dev.casteels.baropkamp.account.CompleteWithPasskey;
 import dev.casteels.baropkamp.account.CompleteWithPassword;
 import dev.casteels.baropkamp.account.InvitationRefusedException;
 import dev.casteels.baropkamp.account.InvitationService;
+import dev.casteels.baropkamp.account.NewPasswordRefusedException;
 import dev.casteels.baropkamp.account.OpenedInvitation;
 import dev.casteels.baropkamp.account.PasskeyNotConfirmedException;
 import dev.casteels.baropkamp.account.PasskeyRegistration;
@@ -48,7 +49,7 @@ public class CompleteUserAccountView extends VerticalLayout implements HasUrlPar
 
     private final Paragraph result = new Paragraph();
     private final Div step = new Div();
-    private final PasswordField password = new PasswordField();
+    private final PasswordField password = NewPasswordField.create("sign-in.password");
     private final TextField code = new TextField();
     private String token;
     private String email;
@@ -64,8 +65,6 @@ public class CompleteUserAccountView extends VerticalLayout implements HasUrlPar
         this.device = device;
         this.signInMarker = signInMarker;
         this.passkeyDevice = passkeyDevice;
-        password.setLabel(getTranslation("sign-in.password"));
-        password.getElement().setAttribute("autocomplete", "new-password");
         code.setLabel(getTranslation("sign-in.verification-code"));
         code.getElement().setAttribute("autocomplete", "one-time-code");
         code.getElement().setAttribute("inputmode", "numeric");
@@ -159,10 +158,12 @@ public class CompleteUserAccountView extends VerticalLayout implements HasUrlPar
 
     private void choosePassword() {
         String value = password.getValue() == null ? "" : password.getValue();
-        // UC-048 BR-004: A new password has at least 12 characters.
-        if (value.length() < 12) {
-            password.setInvalid(true);
-            password.setErrorMessage(getTranslation("invitation.password-too-short"));
+        try {
+            // UC-048 BR-004: at least 12 characters and not known from a data leak (UC-010 A2 step 1)
+            invitationService.checkPassword(value);
+        }
+        catch (NewPasswordRefusedException ex) {
+            NewPasswordField.markRefused(password, ex);
             return;
         }
         chosenPassword = value;
