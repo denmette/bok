@@ -5,8 +5,8 @@
 # src/test/resources/db/migration/R__uc010_complete_user_account.sql; the steps read the secret of the Second Factor
 # from the screen and compute its code. The Passkey device is the test device of TestBrowser, which answers the
 # WebAuthn ceremony as a browser does.
-# The Identity Provider is UC-050 (OQ-219). Left out: the Invitation of a Platform Bootstrap (BR-002 for
-# a Platform Bootstrap, the second message of A3, the completion of step 6), because UC-000 is not built yet.
+# The Identity Provider is UC-050 (OQ-219). The Invitation of a Platform Bootstrap
+# is UC-000 A7 and A8 (OQ-221).
 @UC-010
 Feature: UC-010 Complete User Account
   As a Staff User, I turn my Invitation into an active User Account with a sign-in method and get the access it grants.
