@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -41,6 +42,9 @@ public class InvitationService {
     private final PasskeyUserRepository passkeyUserRepository;
     private final PasswordEncoder passwordEncoder;
     private final PasswordRule passwordRule;
+    private final RecoveryCodes recoveryCodes;
+    private final PasskeyCredentialRepository passkeyCredentialRepository;
+    private final SignInMailer signInMailer;
     private final TransactionTemplate transactionTemplate;
     private final Clock clock;
 
@@ -49,8 +53,9 @@ public class InvitationService {
             NotificationRepository notificationRepository, PendingAssignmentClaim pendingAssignmentClaim, ActivitySelection activitySelection,
             KnownDevices knownDevices, SecurityAuditLogRepository securityAuditLogRepository,
             SecondFactorSecrets secondFactorSecrets, Passkeys passkeys, PasskeyUserRepository passkeyUserRepository,
-            PasswordEncoder passwordEncoder, PasswordRule passwordRule, TransactionTemplate transactionTemplate,
-            Clock clock) {
+            PasswordEncoder passwordEncoder, PasswordRule passwordRule, RecoveryCodes recoveryCodes,
+            PasskeyCredentialRepository passkeyCredentialRepository, SignInMailer signInMailer,
+            TransactionTemplate transactionTemplate, Clock clock) {
         this.invitationRepository = invitationRepository;
         this.userAccountRepository = userAccountRepository;
         this.signInMethodRepository = signInMethodRepository;
@@ -65,6 +70,9 @@ public class InvitationService {
         this.passkeyUserRepository = passkeyUserRepository;
         this.passwordEncoder = passwordEncoder;
         this.passwordRule = passwordRule;
+        this.recoveryCodes = recoveryCodes;
+        this.passkeyCredentialRepository = passkeyCredentialRepository;
+        this.signInMailer = signInMailer;
         this.transactionTemplate = transactionTemplate;
         this.clock = clock;
     }
@@ -108,12 +116,14 @@ public class InvitationService {
 
     /**
      * UC-010 A2 step 4 and steps 5–7: checks the Invitation again and only then stores the password and the
-     * Second Factor, activates the User Account and its Pending Assignments, and signs the Staff User in.
+     * Second Factor with its Recovery Codes, activates the User Account and its Pending Assignments, and signs
+     * the Staff User in.
+     * @return the sign-in, and the Recovery Codes to show once in step 8; none without a Second Factor
      * @throws InvitationRefusedException A3 (or A5) when the check again fails; nothing is stored then
      * @throws SecondFactorRequiredException BR-002 when a Platform Host chose no Second Factor; nothing is stored
      */
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
-    public SignInOutcome.SignedIn completeWithPassword(@Valid CompleteWithPassword command) {
+    public CompletedWithPassword completeWithPassword(@Valid CompleteWithPassword command) {
         // NFR-012: the password is stored only as an Argon2id hash; hashed before the transaction, as it is slow
         String passwordHash = passwordEncoder.encode(command.password());
         // UC-046 BR-002: The secret is stored only encrypted (C-024).
@@ -134,21 +144,27 @@ public class InvitationService {
                 throw new SecondFactorRequiredException();
             }
             signInMethodRepository.insertPassword(id, passwordHash, encryptedSecondFactor, now);
+            List<String> codes = List.of();
             if (encryptedSecondFactor != null) {
                 // UC-010 step 5: Second Factor Set Up is recorded as UC-046 step 5 does (NFR-021)
                 securityAuditLogRepository.insert(SecurityAuditLogEntry.of(
                         SecurityAuditEventType.SECOND_FACTOR_SET_UP, id, id, null, null, now));
+                // UC-046 BR-004: Every Second Factor comes with 10 Recovery Codes.
+                codes = recoveryCodes.newSet(id, now);
             }
-            return complete(invitation.get(), deviceIdentifier, command.userAgent(), now);
+            return new CompletedWithPassword(complete(invitation.get(), deviceIdentifier, command.userAgent(), now),
+                    codes);
         });
     }
 
     /**
      * UC-010 step 4: the options the device registers a Passkey with, for the User Account of a valid
-     * Invitation. Nothing is stored: a new user handle comes with the options and is stored in step 5 (BR-004).
+     * Invitation, with the suggested name of UC-048 BR-007. Nothing is stored: a new user handle comes with the
+     * options and is stored in step 5 (BR-004).
+     * @param userAgent what the browser reports about itself
      * @throws InvitationRefusedException A3, A5 or A6 when the Invitation is no longer valid
      */
-    public PasskeyRegistration startPasskey(String token) {
+    public PasskeyRegistration startPasskey(String token, String userAgent) {
         Optional<InvitationOfAccount> invitation = invitationRepository.findByTokenHash(InvitationToken.hash(token));
         OpenedInvitation opened = check(invitation, OffsetDateTime.now(clock));
         if (!(opened instanceof OpenedInvitation.Valid)) {
@@ -157,7 +173,9 @@ public class InvitationService {
         long id = invitation.get().userAccountId();
         return passkeys.startRegistration(
                 passkeyUserRepository.findUserHandle(id).orElseGet(passkeys::newUserHandle),
-                invitation.get().email(), invitation.get().name());
+                invitation.get().email(), invitation.get().name(),
+                // UC-048 BR-007: suggested as the browser and operating system, as UC-011 BR-007 names them
+                signInMailer.deviceDescription(userAgent));
     }
 
     /**
@@ -166,9 +184,12 @@ public class InvitationService {
      * @throws InvitationRefusedException A3 (or A5) when the check again fails; nothing is stored then
      * @throws PasskeyNotConfirmedException A4 when the registration of the device does not hold; nothing is
      *     stored then
+     * @throws PasskeyNameRefusedException step 4 when the name breaks UC-048 BR-007; nothing is stored then
      */
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public SignInOutcome.SignedIn completeWithPasskey(@Valid CompleteWithPasskey command) {
+        // UC-010 step 4: the name is checked as UC-048 BR-007 says, and the Passkey stays aside until it is valid
+        String name = PasskeyNameRefusedException.check(command.passkeyName());
         String deviceIdentifier = knownDevices.identifier(command.deviceIdentifier());
         OffsetDateTime now = OffsetDateTime.now(clock);
         return transactionTemplate.execute(status -> {
@@ -181,7 +202,9 @@ public class InvitationService {
             // UC-010 BR-004: the user handle and the Passkey kept aside are stored only now
             passkeyUserRepository.storeUserHandle(invitation.get().userAccountId(),
                     command.registration().options().getUser().getId().toBase64UrlString());
-            passkeys.register(command.registration(), command.credentialJson());
+            String credentialId = passkeys.register(command.registration(), command.credentialJson(), name);
+            // UC-010 step 7: the moment the Passkey was last used, as UC-011 step 6
+            passkeyCredentialRepository.setLastUsed(credentialId, now.truncatedTo(ChronoUnit.SECONDS));
             return complete(invitation.get(), deviceIdentifier, command.userAgent(), now);
         });
     }

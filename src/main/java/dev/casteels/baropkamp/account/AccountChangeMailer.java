@@ -21,7 +21,7 @@ class AccountChangeMailer {
     /** What changed, as the change notification names it; the key of its text in the translation files. */
     enum Change {
         PASSWORD_CHANGED, PASSWORD_SET, SECOND_FACTOR_SET_UP, SECOND_FACTOR_REPLACED, SECOND_FACTOR_REMOVED,
-        PASSKEY_ADDED, PASSKEY_REMOVED, EMAIL_CHANGED
+        PASSKEY_ADDED, PASSKEY_REMOVED, EMAIL_CHANGED, RECOVERY_CODES_REPLACED
     }
 
     private static final Logger LOG = LoggerFactory.getLogger(AccountChangeMailer.class);

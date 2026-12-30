@@ -65,8 +65,9 @@ class Passkeys {
     /**
      * UC-010 step 4: the options to register a Passkey for a User Account, by its user handle and name; the
      * same defaults as Spring Security's own registration, a discoverable Passkey.
+     * @param suggestedName the name suggested for the new Passkey (UC-048 BR-007)
      */
-    PasskeyRegistration startRegistration(String userHandle, String email, String name) {
+    PasskeyRegistration startRegistration(String userHandle, String email, String name, String suggestedName) {
         PublicKeyCredentialCreationOptions options = PublicKeyCredentialCreationOptions.builder()
                 .attestation(AttestationConveyancePreference.NONE)
                 .pubKeyCredParams(PublicKeyCredentialParameters.EdDSA, PublicKeyCredentialParameters.ES256,
@@ -82,20 +83,22 @@ class Passkeys {
                 .user(PasskeyUserRepository.userEntity(userHandle, email, name))
                 .rp(relyingPartyEntity)
                 .build();
-        return new PasskeyRegistration(options, json.writeValueAsString(options));
+        return new PasskeyRegistration(options, json.writeValueAsString(options), suggestedName);
     }
 
     /**
      * UC-010 step 5: checks the Passkey the device registered and stores it, for the User Account whose user
-     * handle is stored by now.
+     * handle is stored by now, with its name (UC-048 BR-007).
+     * @return the identifier of the Passkey, base64url-encoded
      * @throws PasskeyNotConfirmedException when the answer of the device does not hold (A4)
      */
-    void register(PasskeyRegistration registration, String credentialJson) {
+    String register(PasskeyRegistration registration, String credentialJson, String label) {
         try {
             PublicKeyCredential<AuthenticatorAttestationResponse> credential = json.readValue(credentialJson,
                     credentialType(AuthenticatorAttestationResponse.class));
             relyingParty.registerCredential(new ImmutableRelyingPartyRegistrationRequest(registration.options(),
-                    new RelyingPartyPublicKey(credential, "")));
+                    new RelyingPartyPublicKey(credential, label)));
+            return credential.getRawId().toBase64UrlString();
         }
         catch (WebAuthnException | JacksonException | IllegalArgumentException ex) {
             throw new PasskeyNotConfirmedException(ex);

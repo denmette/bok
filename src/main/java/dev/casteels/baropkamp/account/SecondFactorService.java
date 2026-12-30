@@ -5,6 +5,7 @@ import dev.casteels.baropkamp.audit.SecurityAuditLogEntry;
 import dev.casteels.baropkamp.audit.SecurityAuditLogRepository;
 import java.time.Clock;
 import java.time.OffsetDateTime;
+import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,14 +19,16 @@ public class SecondFactorService {
     private final SignInMethodRepository signInMethodRepository;
     private final SecurityAuditLogRepository securityAuditLogRepository;
     private final SecondFactorSecrets secondFactorSecrets;
+    private final RecoveryCodes recoveryCodes;
     private final Clock clock;
 
     public SecondFactorService(SignInMethodRepository signInMethodRepository,
             SecurityAuditLogRepository securityAuditLogRepository, SecondFactorSecrets secondFactorSecrets,
-            Clock clock) {
+            RecoveryCodes recoveryCodes, Clock clock) {
         this.signInMethodRepository = signInMethodRepository;
         this.securityAuditLogRepository = securityAuditLogRepository;
         this.secondFactorSecrets = secondFactorSecrets;
+        this.recoveryCodes = recoveryCodes;
         this.clock = clock;
     }
 
@@ -56,12 +59,14 @@ public class SecondFactorService {
     }
 
     /**
-     * UC-046 steps 4–5: stores the secret when the code belongs to it; A1 when it does not.
+     * UC-046 steps 4–5: stores the secret when the code belongs to it and makes its Recovery Codes; A1 when the
+     * code does not belong to it.
+     * @return the Recovery Codes, to show once (BR-004)
      * @throws WrongVerificationCodeException when the code does not belong to the secret at this moment
      * @throws IllegalStateException when the User Account has no password sign-in method without Second Factor
      */
     @Transactional
-    public void setUp(long userAccountId, String secret, String code) {
+    public List<String> setUp(long userAccountId, String secret, String code) {
         OffsetDateTime now = OffsetDateTime.now(clock);
         verify(secret, code);
         // UC-046 BR-002: The secret is stored only encrypted (C-024).
@@ -69,5 +74,6 @@ public class SecondFactorService {
             throw new IllegalStateException("User Account " + userAccountId + " cannot set up a Second Factor");
         }
         securityAuditLogRepository.insert(SecurityAuditLogEntry.of(SecurityAuditEventType.SECOND_FACTOR_SET_UP, userAccountId, userAccountId, null, null, now));
+        return recoveryCodes.newSet(userAccountId, now);
     }
 }

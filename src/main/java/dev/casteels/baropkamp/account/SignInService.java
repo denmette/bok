@@ -40,6 +40,8 @@ public class SignInService {
     private final Passkeys passkeys;
     private final PasskeyCredentialRepository passkeyCredentialRepository;
     private final PasswordEncoder passwordEncoder;
+    private final RecoveryCodes recoveryCodes;
+    private final SignInMailer signInMailer;
     private final TransactionTemplate transactionTemplate;
     private final Clock clock;
     private final String standInPasswordHash;
@@ -50,7 +52,8 @@ public class SignInService {
             KnownDevices knownDevices, SecurityAuditLogRepository securityAuditLogRepository,
             SecondFactorSecrets secondFactorSecrets, Passkeys passkeys,
             PasskeyCredentialRepository passkeyCredentialRepository, PasswordEncoder passwordEncoder,
-            TransactionTemplate transactionTemplate, Clock clock) {
+            RecoveryCodes recoveryCodes, SignInMailer signInMailer, TransactionTemplate transactionTemplate,
+            Clock clock) {
         this.userAccountRepository = userAccountRepository;
         this.signInMethodRepository = signInMethodRepository;
         this.guardRepository = guardRepository;
@@ -63,6 +66,8 @@ public class SignInService {
         this.passkeys = passkeys;
         this.passkeyCredentialRepository = passkeyCredentialRepository;
         this.passwordEncoder = passwordEncoder;
+        this.recoveryCodes = recoveryCodes;
+        this.signInMailer = signInMailer;
         this.transactionTemplate = transactionTemplate;
         this.clock = clock;
         this.standInPasswordHash = passwordEncoder.encode(UUID.randomUUID().toString());
@@ -80,6 +85,9 @@ public class SignInService {
     }
 
     private record CodeRequired(PasswordSignInMethod method) implements Attempt {
+    }
+
+    private record RecoveryCodeUsed(PasswordSignInMethod method) implements Attempt {
     }
 
     /**
@@ -105,6 +113,18 @@ public class SignInService {
             String userAgent) {
         OffsetDateTime now = OffsetDateTime.now(clock);
         Attempt attempt = transactionTemplate.execute(status -> codeAttempt(pending, code, now));
+        return outcome(attempt, deviceIdentifier, userAgent, now);
+    }
+
+    /**
+     * UC-011 A14 to step 7: checks a Recovery Code in place of the code of the Second Factor; a used or unknown
+     * code is a wrong code (A3), and A7 when password sign-in for the address is blocked by now.
+     */
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    public SignInOutcome signInWithRecoveryCode(PendingSecondFactor pending, String recoveryCode,
+            String deviceIdentifier, String userAgent) {
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        Attempt attempt = transactionTemplate.execute(status -> recoveryCodeAttempt(pending, recoveryCode, now));
         return outcome(attempt, deviceIdentifier, userAgent, now);
     }
 
@@ -158,6 +178,9 @@ public class SignInService {
                     found.email(), found.status())), found.email().toLowerCase(Locale.ROOT), now);
             return Optional.empty();
         }
+        // UC-011 step 6: the moment the Passkey was last used (UC-048 step 2)
+        passkeyCredentialRepository.setLastUsed(answer.getRawId().toBase64UrlString(),
+                now.truncatedTo(ChronoUnit.SECONDS));
         return Optional.of(new SignedInStaffUser(found.userAccountId(), found.name(), found.email(), false, now));
     }
 
@@ -171,6 +194,16 @@ public class SignInService {
             }
             case CodeRequired required -> new SignInOutcome.SecondFactorRequired(new PendingSecondFactor(
                     required.method().userAccountId(), required.method().email().toLowerCase(Locale.ROOT)));
+            case RecoveryCodeUsed used -> {
+                PasswordSignInMethod method = used.method();
+                SignInOutcome signedIn = signIn(new SignedInStaffUser(method.userAccountId(), method.name(),
+                        method.email(), false, now), false, deviceIdentifier, userAgent, now);
+                // UC-011 BR-011: Every use sends the Recovery Code notification; the sign-in goes on without it.
+                signInMailer.sendRecoveryCodeNotification(method.name(), method.email(),
+                        now.truncatedTo(ChronoUnit.SECONDS), signInMailer.deviceDescription(userAgent),
+                        recoveryCodes.countUnused(method.userAccountId()));
+                yield signedIn;
+            }
             case Verified verified -> {
                 PasswordSignInMethod method = verified.method();
                 // UC-011 BR-009: A password sign-in without Second Factor is followed by the reminder (A12),
@@ -212,6 +245,27 @@ public class SignInService {
                 secondFactorSecrets.decrypt(method.get().encryptedSecondFactor()), code, now.toInstant())) {
             return new Verified(method.get());
         }
+        return fail(owner, address, now);
+    }
+
+    private Attempt recoveryCodeAttempt(PendingSecondFactor pending, String recoveryCode, OffsetDateTime now) {
+        String address = pending.address();
+        Optional<UserAccountSummary> owner = userAccountRepository.findByEmail(address);
+        // UC-011 A14 step 2: the address must still not be blocked; during a block no code is checked.
+        if (guard.blocked(owner, address, now)) {
+            return new Refused(new SignInOutcome.Blocked(), null);
+        }
+        Optional<PasswordSignInMethod> method = signInMethodRepository.findEnabledPassword(address)
+                .filter(found -> found.status() == UserAccountStatus.ACTIVE)
+                .filter(found -> found.userAccountId() == pending.userAccountId())
+                .filter(PasswordSignInMethod::hasSecondFactor);
+        // UC-011 BR-011: Only an unused Recovery Code of the current set counts, and it is used up.
+        if (method.isPresent() && recoveryCodes.use(pending.userAccountId(), recoveryCode, now)) {
+            securityAuditLogRepository.insert(SecurityAuditLogEntry.of(SecurityAuditEventType.RECOVERY_CODE_USED,
+                    pending.userAccountId(), pending.userAccountId(), null, null, now));
+            return new RecoveryCodeUsed(method.get());
+        }
+        // UC-011 BR-011: A used, voided or unknown code is a wrong code of the Second Factor.
         return fail(owner, address, now);
     }
 

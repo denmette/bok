@@ -22,7 +22,10 @@ public enum SecurityAuditEventType {
     SECOND_FACTOR_REMOVED("Second Factor Removed"),
     SIGN_IN_METHOD_ADDED("Sign-in Method Added"),
     SIGN_IN_METHOD_REMOVED("Sign-in Method Removed"),
-    EMAIL_CHANGED("Email Changed");
+    EMAIL_CHANGED("Email Changed"),
+    RECOVERY_CODE_USED("Recovery Code Used"),
+    RECOVERY_CODES_REPLACED("Recovery Codes Replaced"),
+    SECOND_FACTOR_RESET("Second Factor Reset");
 
     private final String value;
 

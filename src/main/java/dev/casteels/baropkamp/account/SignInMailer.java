@@ -7,6 +7,8 @@ import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.mail.MailException;
 import org.springframework.stereotype.Component;
 
@@ -15,6 +17,8 @@ import org.springframework.stereotype.Component;
  */
 @Component
 class SignInMailer {
+
+    private static final Logger LOG = LoggerFactory.getLogger(SignInMailer.class);
 
     private final EmailSender emailSender;
     private final I18NProvider translations;
@@ -32,6 +36,23 @@ class SignInMailer {
     void sendSignInNotification(String name, String email, OffsetDateTime signedInAt, String device) {
         emailSender.send(email, translations.getTranslation("sign-in-email.subject", Platform.LOCALE),
                 translations.getTranslation("sign-in-email.text", Platform.LOCALE, name, moment(signedInAt), device));
+    }
+
+    /**
+     * UC-011 A14 step 3: the Recovery Code notification; when the Email Service does not accept it, the sign-in
+     * goes on.
+     */
+    // UC-011 BR-011: Subject and text of the Recovery Code notification, with the unused codes left.
+    void sendRecoveryCodeNotification(String name, String email, OffsetDateTime usedAt, String device,
+            int unused) {
+        try {
+            emailSender.send(email, translations.getTranslation("recovery-code-email.subject", Platform.LOCALE),
+                    translations.getTranslation("recovery-code-email.text", Platform.LOCALE, name, moment(usedAt),
+                            device, unused));
+        }
+        catch (MailException ex) {
+            LOG.warn("Recovery Code notification was not sent", ex);
+        }
     }
 
     // UC-011 BR-007: "<browser> op <besturingssysteem>", with the names of the device table.

@@ -10,6 +10,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.time.Clock;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -43,6 +44,7 @@ public class OwnUserAccountService {
     private final AccountChangeMailer mailer;
     private final PasswordEncoder passwordEncoder;
     private final PasswordRule passwordRule;
+    private final RecoveryCodes recoveryCodes;
     private final TransactionTemplate transactionTemplate;
     private final Clock clock;
 
@@ -52,7 +54,7 @@ public class OwnUserAccountService {
             SecondFactorSecrets secondFactorSecrets, PasswordSignInGuard guard,
             SecurityAuditLogRepository securityAuditLogRepository,
             AccountChangeMailer mailer, PasswordEncoder passwordEncoder, PasswordRule passwordRule,
-            TransactionTemplate transactionTemplate, Clock clock) {
+            RecoveryCodes recoveryCodes, TransactionTemplate transactionTemplate, Clock clock) {
         this.userAccountRepository = userAccountRepository;
         this.signInMethodRepository = signInMethodRepository;
         this.passkeyCredentialRepository = passkeyCredentialRepository;
@@ -65,18 +67,25 @@ public class OwnUserAccountService {
         this.mailer = mailer;
         this.passwordEncoder = passwordEncoder;
         this.passwordRule = passwordRule;
+        this.recoveryCodes = recoveryCodes;
         this.transactionTemplate = transactionTemplate;
         this.clock = clock;
     }
 
-    /** UC-048 step 2: the name, email address and sign-in methods of the User Account. */
+    /**
+     * UC-048 step 2: the name, email address and sign-in methods of the User Account, the number of its unused
+     * Recovery Codes, and whether it is the only active Platform Host.
+     */
     public OwnUserAccount show(long userAccountId) {
         UserAccountSummary account = userAccountRepository.findById(userAccountId).orElseThrow();
         var password = signInMethodRepository.findEnabledPassword(userAccountId);
+        List<UserAccountSummary> platformHosts = userAccountRepository.findActivePlatformHosts();
         return new OwnUserAccount(account.name(), account.email(), userAccountRepository.isPlatformHost(userAccountId),
                 password.isPresent(), password.filter(PasswordSignInMethod::hasSecondFactor).isPresent(),
                 passkeyCredentialRepository.findPasskeys(userAccountId),
-                signInMethodRepository.countSignInMethods(userAccountId));
+                signInMethodRepository.countSignInMethods(userAccountId),
+                recoveryCodes.countUnused(userAccountId),
+                platformHosts.size() == 1 && platformHosts.getFirst().id() == userAccountId);
     }
 
     /** UC-048 BR-002: whether the Staff User signed in less than 10 minutes ago. */
@@ -174,37 +183,65 @@ public class OwnUserAccountService {
 
     /**
      * UC-048 A15: sets up the Second Factor of a password without one, as UC-046 steps 4–5 and A1.
+     * @return the Recovery Codes, to show once (UC-046 BR-004)
      * @throws WrongVerificationCodeException UC-046 A1; nothing is stored
      */
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
-    public void setUpSecondFactor(SignedInStaffUser staffUser, RecentConfirmation confirmation, String secret,
+    public List<String> setUpSecondFactor(SignedInStaffUser staffUser, RecentConfirmation confirmation, String secret,
             String code, String userAgent) {
         OffsetDateTime now = OffsetDateTime.now(clock);
         RecentConfirmation.require(staffUser, confirmation, now);
         // UC-048 A15 step 3: stored and recorded as UC-046 step 5 does
-        secondFactorService.setUp(staffUser.userAccountId(), secret, code);
+        List<String> codes = secondFactorService.setUp(staffUser.userAccountId(), secret, code);
         notify(staffUser, Change.SECOND_FACTOR_SET_UP, now, userAgent);
+        return codes;
     }
 
     /**
-     * UC-048 A3: replaces the Second Factor; the new secret replaces the old one only when its code is right.
+     * UC-048 A3: replaces the Second Factor; the new secret replaces the old one only when its code is right, and
+     * comes with a new set of Recovery Codes.
+     * @return the new Recovery Codes, to show once (UC-046 BR-004)
      * @throws WrongVerificationCodeException UC-046 A1; the old Second Factor stays
      */
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
-    public void replaceSecondFactor(SignedInStaffUser staffUser, RecentConfirmation confirmation, String secret,
+    public List<String> replaceSecondFactor(SignedInStaffUser staffUser, RecentConfirmation confirmation, String secret,
             String code, String userAgent) {
         long id = staffUser.userAccountId();
         OffsetDateTime now = OffsetDateTime.now(clock);
         RecentConfirmation.require(staffUser, confirmation, now);
         secondFactorService.verify(secret, code);
-        transactionTemplate.executeWithoutResult(status -> {
+        List<String> codes = transactionTemplate.execute(status -> {
             // UC-046 BR-002: The secret is stored only encrypted (C-024).
             if (!signInMethodRepository.replaceSecondFactor(id, secondFactorSecrets.encrypt(secret))) {
                 throw new IllegalStateException("User Account " + id + " has no Second Factor");
             }
             audit(SecurityAuditEventType.SECOND_FACTOR_SET_UP, id, null, now);
+            // UC-048 A3 step 3: a new set of Recovery Codes, which voids the old set (UC-046 BR-004)
+            return recoveryCodes.newSet(id, now);
         });
         notify(staffUser, Change.SECOND_FACTOR_REPLACED, now, userAgent);
+        return codes;
+    }
+
+    /**
+     * UC-048 A17: a new set of Recovery Codes, which voids every code of the old set, after the recent confirmation.
+     * @return the new Recovery Codes, to show once (UC-046 BR-004)
+     * @throws RecentConfirmationRequiredException A11
+     */
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    public List<String> newRecoveryCodes(SignedInStaffUser staffUser, RecentConfirmation confirmation,
+            String userAgent) {
+        long id = staffUser.userAccountId();
+        OffsetDateTime now = OffsetDateTime.now(clock);
+        // UC-048 BR-002: Making new Recovery Codes requires the recent confirmation.
+        RecentConfirmation.require(staffUser, confirmation, now);
+        List<String> codes = transactionTemplate.execute(status -> {
+            List<String> made = recoveryCodes.newSet(id, now);
+            audit(SecurityAuditEventType.RECOVERY_CODES_REPLACED, id, null, now);
+            return made;
+        });
+        notify(staffUser, Change.RECOVERY_CODES_REPLACED, now, userAgent);
+        return codes;
     }
 
     /**
@@ -221,6 +258,8 @@ public class OwnUserAccountService {
         }
         RecentConfirmation.require(staffUser, confirmation, now);
         transactionTemplate.executeWithoutResult(status -> {
+            // UC-046 BR-004: removing the Second Factor voids all its Recovery Codes
+            recoveryCodes.voidAll(id);
             if (!signInMethodRepository.removeSecondFactor(id)) {
                 throw new IllegalStateException("User Account " + id + " has no Second Factor");
             }
@@ -229,28 +268,38 @@ public class OwnUserAccountService {
         notify(staffUser, Change.SECOND_FACTOR_REMOVED, now, userAgent);
     }
 
-    /** UC-048 A5 step 1: the options the device creates a Passkey with, after the recent confirmation. */
-    public PasskeyRegistration startPasskey(SignedInStaffUser staffUser, RecentConfirmation confirmation) {
+    /**
+     * UC-048 A5 step 1: the options the device creates a Passkey with and its suggested name, after the recent
+     * confirmation.
+     * @param userAgent what the browser reports about itself, for the suggested name (BR-007)
+     */
+    public PasskeyRegistration startPasskey(SignedInStaffUser staffUser, RecentConfirmation confirmation,
+            String userAgent) {
         RecentConfirmation.require(staffUser, confirmation, OffsetDateTime.now(clock));
         long id = staffUser.userAccountId();
         UserAccountSummary account = userAccountRepository.findById(id).orElseThrow();
         return passkeys.startRegistration(passkeyUserRepository.findUserHandle(id).orElseGet(passkeys::newUserHandle),
-                account.email(), account.name());
+                account.email(), account.name(),
+                // UC-048 BR-007: suggested as the browser and operating system, as UC-011 BR-007 names them
+                mailer.deviceDescription(userAgent));
     }
 
     /**
-     * UC-048 A5 step 2: stores the Passkey the device created.
+     * UC-048 A5 step 2: stores the Passkey the device created, with its name.
+     * @throws PasskeyNameRefusedException A5 step 2 when the name breaks BR-007; nothing is stored
      * @throws PasskeyNotConfirmedException A13 when the answer of the device does not hold; nothing is stored
      */
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public void addPasskey(SignedInStaffUser staffUser, RecentConfirmation confirmation,
-            PasskeyRegistration registration, String credentialJson, String userAgent) {
+            PasskeyRegistration registration, String credentialJson, String name, String userAgent) {
         long id = staffUser.userAccountId();
         OffsetDateTime now = OffsetDateTime.now(clock);
         RecentConfirmation.require(staffUser, confirmation, now);
+        // UC-048 A5 step 2: an invalid name stores nothing, records no event and sends no notification
+        String label = PasskeyNameRefusedException.check(name);
         transactionTemplate.executeWithoutResult(status -> {
             passkeyUserRepository.storeUserHandle(id, registration.options().getUser().getId().toBase64UrlString());
-            passkeys.register(registration, credentialJson);
+            passkeys.register(registration, credentialJson, label);
             audit(SecurityAuditEventType.SIGN_IN_METHOD_ADDED, id, PASSKEY, now);
         });
         notify(staffUser, Change.PASSKEY_ADDED, now, userAgent);
@@ -278,6 +327,21 @@ public class OwnUserAccountService {
             audit(SecurityAuditEventType.SIGN_IN_METHOD_REMOVED, id, PASSKEY, now);
         });
         notify(staffUser, Change.PASSKEY_REMOVED, now, userAgent);
+    }
+
+    /**
+     * UC-048 A18: stores the new name of a Passkey of the User Account.
+     * @param credentialId the identifier of the Passkey, as {@link AccountPasskey} names it
+     * @throws PasskeyNameRefusedException A18 step 2 when the name breaks BR-007; nothing changes
+     */
+    // UC-048 BR-002, BR-003: Renaming a Passkey needs no recent confirmation, records no event and sends no
+    // change notification.
+    @Transactional
+    public void renamePasskey(SignedInStaffUser staffUser, String credentialId, String name) {
+        if (!passkeyCredentialRepository.rename(staffUser.userAccountId(), credentialId,
+                PasskeyNameRefusedException.check(name))) {
+            throw new IllegalArgumentException("Not a Passkey of this account");
+        }
     }
 
     /**
