@@ -7,6 +7,8 @@ import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.value.ValueChangeMode;
@@ -122,8 +124,14 @@ public class ResetSecondFactorView extends VerticalLayout implements HasDynamicT
             return;
         }
         // UC-051 A5: the Second Factor stays reset; the message says the email was not sent
-        result.setText(getTranslation(outcome.emailSent() ? "reset-second-factor.done"
-                : "reset-second-factor.not-sent", outcome.name()));
+        if (outcome.emailSent()) {
+            // UC-051 step 5: a success is a toast, as on the other screens
+            Notification.show(getTranslation("reset-second-factor.done", outcome.name()))
+                    .addThemeVariants(NotificationVariant.SUCCESS);
+        }
+        else {
+            result.setText(getTranslation("reset-second-factor.not-sent", outcome.name()));
+        }
     }
 
     private void refused(RuntimeException ex) {

@@ -7,6 +7,8 @@ import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.value.ValueChangeMode;
@@ -121,8 +123,14 @@ public class GrantPlatformHostRoleView extends VerticalLayout implements HasDyna
             return;
         }
         // UC-049 A5: the role stays granted; the message says the email was not sent
-        result.setText(getTranslation(granted.emailSent() ? "grant-platform-host.granted"
-                : "grant-platform-host.not-sent", granted.name()));
+        if (granted.emailSent()) {
+            // UC-049: a success is a toast, as on the other screens
+            Notification.show(getTranslation("grant-platform-host.granted", granted.name()))
+                    .addThemeVariants(NotificationVariant.SUCCESS);
+        }
+        else {
+            result.setText(getTranslation("grant-platform-host.not-sent", granted.name()));
+        }
     }
 
     private void refused(RuntimeException ex) {

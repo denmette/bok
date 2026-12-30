@@ -8,6 +8,8 @@ import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
@@ -256,8 +258,15 @@ public class AppointPrimarySupervisorView extends VerticalLayout
             // UC-004 A9: The appointment is kept; the message says the email was not sent.
             text += " " + getTranslation("appoint-primary.not-sent");
         }
-        result.setText(text);
-        result.setVisible(true);
+        if (emailExpected && appointment.emailSent()) {
+            // a success is a toast, as on the other screens
+            Notification.show(text).addThemeVariants(NotificationVariant.SUCCESS);
+            result.setVisible(false);
+        }
+        else {
+            result.setText(text);
+            result.setVisible(true);
+        }
         appoint.setEnabled(false);
         showCurrent();
     }
