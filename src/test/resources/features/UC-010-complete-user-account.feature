@@ -104,6 +104,30 @@ Feature: UC-010 Complete User Account
       | Kampvuur-272 | the setup of a Second Factor is offered, with the choice "Later"            |
 
   @A2
+  Scenario: The password shows the hint of the password rule
+    Given "iris.uitgenodigd@example.test" has a valid Invitation
+    When the Staff User opens the link of the Invitation of "iris.uitgenodigd@example.test"
+    Then the password shows the hint "Minstens 12 tekens."
+
+  @A2 @NFR-026
+  Scenario: A password known from a data leak is refused
+    Given "iris.uitgenodigd@example.test" has a valid Invitation
+    And the password "Kampvuur-Lek-2027" is known from a data leak
+    When the Staff User opens the link of the Invitation of "iris.uitgenodigd@example.test"
+    And the Staff User chooses the password "Kampvuur-Lek-2027"
+    Then the password is marked with the message "Dit wachtwoord komt voor in een gekend datalek. Kies een ander wachtwoord."
+    And "iris.uitgenodigd@example.test" has no sign-in method
+
+  @A2 @NFR-026
+  Scenario: Without an answer of the Leaked Password Service the password is accepted and the skip is logged
+    Given "iris.uitgenodigd@example.test" has a valid Invitation
+    And the Leaked Password Service does not answer within 2 seconds
+    When the Staff User opens the link of the Invitation of "iris.uitgenodigd@example.test"
+    And the Staff User chooses the password "Kampvuur-2027!"
+    Then the setup of a Second Factor is offered, with the choice "Later"
+    And the skipped check at the Leaked Password Service is written to the application log, without the password "Kampvuur-2027!"
+
+  @A2
   Scenario: A wrong verification code is marked, the same secret stays, and nothing is stored
     Given "iris.uitgenodigd@example.test" has a valid Invitation
     When the Staff User opens the link of the Invitation of "iris.uitgenodigd@example.test"

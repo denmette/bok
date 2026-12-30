@@ -316,6 +316,12 @@ public class ManageOwnUserAccountSteps {
         assertMarked(field.isInvalid(), field.getErrorMessage());
     }
 
+    @Then("the new password shows the hint {string}")
+    public void newPasswordShowsHint(String hint) {
+        assertThat(inView(PasswordField.class).withCaption("Nieuw wachtwoord").single().getHelperText())
+                .isEqualTo(hint);
+    }
+
     @Then("the new password is marked with {string}")
     public void newPasswordMarkedWith(String message) {
         PasswordField field = inView(PasswordField.class).withCaption("Nieuw wachtwoord").single();

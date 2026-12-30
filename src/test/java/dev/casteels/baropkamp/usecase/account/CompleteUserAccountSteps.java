@@ -302,6 +302,11 @@ public class CompleteUserAccountSteps {
         assertThat(window.find(Span.class).withId("second-factor-secret").exists()).isFalse();
     }
 
+    @Then("the password shows the hint {string}")
+    public void passwordShowsHint(String hint) {
+        assertThat(signIn.window().find(PasswordField.class, view()).single().getHelperText()).isEqualTo(hint);
+    }
+
     @Then("the setup of a Second Factor is offered, with the choice {string}")
     public void setUpOffered(String choice) {
         BrowserlessUIContext window = signIn.window();

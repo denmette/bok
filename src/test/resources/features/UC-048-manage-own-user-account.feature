@@ -115,6 +115,32 @@ Feature: UC-048 Manage Own User Account
     Then the new password is marked with "Het wachtwoord is minimaal 12 tekens."
 
   @BR-004
+  Scenario: The new password shows the hint of the password rule
+    Given "mara.mijn@example.test" has signed in
+    And the Staff User chooses "Mijn account" in the navigation
+    When the Staff User chooses "Wachtwoord wijzigen" on the screen
+    Then the new password shows the hint "Minstens 12 tekens."
+
+  @A2 @BR-004 @NFR-026
+  Scenario: A new password known from a data leak is refused
+    Given "mara.mijn@example.test" has signed in
+    And the password "Kampvuur-Lek-2028" is known from a data leak
+    And the Staff User chooses "Mijn account" in the navigation
+    When the Staff User changes the password with the right current password and code to "Kampvuur-Lek-2028" twice
+    Then the new password is marked with "Dit wachtwoord komt voor in een gekend datalek. Kies een ander wachtwoord."
+    And the password of "mara.mijn@example.test" is still "Kampvuur-2027!"
+    And no change notification is sent
+
+  @BR-004 @NFR-026
+  Scenario: Without an answer of the Leaked Password Service the new password is accepted and the skip is logged
+    Given "mara.mijn@example.test" has signed in
+    And the Leaked Password Service does not answer within 2 seconds
+    And the Staff User chooses "Mijn account" in the navigation
+    When the Staff User changes the password with the right current password and code to "Kampvuur2028" twice
+    Then the password of "mara.mijn@example.test" is "Kampvuur2028", stored only as an Argon2id hash
+    And the skipped check at the Leaked Password Service is written to the application log, without the password "Kampvuur2028"
+
+  @BR-004
   Scenario: A new password of 12 characters is accepted
     Given "mara.mijn@example.test" has signed in
     And the Staff User chooses "Mijn account" in the navigation
@@ -454,6 +480,23 @@ Feature: UC-048 Manage Own User Account
     When the Staff User chooses "Wachtwoord instellen" on the screen
     And the Staff User enters the new password "Kampvuur-27" twice
     Then the new password is marked with "Het wachtwoord is minimaal 12 tekens."
+    And "piet.passkey@example.test" has no password
+
+  @A14 @BR-004
+  Scenario: The first password shows the hint of the password rule
+    Given "piet.passkey@example.test" has signed in with the Passkey on this device
+    And the Staff User chooses "Mijn account" in the navigation
+    When the Staff User chooses "Wachtwoord instellen" on the screen
+    Then the new password shows the hint "Minstens 12 tekens."
+
+  @A14 @BR-004 @NFR-026
+  Scenario: A first password known from a data leak is refused
+    Given "piet.passkey@example.test" has signed in with the Passkey on this device
+    And the password "Piet-Lek-Kampvuur-2028" is known from a data leak
+    And the Staff User chooses "Mijn account" in the navigation
+    When the Staff User chooses "Wachtwoord instellen" on the screen
+    And the Staff User enters the new password "Piet-Lek-Kampvuur-2028" twice
+    Then the new password is marked with "Dit wachtwoord komt voor in een gekend datalek. Kies een ander wachtwoord."
     And "piet.passkey@example.test" has no password
 
   @A14 @BR-002

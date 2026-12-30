@@ -2,11 +2,16 @@ package dev.casteels.baropkamp.usecase;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 import com.vaadin.browserless.BrowserlessUIContext;
 import com.vaadin.browserless.SecuredBrowserlessApplicationContext;
+import dev.casteels.baropkamp.account.PasswordRule;
 import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import io.cucumber.java.en.Given;
+import io.cucumber.java.en.Then;
 import jakarta.mail.Message;
 import jakarta.mail.Session;
 import jakarta.mail.internet.InternetAddress;
@@ -16,6 +21,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import org.mockito.Mockito;
+import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mail.MailSendException;
 import org.springframework.mail.SimpleMailMessage;
@@ -25,8 +31,7 @@ import org.springframework.security.core.Authentication;
 
 /**
  * Steps every use case shares: who is signed in, the language the browser prefers (the screens stay
- * Dutch, C-012), and the Email
- * Service. Holds the browser window of the signed-in person for the other steps of a scenario.
+ * Dutch, C-012), the Email Service and the Leaked Password Service. Holds the browser window of the signed-in person for the other steps of a scenario.
  */
 public class ActorSteps {
 
@@ -34,6 +39,7 @@ public class ActorSteps {
     private final JdbcClient jdbcClient;
     private final JavaMailSenderImpl mailSender;
 
+    private final ListAppender<ILoggingEvent> applicationLog = new ListAppender<>();
     private BrowserlessUIContext window;
     private Locale locale = Locale.of("nl");
 
@@ -49,11 +55,44 @@ public class ActorSteps {
         Mockito.reset(mailSender);
     }
 
+    @Before
+    public void watchApplicationLog() {
+        applicationLog.start();
+        passwordRuleLog().addAppender(applicationLog);
+    }
+
     @After
     public void signOut() {
         if (window != null) {
             window.getUser().close();
         }
+    }
+
+    @After
+    public void resetLeakedPasswordService() {
+        CucumberSpringConfiguration.LEAKED_PASSWORD_SERVICE.reset();
+        passwordRuleLog().detachAppender(applicationLog);
+    }
+
+    @Given("the password {string} is known from a data leak")
+    public void passwordKnownFromDataLeak(String password) {
+        CucumberSpringConfiguration.LEAKED_PASSWORD_SERVICE.leaked(password);
+    }
+
+    @Given("the Leaked Password Service does not answer within 2 seconds")
+    public void leakedPasswordServiceDoesNotAnswer() {
+        CucumberSpringConfiguration.LEAKED_PASSWORD_SERVICE.noAnswer();
+    }
+
+    @Then("the skipped check at the Leaked Password Service is written to the application log, without the password {string}")
+    public void skippedCheckLogged(String password) {
+        List<String> lines = applicationLog.list.stream().map(ILoggingEvent::getFormattedMessage).toList();
+        assertThat(lines).anySatisfy(line -> assertThat(line).contains("Leaked password check skipped"));
+        assertThat(lines).noneSatisfy(line -> assertThat(line).contains(password));
+    }
+
+    private static Logger passwordRuleLog() {
+        return (Logger) LoggerFactory.getLogger(PasswordRule.class);
     }
 
     @Given("the Platform Host {string} with email address {string} is signed in")
