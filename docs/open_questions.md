@@ -2859,3 +2859,12 @@ Step 2 names the columns "Ingediend op" and "Periode" and step 4 the labels "Gep
 **Status:** Open  
 
 The product owner connects the Identity Provider himself (ADR-004), so this implementation of UC-010 leaves out the choice of an Identity Provider in steps 2 and 3, steps 3 and 4, linking the identity in step 5, the Identity Provider trigger of A4, and A7. They are built and tested with his Identity Provider work.
+
+## OQ-220: Identity Provider in UC-011 built by the product owner
+
+**Element:** UC-011 step 3  
+**Raised by:** /use-case-coverage, 2026-12-30  
+**Blocking:** No  
+**Status:** Open  
+
+The product owner connects the Identity Provider himself (ADR-004), so this implementation of UC-011 leaves out the choice of an Identity Provider in step 2, steps 3 and 4, finding the User Account linked to the identity in step 5, and the Identity Provider triggers of A4 and A8. They are built and tested with his Identity Provider work, together with OQ-219 for UC-010.
