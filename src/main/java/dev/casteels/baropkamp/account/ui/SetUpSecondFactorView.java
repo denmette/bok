@@ -117,7 +117,7 @@ public class SetUpSecondFactorView extends VerticalLayout implements HasDynamicT
         UI.getCurrent().navigate(DashboardView.class);
     }
 
-    private static String qrCode(String content) {
+    static String qrCode(String content) {
         try {
             BitMatrix matrix = new QRCodeWriter().encode(content, BarcodeFormat.QR_CODE, 0, 0,
                     Map.of(EncodeHintType.MARGIN, 4, EncodeHintType.ERROR_CORRECTION, ErrorCorrectionLevel.M));

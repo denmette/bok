@@ -60,6 +60,19 @@ public class UserAccountRepository {
                 .execute();
     }
 
+    /**
+     * Sets an invited User Account to active, with the moment its Invitation was completed (UC-010 step 5).
+     * @return false when the User Account is not invited
+     */
+    boolean activate(long id, OffsetDateTime completedAt) {
+        return ctx.update(USER_ACCOUNT)
+                .set(USER_ACCOUNT.STATUS, UserAccountStatus.ACTIVE.value())
+                .set(USER_ACCOUNT.COMPLETED_AT, completedAt)
+                .where(USER_ACCOUNT.ID.eq(id))
+                .and(USER_ACCOUNT.STATUS.eq(UserAccountStatus.INVITED.value()))
+                .execute() == 1;
+    }
+
     public void setLastSelectedActivity(long id, long activityId) {
         ctx.update(USER_ACCOUNT).set(USER_ACCOUNT.LAST_SELECTED_ACTIVITY_ID, activityId)
                 .where(USER_ACCOUNT.ID.eq(id)).execute();

@@ -1,9 +1,13 @@
 package dev.casteels.baropkamp.account;
 
 import static dev.casteels.baropkamp.db.Tables.INVITATION;
+import static dev.casteels.baropkamp.db.Tables.USER_ACCOUNT;
 
 import java.time.OffsetDateTime;
+import java.util.Optional;
 import org.jooq.DSLContext;
+import org.jooq.Record8;
+import org.jooq.SelectForUpdateStep;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -41,5 +45,38 @@ public class InvitationRepository {
                 .and(INVITATION.USED_AT.isNull())
                 .and(INVITATION.INVALIDATED_AT.isNull())
                 .execute();
+    }
+
+    /** The Invitation whose link carries the token with this hash, with its User Account (UC-010 step 2). */
+    Optional<InvitationOfAccount> findByTokenHash(String tokenHash) {
+        return byTokenHash(tokenHash).fetchOptional(InvitationRepository::invitationOfAccount);
+    }
+
+    /**
+     * As {@link #findByTokenHash}, and locks the Invitation until the transaction ends, so that it is checked
+     * again and used once (UC-010 step 5).
+     */
+    Optional<InvitationOfAccount> lockByTokenHash(String tokenHash) {
+        return byTokenHash(tokenHash).forUpdate().of(INVITATION).fetchOptional(InvitationRepository::invitationOfAccount);
+    }
+
+    /** Marks the Invitation as used. */
+    void markUsed(long id, OffsetDateTime usedAt) {
+        ctx.update(INVITATION).set(INVITATION.USED_AT, usedAt).where(INVITATION.ID.eq(id)).execute();
+    }
+
+    private SelectForUpdateStep<Record8<Long, Long, String, String, String, OffsetDateTime, OffsetDateTime,
+            OffsetDateTime>> byTokenHash(String tokenHash) {
+        return ctx.select(INVITATION.ID, INVITATION.USER_ACCOUNT_ID, USER_ACCOUNT.NAME, USER_ACCOUNT.EMAIL,
+                        USER_ACCOUNT.STATUS, INVITATION.EXPIRES_AT, INVITATION.USED_AT, INVITATION.INVALIDATED_AT)
+                .from(INVITATION)
+                .join(USER_ACCOUNT).on(USER_ACCOUNT.ID.eq(INVITATION.USER_ACCOUNT_ID))
+                .where(INVITATION.TOKEN_HASH.eq(tokenHash));
+    }
+
+    private static InvitationOfAccount invitationOfAccount(Record8<Long, Long, String, String, String,
+            OffsetDateTime, OffsetDateTime, OffsetDateTime> record) {
+        return new InvitationOfAccount(record.value1(), record.value2(), record.value3(), record.value4(),
+                UserAccountStatus.of(record.value5()), record.value6(), record.value7(), record.value8());
     }
 }

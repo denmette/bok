@@ -62,6 +62,15 @@ public class KnownDevices {
         }
     }
 
+    /**
+     * UC-011 BR-006: the device a User Account is completed on (UC-010 step 7) becomes known, without a sign-in
+     * notification. Runs inside the transaction of the completion.
+     */
+    public void completedOn(long userAccountId, String deviceIdentifier, String userAgent, OffsetDateTime now) {
+        knownDeviceRepository.recordSeen(userAccountId, fingerprint(deviceIdentifier),
+                signInMailer.deviceDescription(userAgent), now.truncatedTo(ChronoUnit.SECONDS));
+    }
+
     // UC-011 A5: A new device gets the sign-in notification, and is known once the Email Service accepted it.
     private void notifyNewDevice(PasswordSignInMethod method, String fingerprint, String device,
             OffsetDateTime signedInAt) {

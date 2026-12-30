@@ -45,6 +45,17 @@ public class SecondFactorService {
     }
 
     /**
+     * UC-046 step 4 and A1 without storing: UC-010 A2 keeps the secret aside until the Invitation is completed.
+     * @throws WrongVerificationCodeException when the code does not belong to the secret at this moment
+     */
+    public void verify(String secret, String code) {
+        // UC-046 BR-001: Only the code of the 30 seconds it is entered in, or just before or after, belongs.
+        if (!SecondFactor.matches(secret, code, clock.instant())) {
+            throw new WrongVerificationCodeException();
+        }
+    }
+
+    /**
      * UC-046 steps 4–5: stores the secret when the code belongs to it; A1 when it does not.
      * @throws WrongVerificationCodeException when the code does not belong to the secret at this moment
      * @throws IllegalStateException when the User Account has no password sign-in method without Second Factor
@@ -52,10 +63,7 @@ public class SecondFactorService {
     @Transactional
     public void setUp(long userAccountId, String secret, String code) {
         OffsetDateTime now = OffsetDateTime.now(clock);
-        // UC-046 BR-001: Only the code of the 30 seconds it is entered in, or just before or after, belongs.
-        if (!SecondFactor.matches(secret, code, now.toInstant())) {
-            throw new WrongVerificationCodeException();
-        }
+        verify(secret, code);
         // UC-046 BR-002: The secret is stored only encrypted (C-024).
         if (!signInMethodRepository.setSecondFactor(userAccountId, secondFactorSecrets.encrypt(secret))) {
             throw new IllegalStateException("User Account " + userAccountId + " cannot set up a Second Factor");

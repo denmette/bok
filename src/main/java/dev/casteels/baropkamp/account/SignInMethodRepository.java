@@ -3,6 +3,7 @@ package dev.casteels.baropkamp.account;
 import static dev.casteels.baropkamp.db.Tables.SIGN_IN_METHOD;
 import static dev.casteels.baropkamp.db.Tables.USER_ACCOUNT;
 
+import java.time.OffsetDateTime;
 import java.util.Optional;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
@@ -58,5 +59,21 @@ public class SignInMethodRepository {
                 .and(SIGN_IN_METHOD.ENABLED.isTrue())
                 .fetchOptional(record -> new PasswordSignInMethod(record.value1(), record.value2(), record.value3(),
                         UserAccountStatus.of(record.value4()), record.value5(), record.value6()));
+    }
+
+    /**
+     * Stores an enabled password sign-in method: the Argon2id hash, and the encrypted secret of the Second Factor
+     * or null without one (UC-010 step 5).
+     */
+    void insertPassword(long userAccountId, String passwordHash, String encryptedSecondFactor,
+            OffsetDateTime createdAt) {
+        ctx.insertInto(SIGN_IN_METHOD)
+                .set(SIGN_IN_METHOD.USER_ACCOUNT_ID, userAccountId)
+                .set(SIGN_IN_METHOD.METHOD_TYPE, PASSWORD)
+                .set(SIGN_IN_METHOD.CREDENTIAL, passwordHash)
+                .set(SIGN_IN_METHOD.SECOND_FACTOR_CREDENTIAL, encryptedSecondFactor)
+                .set(SIGN_IN_METHOD.ENABLED, true)
+                .set(SIGN_IN_METHOD.CREATED_AT, createdAt)
+                .execute();
     }
 }
