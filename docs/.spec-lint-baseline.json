@@ -16,11 +16,25 @@
       "message": "UC-002 is Tested, but it changed after that status was set in 77b1fc8 (Step 2; Step 4; BR-006 new); audit Step 2, Step 4, BR-006, A3 again (state 0aac2e2c)"
     },
     {
-      "fingerprint": "04861d1cdfd2eedc6c513f34c3717eaa81a0838f",
+      "fingerprint": "9050c23691803504361f9359deef28da8ba5e377",
       "code": "SPEC_CHANGED_AFTER_STATUS",
       "path": "use_cases/UC-004-appoint-primary-supervisor.md",
       "element": "UC-004",
-      "message": "UC-004 is Tested, but it changed after that status was set in db158e5 (A9; BR-008); audit A9, BR-008 again (state 2e53054b)"
+      "message": "UC-004 is Tested, but it changed after that status was set in db158e5 (A9; BR-008; NFR-021 in the catalog); audit A9, BR-008, NFR-021 again (state 9c1ff663)"
+    },
+    {
+      "fingerprint": "0db631776f30f16cf68568d99579d869cde25348",
+      "code": "SPEC_CHANGED_AFTER_STATUS",
+      "path": "use_cases/UC-009-create-user-account.md",
+      "element": "UC-009",
+      "message": "UC-009 is Tested, but it changed after that status was set in 3a6d6f1 (NFR-021 in the catalog); audit NFR-021 again (state 273c5511)"
+    },
+    {
+      "fingerprint": "a9680911b24abf123a9759d21fed260b83d48448",
+      "code": "SPEC_CHANGED_AFTER_STATUS",
+      "path": "use_cases/UC-049-grant-platform-host-role.md",
+      "element": "UC-049",
+      "message": "UC-049 is Tested, but it changed after that status was set in 9a6c5e6 (NFR-021 in the catalog); audit NFR-021 again (state 55897549)"
     }
   ]
 }
