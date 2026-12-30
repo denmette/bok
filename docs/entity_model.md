@@ -95,6 +95,7 @@ The platform-wide account of a Staff User, one per email address, kept as an ano
 | disabled_at               | Time the User Account was disabled                                          | DateTime  | -                | Optional                                             |
 | last_selected_activity_id | Activity the Staff User selected last                                       | Long      | 19               | Optional, Foreign Key (ACTIVITY.id)                  |
 | last_sign_in_at           | Time of the last successful sign-in                                         | DateTime  | -                | Optional                                             |
+| passkey_user_handle       | Random user handle a Passkey device keeps for this account, never derived from id; set at the first Passkey | String | 100 | Optional, Unique                           |
 | created_at                | Time the User Account was created                                           | DateTime  | -                | Not Null                                             |
 | deleted_at                | Time the User Account was deleted                                           | DateTime  | -                | Optional                                             |
 
@@ -102,6 +103,7 @@ The platform-wide account of a Staff User, one per email address, kept as an ano
 
 - email is unique on its lower-case value; email and name are set unless status is Deleted, and empty when it is.
 - disabled_reason and disabled_at are set exactly when status is Disabled.
+- passkey_user_handle is 64 random bytes, written base64url-encoded, and emptied when status becomes Deleted.
 - deleted_at is set exactly when status is Deleted; a Deleted User Account has platform_host false and no SIGN_IN_METHOD, KNOWN_DEVICE, INVITATION, PASSWORD_RESET, ACTIVITY_ROLE or NOTIFICATION rows.
 - status becomes Disabled only through a Platform Host with a reason, never automatically (UC-013 BR-004).
 - At least one User Account with status Active has platform_host true (UC-013 BR-002).
@@ -132,7 +134,7 @@ A way in which a User Account signs in: an Identity Provider link, a Passkey or 
 #### Constraints
 
 - An Identity Provider method has provider_name and external_subject; provider_name and external_subject are unique together.
-- A Passkey method has a credential (the public key), a passkey_credential_id, a passkey_signature_count and the three passkey flags; the user handle of its User Account is derived from user_account.id, so the device never learns the email address.
+- A Passkey method has a credential (the public key), a passkey_credential_id, a passkey_signature_count and the three passkey flags; the device knows its User Account only by the random user_account.passkey_user_handle, never by the id or the email address.
 - A Password method has a credential, stored only as an Argon2id hash (NFR-012); its second_factor_credential is set when a Second Factor is set up (UC-046), and always for a User Account with the Platform Host role (NFR-013).
 
 ### KNOWN_DEVICE
