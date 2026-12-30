@@ -14,6 +14,13 @@
       "path": "use_cases/UC-002-decide-activity-registration-request.md",
       "element": "UC-002",
       "message": "UC-002 is Tested, but it changed after that status was set in 77b1fc8 (Step 2; Step 4; BR-006 new); audit Step 2, Step 4, BR-006, A3 again (state 0aac2e2c)"
+    },
+    {
+      "fingerprint": "04861d1cdfd2eedc6c513f34c3717eaa81a0838f",
+      "code": "SPEC_CHANGED_AFTER_STATUS",
+      "path": "use_cases/UC-004-appoint-primary-supervisor.md",
+      "element": "UC-004",
+      "message": "UC-004 is Tested, but it changed after that status was set in db158e5 (A9; BR-008); audit A9, BR-008 again (state 2e53054b)"
     }
   ]
 }
