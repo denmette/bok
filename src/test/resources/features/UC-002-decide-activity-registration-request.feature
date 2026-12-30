@@ -1,8 +1,7 @@
 # Scenarios of docs/use_cases/UC-002-decide-activity-registration-request.md.
 # Tags: @UC-XXX for the use case, @A1 ... for an alternative flow, @BR-XXX for a business rule of this
 # use case, @NFR-XXX and @C-XXX for a requirement whose limit the scenario checks.
-# The texts are those UC-002 states; how a date and the period are written is OQ-218, so only the values the test
-# data gives as they are, the location and the names, are checked with their label.
+# The texts are those UC-002 states; dates and the period are written as BR-006 says.
 # The test data is in src/test/resources/db/migration/R__uc002_decide_activity_registration_request.sql.
 @UC-002
 Feature: UC-002 Decide Activity Registration Request
@@ -12,6 +11,7 @@ Feature: UC-002 Decide Activity Registration Request
   Background:
     Given the Platform Host "Paula Host" with email address "paula.host@example.test" is signed in
 
+  @BR-006
   Scenario: Every pending request is listed with its submission date
     When the Platform Host opens the list of pending Activity Registration Requests
     Then the page "Aanvragen van activiteiten" is shown
@@ -20,6 +20,7 @@ Feature: UC-002 Decide Activity Registration Request
     And the list shows "Krokuskamp Scouts" at "Hopper Hut"
     And the list shows "Herfstkamp KSA", submitted on "2 november 2026"
     And the list shows "Krokuskamp Scouts", submitted on "5 november 2026"
+    And the list shows "Herfstkamp KSA" for the period "25 oktober 2027 – 29 oktober 2027"
     And the list does not show "Zomerbivak Gidsen" or "Paaskamp Chiro"
 
   Scenario: The details of a selected request are shown

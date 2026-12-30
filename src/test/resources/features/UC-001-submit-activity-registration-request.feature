@@ -22,7 +22,8 @@ Feature: UC-001 Submit Activity Registration Request
 
     @BR-001
     Scenario: The form asks for no Participant data
-      Then the form asks for exactly "Naam van de activiteit, Locatie, Geplande startdatum, Geplande einddatum, Voorgestelde verantwoordelijke, E-mailadres voor contact"
+      Then the form is shown under the text "Vraag de Platform Host om een nieuwe activiteit op het platform. We vragen geen gegevens over deelnemers."
+      And the form asks for exactly "Naam van de activiteit, Locatie, Geplande startdatum, Geplande einddatum, Voorgestelde verantwoordelijke, E-mailadres voor contact"
 
     @BR-003 @BR-004 @NFR-009 @C-012
     Scenario: The confirmation email is in Dutch and states the exact moment its link stops being valid

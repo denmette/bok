@@ -239,6 +239,11 @@ public class SubmitActivityRegistrationRequestSteps {
 
     // --- Then ---
 
+    @Then("the form is shown under the text {string}")
+    public void formIntro(String text) {
+        assertThat(openForm().find(Paragraph.class).withText(text).exists()).isTrue();
+    }
+
     @Then("the form asks for exactly {string}")
     public void formAsksFor(String labels) {
         BrowserlessUIContext window = openForm();

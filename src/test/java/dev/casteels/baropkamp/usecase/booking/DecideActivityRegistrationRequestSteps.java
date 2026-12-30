@@ -233,6 +233,13 @@ public class DecideActivityRegistrationRequestSteps {
         assertThat(actor.window().test(grid()).getCellText(row, 0)).isEqualTo(submittedOn);
     }
 
+    @Then("the list shows {string} for the period {string}")
+    public void listHoldsPeriod(String activityName, String period) {
+        int row = rowOf(activityName);
+        assertThat(row).as("the request is listed").isNotNegative();
+        assertThat(actor.window().test(grid()).getCellText(row, 2)).isEqualTo(period);
+    }
+
     @Then("the list does not show {string} or {string}")
     public void listDoesNotHold(String first, String second) {
         assertThat(rowOf(first)).isNegative();

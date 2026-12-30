@@ -116,6 +116,14 @@ Feature: UC-047 Visit Public Website
     Then the Privacy Information is shown
 
   @A3 @BR-004
+  Scenario: "Hoe werkt het?" on the home page opens the page "Hoe het werkt" at its first step
+    Given a Requester who is not signed in opens the public website
+    When the Requester opens the home page
+    And the Requester chooses "Hoe werkt het?"
+    Then the page shows the heading "Van aanvraag tot afsluiten"
+    And step 1 is chosen with "Stap 1 van 5", "Aanvragen" and "Vul het formulier in met de naam, de data en de locatie van je activiteit en wie de verantwoordelijke wordt. We vragen geen gegevens over deelnemers."
+
+  @A3 @BR-004
   Scenario: "Bekijk alle stappen" opens the page "Hoe het werkt" at its first step
     Given a Requester who is not signed in opens the public website
     When the Requester opens the home page
