@@ -120,13 +120,19 @@ A way in which a User Account signs in: an Identity Provider link, a Passkey or 
 | external_subject         | Identifier of the person at the Identity Provider                        | String    | 255              | Optional                                               |
 | credential               | Passkey public key or securely stored password                           | String    | 500              | Optional                                               |
 | second_factor_credential | Encrypted secret of the Second Factor of a password, when one is set up (C-024) | String    | 500              | Optional                                               |
+| passkey_credential_id    | Identifier of a Passkey, which the device sends at every sign-in         | String    | 1400             | Optional, Unique                                       |
+| passkey_signature_count  | Signature counter the device reported at the last sign-in with the Passkey | Long    | 19               | Optional                                               |
+| passkey_backup_eligible  | Whether the Passkey can be synchronised between devices                  | Boolean   | 1                | Optional                                               |
+| passkey_backed_up        | Whether the Passkey was synchronised at the last sign-in                 | Boolean   | 1                | Optional                                               |
+| passkey_user_verified    | Whether the device verified the person (PIN, fingerprint) when the Passkey was registered | Boolean | 1  | Optional                                               |
+| passkey_label            | Name of the Passkey as the device gave it, shown in the list of sign-in methods | String | 100        | Optional                                               |
 | enabled                  | Whether the method can be used; false while the User Account is disabled | Boolean   | 1                | Not Null                                               |
 | created_at               | Time the method was registered                                           | DateTime  | -                | Not Null                                               |
 
 #### Constraints
 
 - An Identity Provider method has provider_name and external_subject; provider_name and external_subject are unique together.
-- A Passkey method has a credential.
+- A Passkey method has a credential (the public key), a passkey_credential_id, a passkey_signature_count and the three passkey flags; the user handle of its User Account is derived from user_account.id, so the device never learns the email address.
 - A Password method has a credential, stored only as an Argon2id hash (NFR-012); its second_factor_credential is set when a Second Factor is set up (UC-046), and always for a User Account with the Platform Host role (NFR-013).
 
 ### KNOWN_DEVICE
