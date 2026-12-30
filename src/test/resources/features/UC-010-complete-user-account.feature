@@ -49,6 +49,9 @@ Feature: UC-010 Complete User Account
     And the only sign-in method of "ivo.uitgenodigd@example.test" is the Passkey registered on the device
     And the User Account of "ivo.uitgenodigd@example.test" keeps the random user handle the device knows it by
     And "ivo.uitgenodigd@example.test" holds the role "Member" in "Meikamp 2027"
+    And "ivo.uitgenodigd@example.test" holds no role in "Lentekamp 2027"
+    And "ivo.uitgenodigd@example.test" holds no role in "Junikamp 2027"
+    And the platform functions are not offered
     And no Pending Assignment remains for "ivo.uitgenodigd@example.test"
     And the Security Audit Log records the sign-in of "ivo.uitgenodigd@example.test"
     And the Security Audit Log records the role change of "ivo.uitgenodigd@example.test" to "Member" in "Meikamp 2027"

@@ -9,7 +9,7 @@
 Feature: UC-011 Sign In
   As a Staff User, I get access to the operational application with my own User Account.
 
-  @A2 @BR-001 @BR-004
+  @A2 @BR-001 @BR-004 @NFR-021
   Scenario: A Staff User signs in with a password and a second factor and sees the dashboard of their Activity
     When the Staff User signs in as "sam.staff@example.test" with the right password and second factor
     Then the dashboard of "Zomerkamp 2027" is shown
@@ -170,7 +170,7 @@ Feature: UC-011 Sign In
     When the Staff User asks to sign in with an email address of 255 characters
     Then the email address is marked with the message "Geef een geldig e-mailadres in"
 
-  @A7 @BR-002 @BR-008 @C-012
+  @A7 @BR-002 @BR-008 @C-012 @NFR-014
   Scenario: The fifth failure within 15 minutes blocks password sign-in and is reported to every Platform Host
     Given password sign-in for "sam.staff@example.test" has failed 4 times
     When the Staff User signs in as "sam.staff@example.test" with a wrong password
@@ -413,7 +413,7 @@ Feature: UC-011 Sign In
     Then "hanne.herfst@example.test" holds the role "Primary Supervisor" in "Herfstkamp 2027"
     And the notification that "Herfstkamp 2027" has no Primary Supervisor is closed as "Completed Elsewhere"
 
-  @A5 @BR-002 @BR-004 @BR-009
+  @BR-002 @BR-004 @BR-009
   Scenario: A Staff User signs in with a Passkey through the same step 6 as a password, without a reminder
     Given password sign-in for "pia.passkey@example.test" has failed 2 times
     And this device holds the Passkey of "pia.passkey@example.test"
