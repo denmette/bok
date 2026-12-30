@@ -7,7 +7,7 @@
 **Primary Actor:** Staff User  
 **Goal:** Protect one's password sign-in with a Second Factor, so that nobody can sign in with the password alone.  
 **Trigger:** Staff User chooses "Nu instellen" in the reminder of UC-011 BR-009, on the dashboard, or on the screen of UC-011 A6.  
-**Status:** Approved  
+**Status:** Implemented  
 
 **Requirements:** [FR-120, FR-127, NFR-013, NFR-021, C-012, C-024](../requirements.md)
 
