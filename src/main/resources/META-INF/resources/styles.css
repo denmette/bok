@@ -415,6 +415,70 @@ vaadin-app-layout:not([overlay])::part(navbar) {
   padding-top: 0;
 }
 
+/* Cards under each other on one page */
+.bok-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* A field with its action next to it, under it on a narrow screen ("Mijn account") */
+.bok-field-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+.bok-card .bok-field-action > vaadin-text-field,
+.bok-card .bok-field-action > vaadin-email-field {
+  flex: 1 1 260px;
+  width: auto;
+}
+
+/* One sign-in method per row: its name in bold, a muted detail under it, its actions on the right */
+.bok-method {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--bok-border-subtle);
+}
+.bok-method > span,
+.bok-method-text {
+  grid-column: 1;
+}
+.bok-method-text {
+  display: flex;
+  flex-direction: column;
+}
+.bok-method > span:first-child,
+.bok-method-text > span:first-child {
+  font-weight: 800;
+}
+.bok-method > span + span,
+.bok-method-text > span + span {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--bok-ink-muted);
+}
+.bok-method-actions {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.bok-method-actions:empty {
+  display: none;
+}
+@media (max-width: 640px) {
+  .bok-method { grid-template-columns: minmax(0, 1fr); }
+  .bok-method-actions { grid-column: 1; grid-row: auto; justify-content: flex-start; padding-top: 8px; }
+  .bok-field-action > vaadin-button { flex: 1 1 100%; }
+}
+
 /* Choice of an Activity: one large, touchable card per Activity */
 .bok-choice {
   min-height: 72px;

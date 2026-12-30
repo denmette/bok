@@ -1,5 +1,6 @@
 package dev.casteels.baropkamp.account.ui;
 
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -72,6 +73,7 @@ public class ManageOwnUserAccountView extends VerticalLayout implements HasDynam
         addClassName("bok-page");
         Div head = new Div(new H1(getTranslation("account.title")));
         head.addClassName("bok-page-head");
+        content.addClassName("bok-cards");
         add(head, content);
     }
 
@@ -98,8 +100,23 @@ public class ManageOwnUserAccountView extends VerticalLayout implements HasDynam
         emailResult.setId("account-email-result");
         Button changeEmail = new Button(getTranslation("account.change-email"),
                 click -> changeEmail(email, emailResult));
-        return Bok.card(name, Bok.actions(saveName), email, Bok.alert(Bok.Alert.INFO, emailResult),
-                Bok.actions(changeEmail));
+        return Bok.card(fieldWithAction(name, saveName), fieldWithAction(email, changeEmail),
+                Bok.alert(Bok.Alert.INFO, emailResult));
+    }
+
+    private static Div fieldWithAction(Component field, Button action) {
+        Div row = new Div(field, action);
+        row.addClassName("bok-field-action");
+        return row;
+    }
+
+    // one sign-in method: its name, a detail under it, and its actions on the same row
+    private static Div methodRow(Div row, Button... actions) {
+        Div buttons = new Div(actions);
+        buttons.addClassName("bok-method-actions");
+        row.add(buttons);
+        row.addClassName("bok-method");
+        return row;
     }
 
     private Div signInMethods() {
@@ -107,27 +124,26 @@ public class ManageOwnUserAccountView extends VerticalLayout implements HasDynam
         if (account.hasPassword()) {
             Div password = new Div(new Span(getTranslation("account.password")));
             password.setId("account-password");
-            methods.add(password);
+            password.addClassName("bok-method-text");
             Button change = new Button(getTranslation("account.change-password"), click -> showChangePassword());
             if (account.hasSecondFactor()) {
                 password.add(new Span(getTranslation("account.password-with-second-factor")));
                 Button replace = new Button(getTranslation("account.replace-second-factor"),
                         click -> withRecentConfirmation(false, this::replaceSecondFactor));
-                Div actions = Bok.actions(change, replace);
+                Button remove = new Button(getTranslation("account.remove-second-factor"),
+                        click -> withRecentConfirmation(false, this::removeSecondFactor));
                 // UC-048 BR-001: The Second Factor of a Platform Host can be replaced but not removed.
-                if (account.secondFactorRemovable()) {
-                    actions.add(new Button(getTranslation("account.remove-second-factor"),
-                            click -> withRecentConfirmation(false, this::removeSecondFactor)));
-                }
-                methods.add(actions);
+                methods.add(account.secondFactorRemovable() ? methodRow(new Div(password), change, replace, remove)
+                        : methodRow(new Div(password), change, replace));
             }
             else {
+                methods.add(methodRow(new Div(password), change));
                 // UC-048 step 2: the message of UC-011 BR-009 with the choice "Nu instellen" (A15)
                 Paragraph notEnabled = new Paragraph(getTranslation("second-factor.not-enabled"));
                 notEnabled.setId("second-factor-not-enabled");
                 methods.add(Bok.alert(Bok.Alert.WARNING, notEnabled, new Button(
                         getTranslation("second-factor.set-up-now"),
-                        click -> withRecentConfirmation(false, this::setUpSecondFactor))), Bok.actions(change));
+                        click -> withRecentConfirmation(false, this::setUpSecondFactor))));
             }
         }
         else {
@@ -144,12 +160,10 @@ public class ManageOwnUserAccountView extends VerticalLayout implements HasDynam
                     new Span(getTranslation("account.passkey-added-on",
                             date.format(passkey.addedAt().atZoneSameInstant(Platform.ZONE)))));
             row.addClassName("bok-passkey");
+            Button remove = new Button(getTranslation("account.remove-passkey"),
+                    click -> withRecentConfirmation(false, confirmation -> removePasskey(passkey, confirmation)));
             // UC-048 BR-001: A Passkey can be removed while the User Account keeps another sign-in method.
-            if (account.passkeyRemovable()) {
-                row.add(new Button(getTranslation("account.remove-passkey"),
-                        click -> withRecentConfirmation(false, confirmation -> removePasskey(passkey, confirmation))));
-            }
-            methods.add(row);
+            methods.add(account.passkeyRemovable() ? methodRow(row, remove) : methodRow(row));
         }
         methods.add(Bok.actions(new Button(getTranslation("account.add-passkey"),
                 click -> withRecentConfirmation(false, this::addPasskey))));
@@ -211,7 +225,7 @@ public class ManageOwnUserAccountView extends VerticalLayout implements HasDynam
         PasswordField current = passwordField("account.current-password", "current-password");
         TextField code = new TextField(getTranslation("sign-in.verification-code"));
         code.getElement().setAttribute("autocomplete", "one-time-code");
-        PasswordField newPassword = passwordField("account.new-password", "new-password");
+        PasswordField newPassword = NewPasswordField.create("account.new-password");
         PasswordField repeated = passwordField("account.repeat-password", "new-password");
         Button save = new Button(getTranslation("account.save-password"), click -> {
             current.setInvalid(false);
@@ -237,7 +251,7 @@ public class ManageOwnUserAccountView extends VerticalLayout implements HasDynam
             }
             catch (NewPasswordRefusedException ex) {
                 // UC-048 A2: nothing changes, and the new password is marked with the reason
-                mark(newPassword, reason(ex));
+                NewPasswordField.markRefused(newPassword, ex);
                 return;
             }
             confirmed("account.password-changed");
@@ -254,7 +268,7 @@ public class ManageOwnUserAccountView extends VerticalLayout implements HasDynam
 
     // UC-048 A14 steps 2-4
     private void showSetPassword(RecentConfirmation confirmation) {
-        PasswordField newPassword = passwordField("account.new-password", "new-password");
+        PasswordField newPassword = NewPasswordField.create("account.new-password");
         PasswordField repeated = passwordField("account.repeat-password", "new-password");
         Button save = new Button(getTranslation("account.save-password"), click -> {
             try {
@@ -263,7 +277,7 @@ public class ManageOwnUserAccountView extends VerticalLayout implements HasDynam
             }
             catch (NewPasswordRefusedException ex) {
                 // UC-048 A14 step 3: nothing changes, and the new password is marked with the reason
-                mark(newPassword, reason(ex));
+                NewPasswordField.markRefused(newPassword, ex);
                 return;
             }
             confirmed("account.password-set");
@@ -387,16 +401,6 @@ public class ManageOwnUserAccountView extends VerticalLayout implements HasDynam
         return new Button(getTranslation("account.cancel"), click -> showAccount());
     }
 
-    private static String reason(NewPasswordRefusedException ex) {
-        return switch (ex.reason()) {
-            case ENTRIES_DIFFER -> "account.passwords-differ";
-            // UC-048 BR-004: at least 12 characters, as in UC-010
-            case TOO_SHORT -> "invitation.password-too-short";
-            // UC-048 BR-004: different from the current password
-            case SAME_AS_CURRENT -> "account.password-same";
-        };
-    }
-
     private void mark(com.vaadin.flow.component.HasValidation field, String key) {
         field.setInvalid(true);
         field.setErrorMessage(getTranslation(key));
@@ -404,14 +408,12 @@ public class ManageOwnUserAccountView extends VerticalLayout implements HasDynam
 
     // UC-048 step 5, C-012: the account is shown again with a confirmation
     private void confirmed(String key) {
-        Notification.show(getTranslation(key), 8000, Notification.Position.TOP_CENTER)
-                .addThemeVariants(NotificationVariant.SUCCESS);
+        Notification.show(getTranslation(key)).addThemeVariants(NotificationVariant.SUCCESS);
         showAccount();
     }
 
     private void refused(String key) {
-        Notification.show(getTranslation(key), 8000, Notification.Position.TOP_CENTER)
-                .addThemeVariants(NotificationVariant.ERROR);
+        Notification.show(getTranslation(key)).addThemeVariants(NotificationVariant.ERROR);
         showAccount();
     }
 

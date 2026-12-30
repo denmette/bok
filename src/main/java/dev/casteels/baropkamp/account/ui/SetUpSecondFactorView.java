@@ -123,8 +123,7 @@ public class SetUpSecondFactorView extends VerticalLayout implements HasDynamicT
         secret = null;
         // UC-011 A13 step 3: with the Second Factor set up, the Platform Host access follows
         StaffUserSession.secondFactorSetUp();
-        Notification notification = Notification.show(getTranslation("second-factor.enabled"), 8000,
-                Notification.Position.TOP_CENTER);
+        Notification notification = Notification.show(getTranslation("second-factor.enabled"));
         notification.addThemeVariants(NotificationVariant.SUCCESS);
         // UC-046 step 5: back to where the setup started; the dashboard shows A6 or A9 when the sign-in reached them
         UI.getCurrent().navigate(DashboardView.class);
