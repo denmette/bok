@@ -15,6 +15,7 @@ import com.vaadin.flow.router.AfterNavigationObserver;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.RouterLink;
+import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.vaadin.flow.server.menu.MenuConfiguration;
 import com.vaadin.flow.server.menu.MenuEntry;
 import com.vaadin.flow.spring.security.AuthenticationContext;
@@ -23,7 +24,11 @@ import dev.casteels.baropkamp.account.SignedInStaffUser;
 import dev.casteels.baropkamp.activity.ActivityOfStaffUser;
 import dev.casteels.baropkamp.ui.Bok;
 import jakarta.annotation.security.PermitAll;
+import jakarta.annotation.security.RolesAllowed;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -112,12 +117,27 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver, Be
 
         navigation.removeAll();
         // each view declares its own menu entry (@Menu); only the views the Staff User may open are listed
+        // grouped by who may open the view: everyone signed in, then one section per role, public pages last
+        Map<String, List<MenuEntry>> sections = new LinkedHashMap<>();
+        sections.put("", new ArrayList<>());
         for (MenuEntry entry : secondFactorRequired ? List.<MenuEntry>of() : MenuConfiguration.getMenuEntries()) {
-            navigation.add(item(getTranslation(entry.title()), entry.menuClass(), entry.icon()));
+            sections.computeIfAbsent(section(entry), key -> new ArrayList<>()).add(entry);
         }
+        List<MenuEntry> publicPages = sections.remove(PUBLIC);
+        if (publicPages != null) {
+            sections.put(PUBLIC, publicPages);
+        }
+        sections.forEach((section, entries) -> {
+            if (!section.isEmpty() && !section.equals(PUBLIC) && !entries.isEmpty()) {
+                Span heading = new Span(getTranslation("navigation.section." + section));
+                heading.addClassName("bok-nav-section");
+                navigation.add(heading);
+            }
+            entries.forEach(entry -> navigation.add(item(getTranslation(entry.title()), entry.menuClass(), entry.icon())));
+        });
         // design system Navigation: the current item is marked
         String path = event.getLocation().getPath();
-        navigation.getChildren().map(RouterLink.class::cast).forEach(link -> {
+        navigation.getChildren().filter(RouterLink.class::isInstance).map(RouterLink.class::cast).forEach(link -> {
             boolean currentPage = link.getHref().equals(path);
             link.getElement().setAttribute("highlight", currentPage);
             if (currentPage) {
@@ -146,6 +166,17 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver, Be
         else {
             user.getElement().removeAttribute("aria-current");
         }
+    }
+
+    private static final String PUBLIC = "public";
+
+    private static String section(MenuEntry entry) {
+        Class<?> view = entry.menuClass();
+        if (view.isAnnotationPresent(AnonymousAllowed.class)) {
+            return PUBLIC;
+        }
+        RolesAllowed roles = view.getAnnotation(RolesAllowed.class);
+        return roles == null ? "" : String.join("-", roles.value());
     }
 
     private static RouterLink item(String label, Class<? extends com.vaadin.flow.component.Component> view,

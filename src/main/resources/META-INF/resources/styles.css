@@ -221,6 +221,13 @@ vaadin-app-layout:not([overlay])::part(navbar) {
   flex-direction: column;
   gap: 4px;
 }
+.bok-nav-section {
+  margin: 16px 12px 4px;
+  color: var(--bok-yellow);
+  font: 700 12px/16px var(--bok-font-sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
 .bok-nav-item {
   display: flex;
   align-items: center;
