@@ -3096,3 +3096,14 @@ UC-048 BR-002 skips the confirmation when the Staff User signed in less than 10 
 **Answer:** (b): removing a sign-in method or the Second Factor always asks for the confirmation with a current sign-in method, however recently the Staff User signed in; every other change of BR-002 keeps the 10 minutes.  
 **Answered by:** Maarten Casteels, 2026-12-30  
 **Resolved in:** UC-048 BR-002, A4, A8
+
+## OQ-237: How do the toasts behave, and which use cases link NFR-008?
+
+**Element:** NFR-008  
+**Raised by:** /use-case-test, 2026-12-30  
+**Blocking:** No  
+**Status:** Open  
+
+The product owner asked that the outcome of every action is a toast that stacks with the others and closes with a cross, accessible to WCAG 2.1 AA. The implementation shows a success for 8 seconds, keeps a warning or a refusal until it is closed, announces a refusal at once, closes a toast with its cross or Esc, and names the cross "Melding sluiten" (drafted, as OQ-189 does for texts). No use case states this, and no **Requirements:** line links NFR-008, so the scenarios of UC-009 that check it cannot carry the tag @NFR-008.
+
+Recommended: record the toast behaviour above in NFR-008 or a shared rule, approve the text "Melding sluiten", and link NFR-008 on the Requirements line of every use case with a screen.
