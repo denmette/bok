@@ -1140,12 +1140,13 @@ A Participant is linked to at most one Family Wallet, but whether one Family may
 **Element:** Entity: FAMILY  
 **Raised by:** /entity-model, 2026-12-28  
 **Blocking:** No  
-**Status:** Answered  
+**Status:** Resolved  
 
 Whether a Family left with one Participant after a removal or unlinking stays a Family is not specified.
 
 **Answer:** No, it dissolves: when a Family is left with one Participant, the Family and its Family Wallet end, and the balance and history of the Family Wallet move to that Participant's Individual Wallet. UC-024 BR-001, UC-023 and the entity model change accordingly.  
-**Answered by:** Maarten Casteels, 2026-12-30
+**Answered by:** Maarten Casteels, 2026-12-30  
+**Resolved in:** UC-024 BR-001, UC-024 BR-002, UC-024 BR-006, UC-023 A2, UC-023 A3, UC-023 A5, UC-023 A14, UC-023 A15, UC-023 BR-005, UC-023 BR-006, UC-023 BR-008, Entity: FAMILY, Entity: WALLET, Entity: FAMILY_WALLET_MEMBERSHIP, Entity: FAMILY_WALLET_TRANSFER, Glossary: Family, Glossary: Family Wallet, Glossary: Family Wallet Transfer
 
 ## OQ-089: What happens to the catalogue, roles and Pending Assignments at Anonymisation?
 
@@ -1766,12 +1767,13 @@ BR-002 said only that the Invitation is written in Dutch, so a scenario could no
 **Element:** UC-043  
 **Raised by:** /spec-review, 2026-12-28  
 **Blocking:** No  
-**Status:** Answered  
+**Status:** Resolved  
 
 UC-009 A3 lets the Platform Host resend the Invitation later (UC-043), but UC-043 starts when "a person reports" a problem and sends an Invitation naming an Activity, which an account created in UC-009 does not have. UC-009 BR-003 and BR-004 apply to every Invitation through the entity model, yet UC-004, UC-008 and UC-043 neither cite them nor say what happens when the Email Service refuses the hand-over. Readings: (a) UC-043 gains a resend the Platform Host starts on its own, with an Invitation without an Activity, and every sending use case gets a flow like UC-009 A3; (b) the rules of UC-009 stay local to UC-009 and the other use cases define their own.
 
 **Answer:** Reading (a): UC-043 gains a resend the Platform Host starts himself, with an Invitation without an Activity, and every use case that sends an Invitation gets a flow like UC-009 A3 for a refused hand-over.  
-**Answered by:** Maarten Casteels, 2026-12-30
+**Answered by:** Maarten Casteels, 2026-12-30  
+**Resolved in:** UC-043, UC-008 A8, UC-008 BR-007, UC-004 A9, UC-004 BR-008
 
 ## OQ-137: How does the sign-in notification name the device?
 

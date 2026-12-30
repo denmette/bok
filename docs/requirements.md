@@ -472,3 +472,5 @@ them.
 | OQ-087   | One Family Wallet per Family   | FR-054                                             |
 | OQ-089   | Kept at Anonymisation          | FR-097                                             |
 | OQ-090   | Platform Host grants the role  | FR-126, NFR-013, NFR-021                           |
+| OQ-088   | Family dissolves               | FR-054, FR-055, FR-108, FR-109, NFR-017            |
+| OQ-136   | Refused Invitation email       | FR-018, FR-036, FR-112, NFR-009                    |
