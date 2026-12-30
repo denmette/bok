@@ -32,6 +32,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 
 /**
  * UC-002 Decide Activity Registration Request: the Platform Host approves or rejects a pending request with an
@@ -52,7 +53,7 @@ public class DecideActivityRegistrationRequestsView extends VerticalLayout imple
     private final Div details = new Div();
     private final Paragraph result = new Paragraph();
     private final Button appoint = new Button();
-    private long approvedActivityId;
+    private UUID approvedActivityId;
     private final TextArea explanation = new TextArea();
     private final DateTimeFormatter dateFormat;
 
@@ -92,7 +93,7 @@ public class DecideActivityRegistrationRequestsView extends VerticalLayout imple
         appoint.setId("appoint-new-activity");
         appoint.setVisible(false);
         appoint.addClickListener(event -> UI.getCurrent().navigate(AppointPrimarySupervisorView.class,
-                approvedActivityId));
+                approvedActivityId.toString()));
         add(new H1(getTranslation("decide-request.title")), result, appoint, none, Bok.card(grid), details);
         refresh();
     }
@@ -164,7 +165,7 @@ public class DecideActivityRegistrationRequestsView extends VerticalLayout imple
                     : getTranslation("decide-request.email-not-sent", decision.contactEmail()));
             // UC-002 step 8: the offer to appoint the Primary Supervisor of the new Activity (UC-004)
             if (decision.approved()) {
-                approvedActivityId = decision.activityId();
+                approvedActivityId = decision.activityPublicId();
             }
             appoint.setVisible(decision.approved());
         }

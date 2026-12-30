@@ -24,6 +24,7 @@ import dev.casteels.baropkamp.activity.CreatedActivity;
 import dev.casteels.baropkamp.activity.InvalidActivityDatesException;
 import dev.casteels.baropkamp.ui.Bok;
 import jakarta.annotation.security.RolesAllowed;
+import java.util.UUID;
 
 /**
  * UC-003 Create Activity: the Platform Host creates an Activity directly, without an Activity Registration
@@ -42,7 +43,7 @@ public class CreateActivityView extends VerticalLayout implements HasDynamicTitl
     private final TextField location = new TextField();
     private final Binder<CreateActivity> binder = new Binder<>(CreateActivity.class);
     private final Button appoint = new Button();
-    private long createdActivityId;
+    private UUID createdActivityId;
 
     public CreateActivityView(ActivityService activityService) {
         this.activityService = activityService;
@@ -90,7 +91,7 @@ public class CreateActivityView extends VerticalLayout implements HasDynamicTitl
         card.getStyle().set("max-width", "720px");
         appoint.setText(getTranslation("platform.appoint-primary"));
         appoint.addClickListener(event -> UI.getCurrent().navigate(AppointPrimarySupervisorView.class,
-                createdActivityId));
+                createdActivityId.toString()));
         appoint.setId("appoint-new-activity");
         appoint.setVisible(false);
         add(new H1(getTranslation("create-activity.title")), card, appoint);
@@ -111,7 +112,7 @@ public class CreateActivityView extends VerticalLayout implements HasDynamicTitl
             Notification.show(getTranslation("create-activity.created", created.name()))
                     .addThemeVariants(NotificationVariant.SUCCESS);
             // UC-003 step 5: the offer to appoint the Primary Supervisor of the new Activity (UC-004)
-            createdActivityId = created.id();
+            createdActivityId = created.publicId();
             appoint.setVisible(true);
         }
         catch (InvalidActivityDatesException ex) {

@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import org.jooq.DSLContext;
 import org.jooq.Records;
 import org.springframework.stereotype.Repository;
@@ -33,12 +34,14 @@ public class ActivityRepository {
 
     /**
      * Inserts an Activity in status Preparation with the settings of a new Activity.
+     * @param publicId the random public id that names the Activity outside the server (ADR-005)
      * @param registrationRequestId the approved request it is created from, or null when created directly
      * @return the id of the new Activity
      */
-    public long insertPreparation(String name, String location, LocalDate plannedStartDate,
+    public long insertPreparation(UUID publicId, String name, String location, LocalDate plannedStartDate,
             LocalDate plannedEndDate, Long registrationRequestId, OffsetDateTime createdAt) {
         return ctx.insertInto(ACTIVITY)
+                .set(ACTIVITY.PUBLIC_ID, publicId)
                 .set(ACTIVITY.REGISTRATION_REQUEST_ID, registrationRequestId)
                 .set(ACTIVITY.NAME, name)
                 .set(ACTIVITY.LOCATION, location)
@@ -59,7 +62,7 @@ public class ActivityRepository {
 
     /** UC-004 precondition: the Activities in status Preparation, Active, Completed or Interrupted, by name. */
     public List<ActivityOption> findAppointable() {
-        return ctx.select(ACTIVITY.ID, ACTIVITY.NAME, ACTIVITY.STATUS)
+        return ctx.select(ACTIVITY.ID, ACTIVITY.PUBLIC_ID, ACTIVITY.NAME, ACTIVITY.STATUS)
                 .from(ACTIVITY)
                 .where(ACTIVITY.STATUS.in(APPOINTABLE))
                 .orderBy(ACTIVITY.NAME, ACTIVITY.ID)
@@ -67,7 +70,7 @@ public class ActivityRepository {
     }
 
     public Optional<ActivityOption> findAppointable(long id) {
-        return ctx.select(ACTIVITY.ID, ACTIVITY.NAME, ACTIVITY.STATUS)
+        return ctx.select(ACTIVITY.ID, ACTIVITY.PUBLIC_ID, ACTIVITY.NAME, ACTIVITY.STATUS)
                 .from(ACTIVITY)
                 .where(ACTIVITY.ID.eq(id))
                 .and(ACTIVITY.STATUS.in(APPOINTABLE))

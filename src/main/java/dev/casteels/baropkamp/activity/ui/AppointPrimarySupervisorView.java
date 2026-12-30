@@ -31,6 +31,7 @@ import dev.casteels.baropkamp.activity.ActivityOption;
 import dev.casteels.baropkamp.ui.Bok;
 import jakarta.annotation.security.RolesAllowed;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * UC-004 Appoint Primary Supervisor: the Platform Host chooses an Activity and appoints its Primary Supervisor,
@@ -41,7 +42,7 @@ import java.util.Optional;
 @Route(value = "activities/primary-supervisor", layout = MainLayout.class)
 @RolesAllowed("PLATFORM_HOST")
 public class AppointPrimarySupervisorView extends VerticalLayout
-        implements HasDynamicTitle, HasUrlParameter<Long> {
+        implements HasDynamicTitle, HasUrlParameter<String> {
 
     private static final int MAX_NAME = 100;
     private static final int MAX_EMAIL = 254;
@@ -290,13 +291,24 @@ public class AppointPrimarySupervisorView extends VerticalLayout
         return valid;
     }
 
-    /** UC-002 step 8, UC-003 step 5: opened for a new Activity, the Activity is already chosen. */
+    /**
+     * UC-002 step 8, UC-003 step 5: opened for a new Activity, the Activity is already chosen. The address names it
+     * by its public id (ADR-005); an unknown or malformed one chooses nothing, like an Activity not in the list.
+     */
     @Override
-    public void setParameter(BeforeEvent event, @OptionalParameter Long activityId) {
-        if (activityId != null) {
-            activity.getListDataView().getItems().filter(option -> option.id() == activityId).findFirst()
-                .ifPresent(activity::setValue);
+    public void setParameter(BeforeEvent event, @OptionalParameter String activityPublicId) {
+        if (activityPublicId == null) {
+            return;
         }
+        UUID publicId;
+        try {
+            publicId = UUID.fromString(activityPublicId);
+        }
+        catch (IllegalArgumentException ex) {
+            return;
+        }
+        activity.getListDataView().getItems().filter(option -> option.publicId().equals(publicId)).findFirst()
+            .ifPresent(activity::setValue);
     }
 
     @Override

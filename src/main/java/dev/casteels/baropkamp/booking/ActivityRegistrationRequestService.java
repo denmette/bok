@@ -16,6 +16,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.mail.MailException;
@@ -183,11 +184,11 @@ public class ActivityRegistrationRequestService {
                 : ActivityRegistrationRequestRepository.REJECTED, reason, platformHostId, now)) {
             throw new RequestAlreadyDecidedException(requestId);
         }
-        Long activityId = null;
+        UUID activityPublicId = null;
         if (approve) {
             // UC-002 step 6: the Activity in status Preparation from the details of the request
-            activityId = activityService.createFromRequest(requestId, request.activityName(), request.location(),
-                    request.plannedStartDate(), request.plannedEndDate(), now).id();
+            activityPublicId = activityService.createFromRequest(requestId, request.activityName(), request.location(),
+                    request.plannedStartDate(), request.plannedEndDate(), now).publicId();
         }
         Long notificationId = null;
         // UC-002 BR-005: Only a request submitted in the application, with its Requester's User Account, leads to
@@ -213,7 +214,7 @@ public class ActivityRegistrationRequestService {
         if (emailSent && notificationId != null) {
             notificationRepository.markEmailSent(notificationId, OffsetDateTime.now(clock));
         }
-        return new RegistrationDecision(approve, request.activityName(), activityId, request.contactEmail(),
+        return new RegistrationDecision(approve, request.activityName(), activityPublicId, request.contactEmail(),
                 emailSent);
     }
 }

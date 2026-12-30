@@ -3,6 +3,7 @@ package dev.casteels.baropkamp.account;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
@@ -35,6 +36,8 @@ public class UserAccountRepository {
      */
     public long insertInvited(String name, String email, OffsetDateTime createdAt) {
         return ctx.insertInto(USER_ACCOUNT)
+                // ADR-005: the random public id that names the User Account outside the server
+                .set(USER_ACCOUNT.PUBLIC_ID, UUID.randomUUID())
                 .set(USER_ACCOUNT.NAME, name)
                 .set(USER_ACCOUNT.EMAIL, email)
                 .set(USER_ACCOUNT.STATUS, UserAccountStatus.INVITED.value())

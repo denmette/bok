@@ -6,6 +6,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.util.UUID;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,10 +50,12 @@ public class ActivityService {
         if (activity.plannedEndDate().isBefore(activity.plannedStartDate())) {
             throw new InvalidActivityDatesException("The planned end date lies before the planned start date");
         }
+        // ADR-005: the random public id that names the Activity outside the server
+        UUID publicId = UUID.randomUUID();
         // UC-003 BR-002: The Activity is created without a Primary Supervisor and reaches no Supervisor yet.
-        long id = repository.insertPreparation(activity.name(), activity.location(), activity.plannedStartDate(),
+        repository.insertPreparation(publicId, activity.name(), activity.location(), activity.plannedStartDate(),
                 activity.plannedEndDate(), null, OffsetDateTime.now(clock));
-        return new CreatedActivity(id, activity.name());
+        return new CreatedActivity(publicId, activity.name());
     }
 
     /**
@@ -61,9 +64,11 @@ public class ActivityService {
     @Transactional
     public CreatedActivity createFromRequest(long registrationRequestId, String name, String location,
             LocalDate plannedStartDate, LocalDate plannedEndDate, OffsetDateTime createdAt) {
+        // ADR-005: the random public id that names the Activity outside the server
+        UUID publicId = UUID.randomUUID();
         // UC-002 BR-002: The Activity is created without a Primary Supervisor and reaches no Supervisor yet.
-        long id = repository.insertPreparation(name, location, plannedStartDate, plannedEndDate,
+        repository.insertPreparation(publicId, name, location, plannedStartDate, plannedEndDate,
                 registrationRequestId, createdAt);
-        return new CreatedActivity(id, name);
+        return new CreatedActivity(publicId, name);
     }
 }
