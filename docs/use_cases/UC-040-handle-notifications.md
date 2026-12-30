@@ -76,11 +76,22 @@
 2. System marks the notification handled, records that it was declined or acknowledged without action, and removes it from the open notifications; the task itself stays undone.
 3. Use case ends.
 
+### A7: Signed In Without A Selected Activity
+
+**Trigger:** The Staff User is signed in without a Selected Activity, because the User Account has no Activity (UC-011 A6) or the Staff User has not yet chosen one of several Activities (UC-011 A9) (step 1)  
+**Flow:**
+
+1. System shows the account-wide Notification Centre (BR-003) together with the message of UC-011 A6 or the choice of UC-011 A9.
+2. During the choice of UC-011 A9, Staff User may open in the Notification Centre a notification that sets the Selected Activity by BR-005, which chooses the Activity of that notification; a notification that does not set the Selected Activity, such as a platform-level action, leaves the choice open.
+3. For a choice by a notification, System makes its Activity the Selected Activity and remembers it as the Activity selected last (UC-011 BR-004), and opens the task of that notification instead of the dashboard (step 4).
+4. Use case continues at step 5.
+
 ## Postconditions
 
 ### Success Postconditions
 
 - The notification is read and handled and no longer listed as open.
+- A Staff User signed in without a Selected Activity, after UC-011 A6 and until the choice of UC-011 A9, has the account-wide Notification Centre (A7).
 
 ### Failure Postconditions
 

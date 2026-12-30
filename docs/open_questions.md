@@ -1250,7 +1250,7 @@ Notifications were listed for the Selected Activity only, so a removed Member, a
 
 **Answer:** The Notification Centre is account-wide. A Staff User sees the notifications of their account without a Selected Activity, after losing access to the Activity, after their role was removed and for a rejected Activity Registration Request. A notification may contain Activity context, but opening it never grants access to operational Activity data; without an Activity role it can be read and acknowledged only. Platform-Level Notifications stay visible to Platform Hosts whatever the Selected Activity.  
 **Answered by:** Maarten Casteels, 2026-12-28  
-**Resolved in:** UC-040 step 2, UC-040 A1, UC-040 BR-003, UC-011 A6, UC-016 BR-002, UC-020 step 4, FR-030, FR-098, NFR-009, NFR-015, Glossary: Notification Centre, Entity: NOTIFICATION; refined by OQ-099 for removed roles  
+**Resolved in:** UC-040 step 2, UC-040 A1, UC-040 BR-003, UC-011 A6, UC-016 BR-002, UC-020 step 4, FR-030, FR-098, NFR-009, NFR-015, Glossary: Notification Centre, Entity: NOTIFICATION; refined by OQ-099 for removed roles; its Notification Centre part moved to UC-040 A7 by OQ-222  
 
 ## OQ-097: Which metadata may a Platform-Level Notification show?
 
@@ -1419,7 +1419,7 @@ No use case created the first Platform Host (OQ-105), and only a Platform Host c
 
 **Answer:** A Deployment Operator, who is no role of the application, names the first Platform Host once, only while no Platform Host exists; the platform creates or invites that person, who completes the account with the existing sign-in methods; the Platform Host role is granted only after that completion; the bootstrap is one-time, recorded in the Security Audit Log on completion, cannot be repeated during normal operation, and no entry point of the application creates a Platform Host afterwards; failed or repeated attempts are refused safely; afterwards the normal Platform Host account management applies and the last active Platform Host cannot be disabled or removed.  
 **Answered by:** Maarten Casteels, 2026-12-28  
-**Resolved in:** UC-000, UC-000 BR-001, UC-000 BR-002, UC-000 BR-003, UC-000 BR-004, UC-000 BR-005, UC-010 step 6, FR-119, NFR-021, Glossary: Deployment Operator, Glossary: Platform Bootstrap, Entity: PLATFORM_BOOTSTRAP  
+**Resolved in:** UC-000, UC-000 BR-001, UC-000 BR-002, UC-000 BR-003, UC-000 BR-004, UC-000 BR-005, UC-010 step 6, FR-119, NFR-021, Glossary: Deployment Operator, Glossary: Platform Bootstrap, Entity: PLATFORM_BOOTSTRAP; its UC-010 step 6 part moved to UC-000 A7 by OQ-221  
 
 ## OQ-110: May a Platform Bootstrap start again when its Invitation expired or was not sent?
 
@@ -1604,7 +1604,7 @@ BR-004 said System asks the Staff User to choose when there are several Activiti
 
 **Answer:** System shows the Activities to choose from, with the account-wide Notification Centre available; the chosen one becomes the Selected Activity and is remembered as selected last, and the use case continues at step 7.  
 **Answered by:** Maarten Casteels, 2026-12-28  
-**Resolved in:** UC-011 A9, UC-011 BR-004  
+**Resolved in:** UC-011 A9, UC-011 BR-004; its Notification Centre part moved to UC-040 A7 by OQ-222  
 
 ## OQ-124: How are failed password sign-ins of UC-011 counted?
 
@@ -1825,7 +1825,7 @@ While A9 waits for the choice, the Notification Centre is available, and opening
 
 **Answer:** Yes: it chooses the Activity of the notification, which is remembered as selected last (BR-004), and A9 continues at step 7.  
 **Answered by:** Maarten Casteels, 2026-12-28  
-**Resolved in:** UC-011 A9  
+**Resolved in:** UC-011 A9; moved to UC-040 A7 by OQ-222  
 
 ## OQ-141: Does non-disclosure at sign-in also cover the answer time?
 
@@ -2007,7 +2007,7 @@ NFR-013 required a second factor for 100% of password sign-ins; the product owne
 
 **Answer:** A Second Factor is required only for Platform Hosts; for every other Staff User it is optional and recommended.  
 **Answered by:** Maarten Casteels, 2026-12-28  
-**Resolved in:** NFR-013, FR-022, UC-010 A2, UC-010 BR-002, UC-011 BR-001, UC-000 BR-003, UC-012, Glossary: Second Factor, Entity: SIGN_IN_METHOD  
+**Resolved in:** NFR-013, FR-022, UC-010 A2, UC-010 BR-002, UC-011 BR-001, UC-000 BR-003, UC-012, Glossary: Second Factor, Entity: SIGN_IN_METHOD; its Platform Bootstrap part moved to UC-000 BR-003 by OQ-221  
 
 ## OQ-155: How does the platform push a Staff User to set up a second factor?
 
@@ -2880,3 +2880,29 @@ The product owner connects the Identity Provider himself (ADR-004), so this impl
 **Answer:** "you can move social logins to another usecase and keep and finish those 2"  
 **Answered by:** Maarten Casteels, 2026-12-30  
 **Resolved in:** UC-010, UC-011, UC-050  
+
+## OQ-221: Does completing the Invitation of a Platform Bootstrap belong in UC-010?
+
+**Element:** UC-010 step 6  
+**Raised by:** Maarten Casteels, 2026-12-30  
+**Blocking:** No  
+**Status:** Resolved  
+
+UC-010 held the Platform Host grant, the completion and its Security Audit Log entry of a Platform Bootstrap in step 6, the second message of A3 for an expired Platform Bootstrap, the Platform Bootstrap part of BR-002 and the matching postconditions, while UC-000 is not built yet.
+
+**Answer:** Move to UC-000: everything about completing a Platform Bootstrap moves into UC-000, as flows that run when the Invitation of a Platform Bootstrap is completed through UC-010, with the messages verbatim; UC-010 keeps the plain Invitation and one pointer sentence to UC-000, the same pattern as moving the Identity Provider to UC-050.  
+**Answered by:** Maarten Casteels, 2026-12-30  
+**Resolved in:** UC-000 A7, UC-000 A8, UC-000 BR-003, UC-010 step 6, UC-010 A3, UC-010 BR-002, UC-050 A1, UC-050 A4  
+
+## OQ-222: Does the Notification Centre without a Selected Activity belong in UC-011?
+
+**Element:** UC-011 A6  
+**Raised by:** Maarten Casteels, 2026-12-30  
+**Blocking:** No  
+**Status:** Resolved  
+
+UC-011 A6 and A9 showed the account-wide Notification Centre (UC-040 BR-003), and A9 let the Staff User choose the Activity by opening a notification (UC-040 BR-005) and opened its task, while that behaviour belongs to the notifications.
+
+**Answer:** Move to UC-040: A6 shows its message, and what it already shows besides the Notification Centre, and A9 the Activity choice; showing the Notification Centre, choosing an Activity by opening a notification and opening its task move into UC-040, with the Notification Centre part of Success Postcondition 1.  
+**Answered by:** Maarten Casteels, 2026-12-30  
+**Resolved in:** UC-040 A7, UC-011 A6, UC-011 A9  

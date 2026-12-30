@@ -19,7 +19,7 @@
 ## Main Success Scenario
 
 1. Staff User opens the operational application.
-2. System offers the sign-in methods: Passkey or password, and an Identity Provider, whose sign-in UC-050 describes.
+2. System offers the sign-in methods Passkey and password; the choice of an Identity Provider is offered here when UC-050 is built, which describes it.
 3. Staff User chooses to sign in with a Passkey.
 4. Staff User confirms the Passkey on the device.
 5. System checks that a User Account is linked to the Passkey or the verified password and that it is active.
@@ -76,7 +76,7 @@
 **Trigger:** The User Account has no role in any Activity that is not Anonymised (step 7)  
 **Flow:**
 
-1. System signs the Staff User in and shows the message "Er is je nog geen activiteit toegewezen.", with the message of BR-009 while a password sign-in method of the User Account has no Second Factor; the Staff User sees the account-wide Notification Centre (UC-040 BR-003), and a Platform Host also sees the Platform Host use cases of NFR-015.
+1. System signs the Staff User in and shows the message "Er is je nog geen activiteit toegewezen.", with the message of BR-009 while a password sign-in method of the User Account has no Second Factor; a Platform Host also sees the Platform Host use cases of NFR-015.
 2. Use case ends.
 
 ### A7: Password Sign-in Blocked
@@ -93,9 +93,9 @@
 **Trigger:** The Staff User has a role in several Activities that are not Anonymised, and none of them is the Activity the Staff User selected last (step 7)  
 **Flow:**
 
-1. System signs the Staff User in and asks the Staff User to choose one of these Activities; until the choice, the account-wide Notification Centre is available (UC-040 BR-003), and for a Platform Host also the platform functions, as in A6.
-2. Staff User chooses an Activity, or opens in the Notification Centre a notification that sets the Selected Activity by UC-040 BR-005, which chooses the Activity of that notification; a notification that does not set the Selected Activity, such as a platform-level action, leaves the choice open.
-3. System makes it the Selected Activity and remembers it as the Activity selected last (BR-004); for a choice by a notification, System opens the task of that notification instead of the dashboard (UC-040 step 4), and the use case ends there.
+1. System signs the Staff User in and asks the Staff User to choose one of these Activities; until the choice, a Platform Host also sees the platform functions, as in A6.
+2. Staff User chooses an Activity; the Notification Centre shown after A6 and until this choice, and choosing the Activity by opening a notification, UC-040 A7 describes.
+3. System makes it the Selected Activity and remembers it as the Activity selected last (BR-004).
 4. Use case continues at step 7.
 
 ### A10: Sign-in Notification Not Sent
@@ -146,7 +146,7 @@
 
 ### Success Postconditions
 
-- The Staff User is signed in with the permissions of their role in the Selected Activity, or, after A6 and until the choice of A9, without a Selected Activity and with the account-wide Notification Centre; a Platform Host reaches the Platform Host use cases of NFR-015 in either case.
+- The Staff User is signed in with the permissions of their role in the Selected Activity, or, after A6 and until the choice of A9, without a Selected Activity; a Platform Host reaches the Platform Host use cases of NFR-015 in either case.
 - Every Pending Assignment for the email address of the User Account is an active role.
 - The sign-in is recorded in the Security Audit Log.
 

@@ -10,7 +10,7 @@
 **Trigger:** Staff User chooses to sign in through an Identity Provider, on the sign-in screen (UC-011 step 2) or on the screen of an Invitation (UC-010 step 2).  
 **Status:** Draft  
 
-**Requirements:** [FR-019, FR-020, FR-024, FR-035, FR-119, FR-126, NFR-009, NFR-021, C-012, C-021](../requirements.md)
+**Requirements:** [FR-019, FR-020, FR-024, FR-035, FR-119, FR-126, NFR-009, NFR-021, C-012](../requirements.md)
 
 ## Preconditions
 
@@ -18,7 +18,7 @@
 
 ## Main Success Scenario
 
-1. Staff User chooses to sign in through an Identity Provider.
+1. Staff User chooses to sign in through an Identity Provider, which System offers next to Passkey and password on the sign-in screen (UC-011 step 2) and on the screen of an Invitation (UC-010 step 2) once this use case is built.
 2. Identity Provider confirms the identity of the Staff User.
 3. System checks that a User Account is linked to the identity and that it is active.
 4. System treats the sign-in as a successful sign-in with every effect of UC-011 step 6, nothing left out (among them the Pending Assignments, the Security Audit Log entries of NFR-021 and the count of failed password sign-ins); for a device or browser that is not known, System sends the sign-in notification through the Email Service as in UC-011 A5 and A10.
@@ -32,7 +32,7 @@
 **Flow:**
 
 1. System checks again that the Invitation is valid, unused and not replaced by a newer Invitation (UC-010 BR-001); only then does it link the identity to the User Account (BR-001, BR-002). System then sets the User Account to active, sets the moment its Invitation was completed (completed_at, as the state table of the entity model names it) and marks the Invitation as used.
-2. System activates the Pending Assignments and grants and records the roles as UC-010 step 6 does, treats the completion as a successful sign-in as UC-010 step 7 does, and signs the Staff User in as UC-010 step 8 does.
+2. System activates the Pending Assignments and grants and records the roles as UC-010 step 6 does, and for the Invitation of a Platform Bootstrap as UC-000 A7 does, treats the completion as a successful sign-in as UC-010 step 7 does, and signs the Staff User in as UC-010 step 8 does.
 3. Use case ends.
 
 ### A2: Identity Not Confirmed
@@ -57,7 +57,7 @@
 **Flow:**
 
 1. System stores nothing (BR-001): it links no identity, records nothing in the Security Audit Log, keeps the Invitation unused and the User Account in status invited, and activates no role.
-2. System shows the message of UC-010 A3.
+2. System shows the message of UC-010 A3, or for an expired Invitation of a Platform Bootstrap the message of UC-000 A8.
 3. Use case ends.
 
 ### A5: Identity Already Linked
