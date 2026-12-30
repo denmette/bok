@@ -520,6 +520,25 @@ Feature: UC-048 Manage Own User Account
     And the Staff User enters the new password "Piet-Kampvuur-2028" twice
     Then the password of "piet.passkey@example.test" is "Piet-Kampvuur-2028", stored only as an Argon2id hash
 
+  @A15 @BR-002
+  Scenario: Setting up the Second Factor 10 minutes after signing in needs a confirmation with the password alone
+    Given "olaf.open@example.test" has signed in 10 minutes ago
+    And the Staff User chooses "Later" on the reminder
+    And the Staff User chooses "Mijn account" in the navigation
+    When the Staff User chooses "Nu instellen" on the screen
+    Then a confirmation with a sign-in method is asked for
+    When the Staff User confirms with the password alone
+    Then the setup offers the choice "Later" and not the choice "Annuleren"
+
+  @A15 @BR-002
+  Scenario: Without the confirmation no Second Factor is set up from "Mijn account"
+    Given "olaf.open@example.test" has signed in 10 minutes ago
+    And the Staff User chooses "Later" on the reminder
+    And the Staff User chooses "Mijn account" in the navigation
+    When the Staff User chooses "Nu instellen" on the screen
+    And the Staff User does not confirm
+    Then the password sign-in method of "olaf.open@example.test" has no Second Factor
+
   @A15 @BR-003 @NFR-021 @BR-006 @C-012 @C-024
   Scenario: A Staff User sets up the Second Factor from "Mijn account"
     Given "olaf.open@example.test" has signed in with a password without a Second Factor

@@ -800,6 +800,11 @@ public class ManageOwnUserAccountSteps {
         confirm(TEST_PASSWORD, SignInSteps.code(SECOND_FACTOR_SECRET, 0));
     }
 
+    @When("the Staff User confirms with the password alone")
+    public void confirmWithPasswordAlone() {
+        confirm(TEST_PASSWORD, null);
+    }
+
     @When("the Staff User confirms with a wrong password and its code")
     public void confirmWithWrongPassword() {
         confirm("Verkeerd-2027!", SignInSteps.code(SECOND_FACTOR_SECRET, 0));
@@ -826,7 +831,13 @@ public class ManageOwnUserAccountSteps {
         BrowserlessUIContext window = window();
         Dialog dialog = openDialog().orElseThrow();
         window.test(window.find(PasswordField.class, dialog).single()).setValue(password);
-        window.test(window.find(TextField.class, dialog).withCaption("Verificatiecode").single()).setValue(code);
+        // a password without a Second Factor is confirmed without a code field
+        if (code == null) {
+            assertThat(window.find(TextField.class, dialog).withCaption("Verificatiecode").exists()).isFalse();
+        }
+        else {
+            window.test(window.find(TextField.class, dialog).withCaption("Verificatiecode").single()).setValue(code);
+        }
         window.test(window.find(Button.class, dialog).withText("Bevestigen").single()).click();
     }
 
