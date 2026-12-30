@@ -211,7 +211,7 @@ VALUES (900132, 900132, 'Identity Provider', 'Google', 'test-subject-iris', TRUE
         TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01')
 ON CONFLICT DO NOTHING;
 
--- UC-011 A1: an active User Account with a Passkey, and a password without Second Factor for its failed sign-ins
+-- UC-011 steps 3-4: an active User Account with a Passkey, and a password without Second Factor for its failed sign-ins
 -- (BR-002) and the message of BR-009; the private keys of both Passkeys are in SignInSteps, for the test device
 INSERT INTO user_account (id, public_id, email, name, status, platform_host, completed_at, passkey_user_handle, created_at)
 VALUES (900140, '00000000-0000-4000-8000-000000900140', 'pia.passkey@example.test', 'Pia Passkey', 'Active', FALSE,

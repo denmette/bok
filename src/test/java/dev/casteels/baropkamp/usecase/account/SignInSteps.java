@@ -138,7 +138,7 @@ public class SignInSteps {
                 values (:id, :activity_id, :user_account_id, :role, :granted_at) on conflict do nothing""")
                 .params(role).update());
         removedRoles.clear();
-        // UC-011 A1: the Passkeys of the test data keep their signature counter of the test data
+        // UC-011 steps 3-4: the Passkeys of the test data keep their signature counter of the test data
         jdbcClient.sql("""
                 update sign_in_method set passkey_signature_count = 0, passkey_backed_up = false
                 where id in (900141, 900142)""").update();

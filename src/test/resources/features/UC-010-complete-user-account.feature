@@ -35,7 +35,7 @@ Feature: UC-010 Complete User Account
     And the moment of the last sign-in of "ivo.uitgenodigd@example.test" is set
     And this browser is known to "ivo.uitgenodigd@example.test"
 
-  @A1 @BR-003 @BR-004 @NFR-021
+  @BR-003 @BR-004 @NFR-021
   Scenario: A Staff User completes the User Account with a Passkey and gets the role of the Pending Assignment
     Given "ivo.uitgenodigd@example.test" has a valid Invitation
     And "ivo.uitgenodigd@example.test" has a Pending Assignment as "Member" in "Meikamp 2027"
@@ -56,7 +56,7 @@ Feature: UC-010 Complete User Account
     And the moment of the last sign-in of "ivo.uitgenodigd@example.test" is set
     And this browser is known to "ivo.uitgenodigd@example.test"
 
-  @A1 @A4 @BR-004 @C-012
+  @A4 @BR-004 @C-012
   Scenario: A Passkey registration the Staff User does not complete stores nothing, and the sign-in methods are offered again
     Given "iris.uitgenodigd@example.test" has a valid Invitation
     And password sign-in for "iris.uitgenodigd@example.test" has failed 2 times
@@ -205,7 +205,7 @@ Feature: UC-010 Complete User Account
     And "nora.nogmaals@example.test" holds no role in "Meikamp 2027"
     And "nora.nogmaals@example.test" still has a Pending Assignment as "Member" in "Meikamp 2027"
 
-  @A1 @A3 @BR-001 @BR-004
+  @A3 @BR-001 @BR-004
   Scenario: An Invitation replaced while the Staff User registers a Passkey stores no Passkey
     Given "nora.nogmaals@example.test" has a valid Invitation
     And "nora.nogmaals@example.test" has a Pending Assignment as "Member" in "Meikamp 2027"

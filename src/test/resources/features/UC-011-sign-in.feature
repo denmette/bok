@@ -413,7 +413,7 @@ Feature: UC-011 Sign In
     Then "hanne.herfst@example.test" holds the role "Primary Supervisor" in "Herfstkamp 2027"
     And the notification that "Herfstkamp 2027" has no Primary Supervisor is closed as "Completed Elsewhere"
 
-  @A1 @A5 @BR-002 @BR-004 @BR-009
+  @A5 @BR-002 @BR-004 @BR-009
   Scenario: A Staff User signs in with a Passkey through the same step 6 as a password, without a reminder
     Given password sign-in for "pia.passkey@example.test" has failed 2 times
     And this device holds the Passkey of "pia.passkey@example.test"

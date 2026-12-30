@@ -9,7 +9,7 @@ import java.util.function.Consumer;
 /**
  * The browser of the Staff User in a scenario: what it reports about itself and the device identifier it keeps
  * (UC-011 BR-006, BR-007), whether a Staff User signed in in it (UC-045 A1), and the Passkey device it reaches
- * (UC-010 A1, UC-011 A1). It takes the place of the real browser, which Browserless does not have.
+ * (UC-010 steps 3-4, UC-011 steps 3-4). It takes the place of the real browser, which Browserless does not have.
  */
 public class TestBrowser implements BrowserDevice, SignInMarker, PasskeyDevice {
 
