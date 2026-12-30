@@ -8,7 +8,7 @@
 **Secondary Actors:** Email Service  
 **Goal:** Send a new Invitation or access message when the earlier one expired or got lost, so that the person can still claim their access.  
 **Trigger:** A person reports that their Invitation expired or never arrived, or the Invitation email of a new User Account could not be sent (UC-009 A3).  
-**Status:** Reviewed  
+**Status:** Approved  
 
 **Requirements:** [FR-112, FR-018, NFR-009, NFR-016, C-012](../requirements.md)
 
