@@ -261,7 +261,26 @@ vaadin-app-layout:not([overlay])::part(navbar) {
 }
 .bok-nav-user {
   display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  text-decoration: none;
+}
+.bok-nav-user:hover,
+.bok-nav-user[highlight="true"] {
+  background: rgba(255, 255, 255, 0.1);
+}
+.bok-nav-user vaadin-avatar {
+  flex: none;
+  background: var(--bok-yellow);
+  color: var(--bok-navy);
+  font-weight: 800;
+}
+.bok-nav-user-text {
+  display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 .bok-nav-name,
 .bok-nav-user strong {

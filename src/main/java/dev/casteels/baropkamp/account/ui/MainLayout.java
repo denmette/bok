@@ -2,6 +2,7 @@ package dev.casteels.baropkamp.account.ui;
 
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.applayout.AppLayout;
+import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.applayout.DrawerToggle;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Div;
@@ -37,7 +38,8 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver, Be
 
     private final Select<ActivityOfStaffUser> activitySelector = new Select<>();
     private final Div navigation = new Div();
-    private final Span user = new Span();
+    // UC-048 step 1: the signed-in Staff User, with the initials, opens "Mijn account"
+    private final RouterLink user = new RouterLink();
     private boolean updating;
 
     public MainLayout(SelectedActivityService selectedActivityService, AuthenticationContext authenticationContext,
@@ -63,6 +65,9 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver, Be
         // design system Navigation: a navy side navigation with the Selected Activity switch at the top
         navigation.addClassName("bok-nav-items");
         user.addClassName("bok-nav-user");
+        user.setRoute(ManageOwnUserAccountView.class);
+        user.getElement().setAttribute("aria-label", getTranslation("navigation.account"));
+        user.getElement().setAttribute("title", getTranslation("navigation.account"));
         Div footer = new Div(user, signOut);
         footer.addClassName("bok-nav-footer");
         Div drawer = new Div(Bok.brand(), activitySelector, navigation, footer);
@@ -123,8 +128,24 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver, Be
             }
         });
         user.removeAll();
-        staffUser.ifPresent(signedIn -> user.add(new Span(signedIn.name()), new Span(signedIn.email())));
-        user.getChildren().findFirst().ifPresent(name -> name.getElement().setAttribute("class", "bok-nav-name"));
+        staffUser.ifPresent(signedIn -> {
+            Avatar avatar = new Avatar(signedIn.name());
+            Span name = new Span(signedIn.name());
+            name.addClassName("bok-nav-name");
+            Div text = new Div(name, new Span(signedIn.email()));
+            text.addClassName("bok-nav-user-text");
+            user.add(avatar, text);
+        });
+        // UC-011 A13 step 2: no navigation, so no link to "Mijn account", until the Second Factor is set up
+        user.setVisible(!secondFactorRequired);
+        boolean onAccount = user.getHref().equals(path);
+        user.getElement().setAttribute("highlight", onAccount);
+        if (onAccount) {
+            user.getElement().setAttribute("aria-current", "page");
+        }
+        else {
+            user.getElement().removeAttribute("aria-current");
+        }
     }
 
     private static RouterLink item(String label, Class<? extends com.vaadin.flow.component.Component> view,

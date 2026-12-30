@@ -20,7 +20,6 @@ import com.vaadin.flow.data.validator.EmailValidator;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.HasDynamicTitle;
-import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.Route;
 import dev.casteels.baropkamp.Platform;
 import dev.casteels.baropkamp.account.AccountPasskey;
@@ -48,7 +47,6 @@ import java.util.function.Consumer;
  * UC-048 Manage Own User Account: the name, the email address and the sign-in methods of the signed-in Staff
  * User. The Identity Providers follow with UC-050 (A6, A7).
  */
-@Menu(title = "navigation.account", order = 8, icon = "vaadin:user")
 @Route(value = "account", layout = MainLayout.class)
 @PermitAll
 public class ManageOwnUserAccountView extends VerticalLayout implements HasDynamicTitle, BeforeEnterObserver {

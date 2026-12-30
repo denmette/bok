@@ -178,13 +178,13 @@ public class ManageOwnUserAccountSteps {
 
     @Then("the navigation offers {string}")
     public void navigationOffers(String menuEntry) {
-        assertThat(window().find(RouterLink.class).withText(menuEntry).exists()).isTrue();
+        assertThat(window().find(RouterLink.class).withAttribute("aria-label", menuEntry).exists()).isTrue();
     }
 
     @When("the Staff User chooses {string} in the navigation")
     public void chooseInNavigation(String menuEntry) {
         BrowserlessUIContext window = window();
-        RouterLink item = window.find(RouterLink.class).withText(menuEntry).single();
+        RouterLink item = window.find(RouterLink.class).withAttribute("aria-label", menuEntry).single();
         window.getUI().navigate(item.getHref());
         assertThat(window.find(ManageOwnUserAccountView.class).exists()).as("Mijn account").isTrue();
     }
