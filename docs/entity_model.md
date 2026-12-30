@@ -86,6 +86,7 @@ The platform-wide account of a Staff User, one per email address, kept as an ano
 | Attribute                 | Description                                                                 | Data Type | Length/Precision | Validation Rules                                     |
 |---------------------------|-----------------------------------------------------------------------------|-----------|------------------|------------------------------------------------------|
 | id                        | Unique identifier; the anonymous reference that remains after deletion      | Long      | 19               | Primary Key, Sequence                                |
+| public_id | Random public identifier (UUID v4) used wherever the User Account is named in an address or sent to a device; the id never leaves the server; replaced by a new value when the User Account is deleted | String | 36 | Not Null, Unique |
 | email                     | Email address, compared ignoring upper and lower case; empty after deletion | String    | 254              | Optional, Unique, Format: Email                      |
 | name                      | Full name of the Staff User; empty after deletion                           | String    | 100              | Optional                                             |
 | status                    | State of the User Account                                                   | String    | 20               | Not Null, Values: Invited, Active, Disabled, Deleted |
@@ -388,6 +389,7 @@ A camp, course or similar period with a bar, run on the platform; the unit to wh
 | Attribute                    | Description                                                               | Data Type | Length/Precision | Validation Rules                                                                     |
 |------------------------------|---------------------------------------------------------------------------|-----------|------------------|--------------------------------------------------------------------------------------|
 | id                           | Unique identifier                                                         | Long      | 19               | Primary Key, Sequence                                                                |
+| public_id | Random public identifier (UUID v4) used wherever the Activity is named in an address or sent to a device; the id never leaves the server | String | 36 | Not Null, Unique |
 | registration_request_id      | Approved request the Activity was created from                            | Long      | 19               | Optional, Unique, Foreign Key (ACTIVITY_REGISTRATION_REQUEST.id)                     |
 | name                         | Name of the Activity                                                      | String    | 100              | Not Null                                                                             |
 | location                     | Location of the Activity                                                  | String    | 200              | Not Null                                                                             |
@@ -564,6 +566,7 @@ A person taking part in one Activity, without a User Account.
 | Attribute            | Description                               | Data Type | Length/Precision | Validation Rules                          |
 |----------------------|-------------------------------------------|-----------|------------------|-------------------------------------------|
 | id                   | Unique identifier                         | Long      | 19               | Primary Key, Sequence                     |
+| public_id | Random public identifier (UUID v4) used wherever the Participant is named in an address or sent to a device; the id never leaves the server; replaced by a new value when the Participant is anonymised | String | 36 | Not Null, Unique |
 | activity_id          | Activity the Participant takes part in    | Long      | 19               | Not Null, Foreign Key (ACTIVITY.id)       |
 | first_name           | First name                                | String    | 100              | Not Null                                  |
 | surname              | Surname                                   | String    | 100              | Not Null                                  |
