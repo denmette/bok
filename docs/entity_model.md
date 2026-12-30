@@ -5,6 +5,7 @@
 ```mermaid
 erDiagram
     USER_ACCOUNT ||--o{ SIGN_IN_METHOD : "signs in with"
+    SIGN_IN_METHOD ||--o{ RECOVERY_CODE : "is recovered with"
     USER_ACCOUNT ||--o{ KNOWN_DEVICE : "is used on"
     USER_ACCOUNT ||--o{ INVITATION : "receives"
     USER_ACCOUNT ||--o{ PLATFORM_BOOTSTRAP : "is first Platform Host of"
@@ -133,15 +134,37 @@ A way in which a User Account signs in: an Identity Provider link, a Passkey or 
 | passkey_backup_eligible  | Whether the Passkey can be synchronised between devices                  | Boolean   | 1                | Optional                                               |
 | passkey_backed_up        | Whether the Passkey was synchronised at the last sign-in                 | Boolean   | 1                | Optional                                               |
 | passkey_user_verified    | Whether the device verified the person (PIN, fingerprint) when the Passkey was registered | Boolean | 1  | Optional                                               |
-| passkey_label            | Name of the Passkey as the device gave it, shown in the list of sign-in methods | String | 100        | Optional                                               |
+| passkey_label            | Name of the Passkey, suggested as the browser and operating system it was added on and changeable by the Staff User, shown in the list of sign-in methods (UC-048 BR-007) | String | 50 | Optional |
+| passkey_last_used_at     | Time of the last successful sign-in with the Passkey (UC-011 step 6)     | DateTime  | -                | Optional                                               |
 | enabled                  | Whether the method can be used; false while the User Account is disabled | Boolean   | 1                | Not Null                                               |
 | created_at               | Time the method was registered                                           | DateTime  | -                | Not Null                                               |
 
 #### Constraints
 
 - An Identity Provider method has provider_name and external_subject; provider_name and external_subject are unique together.
+- A Passkey method added from now on has a passkey_label of 1 to 50 characters without spaces at the start or end (UC-048 BR-007); only Passkey methods have a passkey_last_used_at.
 - A Passkey method has a credential (the public key), a passkey_credential_id, a passkey_signature_count and the three passkey flags; the device knows its User Account by the random user_account.passkey_user_handle, with the email address as username and the name to show, never by the id.
-- A Password method has a credential, stored only as an Argon2id hash (NFR-012); its second_factor_credential is set when a Second Factor is set up (UC-046), and always for a User Account with the Platform Host role from its first password sign-in after the role was granted (UC-011 A13, UC-049 BR-002; NFR-013).
+- A Password method has a credential, stored only as an Argon2id hash (NFR-012); its second_factor_credential is set when a Second Factor is set up (UC-046), and always for a User Account with the Platform Host role from its first password sign-in after the role was granted or after a reset (UC-011 A13, UC-049 BR-002, UC-051 BR-003; NFR-013); it is emptied when the Second Factor is removed (UC-048 A4) or reset (UC-051).
+
+### RECOVERY_CODE
+
+A single-use code of the current set of a Second Factor, with which a Staff User signs in in place of the verification code (UC-046 BR-004, UC-011 BR-011).
+
+| Attribute         | Description                                                               | Data Type | Length/Precision | Validation Rules                          |
+|-------------------|---------------------------------------------------------------------------|-----------|------------------|-------------------------------------------|
+| id                | Unique identifier                                                         | Long      | 19               | Primary Key, Sequence                     |
+| sign_in_method_id | Password sign-in method whose Second Factor the code belongs to           | Long      | 19               | Not Null, Foreign Key (SIGN_IN_METHOD.id) |
+| code_hash         | Securely stored code, only as a one-way hash, never in a readable form    | String    | 128              | Not Null                                  |
+| created_at        | Time the set of the code was made                                         | DateTime  | -                | Not Null                                  |
+| used_at           | Time the code was used at a sign-in                                       | DateTime  | -                | Optional                                  |
+
+#### Constraints
+
+- A RECOVERY_CODE belongs only to a Password method whose second_factor_credential is set.
+- A set has exactly 10 codes with the same created_at, and a Password method has rows of one set only: making a Second Factor or a new set removes every earlier row in the same operation (UC-046 BR-004, UC-048 A3, A17).
+- Removing or resetting the Second Factor removes every row of its Password method in the same operation (UC-048 A4, UC-051 BR-003).
+- used_at is set once, at the sign-in that uses the code, and never emptied; a code with used_at set never signs in again (UC-011 BR-011).
+- The number of unused codes shown in "Mijn account" is the number of rows of the Password method without used_at (UC-048 step 2).
 
 ### KNOWN_DEVICE
 
@@ -362,7 +385,7 @@ A record of a security-relevant event, kept only as long as necessary under a do
 | Attribute       | Description                                                                          | Data Type | Length/Precision | Validation Rules                                                                                                                                                                |
 |-----------------|--------------------------------------------------------------------------------------|-----------|------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | id              | Unique identifier                                                                    | Long      | 19               | Primary Key, Sequence                                                                                                                                                           |
-| event_type      | Kind of event                                                                        | String    | 30               | Not Null, Values: Sign-in, Failed Sign-in, Account Created, Password Changed, Role Change, Pending Assignment, Assignment Withdrawn, Account Disabled, Account Restored, Account Deleted, Access Removed, Erasure, Platform Bootstrap Completed, Second Factor Set Up, Second Factor Removed, Sign-in Method Added, Sign-in Method Removed, Email Changed |
+| event_type      | Kind of event                                                                        | String    | 30               | Not Null, Values: Sign-in, Failed Sign-in, Account Created, Password Changed, Role Change, Pending Assignment, Assignment Withdrawn, Account Disabled, Account Restored, Account Deleted, Access Removed, Erasure, Platform Bootstrap Completed, Second Factor Set Up, Second Factor Removed, Sign-in Method Added, Sign-in Method Removed, Email Changed, Recovery Code Used, Recovery Codes Replaced, Second Factor Reset |
 | user_account_id | User Account the event concerns; the anonymous record after deletion                 | Long      | 19               | Optional, Foreign Key (USER_ACCOUNT.id)                                                                                                                                         |
 | actor_id        | Staff User who caused the event; the anonymous record after deletion                 | Long      | 19               | Optional, Foreign Key (USER_ACCOUNT.id)                                                                                                                                         |
 | activity_id     | Activity the event concerns                                                          | Long      | 19               | Optional, Foreign Key (ACTIVITY.id)                                                                                                                                             |

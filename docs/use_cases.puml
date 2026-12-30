@@ -76,6 +76,7 @@ rectangle "Bar op Kamp" {
     usecase "UC-048\nManage Own User Account" as UC048 #Khaki
     usecase "UC-049\nGrant Platform Host Role" as UC049 #Khaki
     usecase "UC-050\nSign In With Identity Provider" as UC050
+    usecase "UC-051\nReset Second Factor" as UC051
 }
 
 ' ---------- Activity registration and setup ----------
@@ -105,6 +106,7 @@ host --> UC013
 host --> UC014
 host --> UC015
 host --> UC049
+host --> UC051
 staff --> UC016
 staff --> UC042
 UC042 --> host
@@ -161,6 +163,7 @@ UC000 --> email
 UC009 --> email
 UC048 --> email
 UC049 --> email
+UC051 --> email
 UC010 --> pwned
 UC012 --> pwned
 UC048 --> pwned

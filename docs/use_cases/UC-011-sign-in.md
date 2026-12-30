@@ -10,7 +10,7 @@
 **Trigger:** Staff User asks to sign in to the operational application.  
 **Status:** Tested  
 
-**Requirements:** [FR-021, FR-022, FR-024, FR-030, FR-035, FR-100, FR-120, FR-126, NFR-009, NFR-013, NFR-014, NFR-015, NFR-021, C-012](../requirements.md)
+**Requirements:** [FR-021, FR-022, FR-024, FR-030, FR-035, FR-100, FR-120, FR-126, FR-127, NFR-009, NFR-013, NFR-014, NFR-015, NFR-021, C-012](../requirements.md)
 
 ## Preconditions
 
@@ -23,7 +23,7 @@
 3. Staff User chooses to sign in with a Passkey.
 4. Staff User confirms the Passkey on the device.
 5. System checks that a User Account is linked to the Passkey or the verified password and that it is active.
-6. System activates every Pending Assignment (BR-003) linked to the email address of the User Account, where a Pending Assignment as Primary Supervisor replaces the current Primary Supervisor of that Activity with the remaining access chosen at the appointment (UC-004 BR-003) and closes the open notification group that the Activity has no Primary Supervisor as Completed Elsewhere (UC-040 BR-008). System then records in the Security Audit Log the sign-in, every activated role, and for a replaced Primary Supervisor the role change to Member or the removal of their access (NFR-021), sets the moment of the last sign-in of the User Account, and sets the count of failed password sign-ins for the email address of the User Account back to zero (BR-002), and, when the device or browser is known, keeps it known for another year (BR-006).
+6. System activates every Pending Assignment (BR-003) linked to the email address of the User Account, where a Pending Assignment as Primary Supervisor replaces the current Primary Supervisor of that Activity with the remaining access chosen at the appointment (UC-004 BR-003) and closes the open notification group that the Activity has no Primary Supervisor as Completed Elsewhere (UC-040 BR-008). System then records in the Security Audit Log the sign-in, every activated role, and for a replaced Primary Supervisor the role change to Member or the removal of their access (NFR-021), sets the moment of the last sign-in of the User Account and, after a Passkey sign-in, the moment the Passkey was last used (UC-048 BR-007), and sets the count of failed password sign-ins for the email address of the User Account back to zero (BR-002), and, when the device or browser is known, keeps it known for another year (BR-006).
 7. System signs the Staff User in and shows the dashboard of the Selected Activity (BR-004), with the message of BR-009 while a password sign-in method of the User Account has no Second Factor.
 
 ## Alternative Flows
@@ -43,16 +43,16 @@
 
 1. Staff User enters the password for the email address entered in step 2.
 2. System checks that password sign-in for the email address is not blocked (A7); only then does it verify the password against the enabled password sign-in method of the User Account with that email address; for an address without a User Account, of a User Account that is not active, or of a User Account without a password sign-in method, the check fails (BR-002). During a block, System checks no password.
-3. When the password sign-in method has a Second Factor, System asks for its code with the label "Verificatiecode", Staff User enters it, and System checks that password sign-in for the email address is still not blocked (A7) and verifies the code (BR-001).
+3. When the password sign-in method has a Second Factor, System asks for its code with the label "Verificatiecode" and the choice "Herstelcode gebruiken" (A14), Staff User enters it, and System checks that password sign-in for the email address is still not blocked (A7) and verifies the code (BR-001).
 4. Use case continues at step 5; after a password sign-in without a Second Factor, A12 follows once step 6 has run, or A13 for a User Account with the Platform Host role.
 
 ### A3: Wrong Password Or Second Factor
 
-**Trigger:** The check of A2 step 2 fails, because the password is wrong or the email address has no active User Account with a password sign-in method, or the check of the code in A2 step 3 fails, and the attempt is neither the fifth failed one while four earlier ones are less than 15 minutes old nor made during a block (A7) (step 3)  
+**Trigger:** The check of A2 step 2 fails, because the password is wrong or the email address has no active User Account with a password sign-in method, or the check of the code in A2 step 3 or of the Recovery Code in A14 step 2 fails, and the attempt is neither the fifth failed one while four earlier ones are less than 15 minutes old nor made during a block (A7) (step 3)  
 **Flow:**
 
 1. System refuses the sign-in with the message "Aanmelden mislukt. Controleer je gegevens en probeer opnieuw." (BR-005), records the Failed Sign-in in the Security Audit Log, and counts the failure for the email address (BR-002).
-2. After a wrong code, the use case continues at A2 step 3, where System asks for the code again; otherwise it continues at step 2.
+2. After a wrong code or Recovery Code, the use case continues at A2 step 3, where System asks for the code again; otherwise it continues at step 2.
 
 ### A4: User Account Not Active
 
@@ -81,7 +81,7 @@
 
 ### A7: Password Sign-in Blocked
 
-**Trigger:** The check of A2 step 2 or of the code in A2 step 3 fails for the fifth time for the email address while four earlier failures are less than 15 minutes old, or password sign-in for the email address is blocked (step 3)  
+**Trigger:** The check of A2 step 2, of the code in A2 step 3 or of the Recovery Code in A14 step 2 fails for the fifth time for the email address while four earlier failures are less than 15 minutes old, or password sign-in for the email address is blocked (step 3)  
 **Flow:**
 
 1. System refuses the sign-in with the message "Te veel mislukte pogingen. Probeer opnieuw over 15 minuten." and records the Failed Sign-in in the Security Audit Log.
@@ -129,7 +129,7 @@
 **Trigger:** The Staff User signed in with a password whose password sign-in method has no Second Factor, and the User Account has the Platform Host role (UC-049 BR-002); System has signed the Staff User in at step 7, A6 or A9, before it shows the dashboard, the message of A6 or the choice of A9 (step 7)  
 **Flow:**
 
-1. System shows the message "Als Platform Host moet je tweestapsverificatie instellen voordat je verdergaat." and offers the setup of a Second Factor as in UC-046 steps 1 to 5 and A1, without the choice "Later" (BR-001); its confirmation message is shown, and its return is the next step here.
+1. System shows the message "Als Platform Host moet je tweestapsverificatie instellen voordat je verdergaat." and offers the setup of a Second Factor as in UC-046 steps 1 to 5 and A1, without the choice "Later" (BR-001); its confirmation message and the Recovery Codes are shown (UC-046 BR-004), and its return is the next step here.
 2. Staff User sets up the Second Factor; until it is set up, System shows nothing of the operational application and the platform functions.
 3. After the completed setup, System shows the message of A6 or the choice of A9 when the sign-in reached one of them, and the use case continues there; otherwise:
 4. Use case continues at step 7.
@@ -141,6 +141,16 @@
 
 1. System shows the message "Aanmelden is niet voltooid. Kies een manier om aan te melden." and records nothing; the attempt does not count toward the block (BR-002).
 2. Use case continues at step 2.
+
+### A14: Recovery Code
+
+**Trigger:** Staff User chooses "Herstelcode gebruiken" instead of entering the verification code (step 3, A2 step 3)  
+**Flow:**
+
+1. System asks for a Recovery Code with the label "Herstelcode", and Staff User enters one.
+2. System checks that password sign-in for the email address is still not blocked (A7) and that the code is an unused Recovery Code of the password sign-in method (BR-011); a used or unknown code is a wrong code (A3, A7).
+3. System marks the Recovery Code as used, records the event Recovery Code Used in the Security Audit Log (NFR-021), and hands the Recovery Code notification of BR-011 to the Email Service; the sign-in goes on also when the Email Service does not accept it.
+4. Use case continues at step 5.
 
 ## Postconditions
 
@@ -155,7 +165,7 @@
 - No access is granted without a confirmed identity and an active User Account.
 - Every failed password check (A3, A7), and every refused sign-in of a User Account that is not active or not linked, is recorded in the Security Audit Log.
 - No password sign-in succeeds while password sign-in for the email address is blocked, also with the right password and code.
-- No password sign-in of a User Account with a Second Factor succeeds without the right code.
+- No password sign-in of a User Account with a Second Factor succeeds without the right code or an unused Recovery Code (A14), and no Recovery Code signs in twice.
 - No password sign-in of a User Account with the Platform Host role reaches the operational application or the platform functions without a Second Factor (A13).
 - A failed or blocked sign-in never changes the status of the User Account.
 
@@ -163,11 +173,11 @@
 
 ### BR-001: Second Factor For Passwords
 
-A password sign-in asks for the code of the Second Factor after the right password whenever the password sign-in method has a Second Factor, and succeeds only with the right code, a code that belongs to its secret as UC-046 BR-001 defines. A password sign-in method without a Second Factor signs in with the password alone; a User Account with the Platform Host role that has none must set one up before continuing (A13), so that the password sign-in of a Platform Host always has a Second Factor (UC-010 BR-002, UC-049 BR-002, NFR-013). The Platform Host role gives access from the next sign-in after it was granted, never in a session that started before (UC-049 BR-002).
+A password sign-in asks for the code of the Second Factor after the right password whenever the password sign-in method has a Second Factor, and succeeds only with the right code, a code that belongs to its secret as UC-046 BR-001 defines, or with an unused Recovery Code in its place (A14, BR-011). A password sign-in method without a Second Factor signs in with the password alone; a User Account with the Platform Host role that has none must set one up before continuing (A13), so that the password sign-in of a Platform Host always has a Second Factor (UC-010 BR-002, UC-049 BR-002, NFR-013). The Platform Host role gives access from the next sign-in after it was granted, never in a session that started before (UC-049 BR-002).
 
 ### BR-002: Brute-Force Protection
 
-Failed password sign-ins, with a wrong password or a wrong code of the Second Factor, count per email address entered, ignoring upper and lower case, also for an address without a User Account or with a User Account that is not active, whose password check fails. The fifth failed password sign-in for an email address while four earlier ones are less than 15 minutes old blocks password sign-in for that address for 15 minutes: an attempt less than 15 minutes after the fifth failure is blocked, one made 15 minutes after it or later is not. A failure 15 minutes old or older no longer counts. An attempt during the block is refused, does not count and does not extend the block. Every successful sign-in of the User Account, by any sign-in method, sets the count of its email address back to zero (step 6). A block is reported to every Platform Host only when the address belongs to a User Account (FR-100). Only failed password sign-ins count; a sign-in that the Passkey did not confirm does not. Repeated failed or suspicious sign-ins never disable the User Account; only a Platform Host can disable it, with a reason (UC-013 BR-004).
+Failed password sign-ins, with a wrong password, a wrong code of the Second Factor or a used or unknown Recovery Code, count per email address entered, ignoring upper and lower case, also for an address without a User Account or with a User Account that is not active, whose password check fails. The fifth failed password sign-in for an email address while four earlier ones are less than 15 minutes old blocks password sign-in for that address for 15 minutes: an attempt less than 15 minutes after the fifth failure is blocked, one made 15 minutes after it or later is not. A failure 15 minutes old or older no longer counts. An attempt during the block is refused, does not count and does not extend the block. Every successful sign-in of the User Account, by any sign-in method, sets the count of its email address back to zero (step 6). A block is reported to every Platform Host only when the address belongs to a User Account (FR-100). Only failed password sign-ins count; a sign-in that the Passkey did not confirm does not. Repeated failed or suspicious sign-ins never disable the User Account; only a Platform Host can disable it, with a reason (UC-013 BR-004).
 
 ### BR-003: Claiming Pending Assignments
 
@@ -179,7 +189,7 @@ After sign-in, the Selected Activity is the Activity the Staff User selected las
 
 ### BR-005: No Hint Whether A User Account Exists
 
-A wrong password, a wrong code of the Second Factor, a User Account that is not active, and an email address without a User Account are refused with the same message and an email address without a User Account or with one that is not active is blocked in the same way as the address of an active User Account (BR-002), so the screen never reveals whether a User Account exists for an email address. Asking for the code of the Second Factor after the right password does reveal that the password was right; this is accepted, because the code is still needed and every wrong password and wrong code counts toward the block of BR-002. A password sign-in also takes the same time, within 100 ms, whether or not the email address belongs to an active User Account with a password, so the answer time reveals it neither: each of 20 password sign-ins is made for another email address, so that no block arises, and the median answer time of 20 sign-ins for addresses without a User Account, of 20 for User Accounts that are not active or have no password sign-in method, and of 20 with a wrong password for active User Accounts differ from each other by less than 100 ms. The report of a block to the Platform Hosts (A7 step 2) is made after the answer to the attempt that starts the block, so that attempt answers in the same time as well: the median answer time of 20 attempts that start a block for addresses of User Accounts and of 20 for addresses without a User Account differ by less than 100 ms.
+A wrong password, a wrong code of the Second Factor, a used or unknown Recovery Code, a User Account that is not active, and an email address without a User Account are refused with the same message and an email address without a User Account or with one that is not active is blocked in the same way as the address of an active User Account (BR-002), so the screen never reveals whether a User Account exists for an email address. Asking for the code of the Second Factor after the right password does reveal that the password was right; this is accepted, because the code is still needed and every wrong password and wrong code counts toward the block of BR-002. A password sign-in also takes the same time, within 100 ms, whether or not the email address belongs to an active User Account with a password, so the answer time reveals it neither: each of 20 password sign-ins is made for another email address, so that no block arises, and the median answer time of 20 sign-ins for addresses without a User Account, of 20 for User Accounts that are not active or have no password sign-in method, and of 20 with a wrong password for active User Accounts differ from each other by less than 100 ms. The report of a block to the Platform Hosts (A7 step 2) is made after the answer to the attempt that starts the block, so that attempt answers in the same time as well: the median answer time of 20 attempts that start a block for addresses of User Accounts and of 20 for addresses without a User Account differ by less than 100 ms.
 
 ### BR-006: Known Device
 
@@ -217,3 +227,6 @@ After every password sign-in of a User Account whose password sign-in method has
 
 The screen after the email address of step 2 is the same for every address: whether a User Account exists for it, is active, has a password or has a Passkey is never shown, as BR-005 requires. A Passkey that the device offers through the autofill is chosen by the device among its own Passkeys, not from the address entered.
 
+### BR-011: Recovery Code At Sign-in
+
+A Staff User who lost the Second Factor can enter one of its Recovery Codes (UC-046 BR-004) in place of the verification code. A code counts only when it is an unused Recovery Code of the set the password sign-in method has now, entered ignoring upper and lower case, spaces and hyphens; it is used up by that sign-in and never signs in again. A used, voided or unknown code is refused as a wrong code of the Second Factor, with the same message, and counts toward the block of BR-002. After a sign-in with a Recovery Code the Second Factor stays as it is, and System does not require a new one; the Staff User can replace it or make a new set of Recovery Codes in "Mijn account" (UC-048 A3, A17). Every use sends the Recovery Code notification, in Dutch (C-012), to the address of the User Account, with the subject "Herstelcode gebruikt bij Bar op Kamp" and the text "Dag <naam>, je account is aangemeld met een herstelcode op <moment> vanaf <browser en besturingssysteem>. Je hebt nog <aantal> ongebruikte herstelcodes. Was jij dit niet? Neem dan contact op met een Platform Host.", with the moment of the use and the browser and operating system written as in BR-007 (NFR-009).

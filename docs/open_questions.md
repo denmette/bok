@@ -3016,3 +3016,56 @@ BR-004 asked only for 12 characters and a change from the current password. Curr
 **Answer:** (b): show "Minstens 12 tekens." under every new-password field and refuse a password known from a data leak, checked at the Have I Been Pwned range service with only 5 characters of the SHA-1 hash; without an answer within 2 seconds the password is accepted on the other rules and the skip is logged.  
 **Answered by:** Maarten Casteels, 2026-12-30  
 **Resolved in:** UC-048 BR-004, NFR-026, glossary Leaked Password Service, UC-010, UC-012
+
+## OQ-231: How does a Staff User who lost the Second Factor get back in?
+
+**Element:** FR-127  
+**Raised by:** Maarten Casteels, 2026-12-30  
+**Blocking:** No  
+**Status:** Resolved  
+
+A password sign-in with a Second Factor succeeds only with its code (UC-011 BR-001). The specification had no way back for a Staff User who lost the authenticator app, other than a Passkey. Readings: (a) single-use recovery codes; (b) a reset by a Platform Host; (c) both.
+
+**Answer:** (c). First, 10 single-use Recovery Codes, shown once when the Second Factor is set up (UC-046 and the setups of UC-010 A2, UC-011 A13 and UC-048 A15) or replaced (UC-048 A3), with copy and download, stored only securely; one is entered at sign-in in place of the verification code, a used or unknown code counts as a wrong code toward UC-011 BR-002, each works once, and every use sends an email to the account naming moment and device and records an event in the Security Audit Log; "Mijn account" shows how many unused codes remain and makes a new set, which voids the old one, with the recent confirmation and the change notification; removing the Second Factor voids the codes; after a code no new Second Factor is forced. Second, a new use case UC-051 Reset Second Factor: a Platform Host turns off the Second Factor of another Staff User, and voids the Recovery Codes, after checking who that person is; never their own; the Second Factor of a Platform Host is reset only by another Platform Host, and UC-011 A13 then requires a new one at the next password sign-in; an email to the account and an event in the Security Audit Log. How the identity is checked is OQ-232; the only Platform Host is OQ-233.  
+**Answered by:** Maarten Casteels, 2026-12-30  
+**Resolved in:** FR-127, FR-128, NFR-021, Glossary: Recovery Code, Glossary: Second Factor, Entity: RECOVERY_CODE, Entity: SECURITY_AUDIT_LOG_ENTRY.event_type, UC-046 BR-004, UC-010 step 5, UC-010 step 8, UC-011 A14, UC-011 BR-011, UC-048 A3, UC-048 A4, UC-048 A17, UC-051  
+
+## OQ-232: How does a Platform Host check the identity of a Staff User before resetting the Second Factor?
+
+**Element:** UC-051 BR-002  
+**Raised by:** Maarten Casteels, 2026-12-30  
+**Blocking:** No  
+**Status:** Open  
+
+UC-051 step 3 records only that the Platform Host confirms having checked the identity; the method is not decided. Whoever convinces a Platform Host to reset can sign in with the password alone, so the check decides how strong the Second Factor is. Readings: (a) left to the Platform Host, who knows the person and checks in person or by a video call, as now written; (b) a fixed check named in the use case, such as a call back on a phone number known beforehand; (c) the platform first sends a confirmation link to the email address of the User Account, and the reset takes effect only once the person opens it; (d) a Supervisor of an Activity of the person confirms who it is.
+
+## OQ-233: What happens when the only Platform Host loses the Second Factor and the Recovery Codes?
+
+**Element:** UC-051 BR-001  
+**Raised by:** Maarten Casteels, 2026-12-30  
+**Blocking:** No  
+**Status:** Open  
+
+A Platform Host never resets their own Second Factor (UC-051 BR-001). A Platform Host with a Passkey still signs in and can replace the Second Factor in "Mijn account" (UC-048 A3, with the recent confirmation of a Passkey). Without a Passkey, the only Platform Host cannot sign in. UC-000 does not cover it: the Platform Bootstrap runs once in the life of the platform and only while no User Account has the Platform Host role (UC-000 BR-001, BR-002), and the Deployment Operator acts only through the installation settings and the reports of the start-up (UC-000 BR-004). Readings: (a) not covered by the application: the platform recommends a second Platform Host (UC-049) or a Passkey, and the Deployment Operator restores access outside the application; (b) a new installation setting with which the Deployment Operator resets the Second Factor of a named Platform Host at start-up, recorded in the Security Audit Log and announced by email, without a screen or a public entry point; (c) the platform requires at least two Platform Hosts, or a Passkey for the only one.
+
+## OQ-234: Which name does a Passkey get, and what does the list of Passkeys show?
+
+**Element:** UC-048 step 2  
+**Raised by:** Maarten Casteels, 2026-12-30  
+**Blocking:** No  
+**Status:** Resolved  
+
+UC-048 step 2 showed the name the device gave a Passkey, or "Passkey", and the date it was added. Devices often give no name, so several Passkeys could not be told apart.
+
+**Answer:** A new Passkey (UC-048 A5, UC-010 steps 3 and 4) gets as suggested name the device description as UC-011 BR-007 names devices, such as "Firefox op macOS". The Staff User can change it when adding and later in "Mijn account" with "Naam wijzigen". The name is trimmed, not empty, and at most 50 characters. The list shows per Passkey its name, the date added and the date last used, which a Passkey sign-in (UC-011) sets.  
+**Answered by:** Maarten Casteels, 2026-12-30  
+**Resolved in:** FR-124, UC-048 step 2, UC-048 A5, UC-048 A18, UC-048 BR-007, UC-010 step 4, UC-011 step 6, Entity: SIGN_IN_METHOD.passkey_label, Entity: SIGN_IN_METHOD.passkey_last_used_at  
+
+## OQ-235: Does renaming a Passkey need the recent confirmation and send the change notification?
+
+**Element:** UC-048 A18  
+**Raised by:** Maarten Casteels, 2026-12-30  
+**Blocking:** No  
+**Status:** Open  
+
+UC-048 BR-002 asks the recent confirmation for "every change of a sign-in method", and BR-003 sends the change notification and UC-048 records an event for every such change. A new name changes no credential and grants no access, but the wording covers it. Readings: (a) renaming is not a change of a sign-in method in the sense of BR-002 and BR-003: no recent confirmation, no change notification, no Security Audit Log event, and both rules say so; (b) renaming is such a change: recent confirmation, change notification and an event, like every other change of a sign-in method; (c) no recent confirmation, but an event in the Security Audit Log.
