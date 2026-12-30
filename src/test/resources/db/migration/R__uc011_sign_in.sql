@@ -248,3 +248,15 @@ VALUES (900142, 900103, 'Passkey',
         'pQECAyYgASFYIP2D19xG_hvRmmCOuOrRXdtoGVjutR4hQFNlA1VKKitBIlggfRvpmio7vKQqpZe3oqRc7QnBn9mzNy00KIn1EVANlns',
         'FQyfdzXfFCneMo1SxTWWfw', 0, FALSE, FALSE, TRUE, FALSE, TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01')
 ON CONFLICT DO NOTHING;
+
+-- UC-011 A13, BR-001 (UC-049 BR-002): a Platform Host whose password has no Second Factor, without an Activity.
+INSERT INTO user_account (id, public_id, email, name, status, platform_host, completed_at, created_at)
+VALUES (900133, '00000000-0000-4000-8000-000000900133', 'pia.platform@example.test', 'Pia Platform', 'Active', TRUE,
+        TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01', TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO sign_in_method (id, user_account_id, method_type, credential, second_factor_credential, enabled, created_at)
+VALUES (900133, 900133, 'Password',
+        '$argon2id$v=19$m=19456,t=2,p=1$JFRv0dxpQvGWjVMAUmb1Iw$eFuEjAruPHLWeJafi5ND+2nM9bD4MEgwotxfJceyuVg', NULL, TRUE,
+        TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01')
+ON CONFLICT DO NOTHING;

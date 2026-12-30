@@ -77,6 +77,33 @@ Feature: UC-011 Sign In
     And the dashboard of "Zomerkamp 2027" is shown
     And the screen shows no message about two-step verification
 
+  @A13 @BR-001 @BR-009 @NFR-013
+  Scenario: A Platform Host whose password has no Second Factor must set one up first, without "Later"
+    When the Staff User signs in as "pia.platform@example.test" with the right password
+    Then no reminder is shown
+    And the message "Als Platform Host moet je tweestapsverificatie instellen voordat je verdergaat." is shown with the setup of a Second Factor, without the choice "Later"
+    And nothing of the operational application or the platform functions is shown
+    When the Staff User opens the operational application
+    Then the message "Als Platform Host moet je tweestapsverificatie instellen voordat je verdergaat." is shown with the setup of a Second Factor, without the choice "Later"
+    And nothing of the operational application or the platform functions is shown
+
+  @A13 @A6 @BR-001
+  Scenario: After setting up the Second Factor the Platform Host continues to the platform functions
+    When the Staff User signs in as "pia.platform@example.test" with the right password
+    And the Staff User enters the verification code of the secret shown
+    Then two-step verification is confirmed with "Tweestapsverificatie is ingeschakeld. Voortaan vragen we je bij het aanmelden naast je wachtwoord ook om een verificatiecode."
+    And the Staff User is signed in and sees the message "Er is je nog geen activiteit toegewezen."
+    And the platform functions are offered
+    And the password sign-in method of "pia.platform@example.test" has a Second Factor, stored encrypted
+
+  @BR-001
+  Scenario: The Platform Host role gives access from the next sign-in after it was granted, never in the session before
+    Given "gert.gewoon@example.test" has signed in
+    And the Platform Host role is granted to "gert.gewoon@example.test" meanwhile
+    Then the session of "gert.gewoon@example.test" that started before the grant does not reach the platform functions
+    When "gert.gewoon@example.test" signs in again
+    Then the platform functions are offered
+
   Scenario: Only a signed-in Staff User reaches the dashboard
     When a visitor who is not signed in opens the operational application
     Then the sign-in is offered

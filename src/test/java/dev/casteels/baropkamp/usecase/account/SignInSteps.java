@@ -15,8 +15,10 @@ import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.RouterLink;
 import dev.casteels.baropkamp.account.ui.ChooseActivityView;
+import dev.casteels.baropkamp.account.ui.CreateUserAccountView;
 import dev.casteels.baropkamp.account.ui.DashboardView;
 import dev.casteels.baropkamp.account.ui.SecondFactorReminderView;
+import dev.casteels.baropkamp.account.ui.SetUpSecondFactorView;
 import dev.casteels.baropkamp.account.ui.SignInView;
 import dev.casteels.baropkamp.usecase.ActorSteps;
 import dev.casteels.baropkamp.usecase.TestAuthenticator;
@@ -141,7 +143,8 @@ public class SignInSteps {
                 update sign_in_method set passkey_signature_count = 0, passkey_backed_up = false
                 where id in (900141, 900142)""").update();
         // UC-046: the test User Accounts without Second Factor stay without one
-        jdbcClient.sql("update sign_in_method set second_factor_credential = null where id in (900120, 900121, 900122)")
+        jdbcClient.sql("""
+                update sign_in_method set second_factor_credential = null where id in (900120, 900121, 900122, 900133)""")
                 .update();
     }
 
@@ -714,6 +717,31 @@ public class SignInSteps {
                 select coalesce(n.outcome, 'open') from notification n join activity a on a.id = n.activity_id
                 where a.name = :activity and n.notification_type = 'No Primary Supervisor'""")
                 .param("activity", activity).query(String.class).list()).isNotEmpty().containsOnly(outcome);
+    }
+
+    // --- UC-011 A13 ---
+
+    @When("the Staff User opens the operational application")
+    public void opensApplication() {
+        window().getUI().navigate("app");
+    }
+
+    @Then("the message {string} is shown with the setup of a Second Factor, without the choice {string}")
+    public void setUpRequired(String message, String choice) {
+        BrowserlessUIContext current = window();
+        assertThat(current.find(SetUpSecondFactorView.class).exists()).as("setup").isTrue();
+        SetUpSecondFactorView view = current.find(SetUpSecondFactorView.class).single();
+        assertThat(current.find(Paragraph.class).id("second-factor-required").getText()).isEqualTo(message);
+        assertThat(current.find(Button.class, view).withText(choice).exists()).isFalse();
+    }
+
+    @Then("nothing of the operational application or the platform functions is shown")
+    public void nothingShown() {
+        BrowserlessUIContext current = window();
+        assertThat(current.find(DashboardView.class).exists()).as("dashboard").isFalse();
+        assertThat(current.find(RouterLink.class).exists()).as("navigation").isFalse();
+        current.getUI().navigate("user-accounts/new");
+        assertThat(current.find(CreateUserAccountView.class).exists()).as("platform function").isFalse();
     }
 
     // --- helpers ---
