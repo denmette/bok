@@ -202,7 +202,7 @@ Groups, Rooms, Name Badges and Stock Management, and online Top-ups, are outside
 | NFR-005 | Availability                  | No formal uptime or SLA percentage applies to the MVP.                                                                                                                                            | Availability    | Medium   | Rejected |
 | NFR-006 | Single Product Sale Effort    | Design target, not a hard limit: a Sale of one Product to a Participant takes 4 interactions after the Participant is found (select Product, review, confirm, optional Family Wallet confirmation); a design that needs more is reviewed before release. | Usability       | High     | Open   |
 | NFR-007 | Responsive Layout             | Every screen of the platform, the public website included, is usable without horizontal scrolling at viewport widths from 360 px to 1920 px.                                                   | Usability       | High     | Verified |
-| NFR-008 | Accessibility                 | The public website and the operational application target WCAG 2.1 level AA (no formal certification); automated axe-core checks report no violation of impact serious or critical on any view. | Usability       | Medium   | Open   |
+| NFR-008 | Accessibility                 | The public website and the operational application target WCAG 2.1 level AA (no formal certification); automated axe-core checks report no violation of impact serious or critical on any view. | Usability       | Medium   | In Progress|
 | NFR-009 | Notification Content          | Every notification and email names what happened, the Activity concerned when relevant, and whether action is required, with the deadline when there is one.                                                  | Usability       | High     | In Progress   |
 | NFR-010 | Email Delivery Time           | No fixed email delivery time applies to the MVP; every actionable notification is also available in the Notification Centre (FR-098).                                                                  | Performance     | Medium   | Rejected |
 | NFR-011 | Transport Encryption          | All traffic to the public website and the operational application uses HTTPS with TLS 1.2 or higher; plain HTTP requests are redirected.                                                         | Security        | High     | Open   |
@@ -488,6 +488,7 @@ them.
 | OQ-233   | Lone Platform Host advice      | FR-128                                             |
 | OQ-235   | Passkey rename unlogged        | FR-124                                             |
 | OQ-236   | Removals always confirmed      | FR-124                                             |
+| OQ-237   | Accessible pages and toasts    | NFR-008                                            |
 | OQ-083   | Removed Participants in trends | FR-096                                             |
 | OQ-086   | Repeated Top-up Corrections    | FR-057                                             |
 | OQ-087   | One Family Wallet per Family   | FR-054                                             |
