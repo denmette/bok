@@ -10,7 +10,7 @@
 **Trigger:** Staff User asks to sign in to the operational application.  
 **Status:** Approved  
 
-**Requirements:** [FR-020, FR-021, FR-022, FR-024, FR-030, FR-035, FR-100, FR-120, NFR-009, NFR-013, NFR-014, NFR-015, NFR-021, C-012](../requirements.md)
+**Requirements:** [FR-020, FR-021, FR-022, FR-024, FR-030, FR-035, FR-100, FR-120, FR-126, NFR-009, NFR-013, NFR-014, NFR-015, NFR-021, C-012](../requirements.md)
 
 ## Preconditions
 
@@ -44,7 +44,7 @@
 1. Staff User enters email address and password.
 2. System checks that password sign-in for the email address is not blocked (A7); only then does it verify the password against the enabled password sign-in method of the User Account with that email address; for an address without a User Account, of a User Account that is not active, or of a User Account without a password sign-in method, the check fails (BR-002). During a block, System checks no password.
 3. When the password sign-in method has a Second Factor, System asks for its code with the label "Verificatiecode", Staff User enters it, and System checks that password sign-in for the email address is still not blocked (A7) and verifies the code (BR-001).
-4. Use case continues at step 5; after a password sign-in without a Second Factor, A12 follows once step 6 has run.
+4. Use case continues at step 5; after a password sign-in without a Second Factor, A12 follows once step 6 has run, or A13 for a User Account with the Platform Host role.
 
 ### A3: Wrong Password Or Second Factor
 
@@ -116,12 +116,22 @@
 
 ### A12: Reminder To Set Up A Second Factor
 
-**Trigger:** The Staff User signed in with a password whose password sign-in method has no Second Factor; System has signed the Staff User in at step 7, A6 or A9, before it shows the dashboard, the message of A6 or the choice of A9 (step 7)  
+**Trigger:** The Staff User signed in with a password whose password sign-in method has no Second Factor, and the User Account does not have the Platform Host role (A13); System has signed the Staff User in at step 7, A6 or A9, before it shows the dashboard, the message of A6 or the choice of A9 (step 7)  
 **Flow:**
 
 1. System shows the reminder of BR-009 with the choices "Nu instellen" and "Later".
 2. Staff User chooses "Nu instellen" and sets up a Second Factor (UC-046), or chooses "Later".
 3. After "Later" or a completed setup, System shows the message of A6 or the choice of A9 when the sign-in reached one of them, and the use case continues there; otherwise:
+4. Use case continues at step 7.
+
+### A13: Platform Host Without A Second Factor
+
+**Trigger:** The Staff User signed in with a password whose password sign-in method has no Second Factor, and the User Account has the Platform Host role (UC-049 BR-002); System has signed the Staff User in at step 7, A6 or A9, before it shows the dashboard, the message of A6 or the choice of A9 (step 7)  
+**Flow:**
+
+1. System shows the message "Als Platform Host moet je tweestapsverificatie instellen voordat je verdergaat." and offers the setup of a Second Factor as in UC-046 steps 1 to 5 and A1, without the choice "Later" (BR-001); its confirmation message is shown, and its return is the next step here.
+2. Staff User sets up the Second Factor; until it is set up, System shows nothing of the operational application and the platform functions.
+3. After the completed setup, System shows the message of A6 or the choice of A9 when the sign-in reached one of them, and the use case continues there; otherwise:
 4. Use case continues at step 7.
 
 ### A8: Identity Not Confirmed
@@ -146,13 +156,14 @@
 - Every failed password check (A3, A7), and every refused sign-in of a User Account that is not active or not linked, is recorded in the Security Audit Log.
 - No password sign-in succeeds while password sign-in for the email address is blocked, also with the right password and code.
 - No password sign-in of a User Account with a Second Factor succeeds without the right code.
+- No password sign-in of a User Account with the Platform Host role reaches the operational application or the platform functions without a Second Factor (A13).
 - A failed or blocked sign-in never changes the status of the User Account.
 
 ## Business Rules
 
 ### BR-001: Second Factor For Passwords
 
-A password sign-in asks for the code of the Second Factor after the right password whenever the password sign-in method has a Second Factor, and succeeds only with the right code, a code that belongs to its secret as UC-046 BR-001 defines. A password sign-in method without a Second Factor signs in with the password alone; the User Account of a Platform Host always has a Second Factor (UC-010 BR-002, NFR-013).
+A password sign-in asks for the code of the Second Factor after the right password whenever the password sign-in method has a Second Factor, and succeeds only with the right code, a code that belongs to its secret as UC-046 BR-001 defines. A password sign-in method without a Second Factor signs in with the password alone; a User Account with the Platform Host role that has none must set one up before continuing (A13), so that the password sign-in of a Platform Host always has a Second Factor (UC-010 BR-002, UC-049 BR-002, NFR-013). The Platform Host role gives access from the next sign-in after it was granted, never in a session that started before (UC-049 BR-002).
 
 ### BR-002: Brute-Force Protection
 
@@ -200,4 +211,4 @@ The block report is written in Dutch (C-012) and names the Staff User by name an
 
 ### BR-009: Reminder To Set Up A Second Factor
 
-After every password sign-in of a User Account whose password sign-in method has no Second Factor, System signs the Staff User in and first shows the reminder "Beveilig je account met tweestapsverificatie. Zo kan niemand zich aanmelden met alleen je wachtwoord." with the choices "Nu instellen" and "Later" (NFR-013). The reminder comes before the dashboard (step 7), the message of A6 and the choice of A9; "Nu instellen" starts UC-046, and "Later" goes on to what the sign-in would show without the reminder. As long as the password sign-in method has no Second Factor, the dashboard (step 7) and the screen of A6 show the message "Je hebt tweestapsverificatie nog niet ingeschakeld." with the choice "Nu instellen". A sign-in through an Identity Provider or a Passkey shows no reminder.
+After every password sign-in of a User Account whose password sign-in method has no Second Factor, System signs the Staff User in and first shows the reminder "Beveilig je account met tweestapsverificatie. Zo kan niemand zich aanmelden met alleen je wachtwoord." with the choices "Nu instellen" and "Later" (NFR-013). The reminder comes before the dashboard (step 7), the message of A6 and the choice of A9; "Nu instellen" starts UC-046, and "Later" goes on to what the sign-in would show without the reminder. As long as the password sign-in method has no Second Factor, the dashboard (step 7) and the screen of A6 show the message "Je hebt tweestapsverificatie nog niet ingeschakeld." with the choice "Nu instellen". A sign-in through an Identity Provider or a Passkey shows no reminder. A User Account with the Platform Host role gets no reminder but must set up the Second Factor at once, without "Later" (A13).
