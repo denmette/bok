@@ -29,6 +29,14 @@ public final class RecentConfirmation implements Serializable {
         }
     }
 
+    // UC-048 BR-002: removing a sign-in method or the Second Factor always asks for the confirmation
+    static void requireConfirmed(SignedInStaffUser staffUser, RecentConfirmation confirmation, OffsetDateTime now) {
+        if (confirmation == null || confirmation.userAccountId != staffUser.userAccountId()
+                || !isRecent(confirmation.confirmedAt, now)) {
+            throw new RecentConfirmationRequiredException();
+        }
+    }
+
     static boolean isRecent(OffsetDateTime moment, OffsetDateTime now) {
         return moment != null && moment.isAfter(now.minus(RECENT));
     }

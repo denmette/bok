@@ -256,7 +256,7 @@ public class OwnUserAccountService {
         if (userAccountRepository.isPlatformHost(id)) {
             throw new SecondFactorRequiredException();
         }
-        RecentConfirmation.require(staffUser, confirmation, now);
+        RecentConfirmation.requireConfirmed(staffUser, confirmation, now);
         transactionTemplate.executeWithoutResult(status -> {
             // UC-046 BR-004: removing the Second Factor voids all its Recovery Codes
             recoveryCodes.voidAll(id);
@@ -319,7 +319,7 @@ public class OwnUserAccountService {
         if (signInMethodRepository.countSignInMethods(id) < 2) {
             throw new LastSignInMethodException();
         }
-        RecentConfirmation.require(staffUser, confirmation, now);
+        RecentConfirmation.requireConfirmed(staffUser, confirmation, now);
         transactionTemplate.executeWithoutResult(status -> {
             if (!passkeyCredentialRepository.deletePasskey(id, credentialId)) {
                 throw new LastSignInMethodException();

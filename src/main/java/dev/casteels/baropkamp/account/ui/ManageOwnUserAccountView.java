@@ -131,7 +131,7 @@ public class ManageOwnUserAccountView extends VerticalLayout implements HasDynam
                 Button replace = new Button(getTranslation("account.replace-second-factor"),
                         click -> withRecentConfirmation(false, this::replaceSecondFactor));
                 Button remove = new Button(getTranslation("account.remove-second-factor"),
-                        click -> withRecentConfirmation(false, this::removeSecondFactor));
+                        click -> withConfirmation(false, this::removeSecondFactor));
                 // UC-048 BR-001: The Second Factor of a Platform Host can be replaced but not removed.
                 methods.add(account.secondFactorRemovable() ? methodRow(new Div(password), change, replace, remove)
                         : methodRow(new Div(password), change, replace));
@@ -172,7 +172,7 @@ public class ManageOwnUserAccountView extends VerticalLayout implements HasDynam
             // UC-048 A18: renaming needs no recent confirmation (BR-002)
             Button rename = new Button(getTranslation("account.rename-passkey"), click -> showRenamePasskey(passkey));
             Button remove = new Button(getTranslation("account.remove-passkey"),
-                    click -> withRecentConfirmation(false, confirmation -> removePasskey(passkey, confirmation)));
+                    click -> withConfirmation(false, confirmation -> removePasskey(passkey, confirmation)));
             // UC-048 BR-001: A Passkey can be removed while the User Account keeps another sign-in method.
             methods.add(account.passkeyRemovable() ? methodRow(row, rename, remove) : methodRow(row, rename));
         }
@@ -193,6 +193,11 @@ public class ManageOwnUserAccountView extends VerticalLayout implements HasDynam
             change.accept(null);
             return;
         }
+        withConfirmation(passkeyOnly, change);
+    }
+
+    // UC-048 BR-002: a removal (A4, A8) always asks, however recently the Staff User signed in
+    private void withConfirmation(boolean passkeyOnly, Consumer<RecentConfirmation> change) {
         new ConfirmSignInDialog(service, passkeyDevice, staffUser, account, passkeyOnly, change).open();
     }
 
