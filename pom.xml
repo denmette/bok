@@ -81,6 +81,8 @@
         <!-- ADR-002: Argon2id for passwords through Spring Security -->
         <zxing.version>3.6.0</zxing.version>
         <bouncycastle.version>1.87</bouncycastle.version>
+        <!-- ADR-004: an Identity Provider for the scenarios -->
+        <mock-oauth2-server.version>8.1.1</mock-oauth2-server.version>
 
         <!-- jOOQ code generation from the Flyway migrations (needs Docker) -->
         <jooq.codegen.package>dev.casteels.baropkamp.db</jooq.codegen.package>
@@ -254,6 +256,14 @@
         <dependency>
             <groupId>org.junit.platform</groupId>
             <artifactId>junit-platform-suite</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Test: ADR-004, an Identity Provider to sign in against in the scenarios -->
+        <dependency>
+            <groupId>no.nav.security</groupId>
+            <artifactId>mock-oauth2-server</artifactId>
+            <version>${mock-oauth2-server.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
