@@ -1,0 +1,164 @@
+# Scenarios of docs/use_cases/UC-010-complete-user-account.md.
+# Tags: @UC-XXX for the use case, @A1 ... for an alternative flow, @BR-XXX for a business rule of this
+# use case, @NFR-XXX and @C-XXX for a requirement whose limit the scenario checks.
+# The invited User Accounts, their Invitations and Pending Assignments are in
+# src/test/resources/db/migration/R__uc010_complete_user_account.sql; the steps read the secret of the Second Factor
+# from the screen and compute its code.
+# Left out: the Identity Provider (steps 3 and 4, the linking of step 5, the Identity Provider trigger of A4, and
+# A7), which the product owner builds himself (OQ-219); the Passkey (A1 and its trigger of A4), because the entity
+# model does not yet hold what a Passkey needs to be stored; and the Invitation of a Platform Bootstrap (BR-002 for
+# a Platform Bootstrap, the second message of A3, the completion of step 6), because UC-000 is not built yet.
+@UC-010
+Feature: UC-010 Complete User Account
+  As a Staff User, I turn my Invitation into an active User Account with a sign-in method and get the access it grants.
+
+  @A2 @BR-003 @BR-004 @NFR-012 @NFR-021 @C-024
+  Scenario: A Staff User completes the User Account with a password and a Second Factor and gets the role of the Pending Assignment
+    Given "ivo.uitgenodigd@example.test" has a valid Invitation
+    And "ivo.uitgenodigd@example.test" has a Pending Assignment as "Member" in "Meikamp 2027"
+    When the Staff User opens the link of the Invitation of "ivo.uitgenodigd@example.test"
+    Then the name "Ivo Uitgenodigd" and the email address "ivo.uitgenodigd@example.test" are shown
+    When the Staff User chooses the password "Kampvuur-2027!"
+    And the Staff User sets up the Second Factor with the verification code of the secret shown
+    Then the dashboard of "Meikamp 2027" is shown
+    And the confirmation "Tweestapsverificatie is ingeschakeld. Voortaan vragen we je bij het aanmelden naast je wachtwoord ook om een verificatiecode." is not shown
+    And no reminder is shown
+    And the screen shows no message about two-step verification
+    And the User Account of "ivo.uitgenodigd@example.test" is active, with the moment its Invitation was completed
+    And the Invitation of "ivo.uitgenodigd@example.test" is used
+    And the password of "ivo.uitgenodigd@example.test" is stored only as an Argon2id hash
+    And the Second Factor of "ivo.uitgenodigd@example.test" is stored encrypted, never as it was shown
+    And "ivo.uitgenodigd@example.test" holds the role "Member" in "Meikamp 2027"
+    And no Pending Assignment remains for "ivo.uitgenodigd@example.test"
+    And the Security Audit Log records the sign-in of "ivo.uitgenodigd@example.test"
+    And the Security Audit Log records that "ivo.uitgenodigd@example.test" set up a Second Factor
+    And the Security Audit Log records the role change of "ivo.uitgenodigd@example.test" to "Member" in "Meikamp 2027"
+    And the moment of the last sign-in of "ivo.uitgenodigd@example.test" is set
+    And this browser is known to "ivo.uitgenodigd@example.test"
+
+  @A2 @BR-002
+  Scenario: "Later" completes the User Account without a Second Factor, and the screen tells that two-step verification is not enabled
+    Given "iris.uitgenodigd@example.test" has a valid Invitation
+    And password sign-in for "iris.uitgenodigd@example.test" has failed 2 times
+    When the Staff User opens the link of the Invitation of "iris.uitgenodigd@example.test"
+    And the Staff User chooses the password "Kampvuur-2027!"
+    Then the setup of a Second Factor is offered, with the choice "Later"
+    When the Staff User chooses "Later" instead of setting up the Second Factor
+    Then the Staff User is signed in and sees the message "Er is je nog geen activiteit toegewezen."
+    And no reminder is shown
+    And the screen shows the message "Je hebt tweestapsverificatie nog niet ingeschakeld." with the choice "Nu instellen"
+    And the password of "iris.uitgenodigd@example.test" is stored only as an Argon2id hash
+    And the password sign-in method of "iris.uitgenodigd@example.test" has no Second Factor
+    And no Second Factor Set Up is recorded for "iris.uitgenodigd@example.test"
+    And the User Account of "iris.uitgenodigd@example.test" is active, with the moment its Invitation was completed
+    And 0 failed password sign-ins count for "iris.uitgenodigd@example.test"
+
+  @A2
+  Scenario Outline: A password of fewer than 12 characters is refused, one of 12 is accepted
+    Given "iris.uitgenodigd@example.test" has a valid Invitation
+    When the Staff User opens the link of the Invitation of "iris.uitgenodigd@example.test"
+    And the Staff User chooses the password "<password>"
+    Then <outcome>
+
+    Examples:
+      | password     | outcome                                                                     |
+      | Kampvuur-27  | the password is marked with the message "Het wachtwoord is minimaal 12 tekens." |
+      | Kampvuur-272 | the setup of a Second Factor is offered, with the choice "Later"            |
+
+  @A2
+  Scenario: A wrong verification code is marked, the same secret stays, and nothing is stored
+    Given "iris.uitgenodigd@example.test" has a valid Invitation
+    When the Staff User opens the link of the Invitation of "iris.uitgenodigd@example.test"
+    And the Staff User chooses the password "Kampvuur-2027!"
+    And the Staff User enters a wrong verification code in the setup of the Second Factor
+    Then the verification code in the setup is marked with the message "De verificatiecode is ongeldig. Probeer het opnieuw."
+    And the same secret is still shown in the setup
+    And "iris.uitgenodigd@example.test" has no sign-in method
+    And the User Account of "iris.uitgenodigd@example.test" is still in status "Invited"
+
+  @BR-003
+  Scenario: A Pending Assignment as Primary Supervisor replaces the current Primary Supervisor with the access chosen at the appointment
+    Given "paula.primair@example.test" has a valid Invitation
+    And "paula.primair@example.test" has a Pending Assignment as "Primary Supervisor" in "Lentekamp 2027"
+    And "otto.oud@example.test" holds the role "Primary Supervisor" in "Lentekamp 2027"
+    When "paula.primair@example.test" completes the User Account with the password "Kampvuur-2027!" and "Later"
+    Then the dashboard of "Lentekamp 2027" is shown
+    And "paula.primair@example.test" holds the role "Primary Supervisor" in "Lentekamp 2027"
+    And "otto.oud@example.test" holds the role "Member" in "Lentekamp 2027"
+    And the Security Audit Log records the role change of "paula.primair@example.test" to "Primary Supervisor" in "Lentekamp 2027"
+    And the Security Audit Log records the role change of "otto.oud@example.test" to "Member" in "Lentekamp 2027"
+
+  @BR-003
+  Scenario: With several Activities from Pending Assignments, the Staff User is asked to choose one
+    Given "wout.uitgenodigd@example.test" has a valid Invitation
+    When "wout.uitgenodigd@example.test" completes the User Account with the password "Kampvuur-2027!" and "Later"
+    Then the Staff User is asked to choose one of "Meikamp 2027" and "Junikamp 2027"
+    And "wout.uitgenodigd@example.test" holds the role "Member" in "Meikamp 2027"
+    And "wout.uitgenodigd@example.test" holds the role "Member" in "Junikamp 2027"
+
+  @A3 @BR-001 @C-012
+  Scenario: An Invitation whose expiry moment has passed is refused
+    Given the Invitation of "evi.verlopen@example.test" reached its expiry moment
+    When the Staff User opens the link of the Invitation of "evi.verlopen@example.test"
+    Then the Invitation is refused with the message "Deze uitnodiging is niet meer geldig. Vraag wie je uitnodigde om je een nieuwe uitnodiging te sturen."
+    And no name or email address is shown
+    And the User Account of "evi.verlopen@example.test" is still in status "Invited"
+
+  @A3 @BR-001
+  Scenario Outline: An Invitation is valid only before its expiry moment
+    Given "iris.uitgenodigd@example.test" has a valid Invitation
+    And the expiry moment of the Invitation of "iris.uitgenodigd@example.test" is <moment>
+    When the Staff User opens the link of the Invitation of "iris.uitgenodigd@example.test"
+    Then <outcome>
+
+    Examples:
+      | moment               | outcome                                                                                                                                                  |
+      | one minute from now  | the name "Iris Uitgenodigd" and the email address "iris.uitgenodigd@example.test" are shown                                                              |
+      | reached just now     | the Invitation is refused with the message "Deze uitnodiging is niet meer geldig. Vraag wie je uitnodigde om je een nieuwe uitnodiging te sturen." |
+
+  @A3 @BR-001
+  Scenario: A used Invitation cannot be used again
+    Given the Invitation of "uma.gebruikt@example.test" was used before
+    When the Staff User opens the link of the Invitation of "uma.gebruikt@example.test"
+    Then the Invitation is refused with the message "Deze uitnodiging is niet meer geldig. Vraag wie je uitnodigde om je een nieuwe uitnodiging te sturen."
+    And no name or email address is shown
+
+  @A3 @BR-001
+  Scenario: A newer Invitation makes the link of the earlier one invalid
+    Given "vera.vervangen@example.test" was sent a newer Invitation
+    When the Staff User opens the link of the earlier Invitation of "vera.vervangen@example.test"
+    Then the Invitation is refused with the message "Deze uitnodiging is niet meer geldig. Vraag wie je uitnodigde om je een nieuwe uitnodiging te sturen."
+    When the Staff User opens the link of the newer Invitation of "vera.vervangen@example.test"
+    Then the name "Vera Vervangen" and the email address "vera.vervangen@example.test" are shown
+
+  @A3 @BR-001 @BR-004
+  Scenario: An Invitation replaced while the Staff User completes it stores nothing
+    Given "nora.nogmaals@example.test" has a valid Invitation
+    And "nora.nogmaals@example.test" has a Pending Assignment as "Member" in "Meikamp 2027"
+    When the Staff User opens the link of the Invitation of "nora.nogmaals@example.test"
+    And the Staff User chooses the password "Kampvuur-2027!"
+    And a newer Invitation is sent to "nora.nogmaals@example.test" meanwhile
+    And the Staff User sets up the Second Factor with the verification code of the secret shown
+    Then the Invitation is refused with the message "Deze uitnodiging is niet meer geldig. Vraag wie je uitnodigde om je een nieuwe uitnodiging te sturen."
+    And no dashboard is shown
+    And "nora.nogmaals@example.test" has no sign-in method
+    And the User Account of "nora.nogmaals@example.test" is still in status "Invited"
+    And the earlier Invitation of "nora.nogmaals@example.test" is still unused
+    And nothing is recorded in the Security Audit Log for "nora.nogmaals@example.test"
+    And "nora.nogmaals@example.test" holds no role in "Meikamp 2027"
+    And "nora.nogmaals@example.test" still has a Pending Assignment as "Member" in "Meikamp 2027"
+
+  @A5 @C-012
+  Scenario: The Invitation of a disabled User Account is refused
+    Given the User Account of "dirk.uitgeschakeld@example.test" is disabled
+    When the Staff User opens the link of the Invitation of "dirk.uitgeschakeld@example.test"
+    Then the Invitation is refused with the message "Dit account is uitgeschakeld. Een Platform Host beslist of het account hersteld wordt."
+    And no name or email address is shown
+    And the User Account of "dirk.uitgeschakeld@example.test" is still in status "Disabled"
+    And the Invitation of "dirk.uitgeschakeld@example.test" is still unused
+
+  @A6
+  Scenario: A link that matches no Invitation shows no name or email address
+    When the Staff User opens an Invitation link that matches no Invitation
+    Then the Invitation is refused with the message "Deze uitnodiging is niet meer geldig. Vraag wie je uitnodigde om je een nieuwe uitnodiging te sturen."
+    And no name or email address is shown
