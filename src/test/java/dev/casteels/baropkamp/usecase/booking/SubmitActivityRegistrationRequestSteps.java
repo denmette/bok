@@ -10,6 +10,7 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.datepicker.DatePicker;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.textfield.EmailField;
 import com.vaadin.flow.component.textfield.TextField;
 import dev.casteels.baropkamp.booking.ui.ActivityRegistrationRequestView;
@@ -255,10 +256,15 @@ public class SubmitActivityRegistrationRequestSteps {
     @Then("the Requester sees {string}")
     public void requesterSees(String message) {
         BrowserlessUIContext window = window();
-        String id = window.find(ConfirmActivityRegistrationRequestView.class).exists()
-                ? "confirm-activity-registration-request-result"
-                : "activity-registration-request-result";
-        assertThat(window.find(Paragraph.class).id(id).getText()).isEqualTo(message);
+        if (window.find(ConfirmActivityRegistrationRequestView.class).exists()) {
+            // the page opened from the link states its outcome
+            assertThat(window.find(Paragraph.class).id("confirm-activity-registration-request-result").getText())
+                    .isEqualTo(message);
+            return;
+        }
+        // the outcome of submitting the form is the newest toast
+        assertThat(window.find(Notification.class).all().stream().map(n -> window.test(n).getText()).toList())
+                .last().isEqualTo(message);
     }
 
     @Then("the Activity Registration Request of {string} is stored as unconfirmed")

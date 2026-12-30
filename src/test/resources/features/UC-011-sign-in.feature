@@ -174,6 +174,13 @@ Feature: UC-011 Sign In
     Then the sign-in is offered
     And no dashboard is shown
 
+  @A3
+  Scenario: A refusal is closed once a later sign-in succeeds
+    When the Staff User signs in as "sam.staff@example.test" with a wrong password
+    Then the sign-in is refused with the message "Aanmelden mislukt. Controleer je gegevens en probeer opnieuw."
+    When the Staff User signs in as "sam.staff@example.test" with the right password and second factor
+    Then the refusal is no longer shown
+
   @A3 @BR-005
   Scenario: A wrong password is refused without saying which part was wrong
     When the Staff User signs in as "sam.staff@example.test" with a wrong password

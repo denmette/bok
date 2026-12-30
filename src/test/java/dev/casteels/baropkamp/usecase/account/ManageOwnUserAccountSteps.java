@@ -224,7 +224,7 @@ public class ManageOwnUserAccountSteps {
 
     @Then("the account shows the message {string}")
     public void accountShowsMessage(String message) {
-        assertThat(window().find(Paragraph.class).id("account-email-result").getText()).isEqualTo(message);
+        assertThat(notifications()).contains(message);
     }
 
     @Then("the account is shown again with a confirmation")
@@ -651,8 +651,7 @@ public class ManageOwnUserAccountSteps {
 
     @Then("the account shows that the address changes once the link is opened")
     public void accountShowsPending() {
-        assertThat(window().find(Paragraph.class).id("account-email-result").getText())
-                .contains("mara.nieuw@example.test");
+        assertThat(notifications()).anyMatch(text -> text.contains("mara.nieuw@example.test"));
     }
 
     @Then("the new email address is marked with a message")

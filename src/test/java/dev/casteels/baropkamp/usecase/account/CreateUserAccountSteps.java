@@ -109,6 +109,43 @@ public class CreateUserAccountSteps {
         assertThat(window.test(window.find(Notification.class).single()).getText()).isEqualTo(message);
     }
 
+    @Then("the confirmation {string} can be closed with a cross named {string}")
+    public void confirmationHasCross(String message, String name) {
+        BrowserlessUIContext window = actor.window();
+        assertThat(window.find(Button.class, toast(message)).single().getAriaLabel()).contains(name);
+    }
+
+    @When("the Platform Host closes the confirmation with its cross")
+    public void closeConfirmation() {
+        BrowserlessUIContext window = actor.window();
+        window.test(window.find(Button.class, window.find(Notification.class).single()).single()).click();
+    }
+
+    @Then("no confirmation is shown any more")
+    public void noConfirmationShown() {
+        assertThat(actor.window().find(Notification.class).all()).noneMatch(Notification::isOpened);
+    }
+
+    @Then("the confirmation {string} closes by itself after {int} seconds")
+    public void confirmationClosesAfter(String message, int seconds) {
+        assertThat(toast(message).getDuration()).isEqualTo(seconds * 1000);
+    }
+
+    @Then("the refusal {string} stays until it is closed and is announced at once")
+    public void refusalStays(String message) {
+        Notification toast = toast(message);
+        // a duration of 0 keeps it open; an assertive one is read out at once
+        assertThat(toast.getDuration()).isZero();
+        assertThat(toast.isAssertive()).isTrue();
+    }
+
+    private Notification toast(String message) {
+        BrowserlessUIContext window = actor.window();
+        return window.find(Notification.class).all().stream()
+                .filter(n -> window.test(n).getText().equals(message)).findFirst()
+                .orElseThrow(() -> new AssertionError("No toast " + message));
+    }
+
     @Then("the message {string} is shown")
     public void messageIsShown(String message) {
         // the result of the last action: a toast for a success, the message area of the screen otherwise

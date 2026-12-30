@@ -32,6 +32,23 @@ Feature: UC-009 Create User Account
     When the Platform Host creates a User Account for "Nora New" with email address "nora.new@example.test"
     Then the confirmation "Account aangemaakt en uitnodiging verstuurd naar nora.new@example.test" is shown
 
+  # NFR-008, WCAG 2.1 AA: the outcome of an action is a toast that the Platform Host can close; the tag @NFR-008
+  # follows once the Requirements line of UC-009 links NFR-008 (OQ-237)
+  Scenario: The confirmation has a cross with a Dutch name that closes it
+    When the Platform Host creates a User Account for "Nora New" with email address "nora.new@example.test"
+    Then the confirmation "Account aangemaakt en uitnodiging verstuurd naar nora.new@example.test" can be closed with a cross named "Melding sluiten"
+    When the Platform Host closes the confirmation with its cross
+    Then no confirmation is shown any more
+
+  Scenario: A confirmation closes by itself after 8 seconds
+    When the Platform Host creates a User Account for "Nora New" with email address "nora.new@example.test"
+    Then the confirmation "Account aangemaakt en uitnodiging verstuurd naar nora.new@example.test" closes by itself after 8 seconds
+
+  Scenario: A refusal stays until it is closed and is announced at once
+    Given a User Account of "Ilse Invited" with email address "ilse.invited@example.test" exists in status invited
+    When the Platform Host creates a User Account for "Iemand Anders" with email address "ilse.invited@example.test"
+    Then the refusal "Er bestaat al een account voor dit e-mailadres: Ilse Invited (ilse.invited@example.test), status Uitgenodigd." stays until it is closed and is announced at once
+
   Scenario: A Platform Host reaches Create User Account
     When the Platform Host opens Create User Account
     Then Create User Account is shown

@@ -12,6 +12,7 @@ import com.vaadin.flow.component.HasText;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.textfield.EmailField;
 import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.component.textfield.TextField;
@@ -916,8 +917,16 @@ public class SignInSteps {
         return times;
     }
 
+    @Then("the refusal is no longer shown")
+    public void refusalNoLongerShown() {
+        assertThat(result()).isEmpty();
+    }
+
     private String result() {
-        return window.find(Paragraph.class).id("sign-in-result").getText();
+        // the outcome of the last sign-in action is the newest toast
+        List<String> toasts = window.find(Notification.class).all().stream().map(n -> window.test(n).getText())
+                .toList();
+        return toasts.isEmpty() ? "" : toasts.getLast();
     }
 
     private int auditEntries(String type, String condition, String email) {

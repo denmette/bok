@@ -292,7 +292,8 @@ public class CompleteUserAccountSteps {
     @Then("the Invitation shows the message {string}, and the sign-in methods are offered again")
     public void invitationShowsMessage(String message) {
         BrowserlessUIContext window = signIn.window();
-        assertThat(window.find(Paragraph.class).id("invitation-result").getText()).isEqualTo(message);
+        assertThat(window.find(Notification.class).all().stream().map(n -> window.test(n).getText()))
+                .contains(message);
         assertThat(window.find(Button.class, view()).withText("Een passkey gebruiken").exists()).isTrue();
         assertThat(window.find(PasswordField.class, view()).exists()).isTrue();
     }
