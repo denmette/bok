@@ -47,7 +47,7 @@ rectangle "Bar op Kamp" {
     usecase "UC-020\nRemove Member From Activity" as UC020
     usecase "UC-021\nManage Product Catalogue" as UC021 #PaleTurquoise
     usecase "UC-022\nImport Participants" as UC022 #PaleTurquoise
-    usecase "UC-023\nManage Participants" as UC023 #LightBlue
+    usecase "UC-023\nManage Participants" as UC023 #PaleTurquoise
     usecase "UC-024\nManage Family Wallets" as UC024
     usecase "UC-025\nRecord Top-up" as UC025 #PaleTurquoise
     usecase "UC-026\nCorrect Financial Entry" as UC026
