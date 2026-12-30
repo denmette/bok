@@ -101,6 +101,7 @@ public class ResetSecondFactorView extends VerticalLayout implements HasDynamicT
             // UC-051 A3: a Platform Host sets up a new Second Factor at the next password sign-in (BR-003)
             text += " " + getTranslation("reset-second-factor.confirmation-platform-host", candidate.name());
         }
+        // UC-051 BR-002: the reset happens only after the Platform Host confirms having checked the identity
         ConfirmDialog confirmation = new ConfirmDialog(getTranslation("reset-second-factor.title"), text,
                 getTranslation("reset-second-factor.confirm"), event -> reset(candidate));
         // UC-051 A4: not confirming changes nothing
