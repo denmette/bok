@@ -235,6 +235,7 @@ Feature: UC-011 Sign In
     Then the sign-in is refused with the message "Te veel mislukte pogingen. Probeer opnieuw over 15 minuten."
     And no dashboard is shown
     And the Security Audit Log records a Failed Sign-in for "sam.staff@example.test"
+    And 0 failed password sign-ins count for "sam.staff@example.test"
     And the block of "sam.staff@example.test" still ends 15 minutes after the fifth failure
 
   @A7 @BR-002

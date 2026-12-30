@@ -200,7 +200,7 @@ VALUES (900332, 900203, 900131, 'Member', TIMESTAMP WITH TIME ZONE '2025-03-03 1
        (900333, 900201, 900131, 'Member', TIMESTAMP WITH TIME ZONE '2026-03-03 10:00:00+01')
 ON CONFLICT DO NOTHING;
 
--- UC-011 A3: an active User Account that signs in only through an Identity Provider, without a password
+-- UC-011 A3: an active User Account without a password sign-in method
 INSERT INTO user_account (id, public_id, email, name, status, platform_host, completed_at, created_at)
 VALUES (900132, '00000000-0000-4000-8000-000000900132', 'iris.idp@example.test', 'Iris Idp', 'Active', FALSE,
         TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01', TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01')

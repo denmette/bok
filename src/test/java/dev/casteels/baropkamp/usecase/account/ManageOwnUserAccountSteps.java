@@ -619,6 +619,18 @@ public class ManageOwnUserAccountSteps {
                 .isBeforeOrEqualTo(OffsetDateTime.now());
     }
 
+    // NFR-009: the email names the action needed and its deadline
+    @Then("the confirmation email to {string} asks to confirm the new address and names the moment the link expires")
+    public void confirmationEmailNamesDeadline(String newEmail) {
+        OffsetDateTime expiresAt = toOffsetDateTime(jdbcClient.sql(
+                "select expires_at from email_change_request where new_email = :email and used_at is null")
+                .param("email", newEmail).query().singleValue());
+        String text = actor.sentEmails().stream().filter(sent -> List.of(sent.getTo()).contains(newEmail))
+                .findFirst().orElseThrow().getText();
+        assertThat(text).contains("bevestig je nieuwe e-mailadres")
+                .contains("geldig tot " + MOMENT_FORMAT.format(expiresAt.atZoneSameInstant(BRUSSELS)));
+    }
+
     @Then("{string} has no open email change request")
     public void noOpenRequest(String email) {
         assertThat(jdbcClient.sql("""

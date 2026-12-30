@@ -257,7 +257,7 @@ Feature: UC-048 Manage Own User Account
     When the Staff User changes the name to a name of 100 characters
     Then the name of "mara.mijn@example.test" has 100 characters
 
-  @A10 @BR-005 @BR-003 @NFR-021
+  @A10 @BR-005 @BR-003 @NFR-021 @NFR-009
   Scenario: The email address changes once the confirmation link is opened
     Given "mara.mijn@example.test" has signed in
     And the Staff User chooses "Mijn account" in the navigation
@@ -266,6 +266,7 @@ Feature: UC-048 Manage Own User Account
     And the account shows that the address changes once the link is opened
     And the email address of "mara.mijn@example.test" is still "mara.mijn@example.test"
     And the confirmation link of "mara.mijn@example.test" is valid until exactly 24 hours after its email was handed over
+    And the confirmation email to "mara.nieuw@example.test" asks to confirm the new address and names the moment the link expires
     When the Staff User uses a browser that reports "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
     And the Staff User opens the confirmation link
     Then the email address of the User Account is "mara.nieuw@example.test"
