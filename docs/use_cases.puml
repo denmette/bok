@@ -22,6 +22,7 @@ assistant --|> supervisor
 ' ---------- Secondary actors ----------
 actor "Identity Provider" as idp
 actor "Email Service" as email
+actor "Leaked Password Service" as pwned
 
 rectangle "Bar op Kamp" {
     usecase "UC-000\nBootstrap Platform Host" as UC000
@@ -160,6 +161,9 @@ UC000 --> email
 UC009 --> email
 UC048 --> email
 UC049 --> email
+UC010 --> pwned
+UC012 --> pwned
+UC048 --> pwned
 UC050 --> email
 UC011 --> email
 UC012 --> email

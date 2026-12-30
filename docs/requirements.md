@@ -217,6 +217,7 @@ Groups, Rooms, Name Badges and Stock Management, and online Top-ups, are outside
 | NFR-022 | Monetary Precision            | All monetary amounts are stored and calculated as exact decimals with 2 fraction digits; no floating-point arithmetic is used for money.                                                         | Maintainability | High     | Open   |
 | NFR-023 | No Permanent Generated Files  | Print files and exports containing Participant data are deleted from the server automatically at most 1 hour after they are generated and are never treated as permanent storage. | Security        | High     | Open   |
 | NFR-024 | Erasure Procedure Documented  | A written erasure procedure exists that covers the live database, generated exports, archives and backups, including how non-modifiable backups are isolated and expire; it is reviewed before each release that changes data storage. | Maintainability | High     | Open   |
+| NFR-026 | Leaked Password Check | A new password is checked against the passwords known from data leaks at the Leaked Password Service, which receives neither the password nor its full hash, only the first 5 characters of its SHA-1 hash; when the service gives no answer within 2 seconds, the check is skipped and the skip is written to the application log. | Security | High | Open |
 | NFR-025 | Sign-out After Inactivity | A session of the operational application ends 30 minutes after the last action of the Staff User; what an open screen sends by itself does not count, and the next action needs a new sign-in. | Security | High | Open |
 
 ## Constraints
@@ -478,6 +479,7 @@ them.
 | OQ-227   | Email first, same screen       | FR-021                                             |
 | OQ-228   | Requesting device named        | FR-124                                             |
 | OQ-229   | Account failures counted       | NFR-014                                            |
+| OQ-230   | Leaked password check          | NFR-026, FR-124                                    |
 | OQ-083   | Removed Participants in trends | FR-096                                             |
 | OQ-086   | Repeated Top-up Corrections    | FR-057                                             |
 | OQ-087   | One Family Wallet per Family   | FR-054                                             |

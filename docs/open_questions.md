@@ -3003,3 +3003,16 @@ Readings: (a) they do not count and are not recorded, which the implementation d
 **Answer:** Count and log: a wrong password or code on "Mijn account" counts toward the block of UC-011 BR-002 and is recorded as a Failed Sign-in.  
 **Answered by:** Maarten Casteels, 2026-12-30  
 **Resolved in:** UC-048 A1, A11
+
+## OQ-230: Is a new password checked against passwords known from data leaks?
+
+**Element:** UC-048 BR-004  
+**Raised by:** Maarten Casteels, 2026-12-30  
+**Blocking:** No  
+**Status:** Resolved  
+
+BR-004 asked only for 12 characters and a change from the current password. Current practice (NIST, OWASP) also refuses passwords known from data leaks and shows the rule while the password is chosen. Readings: (a) show the rule only; (b) show the rule and check new passwords at a leaked password service, accepting the password when the service does not answer.
+
+**Answer:** (b): show "Minstens 12 tekens." under every new-password field and refuse a password known from a data leak, checked at the Have I Been Pwned range service with only 5 characters of the SHA-1 hash; without an answer within 2 seconds the password is accepted on the other rules and the skip is logged.  
+**Answered by:** Maarten Casteels, 2026-12-30  
+**Resolved in:** UC-048 BR-004, NFR-026, glossary Leaked Password Service, UC-010, UC-012

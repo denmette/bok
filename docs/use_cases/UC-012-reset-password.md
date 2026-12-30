@@ -5,12 +5,12 @@
 **Use Case ID:** UC-012  
 **Use Case Name:** Reset Password  
 **Primary Actor:** Staff User  
-**Secondary Actors:** Email Service  
+**Secondary Actors:** Email Service, Leaked Password Service  
 **Goal:** Regain password sign-in after forgetting the password.  
 **Trigger:** Staff User reports that they forgot their password.  
 **Status:** Draft  
 
-**Requirements:** [FR-023, NFR-012, NFR-021](../requirements.md)
+**Requirements:** [FR-023, NFR-012, NFR-021, NFR-026](../requirements.md)
 
 ## Preconditions
 

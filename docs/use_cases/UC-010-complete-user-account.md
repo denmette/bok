@@ -5,12 +5,12 @@
 **Use Case ID:** UC-010  
 **Use Case Name:** Complete User Account  
 **Primary Actor:** Staff User  
-**Secondary Actors:** None  
+**Secondary Actors:** Leaked Password Service  
 **Goal:** Turn an Invitation into an active User Account with a sign-in method, and get the access the Invitation grants.  
 **Trigger:** Staff User receives an Invitation and decides to accept it.  
 **Status:** Tested  
 
-**Requirements:** [FR-019, FR-021, FR-022, FR-035, FR-119, FR-120, FR-126, NFR-012, NFR-013, NFR-021, C-012, C-024](../requirements.md)
+**Requirements:** [FR-019, FR-021, FR-022, FR-035, FR-119, FR-120, FR-126, NFR-012, NFR-013, NFR-021, NFR-026, C-012, C-024](../requirements.md)
 
 ## Preconditions
 
@@ -42,7 +42,7 @@
 **Trigger:** Staff User chooses a password (step 3)  
 **Flow:**
 
-1. Staff User chooses a password; System checks it against the password rule of UC-048 BR-004, which for a User Account in status invited, without a current password, means at least 12 characters. A shorter password is marked with the message "Het wachtwoord is minimaal 12 tekens." and the Staff User chooses again.
+1. Staff User chooses a password; System checks it against the password rule of UC-048 BR-004, which for a User Account in status invited, without a current password, means at least 12 characters and not known from a data leak, with the hint "Minstens 12 tekens." under the field. A shorter password is marked with the message "Het wachtwoord is minimaal 12 tekens.", a password known from a data leak with the message of UC-048 BR-004, and the Staff User chooses again.
 2. System offers to set up a Second Factor as in UC-046 steps 1 to 4 and A1, recommended for every User Account and required when completing the Invitation of a User Account that was granted the Platform Host role (BR-002), so that "Later" is not offered for it; the Invitation of a Platform Bootstrap requires it too (UC-000 BR-003).
 3. Staff User sets up the Second Factor, or, except where a Second Factor is required (step 2), chooses "Later", which forgets the secret as in UC-046 A2.
 4. System keeps the password, and the secret of the Second Factor when one was set up, aside and stores nothing yet (BR-004); of UC-046 step 5, storing the secret and recording Second Factor Set Up happen in step 5, and its confirmation message and return are not shown.

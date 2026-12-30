@@ -5,12 +5,12 @@
 **Use Case ID:** UC-048  
 **Use Case Name:** Manage Own User Account  
 **Primary Actor:** Staff User  
-**Secondary Actors:** Email Service  
+**Secondary Actors:** Email Service, Leaked Password Service  
 **Goal:** Keep one's own name, email address and sign-in methods up to date, without ever locking oneself out.  
 **Trigger:** Staff User chooses "Mijn account" in the navigation of the operational application.  
 **Status:** Tested  
 
-**Requirements:** [FR-124, FR-125, NFR-009, NFR-012, NFR-013, NFR-021, C-012, C-024](../requirements.md)
+**Requirements:** [FR-124, FR-125, NFR-009, NFR-012, NFR-013, NFR-021, NFR-026, C-012, C-024](../requirements.md)
 
 ## Preconditions
 
@@ -197,7 +197,7 @@ Every change of a sign-in method or of the email address in this use case sends 
 
 ### BR-004: Password Rule
 
-A new password has at least 12 characters and differs from the current password of the User Account, when it has one. The same rule applies to the password chosen when completing a User Account (UC-010) and when resetting a password (UC-012).
+A new password has at least 12 characters, differs from the current password of the User Account, when it has one, and does not appear among the passwords known from data leaks, which System asks the Leaked Password Service (NFR-026). When the Leaked Password Service does not answer within 2 seconds, System accepts the password on the other two conditions. Every field for a new password shows the hint "Minstens 12 tekens.", and a password known from a data leak is marked with "Dit wachtwoord komt voor in een gekend datalek. Kies een ander wachtwoord." The same rule applies to the password chosen when completing a User Account (UC-010) and when resetting a password (UC-012).
 
 ### BR-005: Email Confirmation Link
 
