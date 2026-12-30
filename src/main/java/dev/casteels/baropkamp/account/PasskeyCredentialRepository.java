@@ -2,6 +2,9 @@ package dev.casteels.baropkamp.account;
 
 import static dev.casteels.baropkamp.db.Tables.SIGN_IN_METHOD;
 import static dev.casteels.baropkamp.db.Tables.USER_ACCOUNT;
+import static org.jooq.impl.DSL.selectOne;
+
+import dev.casteels.baropkamp.db.tables.SignInMethod;
 
 import com.webauthn4j.converter.AttestationObjectConverter;
 import com.webauthn4j.converter.util.ObjectConverter;
@@ -18,6 +21,7 @@ import java.util.Optional;
 import java.util.Set;
 import org.jooq.DSLContext;
 import org.jooq.Record;
+import org.jooq.Records;
 import org.springframework.security.web.webauthn.api.Bytes;
 import org.springframework.security.web.webauthn.api.CredentialRecord;
 import org.springframework.security.web.webauthn.api.ImmutableCredentialRecord;
@@ -52,6 +56,32 @@ class PasskeyCredentialRepository implements UserCredentialRepository {
                 .and(SIGN_IN_METHOD.METHOD_TYPE.eq(PASSKEY))
                 .fetchOptional(record -> new PasskeySignInMethod(record.value1(), record.value2(), record.value3(),
                         UserAccountStatus.of(record.value4()), record.value5()));
+    }
+
+    /** The Passkeys of the User Account, oldest first (UC-048 step 2). */
+    List<AccountPasskey> findPasskeys(long userAccountId) {
+        return ctx.select(SIGN_IN_METHOD.PASSKEY_CREDENTIAL_ID, SIGN_IN_METHOD.PASSKEY_LABEL, SIGN_IN_METHOD.CREATED_AT)
+                .from(SIGN_IN_METHOD)
+                .where(SIGN_IN_METHOD.USER_ACCOUNT_ID.eq(userAccountId))
+                .and(SIGN_IN_METHOD.METHOD_TYPE.eq(PASSKEY))
+                .orderBy(SIGN_IN_METHOD.CREATED_AT, SIGN_IN_METHOD.ID)
+                .fetch(Records.mapping(AccountPasskey::new));
+    }
+
+    /**
+     * Removes a Passkey of the User Account (UC-048 A8).
+     * @return false when it is not a Passkey of the User Account, or its last sign-in method
+     */
+    boolean deletePasskey(long userAccountId, String credentialId) {
+        SignInMethod other = SIGN_IN_METHOD.as("other");
+        return ctx.deleteFrom(SIGN_IN_METHOD)
+                .where(SIGN_IN_METHOD.USER_ACCOUNT_ID.eq(userAccountId))
+                .and(SIGN_IN_METHOD.METHOD_TYPE.eq(PASSKEY))
+                .and(SIGN_IN_METHOD.PASSKEY_CREDENTIAL_ID.eq(credentialId))
+                // UC-048 BR-001: A Passkey is removed only while the User Account keeps another sign-in method.
+                .andExists(selectOne().from(other).where(other.USER_ACCOUNT_ID.eq(userAccountId))
+                        .and(other.ID.ne(SIGN_IN_METHOD.ID)))
+                .execute() == 1;
     }
 
     /** Whether the Passkey was synchronised between devices at the last sign-in. */

@@ -90,6 +90,16 @@ public class UserAccountRepository {
                 .execute() == 1;
     }
 
+    /** Stores the name of the User Account (UC-048 A9). */
+    void updateName(long id, String name) {
+        ctx.update(USER_ACCOUNT).set(USER_ACCOUNT.NAME, name).where(USER_ACCOUNT.ID.eq(id)).execute();
+    }
+
+    /** Stores the email address of the User Account (UC-048 A10 step 4). */
+    void updateEmail(long id, String email) {
+        ctx.update(USER_ACCOUNT).set(USER_ACCOUNT.EMAIL, email).where(USER_ACCOUNT.ID.eq(id)).execute();
+    }
+
     public void setLastSelectedActivity(long id, long activityId) {
         ctx.update(USER_ACCOUNT).set(USER_ACCOUNT.LAST_SELECTED_ACTIVITY_ID, activityId)
                 .where(USER_ACCOUNT.ID.eq(id)).execute();
