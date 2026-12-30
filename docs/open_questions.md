@@ -2933,3 +2933,29 @@ UC-048 A8 let a Staff User remove the password while a Passkey remained, taking 
 **Answered by:** Maarten Casteels, 2026-12-30  
 **Resolved in:** UC-048 A8, BR-001, failure postconditions
 
+
+## OQ-225: Can a Staff User add a password and a Second Factor on "Mijn account"?
+
+**Element:** UC-048 step 2  
+**Raised by:** /spec-review, 2026-12-30  
+**Blocking:** No  
+**Status:** Resolved  
+
+UC-048 step 2 showed the password "with or without a Second Factor", but offered no way to set a first password on a Passkey-only User Account, nor to set up a Second Factor for a password without one; steps 3 to 5 assumed a password.
+
+**Answer:** A Passkey-only User Account can set a first password on "Mijn account": the password rule BR-004, the recent confirmation BR-002 with its Passkey, recorded as Sign-in Method Added, with the change notification BR-003. A password without a Second Factor can get one there through the setup of UC-046 steps 1 to 4, recorded as UC-046 records it, with the change notification. Step 2 says what it shows for an account without a password and offers these actions; main steps 3 to 5 apply when the account has a password.  
+**Answered by:** Maarten Casteels, 2026-12-30  
+**Resolved in:** UC-048 step 2, UC-048 A14, UC-048 A15, UC-048 BR-001, UC-048 BR-002
+
+## OQ-226: Must the Staff User be signed in to confirm a new email address?
+
+**Element:** UC-048 A10 step 4  
+**Raised by:** /spec-review, 2026-12-30  
+**Blocking:** No  
+**Status:** Resolved  
+
+UC-048 A10 step 4 let the Staff User open the confirmation link, but did not say whether that requires being signed in, nor what happens when another User Account is signed in.
+
+**Answer:** Opening the email confirmation link requires being signed in; only the same User Account can confirm. Opening it signed out asks for a sign-in first (UC-011) and then confirms; signed in as another User Account, it is refused like A12.  
+**Answered by:** Maarten Casteels, 2026-12-30  
+**Resolved in:** UC-048 A10, UC-048 A12, UC-048 BR-005, failure postconditions

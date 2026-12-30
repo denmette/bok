@@ -19,7 +19,7 @@
 ## Main Success Scenario
 
 1. Staff User chooses "Mijn account" in the navigation.
-2. System shows, with the Dutch texts of BR-006, the name and email address of the User Account and its sign-in methods: the password, with or without a Second Factor, and every Passkey with the date it was added, each with the changes BR-001 allows; the linked Identity Providers are shown here when UC-050 is built, which describes them (UC-050 BR-004).
+2. System shows, with the Dutch texts of BR-006, the name and email address of the User Account and its sign-in methods, each with the changes BR-001 allows: the password, with or without a Second Factor, and every Passkey with the name its device gave it (SIGN_IN_METHOD.passkey_label), or "Passkey" when the device gave none, and the date it was added; the linked Identity Providers are shown here when UC-050 is built, which describes them (UC-050 BR-004). For a User Account without a password, System shows "Je account heeft nog geen wachtwoord." with the choice "Wachtwoord instellen" (A14); for a password without a Second Factor, it shows "Je hebt tweestapsverificatie nog niet ingeschakeld." of UC-011 BR-009 with the choice "Nu instellen" (A15). Steps 3 to 5 apply to a User Account with a password.
 3. Staff User chooses to change the password and enters the current password, the verification code when a Second Factor is set up, and the new password twice.
 4. System checks the current password and the code (UC-046 BR-001), and that the two entries of the new password are the same and meet the password rule (BR-004).
 5. System stores the new password securely (NFR-012), records the event Password Changed in the Security Audit Log (NFR-021), sends the change notification (BR-003), and shows the account again with a confirmation (C-012).
@@ -48,7 +48,7 @@
 **Flow:**
 
 1. System asks for the recent confirmation of BR-002.
-2. System sets up a new Second Factor as UC-046 steps 1 to 4 and A1; the new secret replaces the old one only when its code is right.
+2. System sets up a new Second Factor as UC-046 steps 1 to 4 and A1, without the choice "Later" but with the choice "Annuleren"; the new secret replaces the old one only when its code is right. When the Staff User chooses "Annuleren", System keeps the old Second Factor, records no event and sends no change notification; the use case then continues at step 2 of the main success scenario.
 3. System records the event Second Factor Set Up, sends the change notification (BR-003), and shows the account again with a confirmation.
 4. Use case ends.
 
@@ -57,7 +57,7 @@
 **Trigger:** Staff User chooses to remove the Second Factor of the password (step 3)  
 **Flow:**
 
-1. System refuses the removal for a User Account with the Platform Host role (BR-001); the use case then continues at step 2.
+1. System refuses the removal for a User Account with the Platform Host role (BR-001); the use case then continues at step 2 of the main success scenario.
 2. System asks for the recent confirmation of BR-002, removes the Second Factor, records the event Second Factor Removed, and sends the change notification (BR-003).
 3. System shows the account again; every later password sign-in shows the reminder of UC-011 BR-009.
 4. Use case ends.
@@ -92,7 +92,7 @@
 **Trigger:** Staff User chooses to remove a Passkey (step 3)  
 **Flow:**
 
-1. System refuses to remove the Passkey when it is the last sign-in method of the User Account (BR-001); the use case then continues at step 2.
+1. System refuses to remove the Passkey when it is the last sign-in method of the User Account (BR-001); the use case then continues at step 2 of the main success scenario.
 2. System asks for the recent confirmation of BR-002, removes the Passkey, records the event Sign-in Method Removed, sends the change notification (BR-003), and shows the account again; unlinking an Identity Provider moved to UC-050 A8.
 3. Use case ends.
 
@@ -101,7 +101,7 @@
 **Trigger:** Staff User changes the name (step 3)  
 **Flow:**
 
-1. System checks the name as UC-009 A4 does, stores it and shows the account again; an invalid name is marked with the reason and nothing changes.
+1. System checks the name as UC-009 A4 does, stores it and shows the account again; a missing name is marked with the message "Geef je naam in", a name longer than 100 characters with "De naam is maximaal 100 tekens", and nothing changes.
 2. Use case ends.
 
 ### A10: Email Address Changed
@@ -110,9 +110,9 @@
 **Flow:**
 
 1. System asks for the recent confirmation of BR-002 and checks the address as UC-009 A2 does.
-2. System refuses an address another User Account uses (UC-009 BR-001), without changing anything; the use case then continues at step 2.
+2. System refuses an address another User Account uses (UC-009 BR-001), without changing anything; the use case then continues at step 2 of the main success scenario.
 3. System sends a confirmation link to the new address (BR-005) and shows that the address changes once the link is opened.
-4. The Staff User opens the link; System checks it (BR-005), changes the email address, records the event Email Changed, and sends the change notification to the previous address (BR-003).
+4. The Staff User opens the link while signed in with the same User Account, after signing in first (UC-011) when the link is opened signed out (BR-005); System checks the link (BR-005), changes the email address, records the event Email Changed, and sends the change notification to the previous address (BR-003).
 5. Use case ends.
 
 ### A11: Recent Confirmation Not Given
@@ -125,7 +125,7 @@
 
 ### A12: Confirmation Link Not Valid
 
-**Trigger:** The confirmation link of a new email address is opened after 24 hours or a second time, or another User Account took the address in the meantime (step 3)  
+**Trigger:** The confirmation link of a new email address is opened 24 hours or later after it was sent, a second time, after a later email change request replaced it, or while signed in with another User Account, or another User Account took the address in the meantime (step 3, A10 step 4)  
 **Flow:**
 
 1. System keeps the email address, records no event, sends no change notification, and shows why (BR-005).
@@ -133,10 +133,39 @@
 
 ### A13: Passkey Not Created
 
-**Trigger:** The device of the Staff User does not create the Passkey in A5 (step 3)  
+**Trigger:** The device of the Staff User does not create the Passkey (step 3, A5 step 1)  
 **Flow:**
 
 1. System stores no Passkey, records no event and sends no change notification.
+2. Use case continues at step 2.
+
+### A14: Password Set
+
+**Trigger:** Staff User of a User Account without a password chooses "Wachtwoord instellen" (step 2)  
+**Flow:**
+
+1. System asks for the recent confirmation of BR-002 with a Passkey of the User Account; without it, A11 applies.
+2. Staff User enters the new password twice.
+3. System checks that the two entries are the same and meet the password rule (BR-004); when they do not, System changes nothing, marks the new password with the reason, "Het wachtwoord is minimaal 12 tekens." for a password that is too short as in UC-010, and the flow continues at step 2 of this flow.
+4. System stores the password securely (NFR-012), records the event Sign-in Method Added in the Security Audit Log (NFR-021), sends the change notification (BR-003), and shows the account again with the confirmation "Je wachtwoord is ingesteld." (C-012).
+5. Use case ends.
+
+### A15: Second Factor Set Up
+
+**Trigger:** Staff User chooses "Nu instellen" for a password without a Second Factor (step 2)  
+**Flow:**
+
+1. System asks for the recent confirmation of BR-002; without it, A11 applies.
+2. System sets up the Second Factor as UC-046 steps 1 to 4 and A1; when the Staff User chooses "Later", System stores nothing, records no event and sends no change notification, and the use case continues at step 2 of the main success scenario.
+3. System stores the Second Factor and records the event Second Factor Set Up as UC-046 step 5 does, sends the change notification (BR-003), and shows the account again with the confirmation of UC-046 step 5.
+4. Use case ends.
+
+### A16: Confirmation Link Email Not Sent
+
+**Trigger:** Email Service does not accept the email with the confirmation link (step 3, A10 step 3)  
+**Flow:**
+
+1. System keeps the email address, keeps no confirmation link (BR-005), records no event, and shows the message "De bevestigingsmail kon niet verstuurd worden naar <e-mailadres>. Je e-mailadres is niet gewijzigd. Probeer het later opnieuw." (C-012).
 2. Use case continues at step 2.
 
 ## Postconditions
@@ -150,21 +179,21 @@
 
 - No sign-in method or email address changes without the current password and code, or the recent confirmation of BR-002.
 - A User Account never loses its password or its last sign-in method, and a User Account with the Platform Host role never loses the Second Factor of its password.
-- The email address never changes without a valid confirmation link opened from the new address (BR-005).
+- The email address never changes without a valid confirmation link from the new address, opened while signed in with the same User Account (BR-005).
 
 ## Business Rules
 
 ### BR-001: Never Locked Out
 
-The password of a User Account cannot be removed, only changed. A Passkey can be removed while the User Account keeps another sign-in method: its password or another Passkey; UC-050 adds a linked Identity Provider as a sign-in method that counts here (UC-050 BR-004). The Second Factor of the password of a User Account with the Platform Host role can be replaced but not removed (NFR-013).
+The password of a User Account cannot be removed, only changed; a User Account without a password can set one (A14). A Passkey can be removed while the User Account keeps another sign-in method: its password or another Passkey; UC-050 adds a linked Identity Provider as a sign-in method that counts here (UC-050 BR-004). The Second Factor of the password of a User Account with the Platform Host role can be replaced but not removed (NFR-013).
 
 ### BR-002: Recent Confirmation
 
-Every change of a sign-in method or of the email address requires that the Staff User signed in less than 10 minutes ago, or first confirms with a current sign-in method: the password with its code, or a Passkey; UC-050 BR-004 adds a linked Identity Provider. A password change asks for the current password itself (step 3).
+Every change of a sign-in method or of the email address in this use case, setting a first password (A14) and setting up a Second Factor (A15) included, requires that the Staff User signed in less than 10 minutes ago, or first confirms with a current sign-in method: the password with its code, or a Passkey; UC-050 BR-004 adds a linked Identity Provider. A password change asks for the current password itself (step 3).
 
 ### BR-003: Change Notification
 
-Every change of a sign-in method or of the email address sends an email to the address of the User Account, for an email change to the previous address. It names what changed, when, and from which device, described as in UC-011 BR-007, and what to do when it was not the Staff User (NFR-009). When the Email Service does not accept it, the change stays, as for the sign-in notification of UC-011 A10.
+Every change of a sign-in method or of the email address in this use case sends an email to the address of the User Account, for an email change to the previous address. It names what changed, when, and the device that requested the change, described as in UC-011 BR-007, and what to do when it was not the Staff User (NFR-009). When the Email Service does not accept it, the change stays, as for the sign-in notification of UC-011 A10.
 
 ### BR-004: Password Rule
 
@@ -172,7 +201,7 @@ A new password has at least 12 characters and differs from the current password 
 
 ### BR-005: Email Confirmation Link
 
-The confirmation link of a new email address is single-use and valid for 24 hours after it is sent. Only once it is opened does the change notification go to the previous address (BR-003). When it is opened, System checks UC-009 BR-001 again: an address another User Account took in the meantime is refused and nothing changes.
+The confirmation link of a new email address is single-use and valid only before the moment exactly 24 hours after its email was handed to the Email Service: at that moment and later it is refused, as UC-010 BR-001 refuses an expired Invitation. It is kept as an EMAIL_CHANGE_REQUEST only once the Email Service accepted its email (A16), and a User Account has at most one open request: a new email change makes the link of the earlier one invalid. Only the same User Account can confirm the change: a link opened signed out asks for a sign-in first (UC-011) and then confirms, and a link opened while signed in with another User Account is refused (A12) and changes nothing. Only once it is opened does the change notification go to the previous address (BR-003). When it is opened, System checks UC-009 BR-001 again: an address another User Account took in the meantime is refused and nothing changes.
 
 ### BR-006: Dutch Texts
 

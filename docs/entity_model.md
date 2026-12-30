@@ -9,6 +9,7 @@ erDiagram
     USER_ACCOUNT ||--o{ INVITATION : "receives"
     USER_ACCOUNT ||--o{ PLATFORM_BOOTSTRAP : "is first Platform Host of"
     USER_ACCOUNT ||--o{ PASSWORD_RESET : "requests"
+    USER_ACCOUNT ||--o{ EMAIL_CHANGE_REQUEST : "requests"
     USER_ACCOUNT ||--o{ ACTIVITY_ROLE : "holds"
     USER_ACCOUNT ||--o{ NOTIFICATION : "receives"
     USER_ACCOUNT o|--o{ PENDING_ASSIGNMENT : "records"
@@ -109,7 +110,7 @@ The platform-wide account of a Staff User, one per email address, kept as an ano
 - email is unique on its lower-case value; email and name are set unless status is Deleted, and empty when it is.
 - disabled_reason and disabled_at are set exactly when status is Disabled.
 - passkey_user_handle is 64 random bytes, written base64url-encoded, and emptied when status becomes Deleted.
-- deleted_at is set exactly when status is Deleted; a Deleted User Account has platform_host false and no SIGN_IN_METHOD, KNOWN_DEVICE, INVITATION, PASSWORD_RESET, ACTIVITY_ROLE or NOTIFICATION rows.
+- deleted_at is set exactly when status is Deleted; a Deleted User Account has platform_host false and no SIGN_IN_METHOD, KNOWN_DEVICE, INVITATION, PASSWORD_RESET, EMAIL_CHANGE_REQUEST, ACTIVITY_ROLE or NOTIFICATION rows.
 - status becomes Disabled only through a Platform Host with a reason, never automatically (UC-013 BR-004).
 - At least one User Account with status Active has platform_host true (UC-013 BR-002).
 - A Disabled User Account has platform_host false and no ACTIVITY_ROLE; restoring it sets neither again (UC-013 BR-005, UC-014 BR-001).
@@ -247,6 +248,27 @@ A single-use link, valid for 60 minutes, with which a Staff User sets a new pass
 #### Constraints
 
 - expires_at is exactly 60 minutes after requested_at.
+
+### EMAIL_CHANGE_REQUEST
+
+A single-use link, valid for 24 hours, with which a Staff User confirms a new email address of their own User Account (UC-048 BR-005).
+
+| Attribute       | Description                                                                   | Data Type | Length/Precision | Validation Rules                        |
+|-----------------|-------------------------------------------------------------------------------|-----------|------------------|-----------------------------------------|
+| id              | Unique identifier                                                             | Long      | 19               | Primary Key, Sequence                   |
+| user_account_id | User Account whose email address changes                                      | Long      | 19               | Not Null, Foreign Key (USER_ACCOUNT.id) |
+| new_email       | New email address the link was sent to                                        | String    | 254              | Not Null, Format: Email                 |
+| token_hash      | Securely stored token of the link                                             | String    | 128              | Not Null, Unique                        |
+| requested_at    | Moment the email with the link was handed to the Email Service, in whole seconds | DateTime | -             | Not Null                                |
+| expires_at      | End of validity, 24 hours after requested_at; the link is valid only before it | DateTime  | -                | Not Null                                |
+| used_at         | Time the link was used and the email address changed                          | DateTime  | -                | Optional                                |
+
+#### Constraints
+
+- expires_at is exactly 24 hours after requested_at; the link is valid only while the current moment is before expires_at, and at expires_at and later it is refused (UC-048 BR-005).
+- A request is recorded only after the Email Service accepted its email (UC-048 A16).
+- A User Account has at most one request that is neither used nor expired; a new request removes the earlier open one in the same operation (UC-048 BR-005).
+- used_at is set, and USER_ACCOUNT.email set to new_email, in one operation, only when the link is opened by the same User Account and no other User Account uses new_email, ignoring upper and lower case (UC-009 BR-001).
 
 ### ACTIVITY_ROLE
 
@@ -940,17 +962,18 @@ audit or prove a rule; no business decision is taken on them alone. **Derived** 
 
 | Entity                        | Kind       | Requirements                                                                            | Use cases                                                                              |
 |-------------------------------|------------|-----------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------|
-| USER_ACCOUNT                  | Core       | FR-009, FR-018, FR-019, FR-025, FR-026, FR-028, FR-029, FR-111, FR-113, FR-114, C-018   | UC-004, UC-008, UC-009, UC-010, UC-011, UC-013, UC-014, UC-015, UC-016, UC-041, UC-042 |
-| SIGN_IN_METHOD                | Core       | FR-019, FR-020, FR-021, FR-022, FR-120, NFR-012, NFR-013, NFR-014                       | UC-010, UC-011, UC-012, UC-013, UC-014, UC-042, UC-046, UC-050                                |
+| USER_ACCOUNT                  | Core       | FR-009, FR-018, FR-019, FR-025, FR-026, FR-028, FR-029, FR-111, FR-113, FR-114, C-018   | UC-004, UC-008, UC-009, UC-010, UC-011, UC-013, UC-014, UC-015, UC-016, UC-041, UC-042, UC-048 |
+| SIGN_IN_METHOD                | Core       | FR-019, FR-020, FR-021, FR-022, FR-120, NFR-012, NFR-013, NFR-014                       | UC-010, UC-011, UC-012, UC-013, UC-014, UC-042, UC-046, UC-048, UC-050                        |
 | KNOWN_DEVICE                  | Supporting | FR-024                                                                                  | UC-010, UC-011, UC-042                                                                         |
 | PASSWORD_SIGN_IN_FAILURE      | Supporting | NFR-014                                                                                 | UC-011                                                                                 |
 | PASSWORD_SIGN_IN_BLOCK        | Supporting | NFR-014                                                                                 | UC-011                                                                                 |
 | INVITATION                    | Supporting | FR-018, FR-019, FR-036, FR-112, FR-114                                                  | UC-004, UC-008, UC-009, UC-010, UC-014, UC-043                                         |
 | PASSWORD_RESET                | Supporting | FR-023                                                                                  | UC-012                                                                                 |
+| EMAIL_CHANGE_REQUEST          | Supporting | FR-124                                                                                  | UC-048                                                                                 |
 | ACTIVITY_ROLE                 | Core       | FR-009, FR-010, FR-025, FR-027, FR-028, FR-033, FR-035, FR-037, FR-105, FR-115, NFR-015 | UC-004, UC-007, UC-008, UC-010, UC-011, UC-013, UC-015, UC-016, UC-019, UC-020, UC-041, UC-042 |
 | PENDING_ASSIGNMENT            | Core       | FR-009, FR-035, FR-036, FR-113, FR-114, NFR-016, NFR-021                                | UC-004, UC-008, UC-010, UC-011, UC-013, UC-014, UC-019, UC-020, UC-041, UC-042, UC-043 |
 | NOTIFICATION                  | Supporting | FR-007, FR-030, FR-075, FR-078, FR-092, FR-093, FR-094, FR-098, FR-100, FR-101, FR-113, NFR-009, NFR-015 | UC-002, UC-004, UC-006, UC-007, UC-008, UC-011, UC-013, UC-015, UC-019, UC-020, UC-029, UC-030, UC-031, UC-033, UC-037, UC-038, UC-039, UC-040, UC-041, UC-042, UC-043 |
-| SECURITY_AUDIT_LOG_ENTRY      | Supporting | NFR-021, FR-018, FR-023, FR-025, FR-103, FR-111                                         | UC-004, UC-008, UC-009, UC-010, UC-011, UC-012, UC-013, UC-014, UC-015, UC-019, UC-020, UC-041, UC-042, UC-046         |
+| SECURITY_AUDIT_LOG_ENTRY      | Supporting | NFR-021, FR-018, FR-023, FR-025, FR-103, FR-111                                         | UC-004, UC-008, UC-009, UC-010, UC-011, UC-012, UC-013, UC-014, UC-015, UC-019, UC-020, UC-041, UC-042, UC-046, UC-048 |
 | ACTIVITY_REGISTRATION_REQUEST | Core       | FR-001 to FR-007, FR-104, FR-116                                                        | UC-001, UC-002, UC-044                                                                 |
 | ACTIVITY                      | Core       | FR-008, FR-010 to FR-016, FR-089, FR-090, FR-102, FR-106, FR-107, FR-117, C-022         | UC-002, UC-003, UC-005, UC-006, UC-007, UC-016, UC-037, UC-038, UC-039                                 |
 | EXTENSION                     | Core       | FR-091, FR-093, FR-094                                                                  | UC-038                                                                                 |
@@ -988,12 +1011,13 @@ anonymisation decides the entity's end.
 | Entity                                            | Owner                     | Created by                                      | Ends                                                                                     |
 |---------------------------------------------------|---------------------------|-------------------------------------------------|------------------------------------------------------------------------------------------|
 | USER_ACCOUNT                                      | Platform                  | UC-009; UC-004, UC-008 for a new address        | Becomes Deleted, an anonymous record, through UC-042 or UC-041                           |
-| SIGN_IN_METHOD                                    | USER_ACCOUNT              | UC-010                                          | Disabled with the account (UC-013); removed on deletion                                  |
+| SIGN_IN_METHOD                                    | USER_ACCOUNT              | UC-010, UC-048                                  | Disabled with the account (UC-013); removed on deletion                                  |
 | KNOWN_DEVICE                                      | USER_ACCOUNT              | UC-010, UC-011                                  | Removed on deletion                                                                      |
 | PASSWORD_SIGN_IN_FAILURE                          | Platform                  | UC-011                                          | Removed after 15 minutes, at a block, or at a successful sign-in                         |
 | PASSWORD_SIGN_IN_BLOCK                            | Platform                  | UC-011                                          | Removed when blocked_until has passed                                                    |
 | INVITATION                                        | USER_ACCOUNT              | UC-009, UC-004, UC-008, UC-014, UC-043          | Used, invalidated or expired; removed on deletion                                        |
 | PASSWORD_RESET                                    | USER_ACCOUNT              | UC-012                                          | Used or expired; removed on deletion                                                     |
+| EMAIL_CHANGE_REQUEST                              | USER_ACCOUNT              | UC-048                                          | Used, expired or replaced by a new request; removed on deletion                          |
 | ACTIVITY_ROLE                                     | ACTIVITY and USER_ACCOUNT | UC-004, UC-019, claim of a Pending Assignment   | UC-015, UC-020, replacement in UC-004, disabling, deletion                               |
 | PENDING_ASSIGNMENT                                | ACTIVITY                  | UC-004, UC-008                                  | Claimed (UC-010, UC-011, UC-004 A8) or withdrawn (UC-020 A2, UC-013 step 4); removed on deletion of the matching account (UC-042, UC-041), and when never claimed at Anonymisation (UC-037) |
 | NOTIFICATION                                      | USER_ACCOUNT              | The use case that notifies                      | Hidden on role loss (UC-004 BR-003, UC-013, UC-015, UC-020, UC-040 BR-007); open Platform-Level copies handed on first; removed on deletion of its recipient (UC-042, UC-041) or with its Approval Request |
@@ -1166,7 +1190,7 @@ Personal data per field, and what each event does to it. "—" means the event d
 | SALE.participant_age                                                                                        | Removed after aggregation     | Kept, without link (Open point 1)             | —                                                   | —                                        | As Participant removal        |
 | Free text: TOP_UP.note, REFUND.note, CORRECTION.explanation, APPROVAL_REQUEST explanation and decision_reason | Removed                     | Replaced by a neutral text; Family Wallet notes only when confirmed after a whole-word first-name or surname match that ignores case and accents; other notes unchanged (UC-023 BR-003, BR-008) | —                                                   | —                                        | As Participant removal        |
 | USER_ACCOUNT email, name, disabled_reason, last_selected_activity_id                                        | —                             | —                                             | Emptied; the row stays as anonymous record, status Deleted | Kept                              | As account deletion           |
-| SIGN_IN_METHOD, KNOWN_DEVICE, INVITATION, PASSWORD_RESET, NOTIFICATION of the account                       | —                             | —                                             | Removed                                             | Sign-in methods disabled; others kept    | As account deletion           |
+| SIGN_IN_METHOD, KNOWN_DEVICE, INVITATION, PASSWORD_RESET, EMAIL_CHANGE_REQUEST, NOTIFICATION of the account | —                             | —                                             | Removed                                             | Sign-in methods disabled; others kept    | As account deletion           |
 | ACTIVITY_ROLE, PENDING_ASSIGNMENT of the account                                                            | Roles kept; unclaimed Pending Assignments removed (OQ-089) | —                                             | Removed                                             | Roles removed; earlier Pending Assignments withdrawn, later ones kept | As account deletion           |
 | recorded_by_id, decided_by_id, created_by_id, granted_by_id, stopped_by_id, extended_by_id, linked_by_id    | Removed with the entries      | —                                             | Point to the anonymous record                       | —                                        | As account deletion           |
 | NOTIFICATION linked to an Approval Request                                                                  | Removed with the request      | Kept; shows no Participant                    | Removed when the account is the recipient           | —                                        | As Participant removal        |
