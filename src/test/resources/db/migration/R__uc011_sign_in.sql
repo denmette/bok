@@ -4,40 +4,40 @@
 -- encrypted (C-024) with the test key of src/test/resources/config/application.properties. Fixed ids from
 -- 900100; safe to run again.
 
-INSERT INTO activity (id, name, location, planned_start_date, planned_end_date, time_zone, status,
+INSERT INTO activity (id, public_id, name, location, planned_start_date, planned_end_date, time_zone, status,
                       bar_session_duration_minutes, multiple_units_allowed, end_of_activity_policy,
                       stopped_automatically, extensions_used, anonymised_at, created_at)
-VALUES (900201, 'Zomerkamp 2027', 'Kampterrein De Heide', DATE '2027-07-10', DATE '2027-07-20', 'Europe/Brussels',
+VALUES (900201, '00000000-0000-4000-8000-000000900201', 'Zomerkamp 2027', 'Kampterrein De Heide', DATE '2027-07-10', DATE '2027-07-20', 'Europe/Brussels',
         'Preparation', 60, FALSE, 'Refund', FALSE, 0, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
-       (900202, 'Winterkamp 2027', 'Jeugdherberg Het Woud', DATE '2027-12-27', DATE '2027-12-30', 'Europe/Brussels',
+       (900202, '00000000-0000-4000-8000-000000900202', 'Winterkamp 2027', 'Jeugdherberg Het Woud', DATE '2027-12-27', DATE '2027-12-30', 'Europe/Brussels',
         'Preparation', 60, FALSE, 'Refund', FALSE, 0, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
-       (900203, 'Voorjaarskamp 2025', 'Kampterrein De Heide', DATE '2025-04-01', DATE '2025-04-05', 'Europe/Brussels',
+       (900203, '00000000-0000-4000-8000-000000900203', 'Voorjaarskamp 2025', 'Kampterrein De Heide', DATE '2025-04-01', DATE '2025-04-05', 'Europe/Brussels',
         'Anonymised', 60, FALSE, 'Refund', FALSE, 0, TIMESTAMP WITH TIME ZONE '2026-01-10 10:00:00+01',
         TIMESTAMP WITH TIME ZONE '2025-01-01 10:00:00+01'),
-       (900204, 'Paaskamp 2027', 'Kampterrein De Heide', DATE '2027-03-29', DATE '2027-04-02', 'Europe/Brussels',
+       (900204, '00000000-0000-4000-8000-000000900204', 'Paaskamp 2027', 'Kampterrein De Heide', DATE '2027-03-29', DATE '2027-04-02', 'Europe/Brussels',
         'Preparation', 60, FALSE, 'Refund', FALSE, 0, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01')
 ON CONFLICT DO NOTHING;
 
-INSERT INTO user_account (id, email, name, status, platform_host, completed_at, disabled_reason, disabled_at,
+INSERT INTO user_account (id, public_id, email, name, status, platform_host, completed_at, disabled_reason, disabled_at,
                           last_selected_activity_id, created_at)
-VALUES (900101, 'sam.staff@example.test', 'Sam Staff', 'Active', FALSE, TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01',
+VALUES (900101, '00000000-0000-4000-8000-000000900101', 'sam.staff@example.test', 'Sam Staff', 'Active', FALSE, TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01',
         NULL, NULL, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
-       (900102, 'lena.leider@example.test', 'Lena Leider', 'Active', FALSE, TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01',
+       (900102, '00000000-0000-4000-8000-000000900102', 'lena.leider@example.test', 'Lena Leider', 'Active', FALSE, TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01',
         NULL, NULL, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
-       (900103, 'dora.disabled@example.test', 'Dora Disabled', 'Disabled', FALSE, TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01',
+       (900103, '00000000-0000-4000-8000-000000900103', 'dora.disabled@example.test', 'Dora Disabled', 'Disabled', FALSE, TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01',
         'Test data: left the platform', TIMESTAMP WITH TIME ZONE '2026-04-01 10:00:00+01', NULL,
         TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
-       (900104, 'nina.nieuw@example.test', 'Nina Nieuw', 'Active', FALSE, TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01',
+       (900104, '00000000-0000-4000-8000-000000900104', 'nina.nieuw@example.test', 'Nina Nieuw', 'Active', FALSE, TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01',
         NULL, NULL, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
-       (900105, 'pim.pending@example.test', 'Pim Pending', 'Active', FALSE, TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01',
+       (900105, '00000000-0000-4000-8000-000000900105', 'pim.pending@example.test', 'Pim Pending', 'Active', FALSE, TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01',
         NULL, NULL, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
-       (900106, 'lars.laatst@example.test', 'Lars Laatst', 'Active', FALSE, TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01',
+       (900106, '00000000-0000-4000-8000-000000900106', 'lars.laatst@example.test', 'Lars Laatst', 'Active', FALSE, TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01',
         NULL, NULL, 900202, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
-       (900107, 'pieter.primair@example.test', 'Pieter Primair', 'Active', FALSE, TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01',
+       (900107, '00000000-0000-4000-8000-000000900107', 'pieter.primair@example.test', 'Pieter Primair', 'Active', FALSE, TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01',
         NULL, NULL, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
-       (900108, 'bo.baas@example.test', 'Bo Baas', 'Active', FALSE, TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01',
+       (900108, '00000000-0000-4000-8000-000000900108', 'bo.baas@example.test', 'Bo Baas', 'Active', FALSE, TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01',
         NULL, NULL, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
-       (900109, 'ilona.invited@example.test', 'Ilona Invited', 'Invited', FALSE, NULL,
+       (900109, '00000000-0000-4000-8000-000000900109', 'ilona.invited@example.test', 'Ilona Invited', 'Invited', FALSE, NULL,
         NULL, NULL, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01')
 ON CONFLICT DO NOTHING;
 
@@ -70,21 +70,21 @@ ON CONFLICT DO NOTHING;
 
 -- A replacement of a Primary Supervisor who loses all access, and an Activity whose open notification group says
 -- that it has no Primary Supervisor.
-INSERT INTO activity (id, name, location, planned_start_date, planned_end_date, time_zone, status,
+INSERT INTO activity (id, public_id, name, location, planned_start_date, planned_end_date, time_zone, status,
                       bar_session_duration_minutes, multiple_units_allowed, end_of_activity_policy,
                       stopped_automatically, extensions_used, anonymised_at, created_at)
-VALUES (900205, 'Herfstkamp 2027', 'Kampterrein De Heide', DATE '2027-10-25', DATE '2027-10-29', 'Europe/Brussels',
+VALUES (900205, '00000000-0000-4000-8000-000000900205', 'Herfstkamp 2027', 'Kampterrein De Heide', DATE '2027-10-25', DATE '2027-10-29', 'Europe/Brussels',
         'Preparation', 60, FALSE, 'Refund', FALSE, 0, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
-       (900206, 'Kerstkamp 2027', 'Jeugdherberg Het Woud', DATE '2027-12-22', DATE '2027-12-24', 'Europe/Brussels',
+       (900206, '00000000-0000-4000-8000-000000900206', 'Kerstkamp 2027', 'Jeugdherberg Het Woud', DATE '2027-12-22', DATE '2027-12-24', 'Europe/Brussels',
         'Preparation', 60, FALSE, 'Refund', FALSE, 0, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01')
 ON CONFLICT DO NOTHING;
 
-INSERT INTO user_account (id, email, name, status, platform_host, completed_at, created_at)
-VALUES (900110, 'hanne.herfst@example.test', 'Hanne Herfst', 'Active', FALSE,
+INSERT INTO user_account (id, public_id, email, name, status, platform_host, completed_at, created_at)
+VALUES (900110, '00000000-0000-4000-8000-000000900110', 'hanne.herfst@example.test', 'Hanne Herfst', 'Active', FALSE,
         TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01', TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
-       (900111, 'karel.kerst@example.test', 'Karel Kerst', 'Active', FALSE,
+       (900111, '00000000-0000-4000-8000-000000900111', 'karel.kerst@example.test', 'Karel Kerst', 'Active', FALSE,
         TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01', TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
-       (900112, 'kim.kerst@example.test', 'Kim Kerst', 'Active', FALSE,
+       (900112, '00000000-0000-4000-8000-000000900112', 'kim.kerst@example.test', 'Kim Kerst', 'Active', FALSE,
         TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01', TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01')
 ON CONFLICT DO NOTHING;
 
@@ -118,8 +118,8 @@ ON CONFLICT DO NOTHING;
 
 -- UC-011 BR-005: twenty addresses of each kind for the answer time: active User Accounts with a password
 -- (900601-900620 and, to start a block, 900641-900660) and User Accounts that are not active (900621-900640).
-INSERT INTO user_account (id, email, name, status, platform_host, completed_at, disabled_reason, disabled_at, created_at)
-SELECT n,
+INSERT INTO user_account (id, public_id, email, name, status, platform_host, completed_at, disabled_reason, disabled_at, created_at)
+SELECT n, ('00000000-0000-4000-8000-' || lpad(n::text, 12, '0'))::uuid,
        CASE WHEN n <= 900620 THEN 'tijd.actief.' WHEN n <= 900640 THEN 'tijd.uit.' ELSE 'tijd.blok.' END
            || (n - 900600) || '@example.test',
        'Tijd ' || (n - 900600), CASE WHEN n BETWEEN 900621 AND 900640 THEN 'Disabled' ELSE 'Active' END, FALSE,
@@ -141,12 +141,12 @@ ON CONFLICT (id) DO UPDATE SET second_factor_credential = EXCLUDED.second_factor
 
 -- Staff Users with a password but no Second Factor (UC-011 A12, BR-009; UC-046): one with an Activity, one without
 -- any, and one with two Activities and none selected last.
-INSERT INTO user_account (id, email, name, status, platform_host, completed_at, created_at)
-VALUES (900120, 'wim.wachtwoord@example.test', 'Wim Wachtwoord', 'Active', FALSE,
+INSERT INTO user_account (id, public_id, email, name, status, platform_host, completed_at, created_at)
+VALUES (900120, '00000000-0000-4000-8000-000000900120', 'wim.wachtwoord@example.test', 'Wim Wachtwoord', 'Active', FALSE,
         TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01', TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
-       (900121, 'wanda.wachtwoord@example.test', 'Wanda Wachtwoord', 'Active', FALSE,
+       (900121, '00000000-0000-4000-8000-000000900121', 'wanda.wachtwoord@example.test', 'Wanda Wachtwoord', 'Active', FALSE,
         TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01', TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
-       (900122, 'willem.wachtwoord@example.test', 'Willem Wachtwoord', 'Active', FALSE,
+       (900122, '00000000-0000-4000-8000-000000900122', 'willem.wachtwoord@example.test', 'Willem Wachtwoord', 'Active', FALSE,
         TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01', TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01')
 ON CONFLICT DO NOTHING;
 
@@ -165,8 +165,8 @@ VALUES (900320, 900201, 900120, 'Member', TIMESTAMP WITH TIME ZONE '2026-03-03 1
 ON CONFLICT DO NOTHING;
 
 -- A Platform Host who also has a role in two Activities, none selected last (UC-016 BR-002, NFR-015)
-INSERT INTO user_account (id, email, name, status, platform_host, completed_at, created_at)
-VALUES (900130, 'hugo.host@example.test', 'Hugo Host', 'Active', TRUE,
+INSERT INTO user_account (id, public_id, email, name, status, platform_host, completed_at, created_at)
+VALUES (900130, '00000000-0000-4000-8000-000000900130', 'hugo.host@example.test', 'Hugo Host', 'Active', TRUE,
         TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01', TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01')
 ON CONFLICT DO NOTHING;
 
@@ -183,8 +183,8 @@ VALUES (900330, 900201, 900130, 'Member', TIMESTAMP WITH TIME ZONE '2026-03-03 1
 ON CONFLICT DO NOTHING;
 
 -- UC-011 BR-004: a Staff User whose Activity selected last is Anonymised, with a role in one other Activity
-INSERT INTO user_account (id, email, name, status, platform_host, completed_at, last_selected_activity_id, created_at)
-VALUES (900131, 'anouk.anoniem@example.test', 'Anouk Anoniem', 'Active', FALSE,
+INSERT INTO user_account (id, public_id, email, name, status, platform_host, completed_at, last_selected_activity_id, created_at)
+VALUES (900131, '00000000-0000-4000-8000-000000900131', 'anouk.anoniem@example.test', 'Anouk Anoniem', 'Active', FALSE,
         TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01', 900203, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01')
 ON CONFLICT DO NOTHING;
 
@@ -201,8 +201,8 @@ VALUES (900332, 900203, 900131, 'Member', TIMESTAMP WITH TIME ZONE '2025-03-03 1
 ON CONFLICT DO NOTHING;
 
 -- UC-011 A3: an active User Account that signs in only through an Identity Provider, without a password
-INSERT INTO user_account (id, email, name, status, platform_host, completed_at, created_at)
-VALUES (900132, 'iris.idp@example.test', 'Iris Idp', 'Active', FALSE,
+INSERT INTO user_account (id, public_id, email, name, status, platform_host, completed_at, created_at)
+VALUES (900132, '00000000-0000-4000-8000-000000900132', 'iris.idp@example.test', 'Iris Idp', 'Active', FALSE,
         TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01', TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01')
 ON CONFLICT DO NOTHING;
 
@@ -213,8 +213,8 @@ ON CONFLICT DO NOTHING;
 
 -- UC-011 A1: an active User Account with a Passkey, and a password without Second Factor for its failed sign-ins
 -- (BR-002) and the message of BR-009; the private keys of both Passkeys are in SignInSteps, for the test device
-INSERT INTO user_account (id, email, name, status, platform_host, completed_at, passkey_user_handle, created_at)
-VALUES (900140, 'pia.passkey@example.test', 'Pia Passkey', 'Active', FALSE,
+INSERT INTO user_account (id, public_id, email, name, status, platform_host, completed_at, passkey_user_handle, created_at)
+VALUES (900140, '00000000-0000-4000-8000-000000900140', 'pia.passkey@example.test', 'Pia Passkey', 'Active', FALSE,
         TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01',
         'wiPmllCdBv8evnvoA214TdTAMHhs2IJmKs3Fcy33pKp-g8x7cua8zMI_d4N-t1aEAI45l8XaFq7NaJ5vrANscg',
         TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01')

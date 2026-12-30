@@ -4,10 +4,10 @@
 -- is that of a User Account. The scenarios put every request they decide back to pending. Fixed ids from 900400;
 -- safe to run again.
 
-INSERT INTO user_account (id, email, name, status, platform_host, completed_at, created_at)
-VALUES (900401, 'rob.requester@example.test', 'Rob Requester', 'Active', FALSE,
+INSERT INTO user_account (id, public_id, email, name, status, platform_host, completed_at, created_at)
+VALUES (900401, '00000000-0000-4000-8000-000000900401', 'rob.requester@example.test', 'Rob Requester', 'Active', FALSE,
         TIMESTAMP WITH TIME ZONE '2026-02-02 10:00:00+01', TIMESTAMP WITH TIME ZONE '2026-02-01 10:00:00+01'),
-       (900402, 'hanna.host@example.test', 'Hanna Host', 'Active', TRUE,
+       (900402, '00000000-0000-4000-8000-000000900402', 'hanna.host@example.test', 'Hanna Host', 'Active', TRUE,
         TIMESTAMP WITH TIME ZONE '2026-02-02 10:00:00+01', TIMESTAMP WITH TIME ZONE '2026-02-01 10:00:00+01')
 ON CONFLICT DO NOTHING;
 
@@ -37,13 +37,13 @@ ON CONFLICT DO NOTHING;
 
 -- A Requester whose User Account is Deleted (UC-042), with a pending request submitted in the application, and a
 -- User Account whose email address is the contact email address of a pending public request (BR-005).
-INSERT INTO user_account (id, email, name, status, platform_host, deleted_at, created_at)
-VALUES (900403, NULL, NULL, 'Deleted', FALSE, TIMESTAMP WITH TIME ZONE '2026-11-20 10:00:00+01',
+INSERT INTO user_account (id, public_id, email, name, status, platform_host, deleted_at, created_at)
+VALUES (900403, '00000000-0000-4000-8000-000000900403', NULL, NULL, 'Deleted', FALSE, TIMESTAMP WITH TIME ZONE '2026-11-20 10:00:00+01',
         TIMESTAMP WITH TIME ZONE '2026-02-01 10:00:00+01')
 ON CONFLICT DO NOTHING;
 
-INSERT INTO user_account (id, email, name, status, platform_host, completed_at, created_at)
-VALUES (900404, 'lotte.leiding@example.test', 'Lotte Leiding', 'Active', FALSE,
+INSERT INTO user_account (id, public_id, email, name, status, platform_host, completed_at, created_at)
+VALUES (900404, '00000000-0000-4000-8000-000000900404', 'lotte.leiding@example.test', 'Lotte Leiding', 'Active', FALSE,
         TIMESTAMP WITH TIME ZONE '2026-02-02 10:00:00+01', TIMESTAMP WITH TIME ZONE '2026-02-01 10:00:00+01')
 ON CONFLICT DO NOTHING;
 

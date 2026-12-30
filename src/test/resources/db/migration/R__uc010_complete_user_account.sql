@@ -3,39 +3,39 @@
 -- (uc010-<name>), which CompleteUserAccountSteps opens. The scenarios set the Invitations, User Accounts and
 -- Pending Assignments back to this state before and after each run. Fixed ids from 900150; safe to run again.
 
-INSERT INTO activity (id, name, location, planned_start_date, planned_end_date, time_zone, status,
+INSERT INTO activity (id, public_id, name, location, planned_start_date, planned_end_date, time_zone, status,
                       bar_session_duration_minutes, multiple_units_allowed, end_of_activity_policy,
                       stopped_automatically, extensions_used, anonymised_at, created_at)
-VALUES (900207, 'Lentekamp 2027', 'Kampterrein De Heide', DATE '2027-05-01', DATE '2027-05-05', 'Europe/Brussels',
+VALUES (900207, '00000000-0000-4000-8000-000000900207', 'Lentekamp 2027', 'Kampterrein De Heide', DATE '2027-05-01', DATE '2027-05-05', 'Europe/Brussels',
         'Preparation', 60, FALSE, 'Refund', FALSE, 0, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
-       (900208, 'Meikamp 2027', 'Jeugdherberg Het Woud', DATE '2027-05-20', DATE '2027-05-24', 'Europe/Brussels',
+       (900208, '00000000-0000-4000-8000-000000900208', 'Meikamp 2027', 'Jeugdherberg Het Woud', DATE '2027-05-20', DATE '2027-05-24', 'Europe/Brussels',
         'Preparation', 60, FALSE, 'Refund', FALSE, 0, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
-       (900209, 'Junikamp 2027', 'Kampterrein De Heide', DATE '2027-06-20', DATE '2027-06-24', 'Europe/Brussels',
+       (900209, '00000000-0000-4000-8000-000000900209', 'Junikamp 2027', 'Kampterrein De Heide', DATE '2027-06-20', DATE '2027-06-24', 'Europe/Brussels',
         'Preparation', 60, FALSE, 'Refund', FALSE, 0, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01')
 ON CONFLICT DO NOTHING;
 
-INSERT INTO user_account (id, email, name, status, platform_host, completed_at, disabled_reason, disabled_at,
+INSERT INTO user_account (id, public_id, email, name, status, platform_host, completed_at, disabled_reason, disabled_at,
                           created_at)
-VALUES (900150, 'ivo.uitgenodigd@example.test', 'Ivo Uitgenodigd', 'Invited', FALSE, NULL, NULL, NULL,
+VALUES (900150, '00000000-0000-4000-8000-000000900150', 'ivo.uitgenodigd@example.test', 'Ivo Uitgenodigd', 'Invited', FALSE, NULL, NULL, NULL,
         TIMESTAMP WITH TIME ZONE '2026-12-01 10:00:00+01'),
-       (900151, 'iris.uitgenodigd@example.test', 'Iris Uitgenodigd', 'Invited', FALSE, NULL, NULL, NULL,
+       (900151, '00000000-0000-4000-8000-000000900151', 'iris.uitgenodigd@example.test', 'Iris Uitgenodigd', 'Invited', FALSE, NULL, NULL, NULL,
         TIMESTAMP WITH TIME ZONE '2026-12-01 10:00:00+01'),
-       (900152, 'evi.verlopen@example.test', 'Evi Verlopen', 'Invited', FALSE, NULL, NULL, NULL,
+       (900152, '00000000-0000-4000-8000-000000900152', 'evi.verlopen@example.test', 'Evi Verlopen', 'Invited', FALSE, NULL, NULL, NULL,
         TIMESTAMP WITH TIME ZONE '2026-12-01 10:00:00+01'),
-       (900153, 'vera.vervangen@example.test', 'Vera Vervangen', 'Invited', FALSE, NULL, NULL, NULL,
+       (900153, '00000000-0000-4000-8000-000000900153', 'vera.vervangen@example.test', 'Vera Vervangen', 'Invited', FALSE, NULL, NULL, NULL,
         TIMESTAMP WITH TIME ZONE '2026-12-01 10:00:00+01'),
-       (900155, 'uma.gebruikt@example.test', 'Uma Gebruikt', 'Active', FALSE,
+       (900155, '00000000-0000-4000-8000-000000900155', 'uma.gebruikt@example.test', 'Uma Gebruikt', 'Active', FALSE,
         TIMESTAMP WITH TIME ZONE '2026-12-02 10:00:00+01', NULL, NULL, TIMESTAMP WITH TIME ZONE '2026-12-01 10:00:00+01'),
-       (900156, 'dirk.uitgeschakeld@example.test', 'Dirk Uitgeschakeld', 'Disabled', FALSE, NULL,
+       (900156, '00000000-0000-4000-8000-000000900156', 'dirk.uitgeschakeld@example.test', 'Dirk Uitgeschakeld', 'Disabled', FALSE, NULL,
         'Test data: left the platform', TIMESTAMP WITH TIME ZONE '2026-12-03 10:00:00+01',
         TIMESTAMP WITH TIME ZONE '2026-12-01 10:00:00+01'),
-       (900157, 'paula.primair@example.test', 'Paula Primair', 'Invited', FALSE, NULL, NULL, NULL,
+       (900157, '00000000-0000-4000-8000-000000900157', 'paula.primair@example.test', 'Paula Primair', 'Invited', FALSE, NULL, NULL, NULL,
         TIMESTAMP WITH TIME ZONE '2026-12-01 10:00:00+01'),
-       (900158, 'otto.oud@example.test', 'Otto Oud', 'Active', FALSE,
+       (900158, '00000000-0000-4000-8000-000000900158', 'otto.oud@example.test', 'Otto Oud', 'Active', FALSE,
         TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01', NULL, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
-       (900159, 'nora.nogmaals@example.test', 'Nora Nogmaals', 'Invited', FALSE, NULL, NULL, NULL,
+       (900159, '00000000-0000-4000-8000-000000900159', 'nora.nogmaals@example.test', 'Nora Nogmaals', 'Invited', FALSE, NULL, NULL, NULL,
         TIMESTAMP WITH TIME ZONE '2026-12-01 10:00:00+01'),
-       (900160, 'wout.uitgenodigd@example.test', 'Wout Uitgenodigd', 'Invited', FALSE, NULL, NULL, NULL,
+       (900160, '00000000-0000-4000-8000-000000900160', 'wout.uitgenodigd@example.test', 'Wout Uitgenodigd', 'Invited', FALSE, NULL, NULL, NULL,
         TIMESTAMP WITH TIME ZONE '2026-12-01 10:00:00+01')
 ON CONFLICT DO NOTHING;
 
