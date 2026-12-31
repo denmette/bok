@@ -245,6 +245,18 @@ class AccessibilityIT {
                         jdbcClient.sql("update activity set status = 'Preparation' where id = 905201").update();
                     }
                 }),
+                state("UC-005 NFR-008 /activity/settings another Activity selected, refusal toast", () -> {
+                    open(supervisor, "/activity/settings");
+                    // UC-005 A6: a second tab of the same session selects another Activity
+                    Page second = supervisor.context().newPage();
+                    open(second, "/app");
+                    switchActivity(second, "Sneeuwkamp 2027 (Assistent)");
+                    button(supervisor, "Opslaan").click();
+                    toast(supervisor, "Er is intussen een andere activiteit gekozen");
+                    switchActivity(second, "Bosklassen 2027 (Hoofdleiding)");
+                    second.close();
+                    return supervisor;
+                }),
                 state("UC-005 NFR-008 /activity/settings Active, time zone locked", () -> {
                     Page page = signedIn("ada.assistent@example.test");
                     open(page, "/activity/settings");
@@ -702,6 +714,13 @@ class AccessibilityIT {
         open(page, path);
         page.locator(search + " input").fill(name);
         page.locator("vaadin-grid-cell-content", new Page.LocatorOptions().setHasText(name)).first().click();
+        waitUntilIdle(page);
+    }
+
+    // UC-016 step 4: the Activity chosen in the selector of the navigation
+    private static void switchActivity(Page page, String activity) {
+        page.locator("#activity-selector").click();
+        page.locator("vaadin-select-item", new Page.LocatorOptions().setHasText(activity)).click();
         waitUntilIdle(page);
     }
 
