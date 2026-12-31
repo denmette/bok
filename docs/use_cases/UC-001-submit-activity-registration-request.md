@@ -8,7 +8,7 @@
 **Secondary Actors:** Email Service  
 **Goal:** Ask the Platform Host to run a new Activity on the platform, without entering any Participant data.  
 **Trigger:** A Requester asks to run a new Activity on the platform.  
-**Status:** Tested  
+**Status:** Implemented  
 
 **Requirements:** [FR-001, FR-002, FR-003, FR-104, NFR-008, NFR-009, C-012](../requirements.md)
 
