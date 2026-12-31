@@ -43,6 +43,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
@@ -71,6 +72,9 @@ class AccessibilityIT {
     private static final String SECOND_FACTOR_SECRET = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
     // Paula Host: a Platform Host with a password and a Second Factor
     private static final String PLATFORM_HOST = "paula.host@example.test";
+    // Sara Instellingen: Primary Supervisor of "Bosklassen 2027" in Preparation, with a Second Factor
+    // (src/test/resources/db/migration/R__uc005_configure_activity_settings.sql)
+    private static final String SUPERVISOR = "sara.instellingen@example.test";
     // Wim Wachtwoord: a Member of one Activity with a password and no Second Factor, so its setup renders too
     private static final String STAFF_USER = "wim.wachtwoord@example.test";
     // a valid Invitation; every other route parameter is a link that no longer holds, which shows its message
@@ -95,6 +99,9 @@ class AccessibilityIT {
     @Autowired
     private ServletContext servletContext;
 
+    @Autowired
+    private JdbcClient jdbcClient;
+
     private static Playwright playwright;
     private static Browser browser;
 
@@ -117,23 +124,27 @@ class AccessibilityIT {
         Page visitor = newPage();
         Page platformHost = signedIn(PLATFORM_HOST, true);
         Page staffUser = signedIn(STAFF_USER, false);
+        Page supervisor = signedIn(SUPERVISOR);
         Stream<DynamicTest> views = routes.stream().map(route -> {
             Class<? extends Component> view = route.getNavigationTarget();
             String path = "/" + path(route);
             Page page = view.isAnnotationPresent(AnonymousAllowed.class) ? visitor
-                    : view.isAnnotationPresent(RolesAllowed.class) ? platformHost : staffUser;
+                    : view.isAnnotationPresent(RolesAllowed.class)
+                            ? (List.of(view.getAnnotation(RolesAllowed.class).value()).contains("SUPERVISOR")
+                                    ? supervisor : platformHost)
+                            : staffUser;
             return DynamicTest.dynamicTest(useCase(view) + " NFR-008 " + path, () -> {
                 open(page, path);
                 assertEquals(path, URI.create(page.url()).getPath(), "the view was not shown: forwarded");
                 check(page, path);
             });
         });
-        Stream<DynamicTest> states = states(visitor, platformHost, staffUser);
+        Stream<DynamicTest> states = states(visitor, platformHost, staffUser, supervisor);
         return Stream.concat(views, states).onClose(() -> PAGES.forEach(page -> page.context().close()));
     }
 
     // NFR-008 (OQ-238): every state a Tested use case shows in a view after it opens, in the order of its flows
-    private Stream<DynamicTest> states(Page visitor, Page platformHost, Page staffUser) {
+    private Stream<DynamicTest> states(Page visitor, Page platformHost, Page staffUser, Page supervisor) {
         return Stream.of(
                 state("UC-001 NFR-008 /aanvragen form with errors", () -> requestFormWithErrors(visitor, "/aanvragen")),
                 state("UC-001 NFR-008 /aanvragen success toast", () -> requestSubmitted(visitor, "/aanvragen",
@@ -185,6 +196,52 @@ class AccessibilityIT {
                     button(platformHost, "Aanstellen").click();
                     toast(platformHost, "is nu hoofdleiding van");
                     return platformHost;
+                }),
+                state("UC-005 NFR-008 /activity/settings time zone list", () -> {
+                    open(supervisor, "/activity/settings");
+                    supervisor.getByRole(AriaRole.COMBOBOX, new Page.GetByRoleOptions().setName("Tijdzone")).press("ArrowDown");
+                    supervisor.locator("vaadin-combo-box-item").first().waitFor();
+                    return supervisor;
+                }),
+                state("UC-005 NFR-008 /activity/settings invalid duration and time zone", () -> {
+                    open(supervisor, "/activity/settings");
+                    field(supervisor, "Duur van een barsessie (minuten)").fill("0");
+                    supervisor.getByRole(AriaRole.COMBOBOX, new Page.GetByRoleOptions().setName("Tijdzone")).fill("Europe/Gent");
+                    supervisor.getByRole(AriaRole.COMBOBOX, new Page.GetByRoleOptions().setName("Tijdzone")).press("Enter");
+                    button(supervisor, "Opslaan").click();
+                    supervisor.getByText("Geef een geheel aantal minuten groter dan 0 in.").first().waitFor();
+                    supervisor.getByText("Geef een geldige tijdzone in, zoals Europe/Brussels.").first().waitFor();
+                    return supervisor;
+                }),
+                state("UC-005 NFR-008 /activity/settings success toast", () -> {
+                    open(supervisor, "/activity/settings");
+                    field(supervisor, "Duur van een barsessie (minuten)").fill("100");
+                    button(supervisor, "Opslaan").click();
+                    return toast(supervisor, "De instellingen zijn opgeslagen.");
+                }),
+                state("UC-005 NFR-008 /activity/settings ended meanwhile, refusal toast", () -> {
+                    open(supervisor, "/activity/settings");
+                    jdbcClient.sql("update activity set status = 'Completed' where id = 905201").update();
+                    try {
+                        button(supervisor, "Opslaan").click();
+                        return toast(supervisor, "De activiteit is afgelopen");
+                    }
+                    finally {
+                        jdbcClient.sql("update activity set status = 'Preparation' where id = 905201").update();
+                    }
+                }),
+                state("UC-005 NFR-008 /activity/settings Active, time zone locked", () -> {
+                    Page page = signedIn("ada.assistent@example.test");
+                    open(page, "/activity/settings");
+                    page.getByText("De tijdzone kan alleen gewijzigd worden tijdens de voorbereiding.").first().waitFor();
+                    return page;
+                }),
+                state("UC-005 NFR-008 /activity/settings Completed, read-only", () -> {
+                    Page page = signedIn("cor.compleet@example.test");
+                    open(page, "/activity/settings");
+                    page.getByText("De activiteit is afgelopen; de instellingen kunnen niet meer gewijzigd worden.")
+                            .first().waitFor();
+                    return page;
                 }),
                 state("UC-009 NFR-008 /user-accounts/new form with errors", () -> {
                     open(platformHost, "/user-accounts/new");
