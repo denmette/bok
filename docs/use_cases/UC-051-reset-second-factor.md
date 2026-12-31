@@ -8,7 +8,7 @@
 **Secondary Actors:** Email Service  
 **Goal:** Let another Staff User who lost the Second Factor and its Recovery Codes sign in with the password again.  
 **Trigger:** A Staff User asks a Platform Host to reset the Second Factor of their User Account.  
-**Status:** Tested  
+**Status:** Implemented  
 
 **Requirements:** [FR-128, NFR-008, NFR-009, NFR-013, NFR-021, C-012](../requirements.md)
 
