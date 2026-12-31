@@ -63,6 +63,9 @@ public class ManageOwnUserAccountSteps {
     private static final String TEST_DATA = "db/migration/R__uc048_manage_own_user_account.sql";
     // UC-011 BR-007: the subject of the sign-in notification, which every sign-in from a new device sends
     private static final String SIGN_IN_NOTIFICATION_SUBJECT = "Nieuwe aanmelding bij Bar op Kamp";
+
+    // UC-011 A7 step 2, BR-008: the block report to the Platform Hosts, sent in the background
+    private static final String BLOCK_REPORT_SUBJECT = "Aanmelden geblokkeerd";
     // UC-048 BR-006: the moment as in the notification of UC-011 BR-007
     private static final Pattern MOMENT = Pattern.compile(
             "\\d{1,2} \\p{L}+ \\d{4} om \\d{2}:\\d{2}:\\d{2} \\(Europe/Brussels\\)");
@@ -896,7 +899,8 @@ public class ManageOwnUserAccountSteps {
 
     @Then("no change notification is sent")
     public void noChangeNotification() {
-        assertThat(actor.sentEmails()).allMatch(email -> SIGN_IN_NOTIFICATION_SUBJECT.equals(email.getSubject()));
+        assertThat(actor.sentEmails()).allMatch(email -> SIGN_IN_NOTIFICATION_SUBJECT.equals(email.getSubject())
+                || BLOCK_REPORT_SUBJECT.equals(email.getSubject()));
     }
 
     @Then("no change notification is sent to {string}")
