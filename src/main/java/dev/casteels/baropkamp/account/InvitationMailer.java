@@ -52,6 +52,7 @@ class InvitationMailer {
         String link = baseUrl + "/invitation/" + token;
         String moment = DateTimeFormatter.ofPattern(translations.getTranslation("invitation-email.moment", Platform.LOCALE), Platform.LOCALE)
                 .format(expiresAt.atZoneSameInstant(Platform.ZONE));
+        // UC-004 BR-008: the Invitation names the Activity and states the UC-009 BR-003 expiry
         emailSender.send(email, translations.getTranslation("appoint-primary.invitation-subject", Platform.LOCALE, activityName), translations.getTranslation("appoint-primary.invitation-text", Platform.LOCALE, name, link, moment,
                 activityName), translations.getTranslation("invitation-email.button", Platform.LOCALE), link);
     }
@@ -62,6 +63,7 @@ class InvitationMailer {
      */
     void sendAppointed(String name, String email, String activityName) {
         String link = baseUrl + "/sign-in";
+        // UC-004 BR-008: the appointment email names the Activity, in Dutch
         emailSender.send(email, translations.getTranslation("appoint-primary.email-subject", Platform.LOCALE, activityName), translations.getTranslation("appoint-primary.email-text", Platform.LOCALE, name, activityName,
                 link), translations.getTranslation("appoint-primary.email-button", Platform.LOCALE), link);
     }
