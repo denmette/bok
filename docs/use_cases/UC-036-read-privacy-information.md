@@ -7,7 +7,7 @@
 **Primary Actor:** Staff User, Requester  
 **Goal:** Understand which personal data the platform collects, why, who sees it and how long it is kept.  
 **Trigger:** A person wants to know how the platform handles personal data.  
-**Status:** Tested  
+**Status:** Implemented  
 
 **Requirements:** [FR-088, FR-123, NFR-008, C-012, C-013, C-016, C-017, C-018, C-019, C-020, C-021, C-025, C-026](../requirements.md)
 
