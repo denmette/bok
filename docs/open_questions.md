@@ -3111,3 +3111,29 @@ Recommended: record the toast behaviour above in NFR-008 or a shared rule, appro
 **Answer:** NFR-008 applies to every page and every component of the public website and the operational application, so every use case with a screen links NFR-008. The outcome of an action is a toast: a success closes by itself after 8 seconds, a warning or a refusal stays until it is closed, a refusal is announced at once, every toast closes with its cross or Esc and takes no focus. Every view is checked with axe-core in a real browser in the end-to-end build (ADR-006). The close label "Melding sluiten" stays a drafted text, as OQ-189 does for texts.  
 **Answered by:** Maarten Casteels, 2026-12-30  
 **Resolved in:** NFR-008; the Requirements line of every use case with a screen; ADR-006
+
+## OQ-238: Does the accessibility check of NFR-008 cover only a page as it opens, or every state a use case shows in it?
+
+**Element:** NFR-008  
+**Raised by:** /use-case-coverage, 2026-12-31  
+**Blocking:** No  
+**Status:** Resolved  
+
+The coverage audits of the Tested use cases found that the axe-core check of ADR-006 opens each page in its first state only. Steps shown later on the same page, dialogs, forms and toasts (the Recovery Codes of UC-046, the confirmation dialog of UC-048, steps 2 and 3 of UC-004) are never checked. The answer to OQ-237 says NFR-008 applies to every page and every component, but the NFR-008 row says "on any view" and holds none of the toast behaviour of OQ-237.
+
+Recommended: check every state a use case shows, and write the toast behaviour of OQ-237 into the NFR-008 row.
+
+**Answer:** The axe-core check covers every state a use case shows in a view: each step, dialog, form and toast, not only the page as it opens. The toast behaviour of OQ-237 is part of the NFR-008 row. The activity selector of UC-016, which lives in the shared layout, gets an axe-core check of its own with its list open.  
+**Answered by:** Maarten Casteels, 2026-12-31  
+**Resolved in:** NFR-008
+
+## OQ-239: Who removes Security Audit Log entries older than 12 months?
+
+**Element:** NFR-021  
+**Raised by:** /use-case-coverage, 2026-12-31  
+**Blocking:** No  
+**Status:** Open  
+
+NFR-021 keeps Security Audit Log entries for 12 months, after which they are removed, and UC-036 BR-003 tells Staff Users so. No use case and no code removes them: the application only adds entries. The removal can be a scheduled job of the system (a use case with the Layers line Service, or an architecture decision), or a task of the Deployment Operator.
+
+Recommended: a daily scheduled job of the system that removes the entries older than 12 months, specified as a use case with the Layers line Service.
