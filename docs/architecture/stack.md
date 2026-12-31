@@ -21,10 +21,10 @@ column from the integration layer up, and `/use-case-coverage` searches for the 
 
 The technologies follow the constraints of `docs/requirements.md`: Java 25 (C-001), Spring Boot (C-002), Vaadin Flow
 (C-003), jOOQ (C-004), Flyway (C-005) and PostgreSQL (C-006). Vaadin Flow calls the service layer directly and is
-the only entry point for people (C-007: no native app), so the project has no API layer. The Email Service and the
-Identity Provider of the use cases are reached through Spring Boot's mail support and Spring Security's sign-in
-configuration, not through an adapter of a provider contract. The Client layer serves the Leaked Password Service
-(NFR-026), the one system the platform calls through a contract of its own.
+the only entry point for people (C-007: no native app), so the project has no API layer. The Client layer serves the
+Leaked Password Service (NFR-026) through its own contract, and the Email Service through SMTP with Spring Boot's mail
+support: `EmailSender` is its one adapter, and the tests replace Spring's `JavaMailSender` behind it. The Identity
+Provider of UC-050 is recorded once that use case is approved.
 
 **Integration layer:**
 
@@ -56,6 +56,7 @@ integration layer.
 
 | System                  | Contract                                                                         | Location                         |
 |-------------------------|----------------------------------------------------------------------------------|----------------------------------|
+| Email Service           | SMTP, through Spring Boot mail (`spring.mail.*` in `application.properties`)    | `dev.casteels.baropkamp.email`   |
 | Leaked Password Service | Have I Been Pwned Pwned Passwords range API, https://haveibeenpwned.com/API/v3#PwnedPasswords | `dev.casteels.baropkamp.account` |
 
 ## Module layout
