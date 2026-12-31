@@ -66,6 +66,14 @@ Feature: UC-005 Configure Activity Settings
     Then the Supervisor sees the confirmation "De instellingen zijn opgeslagen."
     And "Bosklassen 2027" has a Bar Session duration of 1 minutes, multiple units not allowed, the End-of-Activity Policy "Refund" and the time zone "Europe/Brussels"
 
+  @BR-001
+  Scenario: A long Bar Session duration is accepted, because the product sets no maximum
+    Given "sara.instellingen@example.test" has signed in
+    And the Supervisor opens the settings of the Selected Activity
+    When the Supervisor sets the Bar Session duration to 1440 minutes and saves with "Opslaan"
+    Then the Supervisor sees the confirmation "De instellingen zijn opgeslagen."
+    And "Bosklassen 2027" has a Bar Session duration of 1440 minutes, multiple units not allowed, the End-of-Activity Policy "Refund" and the time zone "Europe/Brussels"
+
   @A3 @BR-007
   Scenario: A time zone that is no IANA time zone name is refused
     Given "sara.instellingen@example.test" has signed in
