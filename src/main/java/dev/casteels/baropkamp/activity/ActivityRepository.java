@@ -11,7 +11,7 @@ import org.springframework.stereotype.Repository;
 import static dev.casteels.baropkamp.db.Tables.ACTIVITY;
 
 /**
- * Creates Activities.
+ * Creates Activities and stores their settings.
  */
 @Repository
 public class ActivityRepository {
@@ -75,6 +75,34 @@ public class ActivityRepository {
                 .where(ACTIVITY.ID.eq(id))
                 .and(ACTIVITY.STATUS.in(APPOINTABLE))
                 .fetchOptional(Records.mapping(ActivityOption::new));
+    }
+
+    /** UC-005 step 2: the settings of the Activity and its status. */
+    public Optional<StoredActivitySettings> findSettings(long id) {
+        return ctx.select(ACTIVITY.STATUS, ACTIVITY.BAR_SESSION_DURATION_MINUTES, ACTIVITY.MULTIPLE_UNITS_ALLOWED,
+                        ACTIVITY.END_OF_ACTIVITY_POLICY, ACTIVITY.TIME_ZONE)
+                .from(ACTIVITY)
+                .where(ACTIVITY.ID.eq(id))
+                .fetchOptional(record -> new StoredActivitySettings(record.value1(), new ActivitySettings(
+                        record.value2(), record.value3(), EndOfActivityPolicy.of(record.value4()), record.value5())));
+    }
+
+    /**
+     * UC-005 step 5: stores all settings in one statement, only while the status still allows them.
+     * @return false when the status no longer allows the change, and nothing was stored
+     */
+    public boolean updateSettings(long id, ActivitySettings settings) {
+        return ctx.update(ACTIVITY)
+                .set(ACTIVITY.BAR_SESSION_DURATION_MINUTES, settings.barSessionDurationMinutes())
+                .set(ACTIVITY.MULTIPLE_UNITS_ALLOWED, settings.multipleUnitsAllowed())
+                .set(ACTIVITY.END_OF_ACTIVITY_POLICY, settings.endOfActivityPolicy().value())
+                .set(ACTIVITY.TIME_ZONE, settings.timeZone())
+                .where(ACTIVITY.ID.eq(id))
+                // UC-005 BR-006: changeable in status Preparation or Active only
+                .and(ACTIVITY.STATUS.in(ActivityStatus.PREPARATION, ActivityStatus.ACTIVE))
+                // UC-005 BR-005: another time zone in status Preparation only
+                .and(ACTIVITY.TIME_ZONE.eq(settings.timeZone()).or(ACTIVITY.STATUS.eq(ActivityStatus.PREPARATION)))
+                .execute() == 1;
     }
 
     public Optional<String> findName(long id) {
