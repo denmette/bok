@@ -196,9 +196,9 @@ public class DecideActivityRegistrationRequestSteps {
         assertThat(actor.window().test(grid()).getCellText(row, 3)).isEqualTo(location);
     }
 
-    @Then("the details show:")
+    @Then("the details show, one below the other:")
     public void detailsShowLabelled(DataTable table) {
-        assertThat(detailFields()).containsAllEntriesOf(table.asMap());
+        assertThat(detailFields()).containsExactlyEntriesOf(table.asMap());
     }
 
     @Then("the details are followed by the explanation {string} and the choices {string} and {string}")
@@ -244,13 +244,6 @@ public class DecideActivityRegistrationRequestSteps {
     @Then("the request {string} is no longer listed")
     public void noLongerListed(String activityName) {
         assertThat(rowOf(activityName)).isNegative();
-    }
-
-    @Then("the details show {string}, {string}, {string}, {string}, {string} and {string}")
-    public void detailsShow(String name, String location, String start, String end, String supervisor,
-            String email) {
-        List<String> shown = actor.window().findInView(Span.class).all().stream().map(Span::getText).toList();
-        assertThat(shown).contains(name, location, start, end, supervisor, email);
     }
 
     @Then("the request {string} is approved with the explanation {string} by {string}")
