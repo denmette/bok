@@ -27,7 +27,7 @@ actor "Leaked Password Service" as pwned
 rectangle "Bar op Kamp" {
     usecase "UC-000\nBootstrap Platform Host" as UC000
     usecase "UC-001\nSubmit Activity Registration Request" as UC001 #Khaki
-    usecase "UC-002\nDecide Activity Registration Request" as UC002 #Khaki
+    usecase "UC-002\nDecide Activity Registration Request" as UC002 #Thistle
     usecase "UC-003\nCreate Activity" as UC003 #Khaki
     usecase "UC-004\nAppoint Primary Supervisor" as UC004 #Khaki
     usecase "UC-005\nConfigure Activity Settings" as UC005 #PaleTurquoise
