@@ -490,6 +490,7 @@ them.
 | OQ-236   | Removals always confirmed      | FR-124                                             |
 | OQ-237   | Accessible pages and toasts    | NFR-008                                            |
 | OQ-238   | Every view state checked       | NFR-008                                            |
+| OQ-239   | Audit entries removed daily    | NFR-021                                            |
 | OQ-083   | Removed Participants in trends | FR-096                                             |
 | OQ-086   | Repeated Top-up Corrections    | FR-057                                             |
 | OQ-087   | One Family Wallet per Family   | FR-054                                             |

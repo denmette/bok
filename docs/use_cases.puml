@@ -77,6 +77,7 @@ rectangle "Bar op Kamp" {
     usecase "UC-049\nGrant Platform Host Role" as UC049 #Khaki
     usecase "UC-050\nSign In With Identity Provider" as UC050
     usecase "UC-051\nReset Second Factor" as UC051 #Khaki
+    usecase "UC-052\nRemove Expired Security Audit Log Entries" as UC052
 }
 
 ' ---------- Activity registration and setup ----------
@@ -88,6 +89,7 @@ host --> UC004
 supervisor --> UC005
 scheduler --> UC006
 scheduler --> UC044
+scheduler --> UC052
 staff --> UC045
 staff --> UC046
 staff --> UC048

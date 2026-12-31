@@ -3132,8 +3132,12 @@ Recommended: check every state a use case shows, and write the toast behaviour o
 **Element:** NFR-021  
 **Raised by:** /use-case-coverage, 2026-12-31  
 **Blocking:** No  
-**Status:** Open  
+**Status:** Resolved  
 
 NFR-021 keeps Security Audit Log entries for 12 months, after which they are removed, and UC-036 BR-003 tells Staff Users so. No use case and no code removes them: the application only adds entries. The removal can be a scheduled job of the system (a use case with the Layers line Service, or an architecture decision), or a task of the Deployment Operator.
 
 Recommended: a daily scheduled job of the system that removes the entries older than 12 months, specified as a use case with the Layers line Service.
+
+**Answer:** A use case of the Scheduler removes them: every day, at the start of the calendar day in Europe/Brussels, it removes every Security Audit Log entry older than 12 months and records the run without the content of the removed entries, like UC-044 does for expired requests.  
+**Answered by:** Maarten Casteels, 2026-12-31  
+**Resolved in:** UC-052
