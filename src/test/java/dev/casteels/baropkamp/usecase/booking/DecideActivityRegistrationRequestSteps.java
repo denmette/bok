@@ -204,9 +204,33 @@ public class DecideActivityRegistrationRequestSteps {
     @Then("the details are followed by the explanation {string} and the choices {string} and {string}")
     public void explanationAndChoices(String label, String approve, String reject) {
         BrowserlessUIContext window = actor.window();
-        assertThat(window.find(TextArea.class).id("decision-explanation").getLabel()).isEqualTo(label);
-        assertThat(window.find(Button.class).id("approve-request").getText()).isEqualTo(approve);
-        assertThat(window.find(Button.class).id("reject-request").getText()).isEqualTo(reject);
+        TextArea explanation = window.find(TextArea.class).id("decision-explanation");
+        Button approveButton = window.find(Button.class).id("approve-request");
+        Button rejectButton = window.find(Button.class).id("reject-request");
+        assertThat(explanation.getLabel()).isEqualTo(label);
+        assertThat(approveButton.getText()).isEqualTo(approve);
+        assertThat(rejectButton.getText()).isEqualTo(reject);
+        // below the details: in the details card, the fields come first, then the explanation, then the choices
+        Component card = explanation.getParent().orElseThrow();
+        List<Component> parts = card.getChildren().toList();
+        List<Div> fields = window.findInView(Div.class).all().stream().filter(div -> div.hasClassName("bok-field"))
+                .toList();
+        int lastField = parts.indexOf(partOf(card, fields.getLast()));
+        int explanationAt = parts.indexOf(explanation);
+        assertThat(lastField).as("the details are in the card").isNotNegative();
+        assertThat(explanationAt).as("the explanation follows the details").isGreaterThan(lastField);
+        assertThat(parts.indexOf(partOf(card, approveButton))).as("the choices follow the explanation")
+                .isGreaterThan(explanationAt);
+        assertThat(partOf(card, rejectButton)).isSameAs(partOf(card, approveButton));
+    }
+
+    /** The child of the card that holds the component. */
+    private static Component partOf(Component card, Component component) {
+        Component part = component;
+        while (part.getParent().filter(parent -> parent != card).isPresent()) {
+            part = part.getParent().orElseThrow();
+        }
+        return part;
     }
 
     /** The details of the selected request: each label with the value under it. */
