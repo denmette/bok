@@ -41,7 +41,7 @@ public class ActivitySettingsService {
 
     /**
      * UC-005 steps 3–5: stores all changed settings together, or none (BR-007).
-     * @throws ActivityEndedException A4, OQ-240: the Activity ended (BR-006)
+     * @throws ActivityEndedException A5: the Activity ended (BR-006)
      * @throws TimeZoneLockedException A1: another time zone after status Preparation (BR-005)
      * @throws InvalidTimeZoneException A3: no IANA time zone name
      * @throws jakarta.validation.ConstraintViolationException A2, A3: the duration or time zone is invalid

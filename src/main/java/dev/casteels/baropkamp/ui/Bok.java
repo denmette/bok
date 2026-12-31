@@ -2,6 +2,7 @@ package dev.casteels.baropkamp.ui;
 
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Html;
+import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -61,6 +62,18 @@ public final class Bok {
         alert.addClassNames("bok-alert", kind.className);
         alert.getElement().setAttribute("role", kind == Alert.DANGER ? "alert" : "status");
         return alert;
+    }
+
+    /**
+     * NFR-008: Vaadin 25.4.1 leaves the list of a ComboBox (role listbox) without a name; this names it after the
+     * label of the ComboBox. shortcut: our own fix, remove once Vaadin names its scroller.
+     */
+    public static <T> ComboBox<T> namedList(ComboBox<T> comboBox) {
+        comboBox.addAttachListener(event -> comboBox.getElement().executeJs("""
+                const name = () => this.querySelector(':scope > [slot=overlay]')?.setAttribute('aria-label', $0);
+                name();
+                new MutationObserver(name).observe(this, {childList: true});""", comboBox.getLabel()));
+        return comboBox;
     }
 
     /** The row of actions at the bottom of a card. */

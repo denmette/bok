@@ -3,6 +3,7 @@ package dev.casteels.baropkamp.activity.ui;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
+import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
@@ -10,7 +11,6 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 import com.vaadin.flow.component.textfield.IntegerField;
-import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.binder.Binder;
 import com.vaadin.flow.data.binder.ValidationException;
 import com.vaadin.flow.router.BeforeEnterEvent;
@@ -32,28 +32,32 @@ import dev.casteels.baropkamp.ui.Bok;
 import dev.casteels.baropkamp.ui.Toast;
 import jakarta.annotation.security.RolesAllowed;
 import java.time.ZoneId;
+import java.util.List;
 
 /**
  * UC-005 Configure Activity Settings: a Supervisor sets the general bar settings of the Selected Activity.
- * Texts drafted in OQ-241.
  */
 @Menu(title = "activity-settings.title", order = 10, icon = "vaadin:cog-o")
 @Route(value = "activity/settings", layout = MainLayout.class)
 @RolesAllowed("SUPERVISOR")
 public class ConfigureActivitySettingsView extends VerticalLayout implements HasDynamicTitle, BeforeEnterObserver {
 
+    private static final List<String> ZONES = ZoneId.getAvailableZoneIds().stream()
+            .filter(zone -> zone.contains("/") && zone.length() <= 50).sorted().toList();
+
     private final ActivitySettingsService service;
 
     private final IntegerField duration = new IntegerField();
     private final Checkbox multipleUnits = new Checkbox();
     private final RadioButtonGroup<EndOfActivityPolicy> policy = new RadioButtonGroup<>();
-    private final TextField timeZone = new TextField();
+    private final ComboBox<String> timeZone = new ComboBox<>();
     private final Binder<ActivitySettings> binder = new Binder<>(ActivitySettings.class);
     private final Button save = new Button();
     private final Div ended = new Div();
 
     public ConfigureActivitySettingsView(ActivitySettingsService service) {
         this.service = service;
+        // UC-005 BR-008: the Dutch labels and messages of the screen
         duration.setLabel(getTranslation("activity-settings.duration"));
         duration.setId("activity-settings-duration");
         duration.setStepButtonsVisible(true);
@@ -63,7 +67,11 @@ public class ConfigureActivitySettingsView extends VerticalLayout implements Has
         policy.setItemLabelGenerator(value -> getTranslation(value == EndOfActivityPolicy.REFUND
                 ? "activity-settings.policy.refund" : "activity-settings.policy.encourage-spending"));
         timeZone.setLabel(getTranslation("activity-settings.time-zone"));
-        timeZone.setMaxLength(50);
+        // the IANA time zone names to choose from; a typed name is checked as well (A3)
+        timeZone.setItems(ZONES);
+        timeZone.setAllowCustomValue(true);
+        timeZone.addCustomValueSetListener(event -> timeZone.setValue(event.getDetail().strip()));
+        Bok.namedList(timeZone);
 
         String invalidDuration = getTranslation("activity-settings.invalid-duration");
         String invalidTimeZone = getTranslation("activity-settings.invalid-time-zone");
@@ -136,7 +144,7 @@ public class ConfigureActivitySettingsView extends VerticalLayout implements Has
             show(service.settings(activityId(), staffUserId()));
         }
         catch (ActivityEndedException ex) {
-            // OQ-240: the Activity ended meanwhile; nothing is stored and the settings are shown read-only
+            // UC-005 A5: the Activity ended meanwhile; nothing is stored, the settings are shown read-only
             Toast.error(getTranslation("activity-settings.ended"));
             show(service.settings(activityId(), staffUserId()));
         }
