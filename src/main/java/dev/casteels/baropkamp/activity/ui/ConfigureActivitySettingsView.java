@@ -54,12 +54,13 @@ public class ConfigureActivitySettingsView extends VerticalLayout implements Has
     private final Binder<ActivitySettings> binder = new Binder<>(ActivitySettings.class);
     private final Button save = new Button();
     private final Div ended = new Div();
+    // the Activity whose settings are shown; another tab of the session can select another one (A6)
+    private long activityId;
 
     public ConfigureActivitySettingsView(ActivitySettingsService service) {
         this.service = service;
         // UC-005 BR-008: the Dutch labels and messages of the screen
         duration.setLabel(getTranslation("activity-settings.duration"));
-        duration.setId("activity-settings-duration");
         duration.setStepButtonsVisible(true);
         multipleUnits.setLabel(getTranslation("activity-settings.multiple-units"));
         policy.setLabel(getTranslation("activity-settings.policy"));
@@ -83,8 +84,8 @@ public class ConfigureActivitySettingsView extends VerticalLayout implements Has
         binder.forField(policy).asRequired().bind("endOfActivityPolicy");
         // UC-005 A3: an IANA time zone name of at most 50 characters
         binder.forField(timeZone).asRequired(invalidTimeZone)
-                .withValidator(name -> name.strip().length() <= 50
-                        && ZoneId.getAvailableZoneIds().contains(name.strip()), invalidTimeZone)
+                .withValidator(name -> name.length() <= 50 && ZoneId.getAvailableZoneIds().contains(name),
+                        invalidTimeZone)
                 .bind("timeZone");
 
         save.setText(getTranslation("activity-settings.save"));
@@ -103,7 +104,8 @@ public class ConfigureActivitySettingsView extends VerticalLayout implements Has
 
     @Override
     public void beforeEnter(BeforeEnterEvent event) {
-        show(service.settings(activityId(), staffUserId()));
+        activityId = selectedActivityId();
+        show(service.settings(activityId, staffUserId()));
     }
 
     private void show(StoredActivitySettings stored) {
@@ -128,10 +130,13 @@ public class ConfigureActivitySettingsView extends VerticalLayout implements Has
             // UC-005 A2, A3: the invalid setting is marked and nothing is stored
             return;
         }
-        settings = new ActivitySettings(settings.barSessionDurationMinutes(), settings.multipleUnitsAllowed(),
-                settings.endOfActivityPolicy(), settings.timeZone().strip());
+        if (selectedActivityId() != activityId) {
+            // UC-005 A6: another Activity was selected meanwhile; nothing is stored
+            Toast.error(getTranslation("activity-settings.other-activity"));
+            return;
+        }
         try {
-            service.save(activityId(), staffUserId(), settings);
+            service.save(activityId, staffUserId(), settings);
             Toast.success(getTranslation("activity-settings.saved"));
         }
         catch (InvalidTimeZoneException ex) {
@@ -141,16 +146,16 @@ public class ConfigureActivitySettingsView extends VerticalLayout implements Has
         catch (TimeZoneLockedException ex) {
             // UC-005 A1: nothing is stored and the stored time zone stays
             Toast.error(getTranslation("activity-settings.time-zone-locked"));
-            show(service.settings(activityId(), staffUserId()));
+            show(service.settings(activityId, staffUserId()));
         }
         catch (ActivityEndedException ex) {
             // UC-005 A5: the Activity ended meanwhile; nothing is stored, the settings are shown read-only
             Toast.error(getTranslation("activity-settings.ended"));
-            show(service.settings(activityId(), staffUserId()));
+            show(service.settings(activityId, staffUserId()));
         }
     }
 
-    private static long activityId() {
+    private static long selectedActivityId() {
         return StaffUserSession.selectedActivity().map(ActivityOfStaffUser::id).orElseThrow();
     }
 
