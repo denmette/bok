@@ -5,11 +5,13 @@ import com.vaadin.flow.server.VaadinServletResponse;
 import com.vaadin.flow.server.VaadinSession;
 import dev.casteels.baropkamp.account.SignedInStaffUser;
 import dev.casteels.baropkamp.activity.ActivityOfStaffUser;
+import dev.casteels.baropkamp.activity.ActivityRoleType;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -24,6 +26,7 @@ public final class StaffUserSession {
     private static final String STAFF_USER = StaffUserSession.class.getName() + ".staffUser";
     private static final String ACTIVITIES_TO_CHOOSE = StaffUserSession.class.getName() + ".activitiesToChoose";
     private static final String SECOND_FACTOR_REQUIRED = StaffUserSession.class.getName() + ".secondFactorRequired";
+    private static final GrantedAuthority SUPERVISOR = new SimpleGrantedAuthority("ROLE_SUPERVISOR");
 
     private StaffUserSession() {
     }
@@ -53,12 +56,16 @@ public final class StaffUserSession {
     }
 
     private static void signIn(SignedInStaffUser staffUser, boolean secondFactorRequired) {
-        List<SimpleGrantedAuthority> authorities = new ArrayList<>();
+        List<GrantedAuthority> authorities = new ArrayList<>();
         authorities.add(new SimpleGrantedAuthority("ROLE_STAFF_USER"));
         // UC-049 BR-002: the role as it was at this sign-in; a later grant gives access from the next one
         // UC-011 BR-001: no Platform Host access before the Second Factor is set up (A13)
         if (staffUser.platformHost() && !secondFactorRequired) {
             authorities.add(new SimpleGrantedAuthority("ROLE_PLATFORM_HOST"));
+        }
+        // the Supervisor role of the Selected Activity stays when the sign-in is renewed (UC-011 A13 step 3)
+        if (selectedActivity().filter(StaffUserSession::supervisor).isPresent()) {
+            authorities.add(SUPERVISOR);
         }
         var authentication = UsernamePasswordAuthenticationToken.authenticated(staffUser.email(), null,
                 authorities);
@@ -89,16 +96,7 @@ public final class StaffUserSession {
         if (current == null) {
             return;
         }
-        SecurityContext context = SecurityContextHolder.createEmptyContext();
-        context.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(staffUser.email(), null,
-                current.getAuthorities()));
-        SecurityContextHolder.setContext(context);
-        VaadinServletRequest request = VaadinServletRequest.getCurrent();
-        VaadinServletResponse response = VaadinServletResponse.getCurrent();
-        if (request != null && response != null) {
-            new HttpSessionSecurityContextRepository().saveContext(context, request.getHttpServletRequest(),
-                    response.getHttpServletResponse());
-        }
+        save(UsernamePasswordAuthenticationToken.authenticated(staffUser.email(), null, current.getAuthorities()));
     }
 
     public static Optional<SignedInStaffUser> staffUser() {
@@ -108,11 +106,47 @@ public final class StaffUserSession {
     public static void select(ActivityOfStaffUser activity) {
         VaadinSession.getCurrent().setAttribute(SELECTED_ACTIVITY, activity);
         VaadinSession.getCurrent().setAttribute(ACTIVITIES_TO_CHOOSE, null);
+        withSupervisorRole(supervisor(activity));
     }
 
     public static void askToChoose(List<ActivityOfStaffUser> activities) {
         VaadinSession.getCurrent().setAttribute(SELECTED_ACTIVITY, null);
         VaadinSession.getCurrent().setAttribute(ACTIVITIES_TO_CHOOSE, List.copyOf(activities));
+        withSupervisorRole(false);
+    }
+
+    private static boolean supervisor(ActivityOfStaffUser activity) {
+        return activity.role() == ActivityRoleType.PRIMARY_SUPERVISOR
+                || activity.role() == ActivityRoleType.ASSISTANT_SUPERVISOR;
+    }
+
+    /**
+     * UC-016 BR-001: the role in the Selected Activity decides the permissions; a Supervisor of it opens the
+     * Supervisor screens (ROLE_SUPERVISOR), the services check the role again in the database (NFR-015).
+     */
+    private static void withSupervisorRole(boolean supervisor) {
+        Authentication current = SecurityContextHolder.getContext().getAuthentication();
+        if (current == null) {
+            return;
+        }
+        List<GrantedAuthority> authorities = new ArrayList<>(current.getAuthorities());
+        authorities.remove(SUPERVISOR);
+        if (supervisor) {
+            authorities.add(SUPERVISOR);
+        }
+        save(UsernamePasswordAuthenticationToken.authenticated(current.getName(), null, authorities));
+    }
+
+    private static void save(Authentication authentication) {
+        SecurityContext context = SecurityContextHolder.createEmptyContext();
+        context.setAuthentication(authentication);
+        SecurityContextHolder.setContext(context);
+        VaadinServletRequest request = VaadinServletRequest.getCurrent();
+        VaadinServletResponse response = VaadinServletResponse.getCurrent();
+        if (request != null && response != null) {
+            new HttpSessionSecurityContextRepository().saveContext(context, request.getHttpServletRequest(),
+                    response.getHttpServletResponse());
+        }
     }
 
     public static Optional<ActivityOfStaffUser> selectedActivity() {
