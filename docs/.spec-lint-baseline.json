@@ -9,11 +9,11 @@
       "message": "UC-001 is Tested, but it changed after that status was set in ffe0279 (Step 2; requirement link +NFR-008); audit Step 2, NFR-008 again (state 36c17b50)"
     },
     {
-      "fingerprint": "17b222a6d08db715c1c3a1eb3494894a0274e917",
+      "fingerprint": "c8e8d96cc4cc9999d90e9a35fdf026dc101bc1f6",
       "code": "SPEC_CHANGED_AFTER_STATUS",
       "path": "use_cases/UC-002-decide-activity-registration-request.md",
       "element": "UC-002",
-      "message": "UC-002 is Tested, but it changed after that status was set in 77b1fc8 (Step 2; Step 4; BR-006 new; requirement link +NFR-008); audit Step 2, Step 4, BR-006, A3, NFR-008 again (state b35eb238)"
+      "message": "UC-002 is Tested, but it changed after that status was set in 77b1fc8 (Step 2; Step 4; BR-006 new; requirement link +NFR-008); audit Step 2, Step 4, BR-006, A3, NFR-008 again (state d2912231)"
     },
     {
       "fingerprint": "4980c76a790369a68c4d2fd394c16f1104af4c6f",
