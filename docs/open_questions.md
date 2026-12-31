@@ -3141,3 +3141,27 @@ Recommended: a daily scheduled job of the system that removes the entries older 
 **Answer:** A use case of the Scheduler removes them: every day, at the start of the calendar day in Europe/Brussels, it removes every Security Audit Log entry older than 12 months and records the run without the content of the removed entries, like UC-044 does for expired requests.  
 **Answered by:** Maarten Casteels, 2026-12-31  
 **Resolved in:** UC-052
+
+## OQ-240: What does a save do when the Activity ended after the settings were opened?
+
+**Element:** UC-005 step 4  
+**Raised by:** /use-case-implement, 2026-12-31  
+**Blocking:** No  
+**Status:** Answered  
+
+BR-006 allows changes only in status Preparation or Active, and A4 handles an ended Activity when the settings are opened (step 2). No alternative flow covers an Activity that becomes Completed, Cancelled or Interrupted while a Supervisor has the settings open and then saves (step 4). Readings: refuse the save as BR-006 says, with the A4 message, and show the settings read-only; or accept the save.
+
+**Answer:** The save is refused and stores none of the changed settings (BR-006, BR-007); System shows the message of A4 and then displays the settings without allowing them to be changed.  
+**Answered by:** Maarten Casteels, 2026-12-31
+
+## OQ-241: Which Dutch texts does the settings screen show?
+
+**Element:** UC-005 step 2  
+**Raised by:** /use-case-implement, 2026-12-31  
+**Blocking:** No  
+**Status:** Answered  
+
+UC-005 states no labels or messages for the settings, the confirmation of step 5 or the refusals of A1 to A4.
+
+**Answer:** Drafted texts, to approve later as OQ-189 does: menu section "Leiding", title "Instellingen van de activiteit"; fields "Duur van een barsessie (minuten)", "Meerdere stuks van een product per verkoop toestaan", "Na de activiteit" with "Resterend tegoed terugbetalen" and "Aanmoedigen om het tegoed op te maken", "Tijdzone"; button "Opslaan"; step 5 "De instellingen zijn opgeslagen."; A2 "Geef een geheel aantal minuten groter dan 0 in."; A3 "Geef een geldige tijdzone in, zoals Europe/Brussels."; A1, and in status Active next to the time zone, "De tijdzone kan alleen gewijzigd worden tijdens de voorbereiding."; A4 "De activiteit is afgelopen; de instellingen kunnen niet meer gewijzigd worden."  
+**Answered by:** Maarten Casteels, 2026-12-31
