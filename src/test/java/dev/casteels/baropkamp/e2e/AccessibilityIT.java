@@ -230,6 +230,21 @@ class AccessibilityIT {
                         jdbcClient.sql("update activity set status = 'Preparation' where id = 905201").update();
                     }
                 }),
+                state("UC-005 NFR-008 /activity/settings time zone changed after Preparation, refusal toast", () -> {
+                    open(supervisor, "/activity/settings");
+                    Locator timeZone = supervisor.getByRole(AriaRole.COMBOBOX,
+                            new Page.GetByRoleOptions().setName("Tijdzone"));
+                    timeZone.fill("Europe/Amsterdam");
+                    timeZone.press("Enter");
+                    jdbcClient.sql("update activity set status = 'Active' where id = 905201").update();
+                    try {
+                        button(supervisor, "Opslaan").click();
+                        return toast(supervisor, "De tijdzone kan alleen gewijzigd worden tijdens de voorbereiding.");
+                    }
+                    finally {
+                        jdbcClient.sql("update activity set status = 'Preparation' where id = 905201").update();
+                    }
+                }),
                 state("UC-005 NFR-008 /activity/settings Active, time zone locked", () -> {
                     Page page = signedIn("ada.assistent@example.test");
                     open(page, "/activity/settings");
