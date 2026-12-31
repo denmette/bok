@@ -3,7 +3,7 @@
 # use case, @NFR-XXX and @C-XXX for a requirement whose limit the scenario checks.
 # The test Activities, Supervisors and the Member are in src/test/resources/db/migration/
 # R__uc005_configure_activity_settings.sql: "Bosklassen 2027" is in Preparation, "Sneeuwkamp 2027" in Active,
-# "Pinksterkamp 2026" in Completed. BR-002 and BR-004 apply to Bar Sessions and Sales, which no screen offers yet.
+# "Pinksterkamp 2026" in Completed; Sara Instellingen also assists in "Sneeuwkamp 2027". BR-002 and BR-004 apply to Bar Sessions and Sales, which no screen offers yet.
 @UC-005
 Feature: UC-005 Configure Activity Settings
   As a Supervisor, I set the general bar settings of an Activity before or during the Activity.
@@ -99,6 +99,17 @@ Feature: UC-005 Configure Activity Settings
     Then the Supervisor sees the refusal "De activiteit is afgelopen; de instellingen kunnen niet meer gewijzigd worden."
     And the settings "Duur van een barsessie (minuten)" 90, multiple units off, "Resterend tegoed terugbetalen" and "Europe/Brussels" are shown without allowing a change
     And "Bosklassen 2027" has a Bar Session duration of 90 minutes, multiple units not allowed, the End-of-Activity Policy "Refund" and the time zone "Europe/Brussels"
+
+  @A6 @BR-007 @NFR-015
+  Scenario: A save after another Activity was selected in a second window is refused, and neither Activity changes
+    Given "sara.instellingen@example.test" has signed in
+    And the Supervisor opens the settings of the Selected Activity
+    And the Supervisor sets the Bar Session duration to 120 minutes
+    And in a second window of the same session the Staff User switches to "Sneeuwkamp 2027 (Assistent)"
+    When the Supervisor saves with "Opslaan"
+    Then the Supervisor sees the refusal "Er is intussen een andere activiteit gekozen; de instellingen zijn niet opgeslagen."
+    And "Bosklassen 2027" has a Bar Session duration of 90 minutes, multiple units not allowed, the End-of-Activity Policy "Refund" and the time zone "Europe/Brussels"
+    And "Sneeuwkamp 2027" has a Bar Session duration of 90 minutes, multiple units not allowed, the End-of-Activity Policy "Refund" and the time zone "Europe/Brussels"
 
   @NFR-015
   Scenario: A Supervisor of the Selected Activity finds the settings under "Leiding"

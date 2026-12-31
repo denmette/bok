@@ -1,6 +1,7 @@
 -- Test data of UC-005 Configure Activity Settings: an Activity in status Preparation, one in Active and one in
--- Completed, each with one Supervisor, and a Member. Each Staff User has a role in one Activity only, so it is the
--- Selected Activity after sign-in. Password and Second Factor as in R__uc011_sign_in.sql. Fixed ids from 905000;
+-- Completed, each with a Supervisor, and a Member. Sara Instellingen also assists in "Sneeuwkamp 2027", to switch
+-- to (A6); "Bosklassen 2027" is her Activity selected last, so it is the Selected Activity after sign-in. The other
+-- Staff Users have a role in one Activity only. Password and Second Factor as in R__uc011_sign_in.sql. Fixed ids from 905000;
 -- the scenarios put the settings back after each run. Safe to run again.
 
 INSERT INTO activity (id, public_id, name, location, planned_start_date, planned_end_date, time_zone, status,
@@ -17,7 +18,7 @@ ON CONFLICT DO NOTHING;
 INSERT INTO user_account (id, public_id, email, name, status, platform_host, completed_at, disabled_reason, disabled_at,
                           last_selected_activity_id, created_at)
 VALUES (905101, '00000000-0000-4000-8000-000000905101', 'sara.instellingen@example.test', 'Sara Instellingen', 'Active', FALSE,
-        TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01', NULL, NULL, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
+        TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01', NULL, NULL, 905201, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
        (905102, '00000000-0000-4000-8000-000000905102', 'ada.assistent@example.test', 'Ada Assistent', 'Active', FALSE,
         TIMESTAMP WITH TIME ZONE '2026-03-02 10:00:00+01', NULL, NULL, NULL, TIMESTAMP WITH TIME ZONE '2026-03-01 10:00:00+01'),
        (905103, '00000000-0000-4000-8000-000000905103', 'cor.compleet@example.test', 'Cor Compleet', 'Active', FALSE,
@@ -39,5 +40,6 @@ INSERT INTO activity_role (id, activity_id, user_account_id, role, granted_at)
 VALUES (905301, 905201, 905101, 'Primary Supervisor', TIMESTAMP WITH TIME ZONE '2026-03-03 10:00:00+01'),
        (905302, 905202, 905102, 'Assistant Supervisor', TIMESTAMP WITH TIME ZONE '2026-03-03 10:00:00+01'),
        (905303, 905203, 905103, 'Primary Supervisor', TIMESTAMP WITH TIME ZONE '2026-03-03 10:00:00+01'),
-       (905304, 905201, 905104, 'Member', TIMESTAMP WITH TIME ZONE '2026-03-03 10:00:00+01')
+       (905304, 905201, 905104, 'Member', TIMESTAMP WITH TIME ZONE '2026-03-03 10:00:00+01'),
+       (905305, 905202, 905101, 'Assistant Supervisor', TIMESTAMP WITH TIME ZONE '2026-03-03 10:00:00+01')
 ON CONFLICT DO NOTHING;

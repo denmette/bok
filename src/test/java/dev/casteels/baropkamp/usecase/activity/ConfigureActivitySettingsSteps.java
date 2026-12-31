@@ -11,8 +11,10 @@ import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
+import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.router.RouterLink;
+import dev.casteels.baropkamp.account.ui.DashboardView;
 import dev.casteels.baropkamp.activity.ui.ConfigureActivitySettingsView;
 import dev.casteels.baropkamp.usecase.account.SignInSteps;
 import io.cucumber.java.After;
@@ -49,6 +51,7 @@ public class ConfigureActivitySettingsSteps {
                     end_of_activity_policy = 'Refund', time_zone = 'Europe/Brussels',
                     status = case id when 905201 then 'Preparation' else 'Active' end
                 where id in (905201, 905202)""").update();
+        jdbcClient.sql("update user_account set last_selected_activity_id = 905201 where id = 905101").update();
     }
 
     @When("the Supervisor opens the settings of the Selected Activity")
@@ -131,6 +134,15 @@ public class ConfigureActivitySettingsSteps {
         duration.setValue(minutes.isBlank() ? null : Integer.valueOf(minutes));
         signIn.window().test(field(Checkbox.class, MULTIPLE_UNITS)).click();
         save(save);
+    }
+
+    @Given("in a second window of the same session the Staff User switches to {string}")
+    public void switchInSecondWindow(String activity) {
+        // a second tab: the same session, so the same Selected Activity (UC-016)
+        BrowserlessUIContext second = signIn.window().getUser().newWindow();
+        second.activate();
+        second.navigate(DashboardView.class);
+        second.test(second.find(Select.class).id("activity-selector")).selectItem(activity);
     }
 
     @When("the Supervisor saves with {string}")
