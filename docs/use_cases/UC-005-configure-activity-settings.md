@@ -66,6 +66,14 @@
 2. System displays the settings without allowing them to be changed.
 3. Use case ends.
 
+### A6: Another Activity Selected Before The Save
+
+**Trigger:** Another Activity became the Selected Activity after the settings were opened (step 4)  
+**Flow:**
+
+1. System refuses the save with the message of BR-008 and stores none of the changed settings, neither on the Activity whose settings were shown nor on the Activity now selected (BR-007).
+2. Use case ends.
+
 ## Postconditions
 
 ### Success Postconditions
@@ -108,4 +116,4 @@ A save stores either all changed settings or none of them: when one change is re
 
 ### BR-008: Texts
 
-The screen is in Dutch (C-012). The labels are "Duur van een barsessie (minuten)", "Meerdere stuks van een product per verkoop toestaan", "Na de activiteit" with the choices "Resterend tegoed terugbetalen" (Refund) and "Aanmoedigen om het tegoed op te maken" (Encourage Spending), and "Tijdzone"; the screen is titled "Instellingen van de activiteit" and saves with "Opslaan". The messages are: step 5 "De instellingen zijn opgeslagen."; A2 "Geef een geheel aantal minuten groter dan 0 in."; A3 "Geef een geldige tijdzone in, zoals Europe/Brussels."; A1, and next to the time zone in status Active, "De tijdzone kan alleen gewijzigd worden tijdens de voorbereiding."; A4 "De activiteit is afgelopen; de instellingen kunnen niet meer gewijzigd worden." The texts are proposed and approved when the product owner validates the application.
+The screen is in Dutch (C-012). The labels are "Duur van een barsessie (minuten)", "Meerdere stuks van een product per verkoop toestaan", "Na de activiteit" with the choices "Resterend tegoed terugbetalen" (Refund) and "Aanmoedigen om het tegoed op te maken" (Encourage Spending), and "Tijdzone"; the screen is titled "Instellingen van de activiteit" and saves with "Opslaan". The messages are: step 5 "De instellingen zijn opgeslagen."; A2 "Geef een geheel aantal minuten groter dan 0 in."; A3 "Geef een geldige tijdzone in, zoals Europe/Brussels."; A1, and next to the time zone in status Active, "De tijdzone kan alleen gewijzigd worden tijdens de voorbereiding."; A4 "De activiteit is afgelopen; de instellingen kunnen niet meer gewijzigd worden."; A6 "Er is intussen een andere activiteit gekozen; de instellingen zijn niet opgeslagen." The texts are proposed and approved when the product owner validates the application.

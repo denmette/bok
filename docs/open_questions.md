@@ -3167,3 +3167,16 @@ UC-005 states no labels or messages for the settings, the confirmation of step 5
 **Answer:** Drafted texts, to approve later as OQ-189 does: menu section "Leiding", title "Instellingen van de activiteit"; fields "Duur van een barsessie (minuten)", "Meerdere stuks van een product per verkoop toestaan", "Na de activiteit" with "Resterend tegoed terugbetalen" and "Aanmoedigen om het tegoed op te maken", "Tijdzone"; button "Opslaan"; step 5 "De instellingen zijn opgeslagen."; A2 "Geef een geheel aantal minuten groter dan 0 in."; A3 "Geef een geldige tijdzone in, zoals Europe/Brussels."; A1, and in status Active next to the time zone, "De tijdzone kan alleen gewijzigd worden tijdens de voorbereiding."; A4 "De activiteit is afgelopen; de instellingen kunnen niet meer gewijzigd worden."  
 **Answered by:** Maarten Casteels, 2026-12-31  
 **Resolved in:** UC-005 BR-008
+
+## OQ-242: What does a save do when another Activity was selected since the settings were opened?
+
+**Element:** UC-005 step 4  
+**Raised by:** /ponytail-review, 2026-12-31  
+**Blocking:** No  
+**Status:** Resolved  
+
+The Selected Activity is kept once per session, so for every tab of the Staff User. When the settings are open in one tab and another Activity is selected in a second tab, a save in the first tab could store the settings shown for one Activity on the other, keep saving to the Activity shown, or be refused.
+
+**Answer:** The save is refused with a message that another Activity was selected, and none of the changed settings is stored. The message is drafted with the texts of BR-008: "Er is intussen een andere activiteit gekozen; de instellingen zijn niet opgeslagen."  
+**Answered by:** Maarten Casteels, 2026-12-31  
+**Resolved in:** UC-005 A6

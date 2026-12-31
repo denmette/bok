@@ -493,6 +493,7 @@ them.
 | OQ-239   | Audit entries removed daily    | NFR-021                                            |
 | OQ-240   | Save after the Activity ended  | FR-011                                             |
 | OQ-241   | Settings screen texts          | FR-011                                             |
+| OQ-242   | Another Activity selected      | NFR-015                                            |
 | OQ-083   | Removed Participants in trends | FR-096                                             |
 | OQ-086   | Repeated Top-up Corrections    | FR-057                                             |
 | OQ-087   | One Family Wallet per Family   | FR-054                                             |
