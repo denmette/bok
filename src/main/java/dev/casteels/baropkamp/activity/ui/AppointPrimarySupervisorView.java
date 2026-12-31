@@ -75,6 +75,12 @@ public class AppointPrimarySupervisorView extends VerticalLayout
         activity.setItems(service.activities());
         activity.setItemLabelGenerator(ActivityOption::name);
         activity.addValueChangeListener(event -> showCurrent());
+        // NFR-008: Vaadin 25.4.1 leaves the ComboBox list (role listbox) without a name;
+        // shortcut: name it ourselves, remove once Vaadin names its scroller
+        activity.addAttachListener(event -> activity.getElement().executeJs("""
+                const name = () => this.querySelector(':scope > [slot=overlay]')?.setAttribute('aria-label', $0);
+                name();
+                new MutationObserver(name).observe(this, {childList: true});""", activity.getLabel()));
 
         current.setId("current-primary");
         current.setVisible(false);
