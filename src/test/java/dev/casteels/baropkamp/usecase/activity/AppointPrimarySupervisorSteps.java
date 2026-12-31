@@ -24,7 +24,11 @@ import io.cucumber.java.After;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import javax.sql.DataSource;
@@ -431,11 +435,22 @@ public class AppointPrimarySupervisorSteps {
         assertThat(email.getText()).isEqualTo(text);
     }
 
-    @Then("the Email Service delivered to {string} an email {string} that starts with {string}")
-    public void emailStartsWith(String to, String subject, String start) {
+    // BR-008: the Invitation text of UC-009 BR-002, with the expiry moment of UC-009 BR-003 and a one-time link
+    @Then("the Email Service delivered to {string} an email {string} that reads {string}")
+    public void invitationEmailReads(String to, String subject, String text) {
+        OffsetDateTime expiresAt = jdbcClient.sql("""
+                select i.expires_at from invitation i join user_account u on u.id = i.user_account_id
+                where u.email = :email and i.used_at is null and i.invalidated_at is null
+                """).param("email", to).query(OffsetDateTime.class).single();
+        String moment = DateTimeFormatter.ofPattern("d MMMM yyyy 'om' HH:mm:ss '(Europe/Brussels)'", Locale.of("nl"))
+                .format(expiresAt.atZoneSameInstant(ZoneId.of("Europe/Brussels")));
+        String[] parts = text.replace("<moment>", moment).split("<link>", -1);
         SimpleMailMessage email = emailTo(to);
         assertThat(email.getSubject()).isEqualTo(subject);
-        assertThat(email.getText()).startsWith(start);
+        String body = email.getText();
+        assertThat(body).startsWith(parts[0]).endsWith(parts[1]);
+        assertThat(body.substring(parts[0].length(), body.length() - parts[1].length()))
+                .matches("https?://\\S+/invitation/\\S+");
     }
 
     @Then("the Email Service delivered no email to {string}")

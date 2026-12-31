@@ -87,7 +87,7 @@ Feature: UC-004 Appoint Primary Supervisor
     And "Sinterklaaskamp 2027" has no Primary Supervisor
     And "Nora Nieuw" has no role in "Sinterklaaskamp 2027"
     And the Security Audit Log records "Account Created" and "Pending Assignment" for "Nora Nieuw" by "Paula Host"
-    And the Email Service delivered to "nora.nieuw@uc004.example.test" an email "Uitnodiging: hoofdleiding van Sinterklaaskamp 2027" that starts with "Dag Nora Nieuw, er is een account voor je aangemaakt op Bar op Kamp. Je wordt hoofdleiding van Sinterklaaskamp 2027. Vervolledig je account via deze link."
+    And the Email Service delivered to "nora.nieuw@uc004.example.test" an email "Uitnodiging: hoofdleiding van Sinterklaaskamp 2027" that reads "Dag Nora Nieuw, er is een account voor je aangemaakt op Bar op Kamp. Je wordt hoofdleiding van Sinterklaaskamp 2027. Vervolledig je account via deze link. De link kan één keer gebruikt worden en is geldig tot <moment>: <link>"
     And "Nora Nieuw" has one valid Invitation
 
   @A2 @BR-004
@@ -95,7 +95,7 @@ Feature: UC-004 Appoint Primary Supervisor
     When the Platform Host appoints "Iris Invited" with email address "iris.invited@uc004.example.test" for "Sinterklaaskamp 2027"
     Then the screen states "Iris Invited heeft een uitnodiging gekregen en wordt hoofdleiding van Sinterklaaskamp 2027 zodra het account klaar is."
     And "iris.invited@uc004.example.test" has one Pending Assignment as "Primary Supervisor" in "Sinterklaaskamp 2027"
-    And the Email Service delivered to "iris.invited@uc004.example.test" an email "Uitnodiging: hoofdleiding van Sinterklaaskamp 2027" that starts with "Dag Iris Invited, er is een account voor je aangemaakt op Bar op Kamp. Je wordt hoofdleiding van Sinterklaaskamp 2027."
+    And the Email Service delivered to "iris.invited@uc004.example.test" an email "Uitnodiging: hoofdleiding van Sinterklaaskamp 2027" that reads "Dag Iris Invited, er is een account voor je aangemaakt op Bar op Kamp. Je wordt hoofdleiding van Sinterklaaskamp 2027. Vervolledig je account via deze link. De link kan één keer gebruikt worden en is geldig tot <moment>: <link>"
     And the Security Audit Log records "Pending Assignment" of "Iris Invited" in "Sinterklaaskamp 2027" by "Paula Host"
     And exactly one User Account has the email address "iris.invited@uc004.example.test"
     And "Iris Invited" has one valid Invitation
@@ -192,7 +192,7 @@ Feature: UC-004 Appoint Primary Supervisor
     Then "ivo.invited@uc004.example.test" has one Pending Assignment as "Primary Supervisor" in "Allerheiligenkamp 2027"
     And the Security Audit Log records "Pending Assignment" of "Ivo Invited" in "Allerheiligenkamp 2027" by "Paula Host"
     And exactly one User Account has the email address "ivo.invited@uc004.example.test"
-    And the Email Service delivered to "ivo.invited@uc004.example.test" an email "Uitnodiging: hoofdleiding van Allerheiligenkamp 2027" that starts with "Dag Ivo Invited, er is een account voor je aangemaakt op Bar op Kamp. Je wordt hoofdleiding van Allerheiligenkamp 2027."
+    And the Email Service delivered to "ivo.invited@uc004.example.test" an email "Uitnodiging: hoofdleiding van Allerheiligenkamp 2027" that reads "Dag Ivo Invited, er is een account voor je aangemaakt op Bar op Kamp. Je wordt hoofdleiding van Allerheiligenkamp 2027. Vervolledig je account via deze link. De link kan één keer gebruikt worden en is geldig tot <moment>: <link>"
     And "Ivo Invited" has one valid Invitation
     And the new Invitation of "Ivo Invited" expires 14 days after it was handed over
     And the Invitation "uc004-ivo-expired" is not valid
