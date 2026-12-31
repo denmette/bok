@@ -488,6 +488,10 @@
                             <includes>
                                 <include>**/e2e/**/*IT.java</include>
                             </includes>
+                            <systemPropertyVariables>
+                                <!-- Copilot is a development tool; in a narrow window it lies over the page and takes the clicks -->
+                                <vaadin.copilot.enable>false</vaadin.copilot.enable>
+                            </systemPropertyVariables>
                             <!-- the reports name each check after its use case and route (UC-011 NFR-008 /sign-in) -->
                             <statelessTestsetReporter implementation="org.apache.maven.plugin.surefire.extensions.junit5.JUnit5Xml30StatelessReporter">
                                 <usePhrasedTestCaseMethodName>true</usePhrasedTestCaseMethodName>
