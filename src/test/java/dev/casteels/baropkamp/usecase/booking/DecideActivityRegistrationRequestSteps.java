@@ -196,7 +196,7 @@ public class DecideActivityRegistrationRequestSteps {
         assertThat(actor.window().test(grid()).getCellText(row, 3)).isEqualTo(location);
     }
 
-    @Then("the details show, one below the other:")
+    @Then("the details show, in this sequence:")
     public void detailsShowLabelled(DataTable table) {
         assertThat(detailFields()).containsExactlyEntriesOf(table.asMap());
     }

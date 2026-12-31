@@ -26,7 +26,7 @@ Feature: UC-002 Decide Activity Registration Request
   @BR-006
   Scenario: The details of a selected request are shown
     When the Platform Host selects the request "Herfstkamp KSA"
-    Then the details show, one below the other:
+    Then the details show, in this sequence:
       | Naam van de activiteit         | Herfstkamp KSA            |
       | Locatie                        | Kampplaats Lommel         |
       | Geplande startdatum            | 25 oktober 2027           |
