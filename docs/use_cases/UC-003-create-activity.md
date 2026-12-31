@@ -7,7 +7,7 @@
 **Primary Actor:** Platform Host  
 **Goal:** Create an Activity directly, without an Activity Registration Request.  
 **Trigger:** Platform Host decides to set up an Activity that was agreed outside the platform.  
-**Status:** Tested  
+**Status:** Implemented  
 
 **Requirements:** [FR-008, FR-012, NFR-008, C-012, C-022](../requirements.md)
 
