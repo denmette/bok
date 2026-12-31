@@ -8,7 +8,7 @@
 **Secondary Actors:** Leaked Password Service  
 **Goal:** Turn an Invitation into an active User Account with a sign-in method, and get the access the Invitation grants.  
 **Trigger:** Staff User receives an Invitation and decides to accept it.  
-**Status:** Implemented  
+**Status:** Tested  
 
 **Requirements:** [FR-019, FR-021, FR-022, FR-035, FR-119, FR-120, FR-126, FR-127, NFR-008, NFR-012, NFR-013, NFR-021, NFR-026, C-012, C-024](../requirements.md)
 
