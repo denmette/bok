@@ -76,7 +76,7 @@ rectangle "Bar op Kamp" {
     usecase "UC-048\nManage Own User Account" as UC048 #Khaki
     usecase "UC-049\nGrant Platform Host Role" as UC049 #Khaki
     usecase "UC-050\nSign In With Identity Provider" as UC050
-    usecase "UC-051\nReset Second Factor" as UC051 #Thistle
+    usecase "UC-051\nReset Second Factor" as UC051 #Khaki
     usecase "UC-052\nRemove Expired Security Audit Log Entries" as UC052
 }
 
