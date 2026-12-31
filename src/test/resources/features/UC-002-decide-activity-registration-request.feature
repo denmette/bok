@@ -23,15 +23,18 @@ Feature: UC-002 Decide Activity Registration Request
     And the list shows "Herfstkamp KSA" for the period "25 oktober 2027 – 29 oktober 2027"
     And the list does not show "Zomerbivak Gidsen" or "Paaskamp Chiro"
 
+  @BR-006
   Scenario: The details of a selected request are shown
     When the Platform Host selects the request "Herfstkamp KSA"
     Then the details show "Herfstkamp KSA", "Kampplaats Lommel", "25 oktober 2027", "29 oktober 2027", "Hilde Herfst" and "hilde.herfst@example.test"
     And the details show:
       | Naam van de activiteit         | Herfstkamp KSA            |
+      | Geplande startdatum            | 25 oktober 2027           |
+      | Geplande einddatum             | 29 oktober 2027           |
       | Locatie                        | Kampplaats Lommel         |
       | Voorgestelde verantwoordelijke | Hilde Herfst              |
       | E-mailadres voor contact       | hilde.herfst@example.test |
-    And the details have the labels "Geplande startdatum", "Geplande einddatum" and "Ingediend op"
+      | Ingediend op                   | 2 november 2026           |
     And the details are followed by the explanation "Toelichting" and the choices "Goedkeuren" and "Afwijzen"
 
   Scenario: After the approval, the Platform Host can appoint the Primary Supervisor of the new Activity

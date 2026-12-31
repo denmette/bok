@@ -201,11 +201,6 @@ public class DecideActivityRegistrationRequestSteps {
         assertThat(detailFields()).containsAllEntriesOf(table.asMap());
     }
 
-    @Then("the details have the labels {string}, {string} and {string}")
-    public void detailLabels(String first, String second, String third) {
-        assertThat(detailFields()).containsKeys(first, second, third);
-    }
-
     @Then("the details are followed by the explanation {string} and the choices {string} and {string}")
     public void explanationAndChoices(String label, String approve, String reject) {
         BrowserlessUIContext window = actor.window();
